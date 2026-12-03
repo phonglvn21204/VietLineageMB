@@ -63,3 +63,7 @@ docs/
 Chưa lưu lựa chọn dòng họ qua lần chạy app (chọn lại để tránh dùng context cũ).
 Font dùng mặc định hệ điều hành; chưa đóng gói Be Vietnam Pro.
 Xem [docs/api-contract.md](docs/api-contract.md) để mở rộng.
+
+## Quy tắc làm việc cho thành viên và AI
+
+Đọc [AGENTS.md](AGENTS.md) trước khi sửa code, [memory.md](memory.md) để nắm trạng thái và [Development rules](docs/DEVELOPMENT_RULES.md) để triển khai đúng kiến trúc. Claude Code, Cursor, Copilot và Gemini có file hướng dẫn riêng trỏ về quy tắc chung; các công cụ khác cần đọc AGENTS.md trực tiếp nếu không tự nhận. Mặc định làm trên branch riêng và cập nhật memory.md sau thay đổi code.

@@ -1,0 +1,8 @@
+---
+description: Quy tắc bắt buộc cho VietLineage Mobile
+alwaysApply: true
+---
+
+Đọc và tuân thủ @AGENTS.md; đọc @memory.md trước khi sửa.
+Chi tiết: docs/DEVELOPMENT_RULES.md, docs/api-contract.md.
+Không đoán API, không đổi kiến trúc, không tự push main; báo kết quả kiểm thử thật và cập nhật memory.md.

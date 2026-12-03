@@ -1,0 +1,43 @@
+# VietLineage Mobile — Trạng thái và bàn giao
+
+Cập nhật lần cuối: 2026-12-03 — khởi tạo quy tắc teamwork/AI cho base Flutter.
+
+## Bối cảnh
+Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
+
+## Quyết định hiện tại
+- Flutter/Dart, Provider/ChangeNotifier, Dio, GoRouter, Flutter Secure Storage.
+- 8 package theo tài liệu mobile của FE; không chuyển sang cấu trúc repo mẫu nguyên xi.
+- Màu Web xanh rừng/kem/vàng; UI tiếng Việt.
+- BE quyết định quyền và dữ liệu; không fallback mock.
+- Chọn lại dòng họ khi mở app; chưa lưu activeClanId qua lần chạy.
+- Feature mới dùng branch riêng; không tự push main.
+
+## Trạng thái code (đã viết, chưa xác nhận chạy)
+- Base main: 93b93e16936e760150fdd66b9f8ff0cbf287f804 trước commit tài liệu rules.
+- Có bootstrap/router/theme, login/restore/logout, secure token storage, GET refresh/retry, chọn clan, list cây và sự kiện, hồ sơ account, loading/error/empty/pagination.
+- Có test token pair, AuthController, refresh retry. Chưa chạy các test này.
+- 8 endpoint đã đối chiếu tĩnh với BE/FE; xem docs/api-contract.md.
+- Chưa có native runner Android/iOS và pubspec.lock.
+- Chưa có graph tương tác, CRUD gia phả, quản lý thành viên, register/OTP/Google, thông báo, đóng góp/quỹ, website, quyền UI chi tiết, font Be Vietnam Pro.
+
+## Verification / blocker
+- Phiên tạo base đã xác nhận 24 file, kiểm tra cân bằng dấu ngoặc 19 file Dart; đây không phải kiểm tra cú pháp đầy đủ hay build.
+- Chưa chạy flutter pub get, flutter analyze, flutter test, build APK/iOS hoặc API live vì thiếu Flutter SDK/môi trường chạy. Không khẳng định app đã chạy thành công.
+- Phiên thêm rules chỉ thay đổi tài liệu; không thay đổi Dart/BE/FE.
+
+## Việc tiếp theo (đề xuất, chưa thực hiện)
+1. Sinh runner Android/iOS không overwrite source; flutter pub get, commit lockfile.
+2. Chạy format/analyze/test/build; sửa lỗi thực tế trước khi mở rộng.
+3. Smoke test login/refresh/logout và chọn clan bằng BE test/staging.
+4. Triển khai đọc graph gia phả và màn hình thành viên theo contract; sau đó ưu tiên feature do team thống nhất.
+
+## Mẫu bàn giao mỗi phiên có thay đổi code
+- Ngày, task, branch/commit (nếu có):
+- Đã sửa / file liên quan:
+- Contract / ref đã xác nhận:
+- Test đã chạy + kết quả thật:
+- Chưa chạy / blocker / known issue:
+- Việc tiếp theo:
+
+Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ liệu thật của người dùng.
