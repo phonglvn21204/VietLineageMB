@@ -23,3 +23,6 @@ Future modules should add domain interfaces and typed DTO mappings after checkin
 
 Graph rendering next: GET /family-trees/{id}/graph, validated scope, nodes and edges,
 then interactive layout. Do not treat a tree list as graph functionality.
+
+### Transport foundation
+Endpoint paths are centralized in lib/api_client/api_endpoints.dart. Authenticated POST/PUT/PATCH/DELETE helpers are available for future verified endpoints; they do not auto-replay writes on 401 or timeout. No new mutation endpoints are called by this refactor. Model and page decoders validate types and scope. Event status labels map DRAFT, PUBLISHED, CANCELLED from EventStatus.java.

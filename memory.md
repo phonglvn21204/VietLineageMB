@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-03 — khởi tạo quy tắc teamwork/AI cho base Flutter.
+Cập nhật lần cuối: 2026-12-03 — refactor base theo 15 tiêu chí chấm code và tài liệu AppStrings (branch codex/mobile-rubric-base).
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -16,7 +16,7 @@ Cập nhật lần cuối: 2026-12-03 — khởi tạo quy tắc teamwork/AI cho
 ## Trạng thái code (đã viết, chưa xác nhận chạy)
 - Base main: 93b93e16936e760150fdd66b9f8ff0cbf287f804 trước commit tài liệu rules.
 - Có bootstrap/router/theme, login/restore/logout, secure token storage, GET refresh/retry, chọn clan, list cây và sự kiện, hồ sơ account, loading/error/empty/pagination.
-- Có test token pair, AuthController, refresh retry. Chưa chạy các test này.
+- Có test token pair, AuthController, refresh retry, paging, validation/mapping và widget login. Chưa chạy Flutter test.
 - 8 endpoint đã đối chiếu tĩnh với BE/FE; xem docs/api-contract.md.
 - Chưa có native runner Android/iOS và pubspec.lock.
 - Chưa có graph tương tác, CRUD gia phả, quản lý thành viên, register/OTP/Google, thông báo, đóng góp/quỹ, website, quyền UI chi tiết, font Be Vietnam Pro.
@@ -24,7 +24,7 @@ Cập nhật lần cuối: 2026-12-03 — khởi tạo quy tắc teamwork/AI cho
 ## Verification / blocker
 - Phiên tạo base đã xác nhận 24 file, kiểm tra cân bằng dấu ngoặc 19 file Dart; đây không phải kiểm tra cú pháp đầy đủ hay build.
 - Chưa chạy flutter pub get, flutter analyze, flutter test, build APK/iOS hoặc API live vì thiếu Flutter SDK/môi trường chạy. Không khẳng định app đã chạy thành công.
-- Phiên thêm rules chỉ thay đổi tài liệu; không thay đổi Dart/BE/FE.
+- Phiên rules trước chỉ thay đổi tài liệu. Phiên rubric refactor Mobile, không đổi FE/BE; đã tách models/repositories/mappers, router/DI, screens/widgets, quản lý text/route/size/color/icon/endpoint tập trung, lazy paging controller và list builder, thêm test mapping/validation/paging/login. Native runner, lockfile, Flutter format/analyze/test/build và live API vẫn chưa được xác nhận.
 
 ## Việc tiếp theo (đề xuất, chưa thực hiện)
 1. Sinh runner Android/iOS không overwrite source; flutter pub get, commit lockfile.

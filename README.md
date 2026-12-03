@@ -47,13 +47,13 @@ flutter run --dart-define=API_BASE_URL=https://your-staging-host
 lib/
   main.dart
   app/             # DI, router, root widget
-  presentation/    # screens theo feature
-  application/     # ChangeNotifier, use case/session
-  domain/          # model, repository interface
-  data/            # REST repository, DTO mapping
+  presentation/    # feature/screens, feature/widgets
+  application/     # auth, clans, common/paged_controller
+  domain/          # models/, repositories/, failure
+  data/            # repositories/, mappers/
   api_client/      # config, Dio, refresh, lỗi
   session_store/   # secure token storage
-  shared_ui/       # theme, widget dùng chung
+  shared_ui/       # constants/, theme/, utils/, widgets/
 test/
 docs/
 ```
@@ -67,3 +67,7 @@ Xem [docs/api-contract.md](docs/api-contract.md) để mở rộng.
 ## Quy tắc làm việc cho thành viên và AI
 
 Đọc [AGENTS.md](AGENTS.md) trước khi sửa code, [memory.md](memory.md) để nắm trạng thái và [Development rules](docs/DEVELOPMENT_RULES.md) để triển khai đúng kiến trúc. Claude Code, Cursor, Copilot và Gemini có file hướng dẫn riêng trỏ về quy tắc chung; các công cụ khác cần đọc AGENTS.md trực tiếp nếu không tự nhận. Mặc định làm trên branch riêng và cập nhật memory.md sau thay đổi code.
+
+## Tiêu chí chấm code
+
+[15 tiêu chí chấm code và quản lý chuỗi hiển thị](docs/MOBILE_CODE_RUBRIC.md) là checklist bắt buộc cho mọi feature. AppStrings quản lý text; AppRoutes quản lý navigation; AppColors/AppSizes/AppAssets quản lý UI; ApiEndpoints quản lý path. Giữ 8 package, chia file theo feature như repo tham khảo.
