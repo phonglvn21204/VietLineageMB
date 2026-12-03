@@ -1,3 +1,66 @@
 # VietLineage Mobile
 
-Flutter foundation for VietLineage. The mobile app shares the existing Spring Boot API and web design tokens.
+Ứng dụng Flutter độc lập cho VietLineage, dùng chung Spring Boot REST API với Web.
+Base này tham khảo cách tách feature, Provider và API service của
+[mobile_electroshops](https://github.com/bactxse180308/mobile_electroshops),
+đồng thời bám 8 package trong [mobile/README.md của FE](https://github.com/dbao3175/VietLineage---FrontEnd/blob/main/mobile/README.md).
+Không sao chép nghiệp vụ bán hàng hay thông tin bí mật từ repo mẫu.
+
+## Chạy lần đầu
+Cần Flutter stable có Dart >= 3.5, Android Studio/Android SDK; iOS cần macOS + Xcode.
+Tại thư mục repo, tạo native runner bằng Flutter SDK (không dùng --overwrite):
+
+```sh
+flutter create --no-pub --platforms=android,ios --org com.vietlineage --project-name vietlineage_mobile .
+flutter pub get
+flutter analyze
+flutter test
+```
+
+Native runner và lockfile chưa được sinh trong môi trường hiện tại. Kiểm tra git diff sau
+khi tạo runner và commit android/, ios/ và pubspec.lock vào repo.
+Với Android chạy BE local port 18080, bật USB debugging / emulator:
+
+```sh
+adb reverse tcp:18080 tcp:18080
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:18080
+```
+
+Android Emulator cũng có thể dùng http://10.0.2.2:18080 (không cần adb reverse).
+iOS Simulator có thể dùng http://127.0.0.1:18080; iPhone thật cần IP LAN của máy BE
+hoặc HTTPS staging có chứng chỉ hợp lệ. Với HTTP local, cấu hình ngoại lệ cleartext
+chỉ trong debug Android/iOS nếu SDK chặn. Release phải dùng HTTPS, không tắt TLS/ATS.
+Không thêm /api/v1 vào API_BASE_URL; app tự thêm.
+
+```sh
+flutter run --dart-define=API_BASE_URL=https://your-staging-host
+```
+
+## Base đã cung cấp
+- Theme Material 3 theo token Web; đăng nhập, khôi phục session, đăng xuất.
+- Dio, Bearer token, refresh một lần khi GET gặp 401, secure storage.
+- Chọn dòng họ, xem danh sách cây gia phả, danh sách sự kiện, hồ sơ tài khoản.
+- Pagination, loading, empty, lỗi và retry; router theo session.
+- Không giả lập kết quả API, không tự cấp quyền quản trị. BE quyết định quyền truy cập.
+
+## Cấu trúc
+```text
+lib/
+  main.dart
+  app/             # DI, router, root widget
+  presentation/    # screens theo feature
+  application/     # ChangeNotifier, use case/session
+  domain/          # model, repository interface
+  data/            # REST repository, DTO mapping
+  api_client/      # config, Dio, refresh, lỗi
+  session_store/   # secure token storage
+  shared_ui/       # theme, widget dùng chung
+test/
+docs/
+```
+
+Đây là nền tảng, chưa phải mobile hoàn chỉnh. Chưa có graph tương tác, CRUD gia phả,
+đăng ký/OTP/Google login, đóng góp, thông báo, website dòng họ hoặc phân quyền UI chi tiết.
+Chưa lưu lựa chọn dòng họ qua lần chạy app (chọn lại để tránh dùng context cũ).
+Font dùng mặc định hệ điều hành; chưa đóng gói Be Vietnam Pro.
+Xem [docs/api-contract.md](docs/api-contract.md) để mở rộng.
