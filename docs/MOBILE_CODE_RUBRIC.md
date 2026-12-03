@@ -53,3 +53,5 @@ Tổng trọng số gốc là 100%. Không coi trọng số là điểm đã đ�
 - [ ] Ghi kết quả chạy thực tế, hạn chế và cập nhật memory.md.
 
 Ba ưu tiên của tài liệu: cấu trúc rõ ràng, tách UI thành widget nhỏ, tách logic khỏi UI.
+
+CI: analyze/test/build là các gate; format check tạm advisory trong lần chuẩn hóa đầu tiên vì không có Flutter SDK để format. Sau khi commit kết quả dart format, bỏ continue-on-error của format step. Không merge khi các gate bắt buộc thất bại.

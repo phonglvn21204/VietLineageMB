@@ -35,7 +35,7 @@ GoRouter createRouter(AppDependencies dependencies) {
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
       GoRoute(path: AppRoutes.clans, builder: (_, state) =>
         ChangeNotifierProvider<PagedController<Clan>>(
-          create: (_) => PagedController(dependencies.clans.clans)..start(),
+          create: (_) => PagedController<Clan>(dependencies.clans.clans)..start(),
           child: const ClanScreen(),
         ),
         routes: [

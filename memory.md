@@ -41,3 +41,8 @@ Cập nhật lần cuối: 2026-12-03 — refactor base theo 15 tiêu chí chấ
 - Việc tiếp theo:
 
 Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ liệu thật của người dùng.
+
+## Kiểm tra bổ sung của phiên rubric
+- Tách state AuthController thành field riêng tư/getter; UI không sửa trực tiếp.
+- Import/export nội bộ của file tạo mới đã được đối chiếu với danh sách tree trước commit. Chưa có Dart analyzer.
+- Đã thêm cấu hình Flutter checks; chưa có kết quả CI xác nhận. Format check tạm advisory vì chưa chạy formatter tại môi trường này. Native runner chỉ được sinh tạm nếu workflow chạy; chưa commit Android/iOS hay lockfile.

@@ -71,3 +71,7 @@ Xem [docs/api-contract.md](docs/api-contract.md) để mở rộng.
 ## Tiêu chí chấm code
 
 [15 tiêu chí chấm code và quản lý chuỗi hiển thị](docs/MOBILE_CODE_RUBRIC.md) là checklist bắt buộc cho mọi feature. AppStrings quản lý text; AppRoutes quản lý navigation; AppColors/AppSizes/AppAssets quản lý UI; ApiEndpoints quản lý path. Giữ 8 package, chia file theo feature như repo tham khảo.
+
+## CI
+
+Workflow Flutter checks dùng Flutter 3.29.3 làm mốc SDK kiểm thử, chạy pub get, format check (tạm advisory đến khi format toàn repo), analyze, test, và sinh runner tạm để thử build APK debug nếu thiếu android/. Runner/lockfile sinh trong CI không tự ghi ngược vào Git. Kiểm tra tab Actions trước khi merge. Không coi workflow có sẵn là đã pass.

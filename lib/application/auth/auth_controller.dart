@@ -8,69 +8,75 @@ enum SessionStatus { loading, signedOut, signedIn, restoreFailed }
 class AuthController extends ChangeNotifier {
   AuthController(this.repository);
   final AuthRepository repository;
-  SessionStatus status = SessionStatus.loading;
-  Account? account;
-  bool busy = false;
+  SessionStatus _status = SessionStatus.loading;
+  Account? _account;
+  bool _busy = false;
   bool _disposed = false;
-  String? error;
-  String? logoutWarning;
+  String? _error;
+  String? _logoutWarning;
+
+  SessionStatus get status => _status;
+  Account? get account => _account;
+  bool get busy => _busy;
+  String? get error => _error;
+  String? get logoutWarning => _logoutWarning;
 
   Future<void> restore() async {
-    if (_disposed || busy) return;
-    busy = true;
-    status = SessionStatus.loading;
-    error = null;
+    if (_disposed || _busy) return;
+    _busy = true;
+    _status = SessionStatus.loading;
+    _error = null;
     _notify();
     try {
-      account = await repository.restore();
-      status = account == null ? SessionStatus.signedOut : SessionStatus.signedIn;
+      _account = await repository.restore();
+      _status = _account == null ? SessionStatus.signedOut : SessionStatus.signedIn;
     } catch (e) {
-      error = displayError(e);
-      status = SessionStatus.restoreFailed;
+      _error = displayError(e);
+      _status = SessionStatus.restoreFailed;
     } finally {
-      busy = false;
+      _busy = false;
       _notify();
     }
   }
 
   Future<void> login(String email, String password) async {
-    if (_disposed || busy) return;
-    busy = true;
-    error = null;
-    logoutWarning = null;
+    if (_disposed || _busy) return;
+    _busy = true;
+    _error = null;
+    _logoutWarning = null;
     _notify();
     try {
-      account = await repository.login(email, password);
-      status = SessionStatus.signedIn;
+      _account = await repository.login(email, password);
+      _status = SessionStatus.signedIn;
     } catch (e) {
-      error = displayError(e);
+      _error = displayError(e);
     } finally {
-      busy = false;
+      _busy = false;
       _notify();
     }
   }
 
   void expired() {
     if (_disposed) return;
-    account = null;
-    status = SessionStatus.signedOut;
-    error = AppStrings.sessionExpiredLogin;
+    _account = null;
+    _status = SessionStatus.signedOut;
+    _error = AppStrings.sessionExpiredLogin;
     _notify();
   }
 
   Future<void> logout() async {
-    if (_disposed || busy) return;
-    busy = true;
+    if (_disposed || _busy) return;
+    _busy = true;
     _notify();
     try {
       await repository.logout();
     } catch (_) {
-      logoutWarning = AppStrings.logoutWarning;
+      _logoutWarning = AppStrings.logoutWarning;
     } finally {
-      account = null;
-      status = SessionStatus.signedOut;
-      error = null;
-      busy = false;
+      _account = null;
+      _status = SessionStatus.signedOut;
+      _error = null;
+      _busy = false;
       _notify();
     }
   }
