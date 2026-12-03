@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import '../api_client/api_error.dart';
+import '../domain/failure.dart';
 import '../domain/models.dart';
 import '../domain/repositories.dart';
 

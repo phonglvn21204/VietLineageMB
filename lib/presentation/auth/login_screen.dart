@@ -15,7 +15,7 @@ class SplashScreen extends StatelessWidget {
         const SizedBox(height: 16),
         if (auth.status == SessionStatus.restoreFailed) ...[
           Text(auth.error ?? 'Không thể khôi phục phiên.', textAlign: TextAlign.center),
-          FilledButton(onPressed: auth.restore, child: const Text('Thử lại')),
+          FilledButton(onPressed: auth.busy ? null : auth.restore, child: const Text('Thử lại')),
           TextButton(onPressed: auth.busy ? null : auth.logout,
             child: const Text('Đăng nhập lại')),
         ] else const CircularProgressIndicator(),
@@ -77,6 +77,6 @@ class _LoginScreenState extends State<LoginScreen> {
               child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Đăng nhập')),
           ])),
       ),
-    )))));
+    ))));
   }
 }

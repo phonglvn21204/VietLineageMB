@@ -28,8 +28,7 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:18080
 
 Android Emulator cũng có thể dùng http://10.0.2.2:18080 (không cần adb reverse).
 iOS Simulator có thể dùng http://127.0.0.1:18080; iPhone thật cần IP LAN của máy BE
-hoặc HTTPS staging có chứng chỉ hợp lệ. Với HTTP local, cấu hình ngoại lệ cleartext
-chỉ trong debug Android/iOS nếu SDK chặn. Release phải dùng HTTPS, không tắt TLS/ATS.
+hoặc HTTPS staging có chứng chỉ hợp lệ. Thêm `<uses-permission android:name="android.permission.INTERNET" />` ngay dưới thẻ manifest trong android/app/src/main/AndroidManifest.xml (để release có mạng). Với HTTP local, đặt `android:usesCleartextTraffic="true"` trong thẻ application của manifest debug Android (không đặt ở main/release); trên iOS ưu tiên HTTPS hoặc cấu hình ATS ngoại lệ riêng cho debug. Release phải dùng HTTPS, không tắt TLS/ATS.
 Không thêm /api/v1 vào API_BASE_URL; app tự thêm.
 
 ```sh

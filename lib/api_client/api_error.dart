@@ -1,8 +1,9 @@
 import 'package:dio/dio.dart';
+import '../domain/failure.dart';
+export '../domain/failure.dart' show displayError;
 
-class ApiError implements Exception {
-  const ApiError(this.message, {this.status, this.code});
-  final String message;
+class ApiError extends AppFailure {
+  const ApiError(super.message, {this.status, this.code});
   final int? status;
   final String? code;
 
@@ -27,5 +28,3 @@ class ApiError implements Exception {
   String toString() => message;
 }
 
-String displayError(Object error) => error is ApiError
-  ? error.message : 'Không thể xử lý dữ liệu. Vui lòng thử lại.';

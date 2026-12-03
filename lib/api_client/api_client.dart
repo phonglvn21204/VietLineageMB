@@ -17,19 +17,27 @@ class ApiClient {
   TokenPair? _tokens;
   Future<TokenPair>? _refreshing;
   bool _ending = false;
+  int _sessionEpoch = 0;
   void Function()? onExpired;
 
   Future<bool> loadSession() async {
+    _sessionEpoch++;
     _tokens = await store.read();
     return _tokens != null;
   }
 
   Future<void> setSession(TokenPair tokens) async {
+    _sessionEpoch++;
+    await _writeTokens(tokens);
+  }
+
+  Future<void> _writeTokens(TokenPair tokens) async {
     await store.write(tokens);
     _tokens = tokens;
   }
 
   Future<void> clearSession() async {
+    _sessionEpoch++;
     _tokens = null;
     await store.clear();
   }
@@ -39,25 +47,36 @@ class ApiClient {
 
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     final original = _tokens;
+    final epoch = _sessionEpoch;
     if (original == null || _ending) {
       throw const ApiError('Phiên đăng nhập đã hết hạn.', status: 401);
     }
     try {
-      return await _send('GET', path, query: query, token: original.accessToken);
+      final result = await _send('GET', path, query: query, token: original.accessToken);
+      _requireCurrent(epoch);
+      return result;
     } on ApiError catch (error) {
-      if (error.status != 401 || _ending || _tokens == null) rethrow;
+      if (error.status != 401 || _ending || _tokens == null || epoch != _sessionEpoch) rethrow;
       final tokens = identical(original, _tokens) ? await _refresh() : _tokens!;
-      if (_ending || !identical(tokens, _tokens)) {
+      if (_ending || epoch != _sessionEpoch || !identical(tokens, _tokens)) {
         throw const ApiError('Phiên đăng nhập đã thay đổi.', status: 401);
       }
       try {
-        return await _send('GET', path, query: query, token: tokens.accessToken);
+        final result = await _send('GET', path, query: query, token: tokens.accessToken);
+        _requireCurrent(epoch);
+        return result;
       } on ApiError catch (retryError) {
-        if (retryError.status == 401 && identical(tokens, _tokens)) {
+        if (retryError.status == 401 && epoch == _sessionEpoch && !_ending && identical(tokens, _tokens)) {
           await _expire();
         }
         rethrow;
       }
+    }
+  }
+
+  void _requireCurrent(int epoch) {
+    if (_ending || epoch != _sessionEpoch) {
+      throw const ApiError('Phiên đăng nhập đã thay đổi.', status: 401);
     }
   }
 
@@ -84,7 +103,7 @@ class ApiClient {
       if (!identical(current, _tokens)) {
         throw const ApiError('Phiên đăng nhập đã thay đổi.', status: 401);
       }
-      await setSession(next);
+      await _writeTokens(next);
       return next;
     } on ApiError catch (error) {
       if ([400, 401, 403].contains(error.status) && identical(current, _tokens)) {
@@ -104,6 +123,7 @@ class ApiClient {
 
   Future<void> logout() async {
     _ending = true;
+    _sessionEpoch++;
     try {
       try {
         await _refreshing;
