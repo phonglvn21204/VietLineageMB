@@ -12,7 +12,7 @@ class ClanCard extends StatelessWidget {
     title: Text(clan.name),
     subtitle: clan.description == null ? null :
       Text(clan.description!, maxLines: 2, overflow: TextOverflow.ellipsis),
-    trailing: const Icon(Icons.chevron_right),
+    trailing: const Icon(AppAssets.nextIcon),
     onTap: onTap,
   ));
 }

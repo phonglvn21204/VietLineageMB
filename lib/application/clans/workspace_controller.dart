@@ -13,8 +13,8 @@ class WorkspaceController extends ChangeNotifier {
     this._clans,
     FamilyTreeRepository trees,
     EventRepository events,
-  ) : trees = PagedController((page) => trees.trees(clanId, page)),
-      events = PagedController((page) => events.events(clanId, page));
+  ) : trees = PagedController<FamilyTree>((page) => trees.trees(clanId, page)),
+      events = PagedController<ClanEvent>((page) => events.events(clanId, page));
 
   final int clanId;
   final ClanRepository _clans;

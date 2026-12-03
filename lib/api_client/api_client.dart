@@ -183,6 +183,7 @@ class ApiClient {
         options: Options(method: method, followRedirects: false,
           headers: {if (token != null) 'Authorization': 'Bearer $token'}),
       );
+      if (response.statusCode == 204) return null;
       final envelope = response.data;
       if (envelope is! Map<String, dynamic>) {
         throw const ApiError(AppStrings.invalidResponse);

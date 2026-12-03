@@ -7,6 +7,7 @@ import '../../../application/common/paged_controller.dart';
 import '../../../domain/models/clan.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_strings.dart';
+import '../widgets/clan_header.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 import '../widgets/clan_card.dart';
 
@@ -24,6 +25,7 @@ class ClanScreen extends StatelessWidget {
       body: SafeArea(child: PagedList<Clan>(
         controller: controller,
         emptyText: AppStrings.noClans,
+        header: ClanHeader(name: auth.account?.fullName ?? ''),
         itemBuilder: (context, clan) => ClanCard(clan: clan,
           onTap: () => context.go(AppRoutes.workspace(clan.id))),
       )),

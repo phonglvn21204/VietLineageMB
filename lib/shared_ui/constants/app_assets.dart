@@ -11,4 +11,8 @@ abstract final class AppAssets {
   static const logoutIcon = Icons.logout;
   static const emailIcon = Icons.email_outlined;
   static const passwordIcon = Icons.lock_outline;
+  static const showPasswordIcon = Icons.visibility;
+  static const hidePasswordIcon = Icons.visibility_off;
+  static const nextIcon = Icons.chevron_right;
+  static const backIcon = Icons.arrow_back;
 }

@@ -24,7 +24,7 @@ Cập nhật lần cuối: 2026-12-03 — refactor base theo 15 tiêu chí chấ
 ## Verification / blocker
 - Phiên tạo base đã xác nhận 24 file, kiểm tra cân bằng dấu ngoặc 19 file Dart; đây không phải kiểm tra cú pháp đầy đủ hay build.
 - Chưa chạy flutter pub get, flutter analyze, flutter test, build APK/iOS hoặc API live vì thiếu Flutter SDK/môi trường chạy. Không khẳng định app đã chạy thành công.
-- Phiên rules trước chỉ thay đổi tài liệu. Phiên rubric refactor Mobile, không đổi FE/BE; đã tách models/repositories/mappers, router/DI, screens/widgets, quản lý text/route/size/color/icon/endpoint tập trung, lazy paging controller và list builder, thêm test mapping/validation/paging/login. Native runner, lockfile, Flutter format/analyze/test/build và live API vẫn chưa được xác nhận.
+- Phiên rules trước chỉ thay đổi tài liệu. Phiên rubric refactor Mobile, không đổi FE/BE; đã tách models/repositories/mappers, router/DI, screens/widgets, quản lý text/route/size/color/icon/endpoint tập trung, lazy paging controller và list builder, thêm test mapping/validation/paging/login/workspace và mutation không replay. Bảo toàn phần chào và hướng dẫn chọn dòng họ, tập trung icon; kiểm tra import/export nội bộ của các file sinh ở commit refactor. Native runner, lockfile, Flutter format/analyze/test/build và live API vẫn chưa được xác nhận.
 
 ## Việc tiếp theo (đề xuất, chưa thực hiện)
 1. Sinh runner Android/iOS không overwrite source; flutter pub get, commit lockfile.

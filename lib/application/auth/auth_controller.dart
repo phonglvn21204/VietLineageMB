@@ -11,15 +11,16 @@ class AuthController extends ChangeNotifier {
   SessionStatus status = SessionStatus.loading;
   Account? account;
   bool busy = false;
+  bool _disposed = false;
   String? error;
   String? logoutWarning;
 
   Future<void> restore() async {
-    if (busy) return;
+    if (_disposed || busy) return;
     busy = true;
     status = SessionStatus.loading;
     error = null;
-    notifyListeners();
+    _notify();
     try {
       account = await repository.restore();
       status = account == null ? SessionStatus.signedOut : SessionStatus.signedIn;
@@ -28,16 +29,16 @@ class AuthController extends ChangeNotifier {
       status = SessionStatus.restoreFailed;
     } finally {
       busy = false;
-      notifyListeners();
+      _notify();
     }
   }
 
   Future<void> login(String email, String password) async {
-    if (busy) return;
+    if (_disposed || busy) return;
     busy = true;
     error = null;
     logoutWarning = null;
-    notifyListeners();
+    _notify();
     try {
       account = await repository.login(email, password);
       status = SessionStatus.signedIn;
@@ -45,21 +46,22 @@ class AuthController extends ChangeNotifier {
       error = displayError(e);
     } finally {
       busy = false;
-      notifyListeners();
+      _notify();
     }
   }
 
   void expired() {
+    if (_disposed) return;
     account = null;
     status = SessionStatus.signedOut;
     error = AppStrings.sessionExpiredLogin;
-    notifyListeners();
+    _notify();
   }
 
   Future<void> logout() async {
-    if (busy) return;
+    if (_disposed || busy) return;
     busy = true;
-    notifyListeners();
+    _notify();
     try {
       await repository.logout();
     } catch (_) {
@@ -69,7 +71,16 @@ class AuthController extends ChangeNotifier {
       status = SessionStatus.signedOut;
       error = null;
       busy = false;
-      notifyListeners();
+      _notify();
     }
+  }
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

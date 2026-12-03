@@ -74,7 +74,7 @@ class _PasswordFieldState extends State<_PasswordField> {
       prefixIcon: const Icon(AppAssets.passwordIcon),
       suffixIcon: IconButton(tooltip: AppStrings.togglePassword,
         onPressed: () => setState(() => _obscure = !_obscure),
-        icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off))),
+        icon: Icon(_obscure ? AppAssets.showPasswordIcon : AppAssets.hidePasswordIcon))),
     validator: ValidationUtils.password,
   );
 }

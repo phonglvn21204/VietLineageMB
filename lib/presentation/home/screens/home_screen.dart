@@ -17,10 +17,10 @@ class HomeScreen extends StatelessWidget {
       Text(clan.description ?? AppStrings.workspaceDescription),
       const SizedBox(height: AppSizes.large),
       Card(child: ListTile(leading: const Icon(AppAssets.treeIcon),
-        title: const Text(AppStrings.familyTrees), trailing: const Icon(Icons.chevron_right),
+        title: const Text(AppStrings.familyTrees), trailing: const Icon(AppAssets.nextIcon),
         onTap: () => onSelect(WorkspaceTab.genealogy))),
       Card(child: ListTile(leading: const Icon(AppAssets.eventIcon),
-        title: const Text(AppStrings.events), trailing: const Icon(Icons.chevron_right),
+        title: const Text(AppStrings.events), trailing: const Icon(AppAssets.nextIcon),
         onTap: () => onSelect(WorkspaceTab.events))),
     ],
   );

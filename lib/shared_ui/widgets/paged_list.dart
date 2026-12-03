@@ -6,24 +6,28 @@ import 'feedback_views.dart';
 
 class PagedList<T> extends StatelessWidget {
   const PagedList({super.key, required this.controller, required this.itemBuilder,
-    required this.emptyText});
+    required this.emptyText, this.header});
   final PagedController<T> controller;
   final Widget Function(BuildContext, T) itemBuilder;
   final String emptyText;
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
     builder: (context, _) {
       final items = controller.items;
+      final headerCount = header == null ? 0 : 1;
       return RefreshIndicator(
         onRefresh: controller.refresh,
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSizes.medium),
-          itemCount: items.length + 1,
+          itemCount: items.length + headerCount + 1,
           itemBuilder: (context, index) {
-            if (index < items.length) return itemBuilder(context, items[index]);
+            if (header != null && index == 0) return header!;
+            final itemIndex = index - headerCount;
+            if (itemIndex < items.length) return itemBuilder(context, items[itemIndex]);
             if (controller.loading) return const LoadingView();
             if (controller.error != null) {
               return ErrorRetryView(message: controller.error!, onRetry: controller.loadNext);

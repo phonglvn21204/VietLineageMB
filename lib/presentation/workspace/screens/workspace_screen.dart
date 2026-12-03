@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../app/app_routes.dart';
 import '../../../application/clans/workspace_controller.dart';
 import '../../../shared_ui/constants/app_strings.dart';
+import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../../events/screens/events_screen.dart';
 import '../../genealogy/screens/family_trees_screen.dart';
@@ -21,7 +22,7 @@ class WorkspaceScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(clan?.name ?? AppStrings.workspace),
         leading: IconButton(tooltip: AppStrings.changeClan,
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(AppAssets.backIcon),
           onPressed: () => context.go(AppRoutes.clans)),
       ),
       body: SafeArea(child: _WorkspaceBody(workspace: workspace)),
