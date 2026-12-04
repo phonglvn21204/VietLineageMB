@@ -1,0 +1,387 @@
+{
+  "source_repository": "dbao3175/VietLineage---FrontEnd",
+  "source_commit": "9bb65a5101bfa88aac91c7a76ce09d26b3c4bb32",
+  "mobile_base": "576052704bc428122e73c71d8b83234e0c991961",
+  "prepared_on": "2026-12-05",
+  "assets": [
+    {
+      "path": "assets/brand/logo.svg",
+      "source": "public/assets/logo.svg",
+      "sha256": "f63628f993384407cd936d0f32aee249d6c81316ca6f742c60bcd6dec877771a",
+      "bytes": 1131,
+      "present_before_pack": false,
+      "usage": "Secondary Web vector reference only; not the primary logo; requires SVG renderer.",
+      "app_assets_constant": "brandLogoVectorReference",
+      "view_box": "0 0 96 96",
+      "renderer": "reference-only; no Flutter SVG renderer installed"
+    },
+    {
+      "path": "assets/brand/stitch-logo.png",
+      "source": "public/assets/stitch-logo.png",
+      "sha256": "4cd6f7d69b0db1f5ad285d373c98af3305414fa60e35408873c8c7d14ebb177d",
+      "bytes": 81129,
+      "present_before_pack": true,
+      "usage": "Primary project logo; BrandHeader already uses this asset.",
+      "app_assets_constant": "brandLogo",
+      "width": 512,
+      "height": 512,
+      "has_alpha": false
+    },
+    {
+      "path": "assets/fonts/be-vietnam-pro-400.ttf",
+      "source": "public/assets/be-vietnam-pro-400.ttf",
+      "sha256": "4ad53eac036092be79a34b5fa0aa32d0ebb3c7e5df4bc058764f5614fbf148a0",
+      "bytes": 120228,
+      "present_before_pack": true,
+      "usage": "Main Mobile UI font.",
+      "flutter_font_family": "Be Vietnam Pro"
+    },
+    {
+      "path": "assets/fonts/be-vietnam-pro-500.ttf",
+      "source": "public/assets/be-vietnam-pro-500.ttf",
+      "sha256": "557a1c42a7f8eb83f84255d475017b1235c1101b899367f974a1cbfa19cd7c3d",
+      "bytes": 122644,
+      "present_before_pack": true,
+      "usage": "Main Mobile UI font.",
+      "flutter_font_family": "Be Vietnam Pro"
+    },
+    {
+      "path": "assets/fonts/be-vietnam-pro-600.ttf",
+      "source": "public/assets/be-vietnam-pro-600.ttf",
+      "sha256": "cbf437bf71c8536a7aaed632dce2583ea5ec97c07efffc625c31991d1027ba3b",
+      "bytes": 123064,
+      "present_before_pack": true,
+      "usage": "Main Mobile UI font.",
+      "flutter_font_family": "Be Vietnam Pro"
+    },
+    {
+      "path": "assets/fonts/be-vietnam-pro-700.ttf",
+      "source": "public/assets/be-vietnam-pro-700.ttf",
+      "sha256": "aef76cd15b8c9faa1ff21951bb71963a774aa381526c557e5a52f38d430c4650",
+      "bytes": 126228,
+      "present_before_pack": true,
+      "usage": "Main Mobile UI font.",
+      "flutter_font_family": "Be Vietnam Pro"
+    },
+    {
+      "path": "assets/heritage/ceremony-01.jpg",
+      "source": "public/assets/ceremony-01.jpg",
+      "sha256": "bc41af389fa1e146a713f8ee09a4802c7337cb23f95231c9f63da85208f69ac8",
+      "bytes": 697206,
+      "present_before_pack": true,
+      "usage": "Heritage/ceremony illustration or explicitly labelled preview; never live event media.",
+      "app_assets_constant": "familyMemoryPhoto",
+      "width": 3840,
+      "height": 2160,
+      "has_alpha": false
+    },
+    {
+      "path": "assets/heritage/ceremony-02.jpg",
+      "source": "public/assets/ceremony-02.jpg",
+      "sha256": "88e8a314f66a443e1a84c44ec1521484d158ab70d6510a09fbf5b8c3f66e99a1",
+      "bytes": 1060558,
+      "present_before_pack": false,
+      "usage": "Heritage/ceremony illustration or explicitly labelled preview; never live event media.",
+      "app_assets_constant": "ceremonyPhoto02",
+      "width": 3840,
+      "height": 2160,
+      "has_alpha": false
+    },
+    {
+      "path": "assets/heritage/ceremony-03.jpg",
+      "source": "public/assets/ceremony-03.jpg",
+      "sha256": "bf394da85618190896b8f274b847a4d133f4599bbb4914ccfdece7539dbf32da",
+      "bytes": 1160461,
+      "present_before_pack": false,
+      "usage": "Heritage/ceremony illustration or explicitly labelled preview; never live event media.",
+      "app_assets_constant": "ceremonyPhoto03",
+      "width": 3840,
+      "height": 2160,
+      "has_alpha": false
+    },
+    {
+      "path": "assets/heritage/stitch-family-memory.jpg",
+      "source": "public/assets/stitch-family-memory.jpg",
+      "sha256": "9aeada8503264d854b876618af40a6ee53da7f9042704b48977e9d7da0e43255",
+      "bytes": 44060,
+      "present_before_pack": false,
+      "usage": "Illustrative website preview containing UI and a family picture; never an AI result.",
+      "app_assets_constant": "familyWebsitePreview",
+      "width": 512,
+      "height": 279,
+      "has_alpha": false
+    },
+    {
+      "path": "assets/heritage/stitch-hero-temple.jpg",
+      "source": "public/assets/stitch-hero-temple.jpg",
+      "sha256": "8b76f47cb65d9997e61b59f329159610623d8ebe799b3110d064c26831dc3749",
+      "bytes": 87750,
+      "present_before_pack": true,
+      "usage": "Generic decorative home banner; not an actual clan cover photo.",
+      "app_assets_constant": "templePhoto",
+      "width": 512,
+      "height": 279,
+      "has_alpha": false
+    },
+    {
+      "path": "assets/heritage/stitch-login-house.jpg",
+      "source": "public/assets/stitch-login-house.jpg",
+      "sha256": "5e5de319014e3641ac55c34e7a7a2b358c56e2d0b5a7273412a301b6d04eb06c",
+      "bytes": 66428,
+      "present_before_pack": true,
+      "usage": "Decorative compact login banner; image is already present but not wired to login.",
+      "app_assets_constant": "housePhoto",
+      "width": 512,
+      "height": 279,
+      "has_alpha": false
+    },
+    {
+      "path": "assets/website-themes/co-trang/canh-dao.webp",
+      "source": "public/assets/website-themes/co-trang/canh-dao.webp",
+      "sha256": "377b1b2a857eb9388cd3025e74f67365dc538e54b3ccc145c151cda5f5383eea",
+      "bytes": 33480,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "lacquerPeachBranch",
+      "width": 440,
+      "height": 274,
+      "has_alpha": true
+    },
+    {
+      "path": "assets/website-themes/co-trang/den-long.webp",
+      "source": "public/assets/website-themes/co-trang/den-long.webp",
+      "sha256": "80377c7dc4e7bc7c2c1922e56844185ca2ad744784c932cbc8f3c0f81ab06188",
+      "bytes": 13600,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "lacquerLantern",
+      "width": 174,
+      "height": 320,
+      "has_alpha": true
+    },
+    {
+      "path": "assets/website-themes/co-trang/gam.svg",
+      "source": "public/assets/website-themes/co-trang/gam.svg",
+      "sha256": "db6a885a8bf4267e6cb1fbdc538db936fbffb319a33baf99e5d62e705e27e6d7",
+      "bytes": 2214,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "lacquerBrocade",
+      "view_box": "0 0 192 240",
+      "renderer": "reference-only; no Flutter SVG renderer installed"
+    },
+    {
+      "path": "assets/website-themes/co-trang/goc-cham.webp",
+      "source": "public/assets/website-themes/co-trang/goc-cham.webp",
+      "sha256": "f41a099b2b29baa498f060624a7efcfcea822fd5fdde653736577225748de136",
+      "bytes": 10486,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "lacquerCorner",
+      "width": 200,
+      "height": 196,
+      "has_alpha": true
+    },
+    {
+      "path": "assets/website-themes/co-trang/hoa-roi.svg",
+      "source": "public/assets/website-themes/co-trang/hoa-roi.svg",
+      "sha256": "434c5f81f7d96d854d30e6f0a54070eaeec4ab19dd9beb6f6af0bffa764335b2",
+      "bytes": 1946,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "lacquerPetals",
+      "view_box": "0 0 660 780",
+      "renderer": "reference-only; no Flutter SVG renderer installed"
+    },
+    {
+      "path": "assets/website-themes/co-trang/mai-dinh.webp",
+      "source": "public/assets/website-themes/co-trang/mai-dinh.webp",
+      "sha256": "2bcb80911bf1632ea8085ebc0be98aba1d9a37b9e038b8f3be85e188b0ddbc70",
+      "bytes": 41734,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "lacquerRoof",
+      "width": 640,
+      "height": 239,
+      "has_alpha": true
+    },
+    {
+      "path": "assets/website-themes/co-trang/may-son.webp",
+      "source": "public/assets/website-themes/co-trang/may-son.webp",
+      "sha256": "a726fb9a4ab7f929e399e1b13429b722691f5652310545e2c6c0a340868395fa",
+      "bytes": 13936,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "lacquerCloud",
+      "width": 360,
+      "height": 146,
+      "has_alpha": true
+    },
+    {
+      "path": "assets/website-themes/co-trang/nen-son-mai.webp",
+      "source": "public/assets/website-themes/co-trang/nen-son-mai.webp",
+      "sha256": "cb7d90bd5a71e27a5195c83bc3b6b35e989abccbfde73ceb227ed75a0593a5c3",
+      "bytes": 57666,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "lacquerBackground",
+      "width": 960,
+      "height": 536,
+      "has_alpha": false
+    },
+    {
+      "path": "assets/website-themes/co-trang/ngoc-boi.webp",
+      "source": "public/assets/website-themes/co-trang/ngoc-boi.webp",
+      "sha256": "291ea27c1f79d0a9634ea0ed65da8475ff4dd8c503ca5ee097a45f4d450207f8",
+      "bytes": 7602,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "lacquerPendant",
+      "width": 91,
+      "height": 240,
+      "has_alpha": true
+    },
+    {
+      "path": "assets/website-themes/co-trang/quat.webp",
+      "source": "public/assets/website-themes/co-trang/quat.webp",
+      "sha256": "60c4e1cbb5ec69e1d27932110b8492c5bf9e1ba3ecc47674aa774935051593c0",
+      "bytes": 18920,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "lacquerFan",
+      "width": 360,
+      "height": 231,
+      "has_alpha": true
+    },
+    {
+      "path": "assets/website-themes/fonts/dancing-script.ttf",
+      "source": "public/assets/website-themes/fonts/dancing-script.ttf",
+      "sha256": "21808625578fe8d8cd10cb684be546dca077b27cd03a53a2f1ec11dc743c924c",
+      "bytes": 133636,
+      "present_before_pack": false,
+      "usage": "Decorative clan heading font only.",
+      "flutter_font_family": "Dancing Script"
+    },
+    {
+      "path": "assets/website-themes/rong-may/cuon-thu-do.svg",
+      "source": "public/assets/website-themes/rong-may/cuon-thu-do.svg",
+      "sha256": "124f95bc30bf3225895e4e87b367b0819850998a6fe9ac189bbc54aa215a394c",
+      "bytes": 2595,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "redScroll",
+      "view_box": "0 0 240 84",
+      "renderer": "reference-only; no Flutter SVG renderer installed"
+    },
+    {
+      "path": "assets/website-themes/rong-may/rong-do.webp",
+      "source": "public/assets/website-themes/rong-may/rong-do.webp",
+      "sha256": "4e7feffcd130124496cb9a6a46aec04be4bb612bfb700e1ae0da4a0b5c52344d",
+      "bytes": 90396,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "redDragon",
+      "width": 560,
+      "height": 283,
+      "has_alpha": true
+    },
+    {
+      "path": "assets/website-themes/rong-may/rong-tron.webp",
+      "source": "public/assets/website-themes/rong-may/rong-tron.webp",
+      "sha256": "9c3b88711122d5acdf6c45376d35f16ea434362b7afd71b39a5bee46c8a18bc1",
+      "bytes": 92058,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "dragonMedallion",
+      "width": 500,
+      "height": 386,
+      "has_alpha": true
+    },
+    {
+      "path": "assets/website-themes/rong-may/rong-xanh.webp",
+      "source": "public/assets/website-themes/rong-may/rong-xanh.webp",
+      "sha256": "3244cd274a4709139b1f2ad3b732a37e6b171f9c90bd2f3b0241bacec4888fe8",
+      "bytes": 74962,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "greenDragon",
+      "width": 560,
+      "height": 360,
+      "has_alpha": true
+    },
+    {
+      "path": "assets/website-themes/rong-phuong/cuon-thu.svg",
+      "source": "public/assets/website-themes/rong-phuong/cuon-thu.svg",
+      "sha256": "e283552b741aeb3cc0512861d8e9bce707dce142d62265296867b4ddff36b196",
+      "bytes": 2567,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "dragonPhoenixScroll",
+      "view_box": "0 0 240 84",
+      "renderer": "reference-only; no Flutter SVG renderer installed"
+    },
+    {
+      "path": "assets/website-themes/rong-phuong/hoi-van.svg",
+      "source": "public/assets/website-themes/rong-phuong/hoi-van.svg",
+      "sha256": "23afb5231ff0301d611d162c652fc93f7a85049a8b06e42f5f8a38d9334f773b",
+      "bytes": 300,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "fretBorder",
+      "view_box": "0 0 15 14",
+      "renderer": "reference-only; no Flutter SVG renderer installed"
+    },
+    {
+      "path": "assets/website-themes/rong-phuong/rong.webp",
+      "source": "public/assets/website-themes/rong-phuong/rong.webp",
+      "sha256": "66f8748fbf37e80e7053fd4c8d65a0e9508bda31765a69f1e77796260d9c7bdb",
+      "bytes": 200080,
+      "present_before_pack": false,
+      "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
+      "app_assets_constant": "dragonPhoenixIllustration",
+      "width": 560,
+      "height": 560,
+      "has_alpha": true
+    },
+    {
+      "path": "assets/website-themes/shared/banyan-engraving.png",
+      "source": "public/assets/website-themes/shared/banyan-engraving.png",
+      "sha256": "9c23eb437dbb703a7ac558e12c8d4f2a013086262aff78b6fa03150bda703a42",
+      "bytes": 1734551,
+      "present_before_pack": false,
+      "usage": "Optional transparent clan introduction decoration; not actual genealogy data.",
+      "app_assets_constant": "banyanIllustration",
+      "width": 1536,
+      "height": 1024,
+      "has_alpha": true
+    }
+  ],
+  "excluded": [
+    {
+      "source": "public/assets/website-themes/co-trang/song-long-trai.webp",
+      "reason": "Source README records unknown provenance of the original reconstructed dragon image."
+    },
+    {
+      "source": "public/assets/website-themes/co-trang/song-long-phai.webp",
+      "reason": "Source README records unknown provenance of the original reconstructed dragon image."
+    },
+    {
+      "source": "public/assets/website-themes/co-trang/long-phung.webp",
+      "reason": "Source README records unknown provenance of the original reconstructed dragon image."
+    },
+    {
+      "source": "public/assets/website-themes/co-trang/luong-long.webp",
+      "reason": "Source README records unknown provenance of the original reconstructed dragon image."
+    },
+    {
+      "source": "public/assets/website-themes/co-trang/kim-long.webp",
+      "reason": "Source README records unknown provenance of the original reconstructed dragon image."
+    }
+  ],
+  "notes": [
+    "All copied assets match source SHA-256.",
+    "Photos are project illustrations, not account-specific API data.",
+    "SVG files are references; do not pass them to Image.asset.",
+    "UI integration and Android launcher/splash replacement are a separate handoff."
+  ]
+}

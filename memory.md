@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-04 — rà soát sau PR #4, fix/events-review-readiness.
+Cập nhật lần cuối: 2026-12-05 — chuẩn bị bộ ảnh/logo Web cho Mobile và prompt tích hợp; 84/84 test, asset bundle và 31 hash đã kiểm tra.
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -182,3 +182,11 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Remaining: owner campaign/funds management and reconciliation, member refund request/withdraw and owner refund approval/transfer, donation notifications, proof upload/download, finance plan/cash/expense mutations and settlement, owner ledger. Backend/API contract inventory is not implementation. No BE staging credentials/emulator/SDK local, no real money transfer or hosted SePay smoke test, no actual screenshots. Unknown-outcome persisted fingerprint does not store body: after restart, exact input/version must be reconstructed, otherwise block and reconcile before a new write. Only branch codex/mobile-donation-finance updated; no main, no force-push, no PR.
 
 - PR #9 checks (push 47397134356, pull_request 47397311666) passed strict format/analyze but failed both campaign responsive cases at text scale 2.5: first finder throws StateError before lazy form is built. Replaced with stable amount key, vertical scrollable finder and actual hit-test/validation assertions; retained all four viewport/scale combinations. New CI pending; no live backend verification.
+
+## Bộ tài nguyên Web cho Mobile — 2026-12-05
+
+- Nhánh `codex/mobile-web-assets`, nền Mobile `576052704bc428122e73c71d8b83234e0c991961`; nguồn Web `9bb65a5101bfa88aac91c7a76ce09d26b3c4bb32`, public/assets. Thêm 22 file ảnh/SVG còn thiếu và Dancing Script kèm SIL OFL, giữ nguyên bốn ảnh và bốn weight Be Vietnam Pro hiện có. Không thay dependency hoặc pubspec.lock; không sửa Web/BE.
+- Gói dưới assets/brand, heritage, website-themes; đăng ký pubspec và AppAssets. Có manifest 31 file ảnh/font với SHA-256, nguồn/kích thước/phạm vi dùng, catalogue thumbnail, docs/mobile-visual-assets.md và prompt đầy đủ docs/ai-prompts/mobile-web-assets.md. Giữ README nguồn theme; không đưa năm ảnh rồng dựng lại có nguồn gốc ảnh ban đầu chưa rõ vào Mobile.
+- Đã xem catalogue, xác minh 31/31 file khớp hash nguồn Web, XML SVG hợp lệ và raster decode được; tất cả 27 đường dẫn asset trong AppAssets tồn tại. familyWebsitePreview là ảnh preview website có UI, không phải chân dung/kết quả AI; alias familyMemoryPhoto cũ giữ nguyên ceremony-01.jpg.
+- Kiểm tra trong bản sao tạm, Flutter 3.41.6: format file đổi PASS; 84/84 unit/widget test PASS; flutter build bundle --debug --no-pub PASS; 31/31 ảnh/font trong bundle giữ đúng hash. flutter analyze có 1 info deprecated_member_use ở member_reports_screen.dart:203, đã có từ nền do SDK local mới hơn CI, không phải lỗi compile hoặc phát sinh từ gói ảnh. Không sửa file ngoài scope để xử lý info này.
+- Chưa thay layout màn, icon launcher/splash native hoặc kiểm thử Android/BE thật. Prompt giao AI gắn ảnh hợp màn, giữ ảnh API/QR/minh chứng và phân quyền, sửa branding native bằng logo gốc, kiểm tra 320/393dp và text scale 1/2.5. CI Flutter 3.29.3/build APK của commit mới cần kiểm tra sau push; không coi kết quả asset bundle là APK.
