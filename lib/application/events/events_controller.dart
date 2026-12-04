@@ -111,6 +111,7 @@ class EventsController extends EventState {
       await run(_load);
     }
     _opening = false;
+    changed();
   }
 
   Future<void> _load() async {
@@ -145,7 +146,7 @@ class EventsController extends EventState {
       if (result.last) break;
       if (page == 99) error = AppStrings.monthLimit;
     }
-    if (loadUnscheduled && owner != true) return;
+    if (loadUnscheduled && !unscheduledOnly) return;
     if (loadUpcoming) {
       _upcoming = found.values.toList()..sort((a, b) =>
         (a.startTime ?? '').compareTo(b.startTime ?? ''));
@@ -155,7 +156,7 @@ class EventsController extends EventState {
   }
 
   Future<void> move(int delta) async {
-    if (busy) return;
+    if (busy || _opening) return;
     final next = EventCalendar.shift(month, delta);
     if (next.year < 1900 || next.year > 2098) return;
     month = next;
@@ -164,14 +165,14 @@ class EventsController extends EventState {
   }
 
   Future<void> today() async {
-    if (busy) return;
+    if (busy || _opening) return;
     month = EventCalendar.month(EventCalendar.vietnamNow());
     selectedDay = null;
     await run(_load);
   }
 
   Future<void> filters({String? nextType, String? nextStatus}) async {
-    if (busy) return;
+    if (busy || _opening) return;
     type = nextType;
     status = nextStatus == 'DRAFT' && owner != true ? null : nextStatus;
     selectedDay = null;
@@ -181,7 +182,7 @@ class EventsController extends EventState {
   void selectDay(DateTime? day) { selectedDay = day; changed(); }
 
   Future<void> showUnscheduled() async {
-    if (busy || owner != true) return;
+    if (busy || _opening || owner != true) return;
     unscheduledOnly = !unscheduledOnly;
     upcomingOnly = false;
     selectedDay = null;
@@ -189,7 +190,7 @@ class EventsController extends EventState {
   }
 
   Future<void> showUpcoming() async {
-    if (busy) return;
+    if (busy || _opening) return;
     upcomingOnly = !upcomingOnly;
     unscheduledOnly = false;
     await run(_load);

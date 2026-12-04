@@ -49,17 +49,19 @@ class _EventFormState extends State<_EventForm> {
 
   Future<void> _submit(bool publishing) async {
     FocusScope.of(context).unfocus();
-    if (publishing) {
+    if (controller.versionConflict || controller.busy) return;
+    if (publishing || controller.reviewRequired) {
       final confirm = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
-        title: const Text(AppStrings.publish), content: const Text(AppStrings.publishConfirm),
+        title: Text(publishing ? AppStrings.publish : AppStrings.saveEvent),
+        content: Text(controller.reviewRequired ? AppStrings.confirmRebased : AppStrings.publishConfirm),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(AppStrings.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(AppStrings.publish)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(publishing ? AppStrings.publish : AppStrings.saveEvent)),
         ],
       ));
       if (confirm != true || !mounted) return;
     }
-    final result = await controller.submit(publishing: publishing);
+    final result = await controller.submit(publishing: publishing, confirmedReview: true);
     if (!mounted || result == null) return;
     setState(() => _allowPop = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -120,7 +122,7 @@ class _EventFormState extends State<_EventForm> {
       FilledButton(onPressed: controller.busy || controller.versionConflict ? null : () => _submit(false),
         child: Text(controller.original?.status == 'PUBLISHED' ? AppStrings.saveEvent : AppStrings.saveDraft)),
       if (controller.original?.status != 'PUBLISHED')
-        OutlinedButton(onPressed: controller.busy ? null : () => _submit(true),
+        OutlinedButton(onPressed: controller.busy || controller.versionConflict ? null : () => _submit(true),
           child: const Text(AppStrings.publish)),
     ]),
   );

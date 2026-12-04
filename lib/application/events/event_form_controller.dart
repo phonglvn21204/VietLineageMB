@@ -22,6 +22,7 @@ class EventFormController extends EventState {
   bool dirty = false;
   bool publishFailed = false;
   bool versionConflict = false;
+  bool reviewRequired = false;
 
   Future<void> open() => run(() async {
     owner = await repository.isOwner(clanId);
@@ -180,15 +181,16 @@ class EventFormController extends EventState {
     if (!active) return;
     original = latest;
     versionConflict = false;
+    reviewRequired = true;
     dirty = true;
     preview = null;
     error = AppStrings.reviewRebased;
   });
 
-  Future<EventDetail?> submit({required bool publishing}) async {
+  Future<EventDetail?> submit({required bool publishing, bool confirmedReview = false}) async {
     EventDetail? complete;
     await run(() async {
-      if (!owner || !ready || versionConflict) return;
+      if (!owner || !ready || versionConflict || (reviewRequired && !confirmedReview)) return;
       final invalid = validate(publishing);
       if (invalid != null) { error = invalid; return; }
       final EventDetail saved;
@@ -206,6 +208,7 @@ class EventFormController extends EventState {
       }
       if (!active) return;
       original = saved;
+      reviewRequired = false;
       dirty = false;
       publishFailed = false;
       if (publishing && saved.status == 'DRAFT') {

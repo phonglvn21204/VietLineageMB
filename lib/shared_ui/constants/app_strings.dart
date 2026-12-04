@@ -178,6 +178,7 @@ abstract final class AppStrings {
   static const guestExpired = 'Phiên xem khách đã hết hạn. Nhập mã mới để tiếp tục.';
   static const conflictReload = 'Sự kiện đã được chỉnh sửa ở nơi khác. Tải phiên bản mới trước khi lưu lại.';
   static const reloadVersion = 'Tải bản mới, giữ nội dung đã sửa';
+  static const confirmRebased = 'Bạn đã kiểm tra phiên bản mới và muốn gửi lại nội dung đang sửa?';
   static const reviewRebased = 'Đã tải phiên bản mới và giữ các trường bạn đã sửa. Hãy kiểm tra lại trước khi lưu.';
   static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   static String monthLabel(int year, int month) => 'Tháng $month/$year';

@@ -54,10 +54,7 @@ class EventReferenceFields extends StatelessWidget {
         enabled: !controller.busy, onChoose: () => _place(context),
         onClear: () => controller.setPlace(null)),
       OutlinedButton.icon(onPressed: controller.busy ? null : () async {
-        final draft = await showPlaceForm(context, controller);
-        if (draft != null && context.mounted && controller.active) {
-          await controller.createPlace(draft);
-        }
+        await showPlaceForm(context, controller);
       }, icon: const Icon(Icons.add_location_alt_outlined), label: const Text(AppStrings.newPlace)),
     ],
   );

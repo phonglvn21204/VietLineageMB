@@ -65,8 +65,11 @@ EventMember decodeEventMember(Map<String, dynamic> json) {
     archived: requiredField<bool>(member, 'archived'), subtitle: optionalText(json, 'treeName'));
 }
 
-EventOption decodeResponsible(Map<String, dynamic> json) =>
-    EventOption(positiveId(json, 'userId'), requiredField<String>(json, 'fullName'));
+EventOption decodeResponsible(Map<String, dynamic> json) {
+  final id = positiveId(json, 'userId');
+  final name = optionalText(json, 'fullName')?.trim();
+  return EventOption(id, name == null || name.isEmpty ? AppStrings.optionId(id) : name);
+}
 
 EventPlace decodeEventPlace(Map<String, dynamic> json) {
   final address = ['address', 'commune', 'district', 'province']

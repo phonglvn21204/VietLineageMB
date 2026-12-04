@@ -44,6 +44,8 @@ void main() {
     expect(controller.versionConflict, isFalse);
     expect(controller.name, 'My draft');
     expect(controller.description, 'New description');
-    expect((await controller.submit(publishing: false))?.version, 3);
+    expect(await controller.submit(publishing: false), isNull);
+    expect(repo.writes, 1);
+    expect((await controller.submit(publishing: false, confirmedReview: true))?.version, 3);
   });
 }

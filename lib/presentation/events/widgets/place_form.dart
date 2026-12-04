@@ -4,8 +4,8 @@ import '../../../domain/models/event_options.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 
-Future<PlaceDraft?> showPlaceForm(BuildContext context, EventFormController controller) =>
-    showModalBottomSheet<PlaceDraft>(context: context, isScrollControlled: true,
+Future<EventPlace?> showPlaceForm(BuildContext context, EventFormController controller) =>
+    showModalBottomSheet<EventPlace>(context: context, isScrollControlled: true, isDismissible: false, enableDrag: false,
       useSafeArea: true, builder: (_) => _PlaceForm(controller: controller));
 
 class _PlaceForm extends StatefulWidget {
@@ -67,7 +67,8 @@ class _PlaceFormState extends State<_PlaceForm> {
     }
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_busy || !widget.controller.active) return;
     final name = _name.text.trim();
     final lat = double.tryParse(_lat.text.trim());
     final lng = double.tryParse(_lng.text.trim());
@@ -79,14 +80,22 @@ class _PlaceFormState extends State<_PlaceForm> {
         lat.abs() > 90 || lng.abs() > 180)) {
       setState(() => _error = AppStrings.coordinatesError); return;
     }
-    Navigator.pop(context, PlaceDraft(name: name,
+    final draft = PlaceDraft(name: name,
       address: _address.text.trim().isEmpty ? null : _address.text.trim(),
       commune: _commune, district: _district, province: _province,
-      latitude: lat, longitude: lng));
+      latitude: lat, longitude: lng);
+    setState(() { _busy = true; _error = null; });
+    final result = await widget.controller.createPlace(draft);
+    if (!mounted) return;
+    if (result != null) {
+      Navigator.pop(context, result);
+    } else {
+      setState(() { _busy = false; _error = widget.controller.error ?? AppStrings.rejected; });
+    }
   }
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
+  Widget build(BuildContext context) => PopScope(canPop: !_busy, child: SingleChildScrollView(
     padding: EdgeInsets.fromLTRB(AppSizes.medium, AppSizes.medium, AppSizes.medium,
       MediaQuery.viewInsetsOf(context).bottom + AppSizes.large),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -118,6 +127,7 @@ class _PlaceFormState extends State<_PlaceForm> {
       const SizedBox(height: AppSizes.medium),
       const Text(AppStrings.placeVisibilityNote),
       FilledButton(onPressed: _busy ? null : _save, child: const Text(AppStrings.saveEvent)),
+      TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text(AppStrings.cancel)),
     ]),
-  );
+  ));
 }
