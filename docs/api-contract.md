@@ -28,3 +28,5 @@ then interactive layout. Do not treat a tree list as graph functionality.
 Endpoint paths are centralized in lib/api_client/api_endpoints.dart. Authenticated POST/PUT/PATCH/DELETE helpers are available for future verified endpoints; they do not auto-replay writes on 401 or timeout. No new mutation endpoints are called by this refactor. Model and page decoders validate types and scope. Event status labels map DRAFT, PUBLISHED, CANCELLED from EventStatus.java.
 
 Event feature contracts and exact source refs: [mobile-events.md](mobile-events.md). All event mutations carry expectedVersion when applicable; reminder edits also carry expectedEventVersion. Notification read uses POST without a JSON body.
+
+Donation/finance source reconciliation and rollout inventory: [mobile-donation-finance.md](mobile-donation-finance.md). Scope, versions and idempotency required before money mutations; not a live verification.

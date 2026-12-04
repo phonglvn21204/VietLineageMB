@@ -1,0 +1,136 @@
+import '../../api_client/api_client.dart';
+import '../../api_client/api_endpoints.dart';
+import '../../api_client/api_error.dart';
+import '../../domain/failure.dart';
+import '../../domain/models/donation.dart';
+import '../../domain/models/page_data.dart';
+import '../../domain/repositories/donation_repository.dart';
+import '../../session_store/financial_intent_store.dart';
+import '../../shared_ui/constants/app_strings.dart';
+import '../mappers/donation_mapper.dart';
+import '../mappers/json_reader.dart';
+
+class RestDonationRepository implements DonationRepository {
+  RestDonationRepository(this.api, this.guard, this.clanId, this.userId)
+      : _epoch = api.sessionEpoch;
+  final ApiClient api;
+  final FinancialIntentGuard guard;
+  @override
+  final int clanId, userId;
+  final int _epoch;
+
+  @override
+  bool get sessionActive => api.sessionEpoch == _epoch;
+  void _require() => api.requireSessionEpoch(_epoch);
+
+  Future<dynamic> _get(String path, {Map<String, dynamic>? query}) async {
+    _require();
+    final result = await api.get(path, query: query);
+    _require();
+    return result;
+  }
+
+  DonationCampaign _campaign(Map<String, dynamic> json, [int? id]) {
+    final c = decodeCampaign(json);
+    if (c.clanId != clanId || (id != null && c.id != id)) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return c;
+  }
+
+  Donation _donation(Map<String, dynamic> json, {int? id, int? campaignId}) {
+    final d = decodeDonation(json);
+    if (d.clanId != clanId || (id != null && d.id != id) ||
+        (campaignId != null && d.campaignId != campaignId) ||
+        (d.donorId != null && d.donorId != userId)) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return d;
+  }
+
+  @override
+  Future<PageData<DonationCampaign>> campaigns(int page) async => decodePage(
+      await _get(ApiEndpoints.donationCampaigns(clanId), query: pageQuery(page)),
+      _campaign);
+
+  @override
+  Future<DonationCampaign> campaign(int id) async =>
+      _campaign(jsonObject(await _get(ApiEndpoints.donationCampaign(clanId, id))), id);
+
+  @override
+  Future<DonationSummary> summary(int id) async => decodeDonationSummary(
+      jsonObject(await _get(ApiEndpoints.donationSummary(clanId, id))));
+
+  @override
+  Future<Donation> create(int campaignId, DonationInput input) async {
+    if (input.amount < 1 || input.amount > DonationInput.maxAmount ||
+        input.campaignVersion < 0 || input.fundVersion < 0 ||
+        !DonationInput.validMessage(input.message ?? '')) {
+      throw const AppFailure(AppStrings.badRequest);
+    }
+    final body = <String, dynamic>{
+      'amount': input.amount,
+      'currency': 'VND',
+      if (input.message?.trim().isNotEmpty ?? false) 'message': input.message!.trim(),
+      'expectedCampaignVersion': input.campaignVersion,
+      'expectedFundAccountVersion': input.fundVersion,
+    };
+    try {
+      return await guard.send(
+        slot: 'create.$userId.$clanId.$campaignId',
+        body: body,
+        requireSession: _require,
+        request: (key) async {
+          final raw = await api.post(ApiEndpoints.createDonation(clanId, campaignId),
+              body, idempotencyKey: key);
+          _require();
+          return _donation(jsonObject(jsonObject(raw)['donation']), campaignId: campaignId);
+        },
+        definitelyRejected: (e) => e is ApiError &&
+            ([400, 403, 404, 415, 422].contains(e.status) ||
+              e.code == 'DONATION_VERSION_CONFLICT'),
+      );
+    } on FinancialIntentBlocked {
+      throw const DonationWriteFailure(DonationWriteProblem.unresolved);
+    } on ApiError catch (e) {
+      if (e.code == 'DONATION_VERSION_CONFLICT') {
+        throw const DonationWriteFailure(DonationWriteProblem.staleVersion);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<PageData<Donation>> mine(int page) async {
+    final result = decodePage(
+        await _get(ApiEndpoints.myDonations, query: pageQuery(page)), decodeDonation);
+    // The endpoint is account-wide; filter only the active clan, preserving pagination.
+    if (result.items.any((d) => d.donorId != null && d.donorId != userId)) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return PageData(
+      result.items.where((d) => d.clanId == clanId).toList(growable: false),
+      last: result.last,
+    );
+  }
+
+  @override
+  Future<Donation> detail(int id) async =>
+      _donation(jsonObject(await _get(ApiEndpoints.donation(id))), id: id);
+
+  @override
+  Future<DonationInstructions> instructions(int id) async {
+    final d = await detail(id);
+    if (!d.pending) throw const AppFailure(AppStrings.conflict);
+    final value = decodeInstructions(jsonObject(await _get(ApiEndpoints.donationInstructions(id))));
+    if (value.amount != d.declaredAmount) throw const AppFailure(AppStrings.invalidResponse);
+    return value;
+  }
+
+  @override
+  Future<PageData<DonationEntry>> history(int id, int page) async {
+    await detail(id);
+    return decodePage(await _get(ApiEndpoints.donationHistory(id), query: pageQuery(page)),
+        decodeDonationEntry);
+  }
+}

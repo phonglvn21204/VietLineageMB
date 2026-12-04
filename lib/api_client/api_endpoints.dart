@@ -9,6 +9,15 @@ abstract final class ApiEndpoints {
   static String restorationUsage(int clanId) =>
       '${clan(clanId)}/restoration-usage';
 
+  static String donationCampaigns(int clanId) => '${clan(clanId)}/donation-campaigns';
+  static String donationCampaign(int clanId, int id) => '${donationCampaigns(clanId)}/$id';
+  static String donationSummary(int clanId, int id) => '${donationCampaign(clanId, id)}/summary';
+  static String createDonation(int clanId, int id) => '${donationCampaign(clanId, id)}/donations';
+  static const myDonations = '/donations/me';
+  static String donation(int id) => '/donations/$id';
+  static String donationInstructions(int id) => '${donation(id)}/transfer-instructions';
+  static String donationHistory(int id) => '${donation(id)}/history';
+
   static const login = '/auth/login';
   static const refresh = '/auth/refresh';
   static const logout = '/auth/logout';

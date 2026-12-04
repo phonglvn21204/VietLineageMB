@@ -161,3 +161,6 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Giữ design system và event UX main; ghép cover ảnh, bốn tiện ích Trang chủ, back về home, notification search/unread + styling unread, header inbox, hợp nhất assets/strings/dependency image_picker. Không thay đổi API của đồng đội hay controller Sự kiện. Android runner feature giữ nguyên; CI tạo wrapper thiếu và giữ strict format. Không có SDK/BE thật trong phiên chat, chưa chạy test/build ở thời điểm merge commit.
 
 - CI push 47389125661 và PR 47389132863 của b357cf3: pub get PASS; strict format FAIL (79 file, 2 cần format), formatter export PASS; analyze/test/build skip. Đã đối chiếu nội dung 2 file Dart sau formatter (whitespace/trailing commas), commit chuẩn hóa và gỡ bước export tạm. Giữ strict gate và khắc phục wrapper thiếu, chưa xác nhận CI tiếp theo.
+
+## Donation & event finance — phase 1 foundation
+- Base 2d6d368211735a07d2b3bcf13cf5b81980de7b5f; BE 44effb825d810b9de4e583f7a28c64be4db0b352; Web 9bb65a5101bfa88aac91c7a76ce09d26b3c4bb32. Read controllers, DTO, service access and Web repository/model/payment/idempotency/bank/refund/proof. Contract inventory docs/mobile-donation-finance.md. Implemented scoped member repository, money/QR mapper, secure opaque idempotency guard, transport headers (no auto replay). No live BE; UI and other phases not yet in this foundation commit.
