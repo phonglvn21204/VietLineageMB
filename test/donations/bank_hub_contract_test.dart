@@ -11,8 +11,7 @@ void main() {
       'hostedLinkUrl': 'https://bankhub-sandbox.sepay.vn/link/token',
       'expiresAt': '2026-12-05T10:00:00Z',
     };
-    expect(
-        decodeBankLink(json, 'SANDBOX', BankLinkPurpose.link).url.host,
+    expect(decodeBankLink(json, 'SANDBOX', BankLinkPurpose.link).url.host,
         'bankhub-sandbox.sepay.vn');
     expect(() => decodeBankLink(json, 'LIVE', BankLinkPurpose.link),
         throwsA(isA<AppFailure>()));

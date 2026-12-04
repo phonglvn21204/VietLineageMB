@@ -75,8 +75,8 @@ void main() {
         addTearDown(tester.view.resetViewInsets);
         await tester.enterText(input, '0');
         await tester.pumpAndSettle();
-        final submit = find.widgetWithText(
-            FilledButton, AppStrings.donationCreate);
+        final submit =
+            find.widgetWithText(FilledButton, AppStrings.donationCreate);
         await tester.scrollUntilVisible(submit, 120,
             scrollable: find.byType(Scrollable).first);
         await tester.ensureVisible(submit);
