@@ -12,12 +12,16 @@ abstract final class AppRoutes {
   static const eventEditChild = 'edit';
   static const guestRoute = '/families/:slug';
   static const guestSlugParam = 'slug';
-  static String guestEvents(String slug) => '/families/${Uri.encodeComponent(slug)}';
+  static String guestEvents(String slug) =>
+      '/families/${Uri.encodeComponent(slug)}';
   static const notifications = '/notifications';
   static const eventInboxChild = 'event-notifications';
   static const eventIdParam = 'eventId';
-  static String eventCreate(int clanId) => '${workspace(clanId)}/$eventCreateChild';
-  static String eventDetail(int clanId, int eventId) => '${workspace(clanId)}/events/$eventId';
-  static String eventEdit(int clanId, int eventId) => '${eventDetail(clanId, eventId)}/$eventEditChild';
+  static String eventCreate(int clanId) =>
+      '${workspace(clanId)}/$eventCreateChild';
+  static String eventDetail(int clanId, int eventId) =>
+      '${workspace(clanId)}/events/$eventId';
+  static String eventEdit(int clanId, int eventId) =>
+      '${eventDetail(clanId, eventId)}/$eventEditChild';
   static String eventInbox(int clanId) => notifications;
 }

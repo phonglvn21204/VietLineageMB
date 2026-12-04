@@ -8,7 +8,7 @@ import 'event_state.dart';
 /// Account-wide inbox; never infer a clan from the current workspace.
 class EventInboxController extends EventState {
   EventInboxController(this.repository)
-    : pages = PagedController<EventNotice>(repository.inbox);
+      : pages = PagedController<EventNotice>(repository.inbox);
   final EventFeatureRepository repository;
   final PagedController<EventNotice> pages;
   List<EventPreference> preferences = const [];
@@ -30,16 +30,23 @@ class EventInboxController extends EventState {
     } catch (cause) {
       if (active) preferencesError = displayError(cause);
     } finally {
-      if (active) { preferencesLoading = false; changed(); }
+      if (active) {
+        preferencesLoading = false;
+        changed();
+      }
     }
   }
 
-  Future<void> setPreference(EventPreference preference, bool enabled) => run(() async {
-    final result = await repository.setPreference(preference.type, enabled);
-    if (active) {
-      preferences = [for (final item in preferences) item.type == result.type ? result : item];
-    }
-  });
+  Future<void> setPreference(EventPreference preference, bool enabled) =>
+      run(() async {
+        final result = await repository.setPreference(preference.type, enabled);
+        if (active) {
+          preferences = [
+            for (final item in preferences)
+              item.type == result.type ? result : item
+          ];
+        }
+      });
 
   Future<EventDetail?> resolve(EventNotice notice) async {
     EventDetail? found;
@@ -55,11 +62,25 @@ class EventInboxController extends EventState {
     return active ? found : null;
   }
 
-  Future<void> read(int id) => run(() async {
-    await repository.markRead(id);
-    if (active) await pages.refresh();
-  });
+  final Set<int> _marking = {};
+  bool marking(int id) => _marking.contains(id);
+  Future<void> read(int id) async {
+    if (!active || !_marking.add(id)) return;
+    changed();
+    try {
+      await repository.markRead(id);
+      if (active) await pages.refresh();
+    } catch (cause) {
+      if (active) error = displayError(cause);
+    } finally {
+      _marking.remove(id);
+      changed();
+    }
+  }
 
   @override
-  void dispose() { pages.dispose(); super.dispose(); }
+  void dispose() {
+    pages.dispose();
+    super.dispose();
+  }
 }

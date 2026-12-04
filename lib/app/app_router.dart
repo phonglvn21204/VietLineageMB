@@ -37,63 +37,109 @@ GoRouter createRouter(AppDependencies dependencies) {
         case SessionStatus.signedOut:
           return path == AppRoutes.login ? null : AppRoutes.login;
         case SessionStatus.signedIn:
-          return path == AppRoutes.login || path == AppRoutes.splash ? AppRoutes.clans : null;
+          return path == AppRoutes.login || path == AppRoutes.splash
+              ? AppRoutes.clans
+              : null;
       }
     },
     routes: [
-      GoRoute(path: AppRoutes.guestRoute,
-        redirect: (_, state) => GuestWebsiteSlug.valid(state.pathParameters[AppRoutes.guestSlugParam] ?? '')
-          ? null : AppRoutes.login,
-        builder: (_, state) {
-          final slug = state.pathParameters[AppRoutes.guestSlugParam]!;
-          return ChangeNotifierProvider(key: ValueKey(slug),
-            create: (_) => GuestEventsController(slug, dependencies.guestEvents)..open(),
-            child: const GuestEventsScreen());
-        }),
+      GoRoute(
+          path: AppRoutes.guestRoute,
+          redirect: (_, state) => GuestWebsiteSlug.valid(
+                  state.pathParameters[AppRoutes.guestSlugParam] ?? '')
+              ? null
+              : AppRoutes.login,
+          builder: (_, state) {
+            final slug = state.pathParameters[AppRoutes.guestSlugParam]!;
+            final invitation = state.extra;
+            return ChangeNotifierProvider(
+                key: ValueKey((slug, state.pageKey)),
+                create: (_) {
+                  final controller =
+                      GuestEventsController(slug, dependencies.guestEvents);
+                  final code =
+                      invitation is GuestInvitation && invitation.slug == slug
+                          ? invitation.code
+                          : null;
+                  if (code == null) {
+                    controller.open();
+                  } else {
+                    controller.unlock(code);
+                  }
+                  return controller;
+                },
+                child: const GuestEventsScreen());
+          }),
       GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashScreen()),
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
-      GoRoute(path: AppRoutes.notifications, builder: (_, __) =>
-        ChangeNotifierProvider(create: (_) => EventInboxController(dependencies.eventFeatures)..open(),
-          child: const EventInboxScreen())),
-      GoRoute(path: AppRoutes.clans, builder: (_, state) =>
-        ChangeNotifierProvider<PagedController<Clan>>(
-          create: (_) => PagedController<Clan>(dependencies.clans.clans)..start(),
+      GoRoute(
+          path: AppRoutes.notifications,
+          builder: (_, __) => ChangeNotifierProvider(
+              create: (_) =>
+                  EventInboxController(dependencies.eventFeatures)..open(),
+              child: const EventInboxScreen())),
+      GoRoute(
+        path: AppRoutes.clans,
+        builder: (_, state) => ChangeNotifierProvider<PagedController<Clan>>(
+          create: (_) =>
+              PagedController<Clan>(dependencies.clans.clans)..start(),
           child: const ClanScreen(),
         ),
         routes: [
-          GoRoute(path: AppRoutes.clanChild,
+          GoRoute(
+            path: AppRoutes.clanChild,
             redirect: (_, state) {
-              final id = int.tryParse(state.pathParameters[AppRoutes.clanIdParam] ?? '');
+              final id = int.tryParse(
+                  state.pathParameters[AppRoutes.clanIdParam] ?? '');
               return id == null || id < 1 ? AppRoutes.clans : null;
             },
             builder: (_, state) {
-              final id = int.parse(state.pathParameters[AppRoutes.clanIdParam]!);
+              final id =
+                  int.parse(state.pathParameters[AppRoutes.clanIdParam]!);
               return ChangeNotifierProvider(
                 key: ValueKey(id),
-                create: (_) => WorkspaceController(
-                  id, dependencies.clans, dependencies.trees, dependencies.events)..open(),
+                create: (_) => WorkspaceController(id, dependencies.clans,
+                    dependencies.trees, dependencies.events)
+                  ..open(),
                 child: const WorkspaceScreen(),
               );
             },
             routes: [
-              GoRoute(path: AppRoutes.eventCreateChild, builder: (_, state) =>
-                ChangeNotifierProvider(create: (_) => EventFormController(
-                  _clanId(state), dependencies.eventFeatures)..open(), child: const EventFormScreen())),
-              GoRoute(path: AppRoutes.eventInboxChild, redirect: (_, __) => AppRoutes.notifications),
-              GoRoute(path: AppRoutes.eventDetailChild,
+              GoRoute(
+                  path: AppRoutes.eventCreateChild,
+                  builder: (_, state) => ChangeNotifierProvider(
+                      create: (_) => EventFormController(
+                          _clanId(state), dependencies.eventFeatures)
+                        ..open(),
+                      child: const EventFormScreen())),
+              GoRoute(
+                  path: AppRoutes.eventInboxChild,
+                  redirect: (_, __) => AppRoutes.notifications),
+              GoRoute(
+                path: AppRoutes.eventDetailChild,
                 redirect: (_, state) {
-                  final id = int.tryParse(state.pathParameters[AppRoutes.eventIdParam] ?? '');
-                  return id == null || id < 1 ? AppRoutes.workspace(_clanId(state)) : null;
+                  final id = int.tryParse(
+                      state.pathParameters[AppRoutes.eventIdParam] ?? '');
+                  return id == null || id < 1
+                      ? AppRoutes.workspace(_clanId(state))
+                      : null;
                 },
                 builder: (_, state) => ChangeNotifierProvider(
-                  key: ValueKey(state.matchedLocation),
-                  create: (_) => EventDetailController(_clanId(state), _eventId(state),
-                    dependencies.eventFeatures)..open(), child: const EventDetailScreen()),
+                    key: ValueKey(state.matchedLocation),
+                    create: (_) => EventDetailController(_clanId(state),
+                        _eventId(state), dependencies.eventFeatures)
+                      ..open(),
+                    child: const EventDetailScreen()),
                 routes: [
-                  GoRoute(path: AppRoutes.eventEditChild, builder: (_, state) =>
-                    ChangeNotifierProvider(key: ValueKey(state.matchedLocation),
-                      create: (_) => EventFormController(_clanId(state), dependencies.eventFeatures,
-                        eventId: _eventId(state))..open(), child: const EventFormScreen())),
+                  GoRoute(
+                      path: AppRoutes.eventEditChild,
+                      builder: (_, state) => ChangeNotifierProvider(
+                          key: ValueKey(state.matchedLocation),
+                          create: (_) => EventFormController(
+                              _clanId(state), dependencies.eventFeatures,
+                              eventId: _eventId(state))
+                            ..open(),
+                          child: const EventFormScreen())),
                 ],
               ),
             ],
@@ -101,10 +147,15 @@ GoRouter createRouter(AppDependencies dependencies) {
         ],
       ),
     ],
-    errorBuilder: (context, state) => Scaffold(body: Center(child: FilledButton(
-      onPressed: () => context.go(AppRoutes.clans), child: const Text(AppStrings.backToClans)))),
+    errorBuilder: (context, state) => Scaffold(
+        body: Center(
+            child: FilledButton(
+                onPressed: () => context.go(AppRoutes.clans),
+                child: const Text(AppStrings.backToClans)))),
   );
 }
 
-int _clanId(GoRouterState state) => int.parse(state.pathParameters[AppRoutes.clanIdParam]!);
-int _eventId(GoRouterState state) => int.parse(state.pathParameters[AppRoutes.eventIdParam]!);
+int _clanId(GoRouterState state) =>
+    int.parse(state.pathParameters[AppRoutes.clanIdParam]!);
+int _eventId(GoRouterState state) =>
+    int.parse(state.pathParameters[AppRoutes.eventIdParam]!);

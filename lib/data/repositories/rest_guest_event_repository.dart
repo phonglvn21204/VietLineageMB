@@ -12,7 +12,9 @@ class RestGuestEventRepository implements GuestEventRepository {
   final ApiClient api;
 
   void _validate(String slug) {
-    if (!GuestWebsiteSlug.valid(slug)) throw const AppFailure(AppStrings.invalidGuestLink);
+    if (!GuestWebsiteSlug.valid(slug)) {
+      throw const AppFailure(AppStrings.invalidGuestLink);
+    }
   }
 
   @override
@@ -33,12 +35,17 @@ class RestGuestEventRepository implements GuestEventRepository {
       final json = jsonObject(item);
       final type = requiredField<String>(json, 'type');
       if (json['timeZone'] != 'Asia/Ho_Chi_Minh' ||
-          !const ['MEMORIAL', 'CLAN_MEETING', 'CLAN_ACTIVITY', 'OTHER'].contains(type)) {
+          !const ['MEMORIAL', 'CLAN_MEETING', 'CLAN_ACTIVITY', 'OTHER']
+              .contains(type)) {
         throw const AppFailure(AppStrings.invalidResponse);
       }
-      return GuestEvent(id: positiveId(json, 'id'), name: requiredField<String>(json, 'name'),
-        type: type, description: optionalText(json, 'description'),
-        startTime: wallClock(json, 'startTime'), endTime: wallClock(json, 'endTime'));
+      return GuestEvent(
+          id: positiveId(json, 'id'),
+          name: requiredField<String>(json, 'name'),
+          type: type,
+          description: optionalText(json, 'description'),
+          startTime: wallClock(json, 'startTime'),
+          endTime: wallClock(json, 'endTime'));
     }));
   }
 
@@ -48,7 +55,15 @@ class RestGuestEventRepository implements GuestEventRepository {
     if (!RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(code.trim())) {
       throw const AppFailure(AppStrings.invalidGuestCode);
     }
-    final json = jsonObject(await api.exchangeGuestCode(slug, code.trim()));
+    final Map<String, dynamic> json;
+    try {
+      json = jsonObject(await api.exchangeGuestCode(slug, code.trim()));
+    } on ApiError catch (error) {
+      if (const [400, 401, 403, 404].contains(error.status)) {
+        throw const GuestAccessDenied(AppStrings.guestDenied);
+      }
+      rethrow;
+    }
     final token = requiredField<String>(json, 'accessToken');
     final expires = DateTime.tryParse(requiredField<String>(json, 'expiresAt'));
     if (token.isEmpty || expires == null || !expires.isUtc) {

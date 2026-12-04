@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-04 — hoàn thiện Sự kiện từ 481b4ad, nhánh feat/mobile-events-completion.
+Cập nhật lần cuối: 2026-12-04 — rà soát sau PR #3, fix/events-review-readiness.
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -61,6 +61,27 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 ## Bàn giao hoàn thiện Sự kiện
 - Remote main xác minh đúng 481b4ad2c6d31a1e4019067fa36368715f166096; không truy cập được E:\SEP490_FE\VietLineageMB, không kiểm tra local HEAD/working tree hay thay đổi chưa commit. Chỉ tạo branch remote riêng; không tạo PR/merge. Không sửa FE/BE.
 - Code: upcoming, search tên/địa điểm, trạng thái giờ VN, owner probe độc lập, giữ tab, chỉ đường, inbox dùng chung theo account + resolve clan + preferences, guest access riêng, rebase version conflict. Xem docs/mobile-events.md.
-- CI gốc run 47272260782: pub get, analyze, tests, tạo runner pass; Android build fail với Java 25/Gradle 8.10.2. Run 47273193927 ở commit pin JDK 17: pub get/analyze/test/runner/Verify Gradle JVM pass tại lần kiểm tra; build đang chạy, chưa xác nhận APK.
+- CI gốc run 47272260782: pub get, analyze, tests, tạo runner pass; Android build fail với Java 25/Gradle 8.10.2. Run 47273193927 ở commit pin JDK 17: pub get/analyze/test/runner/Verify Gradle JVM pass tại lần kiểm tra; build Android debug PASS, log VIETLINEAGE_GRADLE_JVM=17 và Built app-debug.apk; artifact đã upload. Kết quả này chỉ áp dụng commit pin JDK 17, chưa phải feature cuối.
 - Giữ Flutter 3.29.3 CI; AppDropdown thay 3 chỗ DropdownButtonFormField tránh API initialValue mới (deprecation sau 3.33). Chưa chạy SDK 3.41.6 local. Không có Flutter/Android SDK, thiết bị hoặc BE test trong phiên chat; chưa smoke test live.
 - Hiếu cần dùng AppRoutes.notifications và EventInboxController; chưa phối hợp trực tiếp. Chưa cấu hình OS App Links do thiếu domain và assetlinks; không có push OS, không thêm finance/donation/admin cancel-delete.
+
+- Bổ sung 5 file regression test: tìm tiếng Việt/địa điểm, lịch độc lập quyền/đổi clan đang tải, phase qua nửa đêm, thông báo hai clan/preferences, guest token/revoke/expiry/màn nhỏ, 409 rebase. Giữ test cũ partial publish. Chưa có kết quả CI cho test mới khi ghi dòng này.
+
+- CI run 47273872642 (trước regression tests mới) analyze và test PASS; CI 47274198313 đã format file sửa và phát hiện 14 lint do format làm if thành nhiều dòng. Đã sửa tất cả 14 vị trí và thêm dấu ngoặc ở test guest theo run 47274396896. Chạy formatter trong CI working copy, patch tải ở Actions, chưa commit toàn bộ kết quả formatter. Kiểm tra workflow cuối trước merge.
+
+- Remote main cập nhật trong phiên: c85f1f5151c29e116ff970356c4c19c7ad582b27 là merge PR #3 với parent 6a93823; các commit test/lint sau đó vẫn chỉ ở feat/mobile-events-completion. Không sửa main, không tự tạo PR. Test guest bổ sung mất mạng rồi retry với grant cũ; chưa xác nhận pass. Run 47274686085 cho commit 51af1eb đang chạy tại thời điểm rà soát.
+
+- Xác minh cuối: Actions run 47274686085 (51af1eb) Format changed Dart files PASS, Analyze PASS, Unit and widget tests PASS; Android build chưa kết thúc. Commit 0a2bb1d bổ sung case mạng guest, run 47274878054 chưa có kết quả khi bàn giao. Không đánh đồng CI test fixture với smoke test Android/BE thật. Không merge cho tới khi run cuối pass.
+
+## Rà soát sau PR #3
+- Remote main c85f1f5151c29e116ff970356c4c19c7ad582b27; nhánh mới từ cb63126 (kế thừa fix/test chưa merge). Không truy cập được ổ E: hay working tree local. Không sửa BE/FE, không tạo PR.
+- Run 47274328187 tái hiện 14 lint; run 47274997764 trên cb63126 đã pass format step/analyze/test/JVM17/build APK, artifact vietlineage-debug-apk. Đây là bản trước thay đổi mới, không coi là CI commit review.
+- Đã sửa thứ tự quyền/list, conflict confirmation, responsible null/blank, form giữ input, invitation parser theo FE WebsiteSharing.tsx, Back, inbox nonblocking, test response order/guest/notice/mapper. Xem docs/mobile-events.md. Chưa xác nhận CI cuối khi ghi dòng này; chưa chạy Android/BE test vì không có thiết bị, BE test URL hoặc tài khoản thử nghiệm được cấp. Hướng dẫn APK trong README.md. Chưa trao đổi trực tiếp Hiếu; dùng route/controller inbox chung hiện có.
+
+- Run 47276324102 chạy dart format thành công, analyze chỉ còn 2 lint const ở test mới. Đã lấy source format từ CI, xác minh khớp source trước format (bỏ whitespace/trailing comma), sửa 2 lint const, commit định dạng 40 file; bỏ format advisory đối với các file sự kiện sửa từ 481b4ad, gate kiểm tra format không sửa source. Giữ JDK 17, Android debug manifest cho HTTP BE test. CI commit mới chưa xác nhận.
+
+### Kết quả nghiệm thu CI phiên này
+- Code review d86e24f: [Actions run 47276706549](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47276706549). Check committed formatting of event-related Dart files: success; Analyze: success; Unit and widget tests: success; Verify Gradle JVM: chưa kết thúc; Android debug build: chưa kết thúc; Run actions/upload-artifact@v4: chưa kết thúc.
+- Chưa có APK của code review tại lần kiểm tra cuối. APK phiên trước: [run 47274997764](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47274997764/artifacts/15812759944), chỉ dùng để đối chiếu, không phải bản sửa mới.
+- Kiểm thử thiết bị Android + BE test: CHƯA CHẠY cả owner, member và guest; không có thiết bị/BE test/tài khoản được cấp cho phiên chat. Không dùng kết quả unit/widget test thay nghiệm thu thật. Nhánh review không merge tự động; không sửa FE/BE.
+- Commit tài liệu này chỉ cập nhật bằng chứng kiểm tra của d86e24f, không thay đổi code hoặc workflow.

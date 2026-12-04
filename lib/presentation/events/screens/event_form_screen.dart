@@ -16,12 +16,19 @@ class EventFormScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<EventFormController>();
     return Scaffold(
-      appBar: AppBar(title: Text(controller.eventId == null ? AppStrings.newEvent : AppStrings.editEvent)),
-      body: SafeArea(child: controller.ready
-        ? _EventForm(controller: controller)
-        : controller.busy ? const LoadingView() :
-          Center(child: ErrorRetryView(message: controller.error ?? AppStrings.forbidden,
-            onRetry: controller.open))),
+      appBar: AppBar(
+          title: Text(controller.eventId == null
+              ? AppStrings.newEvent
+              : AppStrings.editEvent)),
+      body: SafeArea(
+          child: controller.ready
+              ? _EventForm(controller: controller)
+              : controller.busy
+                  ? const LoadingView()
+                  : Center(
+                      child: ErrorRetryView(
+                          message: controller.error ?? AppStrings.forbidden,
+                          onRetry: controller.open))),
     );
   }
 }
@@ -44,22 +51,41 @@ class _EventFormState extends State<_EventForm> {
     _name = TextEditingController(text: controller.name);
     _description = TextEditingController(text: controller.description);
   }
+
   @override
-  void dispose() { _name.dispose(); _description.dispose(); super.dispose(); }
+  void dispose() {
+    _name.dispose();
+    _description.dispose();
+    super.dispose();
+  }
 
   Future<void> _submit(bool publishing) async {
     FocusScope.of(context).unfocus();
-    if (publishing) {
-      final confirm = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
-        title: const Text(AppStrings.publish), content: const Text(AppStrings.publishConfirm),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(AppStrings.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(AppStrings.publish)),
-        ],
-      ));
+    if (controller.versionConflict || controller.busy) return;
+    if (publishing || controller.reviewRequired) {
+      final confirm = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+                title: Text(
+                    publishing ? AppStrings.publish : AppStrings.saveEvent),
+                content: Text(controller.reviewRequired
+                    ? AppStrings.confirmRebased
+                    : AppStrings.publishConfirm),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text(AppStrings.cancel)),
+                  FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: Text(publishing
+                          ? AppStrings.publish
+                          : AppStrings.saveEvent)),
+                ],
+              ));
       if (confirm != true || !mounted) return;
     }
-    final result = await controller.submit(publishing: publishing);
+    final result =
+        await controller.submit(publishing: publishing, confirmedReview: true);
     if (!mounted || result == null) return;
     setState(() => _allowPop = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -69,13 +95,20 @@ class _EventFormState extends State<_EventForm> {
 
   Future<void> _discard() async {
     if (controller.busy) return;
-    final confirmed = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
-      title: const Text(AppStrings.discardTitle), content: const Text(AppStrings.discardBody),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(AppStrings.keepEditing)),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(AppStrings.discard)),
-      ],
-    ));
+    final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+              title: const Text(AppStrings.discardTitle),
+              content: const Text(AppStrings.discardBody),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const Text(AppStrings.keepEditing)),
+                FilledButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const Text(AppStrings.discard)),
+              ],
+            ));
     if (!mounted || confirmed != true) return;
     setState(() => _allowPop = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -85,43 +118,83 @@ class _EventFormState extends State<_EventForm> {
 
   @override
   Widget build(BuildContext context) => PopScope<Object?>(
-    canPop: _allowPop || (!controller.dirty && !controller.busy),
-    onPopInvokedWithResult: (didPop, _) { if (!didPop) _discard(); },
-    child: ListView(padding: const EdgeInsets.all(AppSizes.medium), children: [
-      TextField(controller: _name, enabled: !controller.busy, maxLength: 255,
-        decoration: const InputDecoration(labelText: AppStrings.eventName),
-        onChanged: (value) => controller.edit(nextName: value)),
-      AppDropdown<String>(value: controller.type, isExpanded: true,
-        decoration: const InputDecoration(labelText: AppStrings.eventTypeLabel),
-        items: [for (final type in EventFilters.types)
-          DropdownMenuItem(value: type, child: Text(AppStrings.eventType(type)))],
-        onChanged: controller.busy ? null : (value) => controller.edit(nextType: value)),
-      const SizedBox(height: AppSizes.small),
-      const Text(AppStrings.vietnamTime),
-      EventDateField(label: AppStrings.start, value: controller.start, enabled: !controller.busy,
-        onChanged: (date) => controller.setDate(date, isEnd: false)),
-      EventDateField(label: AppStrings.end, value: controller.end, enabled: !controller.busy,
-        onChanged: (date) => controller.setDate(date, isEnd: true)),
-      EventReferenceFields(controller: controller),
-      const SizedBox(height: AppSizes.medium),
-      TextField(controller: _description, enabled: !controller.busy, maxLength: 5000,
-        minLines: 3, maxLines: 6, decoration: const InputDecoration(labelText: AppStrings.eventDescription),
-        onChanged: (value) => controller.edit(nextDescription: value)),
-      if (controller.error != null)
-        Text(controller.error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-      if (controller.versionConflict)
-        OutlinedButton(onPressed: controller.busy ? null : () async {
-          await controller.reloadLatest();
-          if (!mounted) return;
-          _name.text = controller.name;
-          _description.text = controller.description;
-        }, child: const Text(AppStrings.reloadVersion)),
-      if (controller.busy) const LoadingView(),
-      FilledButton(onPressed: controller.busy || controller.versionConflict ? null : () => _submit(false),
-        child: Text(controller.original?.status == 'PUBLISHED' ? AppStrings.saveEvent : AppStrings.saveDraft)),
-      if (controller.original?.status != 'PUBLISHED')
-        OutlinedButton(onPressed: controller.busy ? null : () => _submit(true),
-          child: const Text(AppStrings.publish)),
-    ]),
-  );
+        canPop: _allowPop || (!controller.dirty && !controller.busy),
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _discard();
+        },
+        child:
+            ListView(padding: const EdgeInsets.all(AppSizes.medium), children: [
+          TextField(
+              controller: _name,
+              enabled: !controller.busy,
+              maxLength: 255,
+              decoration:
+                  const InputDecoration(labelText: AppStrings.eventName),
+              onChanged: (value) => controller.edit(nextName: value)),
+          AppDropdown<String>(
+              value: controller.type,
+              isExpanded: true,
+              decoration:
+                  const InputDecoration(labelText: AppStrings.eventTypeLabel),
+              items: [
+                for (final type in EventFilters.types)
+                  DropdownMenuItem(
+                      value: type, child: Text(AppStrings.eventType(type)))
+              ],
+              onChanged: controller.busy
+                  ? null
+                  : (value) => controller.edit(nextType: value)),
+          const SizedBox(height: AppSizes.small),
+          const Text(AppStrings.vietnamTime),
+          EventDateField(
+              label: AppStrings.start,
+              value: controller.start,
+              enabled: !controller.busy,
+              onChanged: (date) => controller.setDate(date, isEnd: false)),
+          EventDateField(
+              label: AppStrings.end,
+              value: controller.end,
+              enabled: !controller.busy,
+              onChanged: (date) => controller.setDate(date, isEnd: true)),
+          EventReferenceFields(controller: controller),
+          const SizedBox(height: AppSizes.medium),
+          TextField(
+              controller: _description,
+              enabled: !controller.busy,
+              maxLength: 5000,
+              minLines: 3,
+              maxLines: 6,
+              decoration:
+                  const InputDecoration(labelText: AppStrings.eventDescription),
+              onChanged: (value) => controller.edit(nextDescription: value)),
+          if (controller.error != null)
+            Text(controller.error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          if (controller.versionConflict)
+            OutlinedButton(
+                onPressed: controller.busy
+                    ? null
+                    : () async {
+                        await controller.reloadLatest();
+                        if (!mounted) return;
+                        _name.text = controller.name;
+                        _description.text = controller.description;
+                      },
+                child: const Text(AppStrings.reloadVersion)),
+          if (controller.busy) const LoadingView(),
+          FilledButton(
+              onPressed: controller.busy || controller.versionConflict
+                  ? null
+                  : () => _submit(false),
+              child: Text(controller.original?.status == 'PUBLISHED'
+                  ? AppStrings.saveEvent
+                  : AppStrings.saveDraft)),
+          if (controller.original?.status != 'PUBLISHED')
+            OutlinedButton(
+                onPressed: controller.busy || controller.versionConflict
+                    ? null
+                    : () => _submit(true),
+                child: const Text(AppStrings.publish)),
+        ]),
+      );
 }

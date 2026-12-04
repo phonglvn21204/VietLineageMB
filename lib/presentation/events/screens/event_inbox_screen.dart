@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/app_routes.dart';
@@ -11,36 +12,56 @@ import '../../../shared_ui/widgets/paged_list.dart';
 
 class EventInboxScreen extends StatelessWidget {
   const EventInboxScreen({super.key});
-  Future<void> _open(BuildContext context, EventInboxController controller, EventNotice notice) async {
+  Future<void> _open(BuildContext context, EventInboxController controller,
+      EventNotice notice) async {
     final event = await controller.resolve(notice);
     if (event == null || !context.mounted || !controller.active) return;
+    final navigation =
+        context.push<Object?>(AppRoutes.eventDetail(event.clanId, event.id));
     if (notice.status == 'SENT') {
-      await controller.read(notice.id);
+      unawaited(controller.read(notice.id));
     }
-    if (context.mounted && controller.active) {
-      await context.push<Object?>(AppRoutes.eventDetail(event.clanId, event.id));
-    }
+    await navigation;
   }
 
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<EventInboxController>();
-    return Scaffold(appBar: AppBar(title: const Text(AppStrings.inbox)),
-      body: SafeArea(child: Column(children: [
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.inbox)),
+      body: SafeArea(
+          child: Column(children: [
         if (controller.error != null)
-          Text(controller.error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        Expanded(child: PagedList<EventNotice>(
-          controller: controller.pages, emptyText: AppStrings.noNotices,
+          Text(controller.error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        Expanded(
+            child: PagedList<EventNotice>(
+          controller: controller.pages,
+          emptyText: AppStrings.noNotices,
           header: EventPreferences(controller: controller),
-          itemBuilder: (context, notice) => Card(child: ListTile(
-            onTap: controller.busy ? null : () => _open(context, controller, notice),
-            leading: Icon(notice.status == 'READ' ? Icons.mark_email_read_outlined : Icons.notifications_outlined),
-            title: Text(notice.title.trim() == 'Event reminder' ? AppStrings.genericReminder : notice.title),
-            subtitle: Text([DateFormatter.eventTime(notice.createdAt), AppStrings.noticeStatus(notice.status)]
-              .whereType<String>().join(' · ')),
-            trailing: notice.status == 'SENT' ? IconButton(
-              tooltip: AppStrings.read, onPressed: controller.busy ? null : () => controller.read(notice.id),
-              icon: const Icon(Icons.done)) : null,
+          itemBuilder: (context, notice) => Card(
+              child: ListTile(
+            onTap: controller.busy
+                ? null
+                : () => _open(context, controller, notice),
+            leading: Icon(notice.status == 'READ'
+                ? Icons.mark_email_read_outlined
+                : Icons.notifications_outlined),
+            title: Text(notice.title.trim() == 'Event reminder'
+                ? AppStrings.genericReminder
+                : notice.title),
+            subtitle: Text([
+              DateFormatter.eventTime(notice.createdAt),
+              AppStrings.noticeStatus(notice.status)
+            ].whereType<String>().join(' · ')),
+            trailing: notice.status == 'SENT'
+                ? IconButton(
+                    tooltip: AppStrings.read,
+                    onPressed: controller.busy || controller.marking(notice.id)
+                        ? null
+                        : () => controller.read(notice.id),
+                    icon: const Icon(Icons.done))
+                : null,
           )),
         )),
       ])),
