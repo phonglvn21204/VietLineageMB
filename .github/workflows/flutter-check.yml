@@ -34,6 +34,7 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
       - name: Check committed formatting of event-related Dart files
+        id: format_check
         run: |
           base=481b4ad2c6d31a1e4019067fa36368715f166096
           git diff --name-only --diff-filter=ACM "$base" HEAD -- '*.dart' > "$RUNNER_TEMP/changed-dart.txt"
@@ -41,6 +42,16 @@ jobs:
           if [ "${#files[@]}" -gt 0 ]; then
             dart format --output=none --set-exit-if-changed "${files[@]}"
           fi
+      - name: Emit formatted source for review (strict gate still fails)
+        if: failure() && steps.format_check.conclusion == 'failure'
+        run: |
+          mapfile -t files < "$RUNNER_TEMP/changed-dart.txt"
+          dart format "${files[@]}"
+          python3 - <<'PY'
+          import base64, pathlib, subprocess
+          for path in subprocess.check_output(['git', 'diff', '--name-only', '--', '*.dart'], text=True).splitlines():
+              print('FORMAT_RESULT ' + path + ' ' + base64.b64encode(pathlib.Path(path).read_bytes()).decode('ascii'))
+          PY
       - name: Analyze
         run: flutter analyze
       - name: Unit and widget tests

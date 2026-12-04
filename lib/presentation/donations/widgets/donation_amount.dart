@@ -5,8 +5,8 @@ import '../../../shared_ui/constants/app_sizes.dart';
 
 String donationMoney(int? value) {
   if (value == null) return AppStrings.donationUnknown;
-  final digits = value.toString();
-  final result = StringBuffer();
+  final digits = value.abs().toString();
+  final result = StringBuffer(value < 0 ? '-' : '');
   for (var i = 0; i < digits.length; i++) {
     if (i > 0 && (digits.length - i) % 3 == 0) result.write('.');
     result.write(digits[i]);

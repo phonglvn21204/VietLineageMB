@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../presentation/finance/screens/event_finance_screen.dart';
 import '../presentation/donations/screens/donation_list_screen.dart';
 import '../presentation/donations/screens/campaign_screen.dart';
 import '../presentation/donations/screens/donation_detail_screen.dart';
@@ -194,6 +195,13 @@ GoRouter createRouter(AppDependencies dependencies) {
                       ..open(),
                     child: const EventDetailScreen()),
                 routes: [
+                  GoRoute(
+                    path: AppRoutes.eventFinanceChild,
+                    builder: (_, state) => EventFinanceScreen(
+                      key: state.pageKey,
+                      repository: dependencies.eventFinance(_clanId(state), _eventId(state), auth.account!.id),
+                    ),
+                  ),
                   GoRoute(
                       path: AppRoutes.eventEditChild,
                       builder: (_, state) => ChangeNotifierProvider(

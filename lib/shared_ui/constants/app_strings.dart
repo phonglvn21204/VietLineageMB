@@ -172,6 +172,51 @@ abstract final class AppStrings {
   static const enabled = 'Đang bật';
   static const disabled = 'Đã tắt';
   static const saveReminder = 'Lưu lời nhắc';
+  static const financeEvent = 'Tài chính sự kiện';
+  static const financePlan = 'Kế hoạch & dự toán';
+  static const financeMyCash = 'Phiếu tiền mặt của tôi';
+  static const financeExpenses = 'Khoản chi';
+  static const financeReport = 'Báo cáo & quyết toán';
+  static const financeBudget = 'Tổng dự toán';
+  static const financeSpent = 'Đã chi';
+  static const financeReturned = 'Đã thu hồi';
+  static const financeExpenseReserved = 'Đang giữ cho khoản chi';
+  static const financeAllocationIn = 'Điều chuyển vào';
+  static const financeAllocationOut = 'Điều chuyển ra';
+  static const financeBalance = 'Số dư sổ';
+  static const financeAvailable = 'Khả dụng';
+  static const financeBank = 'Chuyển khoản';
+  static const financeCash = 'Tiền mặt';
+  static const financeNoCash = 'Chưa có phiếu tiền mặt của bạn.';
+  static const financeNoExpense = 'Chưa có khoản chi được phép xem.';
+  static const financeUnavailable = 'Không có kế hoạch hoặc bạn chưa được phép xem.';
+  static const financePendingCash = 'Phiếu chờ xác nhận, chưa cộng vào tổng thu.';
+  static const financeApprovedNotPaid = 'Đã duyệt, chưa ghi nhận đã chi.';
+  static const financeSnapshot = 'Báo cáo chốt tại thời điểm quyết toán.';
+  static String financeQuantity(int value) => 'Số lượng: $value';
+  static String financeEnvironment(String value) => value == 'SANDBOX'
+      ? 'SANDBOX · chỉ ghi nhận thử nghiệm' : 'LIVE · dữ liệu thực';
+  static String financeState(String value) => switch (value) {
+    'DRAFT' => 'Bản nháp',
+    'APPROVED' => 'Đã duyệt',
+    'FUNDRAISING' => 'Đang thu',
+    'CLOSED' => 'Đã đóng thu',
+    'SETTLED' => 'Đã quyết toán',
+    'PENDING' => 'Chờ xác nhận',
+    'CONFIRMED' => 'Đã xác nhận',
+    'REJECTED' => 'Đã từ chối',
+    'SUBMITTED' => 'Chờ duyệt',
+    'PAID' => 'Đã chi',
+    'CANCELLED' => 'Đã hủy',
+    _ => donationUnknown,
+  };
+  static String financeWorkState(String value) => switch (value) {
+    'TODO' => 'Chưa thực hiện',
+    'IN_PROGRESS' => 'Đang thực hiện',
+    'DONE' => 'Hoàn tất',
+    _ => donationUnknown,
+  };
+
   static const donationFinance = 'Đóng góp & thu chi';
   static const donationFinanceIntro = 'Đợt đóng góp và khoản tiền của bạn';
   static const donationCampaigns = 'Đợt đóng góp';

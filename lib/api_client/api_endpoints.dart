@@ -23,6 +23,12 @@ abstract final class ApiEndpoints {
       '${donation(id)}/transfer-instructions';
   static String donationHistory(int id) => '${donation(id)}/history';
 
+  static String finance(int clanId, int eventId) => '${event(clanId, eventId)}/finance';
+  static String financePlan(int clanId, int eventId) => '${finance(clanId, eventId)}/plan';
+  static String financeReport(int clanId, int eventId) => '${finance(clanId, eventId)}/report';
+  static String financeMyCash(int clanId, int eventId) => '${finance(clanId, eventId)}/cash-contributions/me';
+  static String financeExpenses(int clanId, int eventId) => '${finance(clanId, eventId)}/expenses';
+
   static const login = '/auth/login';
   static const refresh = '/auth/refresh';
   static const logout = '/auth/logout';

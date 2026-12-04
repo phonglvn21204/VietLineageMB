@@ -172,3 +172,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Run 47394751637 pub get passed, strict format found 18 Dart files; export step passed, no syntax errors. Verified all 18 exports equivalent modulo whitespace/trailing commas, included CI-generated pubspec.lock (crypto 3.0.8) and restored original strict CI. Analyze/test/build pending on new commit.
 
 - CI 47395077268 pub get/strict format PASS; analyze found 3 curly-braces lint (no compile errors). Fixed exactly those 3 blocks. Test/build not yet verified.
+
+- Phase finance read-only: event plan and budget items, report (bank/cash separate, signed balance/available, SANDBOX/LIVE, settled snapshot), own cash receipts and BE-visible expenses. New route from event detail. No plan/cash/expense/settlement mutations enabled. Scope validation plan/event/user and server authority; no fake totals. New commit not verified yet.
