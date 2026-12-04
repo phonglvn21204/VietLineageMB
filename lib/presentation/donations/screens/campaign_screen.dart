@@ -11,6 +11,7 @@ import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/app_section.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../widgets/donation_amount.dart';
+import '../widgets/campaign_progress.dart';
 
 class CampaignScreen extends StatefulWidget {
   const CampaignScreen({super.key, required this.repository, required this.id});
@@ -106,10 +107,16 @@ class _CampaignScreenState extends State<CampaignScreen> {
                             Text(AppStrings.donationCloses(
                                 DateFormatter.eventTime(item.closesAt) ??
                                     item.closesAt!)),
-                          if (item.supportContact != null)
+                          if (item.supportContact != null) ...[
+                            const Text(AppStrings.donationSupport),
                             Text(item.supportContact!),
-                          if (item.cancellationRules != null)
+                          ],
+                          if (item.cancellationRules != null) ...[
+                            const Text(AppStrings.donationCancellationRules),
                             Text(item.cancellationRules!),
+                          ],
+                          if (item.eventId case final int eventId)
+                            TextButton(onPressed: () => context.push<void>(AppRoutes.eventDetail(widget.repository.clanId, eventId)), child: const Text(AppStrings.eventDetail)),
                         ]),
                     if (totals != null)
                       AppSection(title: AppStrings.donationSummary, children: [
@@ -119,9 +126,7 @@ class _CampaignScreenState extends State<CampaignScreen> {
                         DonationAmount(
                             label: AppStrings.donationNet,
                             amount: totals.netRecordedReceived),
-                        DonationAmount(
-                            label: AppStrings.donationTarget,
-                            amount: item.targetAmount),
+                        CampaignProgress(campaign: item, summary: totals),
                         const Text(AppStrings.donationNotBankBalance),
                       ]),
                     if (item.acceptsDonation || controller.uncertain)

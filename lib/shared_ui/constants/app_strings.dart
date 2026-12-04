@@ -283,6 +283,16 @@ abstract final class AppStrings {
   static const donationPartial = 'Đã hoàn một phần';
   static const donationRefundDue = 'Có khoản cần xử lý hoàn tiền.';
   static const donationSummary = 'Tổng ghi nhận';
+  static const donationPurposeRecorded = 'Đã ghi nhận cho mục đích';
+  static const donationNoTarget = 'Không đặt mục tiêu';
+  static const donationSupport = 'Liên hệ hỗ trợ';
+  static const donationCancellationRules = 'Quy tắc khi hủy';
+  static const donationPersonalRecorded = 'Cá nhân đã được xác nhận (trước hoàn tiền)';
+  static const donationPersonalPending = 'Khoản của tôi chờ xác nhận';
+  static const donationOverviewLimit = 'Chưa thể tải hết dữ liệu, không tính tổng từ một phần danh sách.';
+  static String donationCampaignCount(int count) => '$count đợt đóng góp';
+  static String donationRegistrationCount(int count) => '$count lần đăng ký';
+  static String donationProgress(String percent) => '$percent% mục tiêu';
   static const donationReceived = 'Đã ghi nhận';
   static const donationNet = 'Thu ròng đã ghi nhận';
   static const donationTarget = 'Mục tiêu';
