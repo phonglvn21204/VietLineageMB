@@ -33,3 +33,28 @@ abstract final class GuestWebsiteSlug {
     return null;
   }
 }
+
+class GuestInvitation {
+  const GuestInvitation(this.slug, {this.code});
+  final String slug;
+  final String? code;
+
+  static GuestInvitation? parse(String input, {String separateCode = ''}) {
+    final raw = input.trim();
+    final direct = GuestWebsiteSlug.fromLink(raw);
+    final urls = RegExp(r'https?://[^\s<>“”"]+').allMatches(raw)
+        .map((match) => GuestWebsiteSlug.fromLink(match.group(0)!))
+        .whereType<String>().toSet();
+    final slug = direct ?? (urls.length == 1 ? urls.single : null);
+    if (slug == null || urls.length > 1) return null;
+    final labels = RegExp(r'^\s*Mã truy cập:\s*(\S+)\s*$', multiLine: true)
+        .allMatches(raw).map((match) => match.group(1)!).toSet();
+    if (labels.length > 1) return null;
+    final embedded = labels.isEmpty ? null : labels.single;
+    final manual = separateCode.trim();
+    if (manual.isNotEmpty && embedded != null && manual != embedded) return null;
+    final code = manual.isNotEmpty ? manual : embedded;
+    if (code != null && !RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(code)) return null;
+    return GuestInvitation(slug, code: code);
+  }
+}

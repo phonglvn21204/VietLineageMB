@@ -168,6 +168,9 @@ abstract final class AppStrings {
   static const clanLookupIncomplete = 'Chưa kiểm tra hết các dòng họ. Vui lòng thử lại.';
   static const guestEvents = 'Sự kiện chia sẻ công khai';
   static const guestNotice = 'Chỉ hiển thị sự kiện được dòng họ chọn chia sẻ.';
+  static const guestInvitation = 'Dán lời mời hoặc link website dòng họ';
+  static const optionalGuestCode = 'Mã truy cập (nếu có)';
+  static const invalidGuestInvitation = 'Lời mời, link hoặc mã truy cập không hợp lệ.';
   static const guestLink = 'Link website dòng họ hoặc slug';
   static const openGuestLink = 'Xem sự kiện bằng link dòng họ';
   static const invalidGuestLink = 'Link website dòng họ không hợp lệ.';

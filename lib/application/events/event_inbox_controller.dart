@@ -55,10 +55,21 @@ class EventInboxController extends EventState {
     return active ? found : null;
   }
 
-  Future<void> read(int id) => run(() async {
-    await repository.markRead(id);
-    if (active) await pages.refresh();
-  });
+  final Set<int> _marking = {};
+  bool marking(int id) => _marking.contains(id);
+  Future<void> read(int id) async {
+    if (!active || !_marking.add(id)) return;
+    changed();
+    try {
+      await repository.markRead(id);
+      if (active) await pages.refresh();
+    } catch (cause) {
+      if (active) error = displayError(cause);
+    } finally {
+      _marking.remove(id);
+      changed();
+    }
+  }
 
   @override
   void dispose() { pages.dispose(); super.dispose(); }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../application/events/guest_events_controller.dart';
+import '../widgets/guest_link_entry.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/utils/date_formatter.dart';
@@ -34,8 +35,11 @@ class _GuestEventsScreenState extends State<GuestEventsScreen> with WidgetsBindi
   Widget build(BuildContext context) {
     final controller = context.watch<GuestEventsController>();
     final selected = controller.selected;
-    return Scaffold(
-      appBar: AppBar(title: Text(selected == null ? AppStrings.guestEvents : AppStrings.eventDetail),
+    return PopScope(canPop: selected == null && !controller.busy,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && selected != null && !controller.busy) controller.closeDetail();
+      }, child: Scaffold(
+      appBar: AppBar(leading: selected == null ? null : BackButton(onPressed: controller.closeDetail), title: Text(selected == null ? AppStrings.guestEvents : AppStrings.eventDetail),
         actions: [IconButton(tooltip: AppStrings.retry,
           onPressed: controller.busy ? null : controller.open, icon: const Icon(Icons.refresh))]),
       body: SafeArea(child: RefreshIndicator(onRefresh: controller.open,
@@ -53,6 +57,7 @@ class _GuestEventsScreenState extends State<GuestEventsScreen> with WidgetsBindi
             }
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const Text(AppStrings.guestNotice),
+              if (selected == null && !controller.busy) const GuestLinkEntry(replace: true),
               if (controller.busy) const LoadingView(),
               if (controller.error != null) Text(controller.error!),
               if (controller.needsCode && !controller.busy) ...[
@@ -80,6 +85,6 @@ class _GuestEventsScreenState extends State<GuestEventsScreen> with WidgetsBindi
             ]);
           },
         ))),
-    );
+    ));
   }
 }

@@ -46,8 +46,18 @@ GoRouter createRouter(AppDependencies dependencies) {
           ? null : AppRoutes.login,
         builder: (_, state) {
           final slug = state.pathParameters[AppRoutes.guestSlugParam]!;
-          return ChangeNotifierProvider(key: ValueKey(slug),
-            create: (_) => GuestEventsController(slug, dependencies.guestEvents)..open(),
+          final invitation = state.extra;
+          return ChangeNotifierProvider(key: state.pageKey,
+            create: (_) {
+              final controller = GuestEventsController(slug, dependencies.guestEvents);
+              final code = invitation is GuestInvitation && invitation.slug == slug ? invitation.code : null;
+              if (code == null) {
+                controller.open();
+              } else {
+                controller.unlock(code);
+              }
+              return controller;
+            },
             child: const GuestEventsScreen());
         }),
       GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashScreen()),

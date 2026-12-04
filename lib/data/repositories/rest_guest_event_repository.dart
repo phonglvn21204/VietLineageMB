@@ -50,7 +50,15 @@ class RestGuestEventRepository implements GuestEventRepository {
     if (!RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(code.trim())) {
       throw const AppFailure(AppStrings.invalidGuestCode);
     }
-    final json = jsonObject(await api.exchangeGuestCode(slug, code.trim()));
+    final Map<String, dynamic> json;
+    try {
+      json = jsonObject(await api.exchangeGuestCode(slug, code.trim()));
+    } on ApiError catch (error) {
+      if (const [400, 401, 403, 404].contains(error.status)) {
+        throw const GuestAccessDenied(AppStrings.guestDenied);
+      }
+      rethrow;
+    }
     final token = requiredField<String>(json, 'accessToken');
     final expires = DateTime.tryParse(requiredField<String>(json, 'expiresAt'));
     if (token.isEmpty || expires == null || !expires.isUtc) {
