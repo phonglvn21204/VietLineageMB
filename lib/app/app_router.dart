@@ -47,7 +47,7 @@ GoRouter createRouter(AppDependencies dependencies) {
         builder: (_, state) {
           final slug = state.pathParameters[AppRoutes.guestSlugParam]!;
           final invitation = state.extra;
-          return ChangeNotifierProvider(key: state.pageKey,
+          return ChangeNotifierProvider(key: ValueKey((slug, state.pageKey)),
             create: (_) {
               final controller = GuestEventsController(slug, dependencies.guestEvents);
               final code = invitation is GuestInvitation && invitation.slug == slug ? invitation.code : null;

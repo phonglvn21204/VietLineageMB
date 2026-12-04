@@ -91,6 +91,36 @@ void main() {
     expect(controller.items, isEmpty);
     expect(controller.needsCode, isTrue);
   });
+  test('changing guest website never forwards previous grant', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid/api/v1'));
+    addTearDown(dio.close);
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
+      Object data;
+      if (request.path.endsWith('/ho-dang/access')) {
+        data = {'accessToken': 'token-a',
+          'expiresAt': DateTime.now().toUtc().add(const Duration(minutes: 5)).toIso8601String()};
+      } else if (request.path.endsWith('/ho-dang/events')) {
+        expect(request.headers['X-Website-Access-Token'], 'token-a');
+        data = [{'id': 1, 'name': 'Event A', 'type': 'OTHER', 'timeZone': 'Asia/Ho_Chi_Minh'}];
+      } else {
+        expect(request.path, '/public/clan-websites/ho-nguyen/events');
+        expect(request.headers['X-Website-Access-Token'], isNull);
+        data = [{'id': 2, 'name': 'Event B', 'type': 'OTHER', 'timeZone': 'Asia/Ho_Chi_Minh'}];
+      }
+      handler.resolve(Response(requestOptions: request, statusCode: 200,
+        data: {'status': 200, 'data': data}));
+    }));
+    final repo = RestGuestEventRepository(ApiClient(MemoryStore(), dio: dio));
+    final first = GuestEventsController('ho-dang', repo);
+    await first.unlock(List.filled(43, 'a').join());
+    expect(first.items.single.id, 1);
+    first.dispose();
+    final second = GuestEventsController('ho-nguyen', repo);
+    addTearDown(second.dispose);
+    await second.open();
+    expect(second.items.single.id, 2);
+    expect(first.items, isEmpty);
+  });
   test('expired grant fails before network', () async {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid/api/v1'));
     addTearDown(dio.close);

@@ -67,6 +67,23 @@ jobs:
             flutter create --no-pub --platforms=android,ios --org com.vietlineage --project-name vietlineage_mobile .
             flutter pub get
           fi
+      - name: Enable HTTP only in Android debug manifest
+        run: |
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          path = pathlib.Path('android/app/src/debug/AndroidManifest.xml')
+          ns = 'http://schemas.android.com/apk/res/android'
+          ET.register_namespace('android', ns)
+          tree = ET.parse(path)
+          root = tree.getroot()
+          application = root.find('application')
+          if application is None:
+              application = ET.SubElement(root, 'application')
+          application.set('{' + ns + '}usesCleartextTraffic', 'true')
+          if not any(p.get('{' + ns + '}name') == 'android.permission.INTERNET' for p in root.findall('uses-permission')):
+              ET.SubElement(root, 'uses-permission', {'{' + ns + '}name': 'android.permission.INTERNET'})
+          tree.write(path, encoding='utf-8', xml_declaration=True)
+          PY
       - name: Verify Gradle JVM
         working-directory: android
         run: |
