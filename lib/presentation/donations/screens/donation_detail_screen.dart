@@ -13,7 +13,8 @@ import '../widgets/donation_amount.dart';
 import '../widgets/payment_instructions.dart';
 
 class DonationDetailScreen extends StatefulWidget {
-  const DonationDetailScreen({super.key, required this.repository, required this.id});
+  const DonationDetailScreen(
+      {super.key, required this.repository, required this.id});
   final DonationRepository repository;
   final int id;
 
@@ -21,7 +22,8 @@ class DonationDetailScreen extends StatefulWidget {
   State<DonationDetailScreen> createState() => _DonationDetailScreenState();
 }
 
-class _DonationDetailScreenState extends State<DonationDetailScreen> with WidgetsBindingObserver {
+class _DonationDetailScreenState extends State<DonationDetailScreen>
+    with WidgetsBindingObserver {
   late final DonationDetailController controller;
   Timer? _timer;
 
@@ -37,11 +39,15 @@ class _DonationDetailScreenState extends State<DonationDetailScreen> with Widget
 
   void _startTimer() {
     _timer?.cancel();
-    if (!mounted || !controller.canPoll ||
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
+    if (!mounted ||
+        !controller.canPoll ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed)
+      return;
     _timer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (!mounted || ModalRoute.of(context)?.isCurrent != true ||
-          !controller.active || controller.expired ||
+      if (!mounted ||
+          ModalRoute.of(context)?.isCurrent != true ||
+          !controller.active ||
+          controller.expired ||
           (!controller.busy && !controller.canPoll)) {
         _timer?.cancel();
         if (mounted) setState(() {});
@@ -59,7 +65,8 @@ class _DonationDetailScreenState extends State<DonationDetailScreen> with Widget
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _timer?.cancel();
-    if (state == AppLifecycleState.resumed && mounted &&
+    if (state == AppLifecycleState.resumed &&
+        mounted &&
         ModalRoute.of(context)?.isCurrent == true) {
       unawaited(_check());
     }
@@ -75,58 +82,75 @@ class _DonationDetailScreenState extends State<DonationDetailScreen> with Widget
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text(AppStrings.donationDetail)),
-    body: SafeArea(
-      child: ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) {
-          final donation = controller.donation;
-          if (donation == null) {
-            return controller.busy
-                ? const LoadingView()
-                : ErrorRetryView(message: controller.error ?? AppStrings.unknownError,
-                    onRetry: controller.open);
-          }
-          return PagedList<DonationEntry>(
-            controller: controller.history,
-            emptyText: AppStrings.donationHistoryEmpty,
-            header: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppSection(title: donationStatus(donation), children: [
-                  DonationAmount(label: AppStrings.donationDeclared, amount: donation.declaredAmount),
-                  DonationAmount(label: AppStrings.donationReceived, amount: donation.confirmedAmount),
-                  DonationAmount(label: AppStrings.donationRefund, amount: donation.refundedAmount),
-                  DonationAmount(label: AppStrings.donationReserved, amount: donation.reservedRefundAmount),
-                  if (donation.refundDue) const Text(AppStrings.donationRefundDue),
-                ]),
-                if (donation.pending && controller.instructions != null && controller.error == null)
-                  PaymentInstructions(value: controller.instructions!, expired: controller.expired),
-                if (donation.pending) const Text(AppStrings.donationPendingNotice),
-                if (controller.error != null) Text(controller.error!),
-                OutlinedButton(
-                  onPressed: controller.busy ? null : _check,
-                  child: const Text(AppStrings.donationCheck),
+        appBar: AppBar(title: const Text(AppStrings.donationDetail)),
+        body: SafeArea(
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final donation = controller.donation;
+              if (donation == null) {
+                return controller.busy
+                    ? const LoadingView()
+                    : ErrorRetryView(
+                        message: controller.error ?? AppStrings.unknownError,
+                        onRetry: controller.open);
+              }
+              return PagedList<DonationEntry>(
+                controller: controller.history,
+                emptyText: AppStrings.donationHistoryEmpty,
+                header: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppSection(title: donationStatus(donation), children: [
+                      DonationAmount(
+                          label: AppStrings.donationDeclared,
+                          amount: donation.declaredAmount),
+                      DonationAmount(
+                          label: AppStrings.donationReceived,
+                          amount: donation.confirmedAmount),
+                      DonationAmount(
+                          label: AppStrings.donationRefund,
+                          amount: donation.refundedAmount),
+                      DonationAmount(
+                          label: AppStrings.donationReserved,
+                          amount: donation.reservedRefundAmount),
+                      if (donation.refundDue)
+                        const Text(AppStrings.donationRefundDue),
+                    ]),
+                    if (donation.pending &&
+                        controller.instructions != null &&
+                        controller.error == null)
+                      PaymentInstructions(
+                          value: controller.instructions!,
+                          expired: controller.expired),
+                    if (donation.pending)
+                      const Text(AppStrings.donationPendingNotice),
+                    if (controller.error != null) Text(controller.error!),
+                    OutlinedButton(
+                      onPressed: controller.busy ? null : _check,
+                      child: const Text(AppStrings.donationCheck),
+                    ),
+                    if (controller.busy) const LoadingView(),
+                    const SizedBox(height: AppSizes.gap),
+                    Text(AppStrings.donationHistory,
+                        style: Theme.of(context).textTheme.titleLarge),
+                  ],
                 ),
-                if (controller.busy) const LoadingView(),
-                const SizedBox(height: AppSizes.gap),
-                Text(AppStrings.donationHistory, style: Theme.of(context).textTheme.titleLarge),
-              ],
-            ),
-            itemBuilder: (context, entry) => Card(
-              child: ListTile(
-                title: Text(AppStrings.donationEntryKind(entry.kind)),
-                subtitle: Text([
-                  if (entry.amount != null) donationMoney(entry.amount),
-                  if (entry.recordedAt != null)
-                    DateFormatter.eventTime(entry.recordedAt) ?? entry.recordedAt!,
-                  if (entry.reason != null) entry.reason!,
-                ].join(' · ')),
-              ),
-            ),
-          );
-        },
-      ),
-    ),
-  );
+                itemBuilder: (context, entry) => Card(
+                  child: ListTile(
+                    title: Text(AppStrings.donationEntryKind(entry.kind)),
+                    subtitle: Text([
+                      if (entry.amount != null) donationMoney(entry.amount),
+                      if (entry.recordedAt != null)
+                        DateFormatter.eventTime(entry.recordedAt) ??
+                            entry.recordedAt!,
+                      if (entry.reason != null) entry.reason!,
+                    ].join(' · ')),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
 }

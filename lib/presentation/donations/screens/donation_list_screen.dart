@@ -73,31 +73,36 @@ class _DonationListScreenState extends State<DonationListScreen> {
             ),
             Expanded(
               child: _mine
-                ? PagedList<Donation>(
-                    controller: mine,
-                    emptyText: AppStrings.donationEmpty,
-                    itemBuilder: (context, item) => Card(
-                      child: ListTile(
-                        title: Text(donationMoney(item.declaredAmount)),
-                        subtitle: Text(donationStatus(item)),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _open(AppRoutes.donationDetail(clanId, item.id)),
+                  ? PagedList<Donation>(
+                      controller: mine,
+                      emptyText: AppStrings.donationEmpty,
+                      itemBuilder: (context, item) => Card(
+                        child: ListTile(
+                          title: Text(donationMoney(item.declaredAmount)),
+                          subtitle: Text(donationStatus(item)),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () =>
+                              _open(AppRoutes.donationDetail(clanId, item.id)),
+                        ),
+                      ),
+                    )
+                  : PagedList<DonationCampaign>(
+                      controller: campaigns,
+                      emptyText: AppStrings.campaignEmpty,
+                      matches: (item) =>
+                          widget.eventId == null ||
+                          item.eventId == widget.eventId,
+                      itemBuilder: (context, item) => Card(
+                        child: ListTile(
+                          title: Text(item.name ?? AppStrings.donationUnknown),
+                          subtitle:
+                              Text(AppStrings.campaignStatus(item.status)),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _open(
+                              AppRoutes.donationCampaign(clanId, item.id)),
+                        ),
                       ),
                     ),
-                  )
-                : PagedList<DonationCampaign>(
-                    controller: campaigns,
-                    emptyText: AppStrings.campaignEmpty,
-                    matches: (item) => widget.eventId == null || item.eventId == widget.eventId,
-                    itemBuilder: (context, item) => Card(
-                      child: ListTile(
-                        title: Text(item.name ?? AppStrings.donationUnknown),
-                        subtitle: Text(AppStrings.campaignStatus(item.status)),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _open(AppRoutes.donationCampaign(clanId, item.id)),
-                      ),
-                    ),
-                  ),
             ),
           ],
         ),

@@ -40,7 +40,8 @@ class RestDonationRepository implements DonationRepository {
 
   Donation _donation(Map<String, dynamic> json, {int? id, int? campaignId}) {
     final d = decodeDonation(json);
-    if (d.clanId != clanId || (id != null && d.id != id) ||
+    if (d.clanId != clanId ||
+        (id != null && d.id != id) ||
         (campaignId != null && d.campaignId != campaignId) ||
         (d.donorId != null && d.donorId != userId)) {
       throw const AppFailure(AppStrings.scopeMismatch);
@@ -50,12 +51,13 @@ class RestDonationRepository implements DonationRepository {
 
   @override
   Future<PageData<DonationCampaign>> campaigns(int page) async => decodePage(
-      await _get(ApiEndpoints.donationCampaigns(clanId), query: pageQuery(page)),
+      await _get(ApiEndpoints.donationCampaigns(clanId),
+          query: pageQuery(page)),
       _campaign);
 
   @override
-  Future<DonationCampaign> campaign(int id) async =>
-      _campaign(jsonObject(await _get(ApiEndpoints.donationCampaign(clanId, id))), id);
+  Future<DonationCampaign> campaign(int id) async => _campaign(
+      jsonObject(await _get(ApiEndpoints.donationCampaign(clanId, id))), id);
 
   @override
   Future<DonationSummary> summary(int id) async => decodeDonationSummary(
@@ -63,15 +65,18 @@ class RestDonationRepository implements DonationRepository {
 
   @override
   Future<Donation> create(int campaignId, DonationInput input) async {
-    if (input.amount < 1 || input.amount > DonationInput.maxAmount ||
-        input.campaignVersion < 0 || input.fundVersion < 0 ||
+    if (input.amount < 1 ||
+        input.amount > DonationInput.maxAmount ||
+        input.campaignVersion < 0 ||
+        input.fundVersion < 0 ||
         !DonationInput.validMessage(input.message ?? '')) {
       throw const AppFailure(AppStrings.badRequest);
     }
     final body = <String, dynamic>{
       'amount': input.amount,
       'currency': 'VND',
-      if (input.message?.trim().isNotEmpty ?? false) 'message': input.message!.trim(),
+      if (input.message?.trim().isNotEmpty ?? false)
+        'message': input.message!.trim(),
       'expectedCampaignVersion': input.campaignVersion,
       'expectedFundAccountVersion': input.fundVersion,
     };
@@ -81,14 +86,17 @@ class RestDonationRepository implements DonationRepository {
         body: body,
         requireSession: _require,
         request: (key) async {
-          final raw = await api.post(ApiEndpoints.createDonation(clanId, campaignId),
-              body, idempotencyKey: key);
+          final raw = await api.post(
+              ApiEndpoints.createDonation(clanId, campaignId), body,
+              idempotencyKey: key);
           _require();
-          return _donation(jsonObject(jsonObject(raw)['donation']), campaignId: campaignId);
+          return _donation(jsonObject(jsonObject(raw)['donation']),
+              campaignId: campaignId);
         },
-        definitelyRejected: (e) => e is ApiError &&
+        definitelyRejected: (e) =>
+            e is ApiError &&
             ([400, 403, 404, 415, 422].contains(e.status) ||
-              e.code == 'DONATION_VERSION_CONFLICT'),
+                e.code == 'DONATION_VERSION_CONFLICT'),
       );
     } on FinancialIntentBlocked {
       throw const DonationWriteFailure(DonationWriteProblem.unresolved);
@@ -97,7 +105,8 @@ class RestDonationRepository implements DonationRepository {
         throw const DonationWriteFailure(DonationWriteProblem.staleVersion);
       }
       if ([400, 403, 404, 415, 422].contains(e.status)) {
-        throw DonationWriteFailure(DonationWriteProblem.rejected, message: e.message);
+        throw DonationWriteFailure(DonationWriteProblem.rejected,
+            message: e.message);
       }
       rethrow;
     }
@@ -106,7 +115,8 @@ class RestDonationRepository implements DonationRepository {
   @override
   Future<PageData<Donation>> mine(int page) async {
     final result = decodePage(
-        await _get(ApiEndpoints.myDonations, query: pageQuery(page)), decodeDonation);
+        await _get(ApiEndpoints.myDonations, query: pageQuery(page)),
+        decodeDonation);
     // The endpoint is account-wide; filter only the active clan, preserving pagination.
     if (result.items.any((d) => d.donorId != null && d.donorId != userId)) {
       throw const AppFailure(AppStrings.scopeMismatch);
@@ -125,15 +135,18 @@ class RestDonationRepository implements DonationRepository {
   Future<DonationInstructions> instructions(int id) async {
     final d = await detail(id);
     if (!d.pending) throw const AppFailure(AppStrings.conflict);
-    final value = decodeInstructions(jsonObject(await _get(ApiEndpoints.donationInstructions(id))));
-    if (value.amount != d.declaredAmount) throw const AppFailure(AppStrings.invalidResponse);
+    final value = decodeInstructions(
+        jsonObject(await _get(ApiEndpoints.donationInstructions(id))));
+    if (value.amount != d.declaredAmount)
+      throw const AppFailure(AppStrings.invalidResponse);
     return value;
   }
 
   @override
   Future<PageData<DonationEntry>> history(int id, int page) async {
     await detail(id);
-    return decodePage(await _get(ApiEndpoints.donationHistory(id), query: pageQuery(page)),
+    return decodePage(
+        await _get(ApiEndpoints.donationHistory(id), query: pageQuery(page)),
         decodeDonationEntry);
   }
 }

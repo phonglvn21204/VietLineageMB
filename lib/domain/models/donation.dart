@@ -16,11 +16,15 @@ class DonationCampaign {
   });
   final int id, clanId, version;
   final String status;
-  final String? name, purpose, cancellationRules, supportContact, opensAt, closesAt;
+  final String? name,
+      purpose,
+      cancellationRules,
+      supportContact,
+      opensAt,
+      closesAt;
   final int? targetAmount, eventId, fundAccountVersion;
 
-  bool get acceptsDonation =>
-      status == 'OPEN' && fundAccountVersion != null;
+  bool get acceptsDonation => status == 'OPEN' && fundAccountVersion != null;
 }
 
 class Donation {
@@ -43,8 +47,12 @@ class Donation {
     this.paymentMethod,
   });
   final int id, clanId, version, declaredAmount;
-  final int? campaignId, donorId, confirmedAmount, refundedAmount,
-      reservedRefundAmount, allocatedAmount;
+  final int? campaignId,
+      donorId,
+      confirmedAmount,
+      refundedAmount,
+      reservedRefundAmount,
+      allocatedAmount;
   final String origin;
   final String? status, refundState, createdAt, paymentMethod;
   final bool refundDue;
@@ -60,8 +68,11 @@ class DonationSummary {
     required this.purposeRecordedAmount,
     required this.basis,
   });
-  final int originalReceived, completedRefund, refundReserved,
-      netRecordedReceived, purposeRecordedAmount;
+  final int originalReceived,
+      completedRefund,
+      refundReserved,
+      netRecordedReceived,
+      purposeRecordedAmount;
   final String basis;
 }
 
@@ -79,8 +90,12 @@ class DonationInstructions {
     required this.expiresAt,
   });
   final int snapshotId, amount;
-  final String bankSource, accountNumber, holderName, verificationBasis,
-      paymentCode, transferContent;
+  final String bankSource,
+      accountNumber,
+      holderName,
+      verificationBasis,
+      paymentCode,
+      transferContent;
   final Uri qrUri;
   final DateTime expiresAt;
   bool expiredAt(DateTime now) => !now.isBefore(expiresAt);

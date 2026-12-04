@@ -44,11 +44,14 @@ class FinancialIntentGuard {
       String key;
       if (saved == null) {
         final random = Random.secure();
-        key = List.generate(24, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+        key = List.generate(24,
+                (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'))
+            .join();
         await store.write(slot, '$hash:$key');
       } else {
         final pieces = saved.split(':');
-        if (pieces.length != 2 || pieces.first != hash ||
+        if (pieces.length != 2 ||
+            pieces.first != hash ||
             !RegExp(r'^[a-f0-9]{48}$').hasMatch(pieces.last)) {
           throw const FinancialIntentBlocked();
         }
@@ -59,7 +62,9 @@ class FinancialIntentGuard {
         final result = await request(key);
         requireSession();
         // A storage deletion failure must not turn an acknowledged write into a new write.
-        try { await store.clear(slot); } catch (_) {}
+        try {
+          await store.clear(slot);
+        } catch (_) {}
         return result;
       } catch (error) {
         if (definitelyRejected(error)) {

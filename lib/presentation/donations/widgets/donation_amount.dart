@@ -34,13 +34,14 @@ class DonationAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSizes.small),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.bodyMedium),
-        Text(donationMoney(amount), style: Theme.of(context).textTheme.titleLarge),
-      ],
-    ),
-  );
+        padding: const EdgeInsets.only(bottom: AppSizes.small),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.bodyMedium),
+            Text(donationMoney(amount),
+                style: Theme.of(context).textTheme.titleLarge),
+          ],
+        ),
+      );
 }

@@ -10,23 +10,28 @@ class MemoryIntentStore implements FinancialIntentStore {
   @override
   Future<String?> read(String slot) async => values[slot];
   @override
-  Future<void> write(String slot, String value) async { values[slot] = value; }
+  Future<void> write(String slot, String value) async {
+    values[slot] = value;
+  }
+
   @override
-  Future<void> clear(String slot) async { values.remove(slot); }
+  Future<void> clear(String slot) async {
+    values.remove(slot);
+  }
 }
 
 Map<String, dynamic> instruction() => {
-  'snapshotId': 1,
-  'bankSource': 'TEST',
-  'accountNumber': '000123',
-  'holderName': 'Fixture',
-  'verificationBasis': 'SEPAY_LINKED_ACCOUNT',
-  'paymentCode': 'VLABCDEFGHIJKLMNOP',
-  'transferContent': 'VLABCDEFGHIJKLMNOP',
-  'amount': 120000,
-  'qrUrl': 'https://vietqr.app/img/test',
-  'expiresAt': '2026-12-05T10:00:00',
-};
+      'snapshotId': 1,
+      'bankSource': 'TEST',
+      'accountNumber': '000123',
+      'holderName': 'Fixture',
+      'verificationBasis': 'SEPAY_LINKED_ACCOUNT',
+      'paymentCode': 'VLABCDEFGHIJKLMNOP',
+      'transferContent': 'VLABCDEFGHIJKLMNOP',
+      'amount': 120000,
+      'qrUrl': 'https://vietqr.app/img/test',
+      'expiresAt': '2026-12-05T10:00:00',
+    };
 
 void main() {
   test('VND validation is integer and bounded', () {
@@ -53,28 +58,35 @@ void main() {
       expect(() => decodeInstructions({...instruction(), 'qrUrl': url}),
           throwsA(isA<AppFailure>()));
     }
-    expect(() => decodeInstructions({...instruction(), 'transferContent': 'wrong'}),
+    expect(
+        () =>
+            decodeInstructions({...instruction(), 'transferContent': 'wrong'}),
         throwsA(isA<AppFailure>()));
   });
 
-  test('timeout keeps key/body across guard recreation; different body blocked', () async {
+  test('timeout keeps key/body across guard recreation; different body blocked',
+      () async {
     final store = MemoryIntentStore();
     final keys = <String>[];
     final body = {'amount': 500, 'expectedCampaignVersion': 2};
     Future<int> attempt(FinancialIntentGuard guard, Map<String, dynamic> data,
-        {bool timeout = false}) => guard.send(
-      slot: 'create.1.2.3', body: data, requireSession: () {},
-      definitelyRejected: (_) => false,
-      request: (key) async {
-        keys.add(key);
-        if (timeout) throw TimeoutException('fixture');
-        return 7;
-      },
-    );
+            {bool timeout = false}) =>
+        guard.send(
+          slot: 'create.1.2.3',
+          body: data,
+          requireSession: () {},
+          definitelyRejected: (_) => false,
+          request: (key) async {
+            keys.add(key);
+            if (timeout) throw TimeoutException('fixture');
+            return 7;
+          },
+        );
     await expectLater(attempt(FinancialIntentGuard(store), body, timeout: true),
         throwsA(isA<TimeoutException>()));
     expect(store.values.values.single, isNot(contains('amount')));
-    await expectLater(attempt(FinancialIntentGuard(store), {...body, 'amount': 600}),
+    await expectLater(
+        attempt(FinancialIntentGuard(store), {...body, 'amount': 600}),
         throwsA(isA<FinancialIntentBlocked>()));
     expect(await attempt(FinancialIntentGuard(store), body), 7);
     expect(keys.length, 2);
@@ -84,26 +96,40 @@ void main() {
     expect(keys.last, isNot(keys.first));
   });
 
-  test('concurrent submit is blocked and changed session cannot send', () async {
+  test('concurrent submit is blocked and changed session cannot send',
+      () async {
     final guard = FinancialIntentGuard(MemoryIntentStore());
     final gate = Completer<int>();
     var calls = 0;
     Future<int> send() => guard.send(
-      slot: 'test', body: {'amount': 100}, requireSession: () {},
-      definitelyRejected: (_) => false,
-      request: (_) { calls++; return gate.future; },
-    );
+          slot: 'test',
+          body: {'amount': 100},
+          requireSession: () {},
+          definitelyRejected: (_) => false,
+          request: (_) {
+            calls++;
+            return gate.future;
+          },
+        );
     final first = send();
     await expectLater(send(), throwsA(isA<FinancialIntentBlocked>()));
     gate.complete(1);
     expect(await first, 1);
     expect(calls, 1);
-    await expectLater(guard.send(
-      slot: 'expired', body: {'amount': 100},
-      requireSession: () { throw StateError('session'); },
-      definitelyRejected: (_) => false,
-      request: (_) async { calls++; return 1; },
-    ), throwsStateError);
+    await expectLater(
+        guard.send(
+          slot: 'expired',
+          body: {'amount': 100},
+          requireSession: () {
+            throw StateError('session');
+          },
+          definitelyRejected: (_) => false,
+          request: (_) async {
+            calls++;
+            return 1;
+          },
+        ),
+        throwsStateError);
     expect(calls, 1);
   });
 }

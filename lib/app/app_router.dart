@@ -116,28 +116,39 @@ GoRouter createRouter(AppDependencies dependencies) {
                 path: AppRoutes.donationListChild,
                 builder: (_, state) => DonationListScreen(
                   key: state.pageKey,
-                  repository: dependencies.donations(_clanId(state), auth.account!.id),
-                  eventId: int.tryParse(state.uri.queryParameters[AppRoutes.donationEventParam] ?? ''),
+                  repository:
+                      dependencies.donations(_clanId(state), auth.account!.id),
+                  eventId: int.tryParse(
+                      state.uri.queryParameters[AppRoutes.donationEventParam] ??
+                          ''),
                 ),
                 routes: [
                   GoRoute(
                     path: AppRoutes.donationCampaignChild,
-                    redirect: (_, state) => _validId(state, AppRoutes.campaignIdParam)
-                        ? null : AppRoutes.donations(_clanId(state)),
+                    redirect: (_, state) =>
+                        _validId(state, AppRoutes.campaignIdParam)
+                            ? null
+                            : AppRoutes.donations(_clanId(state)),
                     builder: (_, state) => CampaignScreen(
                       key: state.pageKey,
-                      repository: dependencies.donations(_clanId(state), auth.account!.id),
-                      id: int.parse(state.pathParameters[AppRoutes.campaignIdParam]!),
+                      repository: dependencies.donations(
+                          _clanId(state), auth.account!.id),
+                      id: int.parse(
+                          state.pathParameters[AppRoutes.campaignIdParam]!),
                     ),
                   ),
                   GoRoute(
                     path: AppRoutes.donationDetailChild,
-                    redirect: (_, state) => _validId(state, AppRoutes.donationIdParam)
-                        ? null : AppRoutes.donations(_clanId(state)),
+                    redirect: (_, state) =>
+                        _validId(state, AppRoutes.donationIdParam)
+                            ? null
+                            : AppRoutes.donations(_clanId(state)),
                     builder: (_, state) => DonationDetailScreen(
                       key: state.pageKey,
-                      repository: dependencies.donations(_clanId(state), auth.account!.id),
-                      id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!),
+                      repository: dependencies.donations(
+                          _clanId(state), auth.account!.id),
+                      id: int.parse(
+                          state.pathParameters[AppRoutes.donationIdParam]!),
                     ),
                   ),
                 ],

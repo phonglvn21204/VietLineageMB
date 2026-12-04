@@ -168,3 +168,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Member UI phase: home and event entry, campaign list/detail/totals, VND form, idempotent create, detail/history, validated QR + copy, bounded 4s poll while foreground/current route, resume read, expiry/partial/full refund labels. Actual owner/finance/refund/proof/notification writes not implemented. CI unverified; no BE account/emulator.
 
 - CI foundation 47394193332 pub get passed but formatter found malformed ApiClient generated insertion; rebuilt from pinned main using literal replacement. Added domain rejection handling and fixture tests for integer VND, QR allowlist/expiry, idempotency timeout/key reuse, double submit and session change. New CI pending.
+
+- Run 47394751637 pub get passed, strict format found 18 Dart files; export step passed, no syntax errors. Verified all 18 exports equivalent modulo whitespace/trailing commas, included CI-generated pubspec.lock (crypto 3.0.8) and restored original strict CI. Analyze/test/build pending on new commit.

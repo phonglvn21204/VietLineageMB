@@ -24,8 +24,13 @@ class DonationDetailController extends ChangeNotifier {
   int _polls = 0;
   bool get active => !_disposed && repository.sessionActive;
   bool get expired => instructions?.expiredAt(_now()) ?? false;
-  bool get canPoll => active && !busy && error == null &&
-      donation?.pending == true && instructions != null && !expired &&
+  bool get canPoll =>
+      active &&
+      !busy &&
+      error == null &&
+      donation?.pending == true &&
+      instructions != null &&
+      !expired &&
       _polls < 525 &&
       _now().isBefore(_startedAt.add(const Duration(minutes: 35)));
 

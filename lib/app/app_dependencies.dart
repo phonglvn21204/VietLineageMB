@@ -26,7 +26,8 @@ class AppDependencies {
     guestEvents = RestGuestEventRepository(api);
   }
 
-  final _financialGuard = FinancialIntentGuard(const SecureFinancialIntentStore());
+  final _financialGuard =
+      FinancialIntentGuard(const SecureFinancialIntentStore());
   DonationRepository donations(int clanId, int userId) =>
       RestDonationRepository(api, _financialGuard, clanId, userId);
 

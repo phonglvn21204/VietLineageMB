@@ -98,17 +98,17 @@ class ApiClient {
 
   /// Mutations are sent only once; never replay writes after 401 or timeout.
   Future<dynamic> post(String path, Map<String, dynamic> body,
-      {String? idempotencyKey}) =>
+          {String? idempotencyKey}) =>
       _mutate('POST', path, body: body, idempotencyKey: idempotencyKey);
 
   Future<dynamic> postEmpty(String path) => _mutate('POST', path);
 
   Future<dynamic> put(String path, Map<String, dynamic> body,
-      {String? idempotencyKey}) =>
+          {String? idempotencyKey}) =>
       _mutate('PUT', path, body: body, idempotencyKey: idempotencyKey);
 
   Future<dynamic> patch(String path, Map<String, dynamic> body,
-      {String? idempotencyKey}) =>
+          {String? idempotencyKey}) =>
       _mutate('PATCH', path, body: body, idempotencyKey: idempotencyKey);
 
   Future<dynamic> delete(String path, {Map<String, dynamic>? body}) =>
@@ -129,9 +129,8 @@ class ApiClient {
     if (tokens == null || _ending) {
       throw const ApiError(AppStrings.sessionExpired, status: 401);
     }
-    final result =
-        await _send(method, path, body: body, token: tokens.accessToken,
-            idempotencyKey: idempotencyKey);
+    final result = await _send(method, path,
+        body: body, token: tokens.accessToken, idempotencyKey: idempotencyKey);
     _requireCurrent(epoch);
     return result;
   }

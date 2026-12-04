@@ -44,43 +44,45 @@ DonationCampaign decodeCampaign(Map<String, dynamic> j) {
 }
 
 Donation decodeDonation(Map<String, dynamic> j) => Donation(
-  id: positiveId(j, 'id'),
-  clanId: positiveId(j, 'clanId'),
-  campaignId: _optionalInt(j, 'campaignId', id: true),
-  donorId: _optionalInt(j, 'donorId', id: true),
-  version: _nonnegative(j, 'version'),
-  origin: _enum(j, 'origin', {'LEGACY_UNRECONCILED', 'MVP_RECORDED'})!,
-  status: _enum(j, 'status', {'PENDING', 'SUCCESS', 'FAILED', 'REFUNDED'},
-      nullable: true),
-  declaredAmount: _nonnegative(j, 'declaredAmount'),
-  confirmedAmount: _optionalInt(j, 'confirmedAmount'),
-  refundedAmount: _optionalInt(j, 'refundedAmount'),
-  reservedRefundAmount: _optionalInt(j, 'reservedRefundAmount'),
-  allocatedAmount: _optionalInt(j, 'allocatedAmount'),
-  refundState: _enum(j, 'refundState', {'NONE', 'PARTIAL', 'FULL'}, nullable: true),
-  refundDue: requiredField<bool>(j, 'refundDue'),
-  createdAt: optionalText(j, 'createdAt'),
-  paymentMethod: optionalText(j, 'paymentMethod'),
-);
+      id: positiveId(j, 'id'),
+      clanId: positiveId(j, 'clanId'),
+      campaignId: _optionalInt(j, 'campaignId', id: true),
+      donorId: _optionalInt(j, 'donorId', id: true),
+      version: _nonnegative(j, 'version'),
+      origin: _enum(j, 'origin', {'LEGACY_UNRECONCILED', 'MVP_RECORDED'})!,
+      status: _enum(j, 'status', {'PENDING', 'SUCCESS', 'FAILED', 'REFUNDED'},
+          nullable: true),
+      declaredAmount: _nonnegative(j, 'declaredAmount'),
+      confirmedAmount: _optionalInt(j, 'confirmedAmount'),
+      refundedAmount: _optionalInt(j, 'refundedAmount'),
+      reservedRefundAmount: _optionalInt(j, 'reservedRefundAmount'),
+      allocatedAmount: _optionalInt(j, 'allocatedAmount'),
+      refundState:
+          _enum(j, 'refundState', {'NONE', 'PARTIAL', 'FULL'}, nullable: true),
+      refundDue: requiredField<bool>(j, 'refundDue'),
+      createdAt: optionalText(j, 'createdAt'),
+      paymentMethod: optionalText(j, 'paymentMethod'),
+    );
 
-DonationSummary decodeDonationSummary(Map<String, dynamic> j) => DonationSummary(
-  originalReceived: _nonnegative(j, 'originalReceived'),
-  completedRefund: _nonnegative(j, 'completedRefund'),
-  refundReserved: _nonnegative(j, 'refundReserved'),
-  netRecordedReceived: _nonnegative(j, 'netRecordedReceived'),
-  purposeRecordedAmount: _nonnegative(j, 'purposeRecordedAmount'),
-  basis: requiredField<String>(j, 'basis'),
-);
+DonationSummary decodeDonationSummary(Map<String, dynamic> j) =>
+    DonationSummary(
+      originalReceived: _nonnegative(j, 'originalReceived'),
+      completedRefund: _nonnegative(j, 'completedRefund'),
+      refundReserved: _nonnegative(j, 'refundReserved'),
+      netRecordedReceived: _nonnegative(j, 'netRecordedReceived'),
+      purposeRecordedAmount: _nonnegative(j, 'purposeRecordedAmount'),
+      basis: requiredField<String>(j, 'basis'),
+    );
 
 DonationEntry decodeDonationEntry(Map<String, dynamic> j) => DonationEntry(
-  id: positiveId(j, 'id'),
-  kind: requiredField<String>(j, 'kind'),
-  resultVersion: _nonnegative(j, 'resultVersion'),
-  amount: _optionalInt(j, 'amount'),
-  reason: optionalText(j, 'reason'),
-  recordedAt: optionalText(j, 'recordedAt'),
-  source: optionalText(j, 'source'),
-);
+      id: positiveId(j, 'id'),
+      kind: requiredField<String>(j, 'kind'),
+      resultVersion: _nonnegative(j, 'resultVersion'),
+      amount: _optionalInt(j, 'amount'),
+      reason: optionalText(j, 'reason'),
+      recordedAt: optionalText(j, 'recordedAt'),
+      source: optionalText(j, 'source'),
+    );
 
 DonationInstructions decodeInstructions(Map<String, dynamic> j) {
   final qr = Uri.tryParse(requiredField<String>(j, 'qrUrl'));
@@ -89,13 +91,20 @@ DonationInstructions decodeInstructions(Map<String, dynamic> j) {
   final content = requiredField<String>(j, 'transferContent');
   final amount = _nonnegative(j, 'amount');
   final basis = requiredField<String>(j, 'verificationBasis');
-  if (qr == null || qr.scheme != 'https' || qr.host != 'vietqr.app' ||
-      qr.hasPort || qr.userInfo.isNotEmpty || qr.hasFragment ||
+  if (qr == null ||
+      qr.scheme != 'https' ||
+      qr.host != 'vietqr.app' ||
+      qr.hasPort ||
+      qr.userInfo.isNotEmpty ||
+      qr.hasFragment ||
       !(qr.path == '/img' || qr.path.startsWith('/img/')) ||
       !RegExp(r'^VL[A-Z0-9]{16}$').hasMatch(code) ||
-      !content.contains(code) || amount == 0 || amount > DonationInput.maxAmount ||
+      !content.contains(code) ||
+      amount == 0 ||
+      amount > DonationInput.maxAmount ||
       basis != 'SEPAY_LINKED_ACCOUNT' ||
-      !RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?$').hasMatch(expiry)) {
+      !RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?$')
+          .hasMatch(expiry)) {
     _invalid();
   }
   final deadline = DateTime.tryParse('$expiry+07:00');

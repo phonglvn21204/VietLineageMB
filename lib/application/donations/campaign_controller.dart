@@ -45,14 +45,17 @@ class CampaignController extends ChangeNotifier {
     final current = campaign;
     final parsed = DonationInput.parseAmount(amount);
     if (_intent == null &&
-        (current == null || !current.acceptsDonation || parsed == null ||
+        (current == null ||
+            !current.acceptsDonation ||
+            parsed == null ||
             !DonationInput.validMessage(message))) return null;
-    final input = _intent ?? DonationInput(
-      amount: parsed!,
-      campaignVersion: current!.version,
-      fundVersion: current.fundAccountVersion!,
-      message: message.trim(),
-    );
+    final input = _intent ??
+        DonationInput(
+          amount: parsed!,
+          campaignVersion: current!.version,
+          fundVersion: current.fundAccountVersion!,
+          message: message.trim(),
+        );
     _intent = input;
     busy = true;
     error = null;
