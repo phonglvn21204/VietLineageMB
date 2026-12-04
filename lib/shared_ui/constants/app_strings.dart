@@ -382,6 +382,18 @@ abstract final class AppStrings {
   static const donationPartial = 'Đã hoàn một phần';
   static const donationRefundDue = 'Có khoản cần xử lý hoàn tiền.';
   static const refundManagement = 'Hoàn tiền và xử lý khoản đóng góp';
+  static const proofReceipt = 'Tải biên nhận chuyển khoản';
+  static const proofPrivacy = 'Minh chứng riêng tư, chỉ dùng ảnh JPG, PNG hoặc WebP tối đa 5 MB.';
+  static const proofInvalidImage = 'Ảnh không hợp lệ hoặc vượt 5 MB.';
+  static const proofUpload = 'Tải và xác minh minh chứng';
+  static const proofView = 'Xem minh chứng';
+  static const proofSelected = 'Đã chọn ảnh';
+  static const proofUncertain = 'Chưa nhận được mã upload. Không tự tạo lại trong phiên này.';
+  static const proofRecordNotice = 'Chỉ ghi nhận giao dịch đã thực sự phát sinh. Không tạo lệnh chuyển tiền.';
+  static const proofBankReference = 'Mã tham chiếu ngân hàng';
+  static const proofBankTime = 'Thời điểm giao dịch (giờ Việt Nam)';
+  static const proofConsentId = 'Mã đồng ý số tiền lệch (nếu có)';
+  static String proofVerified(int id) => 'Minh chứng đã xác minh #$id';
   static const refundEmpty = 'Chưa có yêu cầu hoàn tiền.';
   static const refundNotTransfer = 'Gửi yêu cầu hoặc duyệt không đồng nghĩa đã hoàn tiền. Số đã hoàn chỉ lấy từ Backend.';
   static const refundRequested = 'Số đề nghị';
@@ -407,6 +419,8 @@ abstract final class AppStrings {
     'withdrawRefund' => 'Rút yêu cầu',
     'releaseRefund' => 'Giải phóng khoản giữ',
     'rejectClaim' => 'Từ chối ghi nhận khoản đóng góp',
+    'confirmClaim' => 'Xác nhận đã nhận tiền',
+    'recordRefund' => 'Ghi nhận tiền đã hoàn',
     'openIssue' => 'Báo vấn đề',
     _ => donationUnknown,
   };

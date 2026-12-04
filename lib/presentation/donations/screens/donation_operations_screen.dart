@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../application/donations/donation_operations_controller.dart';
 import '../../../domain/models/donation_operation.dart';
+import '../../../domain/models/donation_proof.dart';
+import '../../../application/donations/donation_proof_controller.dart';
+import '../widgets/donation_proof_picker.dart';
 import '../../../domain/repositories/donation_repository.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
@@ -29,9 +32,25 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
     final donation = controller.donation;
     if (donation == null || !controller.allows(action, child)) return;
     final input = await showDialog<DonationOperationInput>(context: context,
-      builder: (_) => DonationOperationDialog(action: action, donation: donation, child: child));
+      builder: (_) => DonationOperationDialog(action: action, donation: donation, child: child, repository: widget.repository));
     if (!mounted || !identical(controller.donation, donation) || input == null) return;
     await controller.send(input);
+  }
+
+  Future<void> _receipt() async {
+    final donation = controller.donation;
+    if (donation == null || !controller.donor || !donation.pending || controller.busy || controller.uncertain) return;
+    final proof = DonationProofController(widget.repository, donation, DonationProofPurpose.receipt);
+    try {
+      await showDialog<void>(context: context, builder: (context) => AlertDialog(
+        title: const Text(AppStrings.proofReceipt),
+        content: SingleChildScrollView(child: DonationProofPicker(controller: proof)),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text(AppStrings.cancel))],
+      ));
+    } finally {
+      proof.dispose();
+    }
+    if (mounted && controller.active) await controller.open();
   }
 
   Widget _action(DonationOperation action, [RefundRequest? child]) =>
@@ -57,7 +76,13 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
           DonationAmount(label: AppStrings.donationReserved, amount: donation.reservedRefundAmount),
           if (controller.ownerError != null) const Text(AppStrings.permissionUnknown),
           if (controller.donor && availableRefund(donation) > 0) _action(DonationOperation.requestRefund),
-          if (controller.owner && donation.pending) _action(DonationOperation.rejectClaim),
+          if (controller.donor && donation.pending)
+            OutlinedButton(onPressed: controller.busy || controller.uncertain ? null : _receipt,
+              child: const Text(AppStrings.proofReceipt)),
+          if (controller.owner && donation.pending) ...[
+            _action(DonationOperation.confirmClaim),
+            _action(DonationOperation.rejectClaim),
+          ],
           if (donation.origin == 'MVP_RECORDED') _action(DonationOperation.openIssue),
           if (controller.error != null) Text(controller.error!),
           if (controller.uncertain)
@@ -86,7 +111,10 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
               _action(DonationOperation.approveRefund, item),
               _action(DonationOperation.rejectRefund, item),
             ],
-            if (item.reserved && controller.owner) _action(DonationOperation.releaseRefund, item),
+            if (item.reserved && controller.owner) ...[
+              _action(DonationOperation.recordRefund, item),
+              _action(DonationOperation.releaseRefund, item),
+            ],
           ]),
         )),
       );

@@ -36,6 +36,9 @@ abstract final class ApiEndpoints {
   static String refundRequests(int id) => '${donation(id)}/refund-requests';
   static String refundCommand(int id, int child, String action) => '${refundRequests(id)}/$child/$action';
   static String donationReviews(int id) => '${donation(id)}/reviews';
+  static String donationProofUploads(int id, bool receipt) => '${donation(id)}/${receipt ? 'receipt-uploads' : 'proof-uploads'}';
+  static String donationProofFinalize(int id, bool receipt, int ticket) => '${donationProofUploads(id, receipt)}/$ticket/finalize';
+  static String donationProofDownload(int id, bool receipt, int proof) => '${donation(id)}/${receipt ? 'receipts' : 'proofs'}/$proof/download';
   static String donationIssues(int id) => '${donation(id)}/issues';
 
   static String finance(int clanId, int eventId) =>

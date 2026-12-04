@@ -1,5 +1,6 @@
 import 'donation.dart';
 import 'donation_configuration.dart';
+import 'event_calendar.dart';
 
 class RefundRequest {
   const RefundRequest({required this.id, required this.version, required this.status,
@@ -14,11 +15,11 @@ class RefundRequest {
 }
 
 enum DonationOperation {
-  requestRefund, approveRefund, rejectRefund, withdrawRefund, releaseRefund, rejectClaim, openIssue;
+  requestRefund, approveRefund, rejectRefund, withdrawRefund, releaseRefund, rejectClaim, confirmClaim, recordRefund, openIssue;
 
   bool get donorOnly => this == requestRefund || this == withdrawRefund;
   bool get ownerOnly => this != openIssue && !donorOnly;
-  bool get childRequired => const {approveRefund, rejectRefund, withdrawRefund, releaseRefund}.contains(this);
+  bool get childRequired => const {approveRefund, rejectRefund, withdrawRefund, releaseRefund, recordRefund}.contains(this);
 
   bool allows(Donation donation, RefundRequest? child, {required bool donor, required bool owner}) {
     if (donation.origin != 'MVP_RECORDED' || (donorOnly && !donor) ||
@@ -26,8 +27,8 @@ enum DonationOperation {
     return switch (this) {
       requestRefund => availableRefund(donation) > 0,
       approveRefund || rejectRefund || withdrawRefund => child?.waiting == true,
-      releaseRefund => child?.reserved == true,
-      rejectClaim => donation.pending,
+      releaseRefund || recordRefund => child?.reserved == true,
+      rejectClaim || confirmClaim => donation.pending,
       openIssue => true,
     };
   }
@@ -46,13 +47,16 @@ int availableRefund(Donation value) {
 class DonationOperationInput {
   const DonationOperationInput({required this.action, required this.reason,
     this.child, this.amount, this.bankCode, this.accountNumber, this.holderName,
-    this.noOutstandingTransfer = false});
+    this.noOutstandingTransfer = false, this.proofId, this.bankReference,
+    this.bankOccurredAt, this.mismatchConsentId});
   final DonationOperation action;
   final String reason;
   final RefundRequest? child;
   final int? amount;
   final String? bankCode, accountNumber, holderName;
   final bool noOutstandingTransfer;
+  final int? proofId, mismatchConsentId;
+  final String? bankReference, bankOccurredAt;
 
   bool valid(Donation donation) {
     if (!validConfigText(reason.trim(), 2000, required: true) ||
@@ -68,6 +72,17 @@ class DonationOperationInput {
           !RegExp(r'^[A-Za-z0-9]{3,64}$').hasMatch(accountNumber ?? '') ||
           !validConfigText(holderName, 120, required: true) ||
           holderName!.trim().length < 3 || holderName != holderName!.trim()) return false;
+    }
+    if (action == DonationOperation.confirmClaim || action == DonationOperation.recordRefund) {
+      final time = EventCalendar.parse(bankOccurredAt);
+      if (amount == null || amount! < 1 || amount! > DonationInput.maxAmount ||
+          proofId == null || proofId! < 1 ||
+          !validConfigText(bankReference, 128, required: true) ||
+          bankReference != bankReference!.trim() ||
+          time == null || EventCalendar.wire(time) != bankOccurredAt) return false;
+      if (action == DonationOperation.recordRefund && amount! > child!.outstanding) return false;
+      if (action == DonationOperation.confirmClaim && amount != donation.declaredAmount &&
+          (mismatchConsentId == null || mismatchConsentId! < 1)) return false;
     }
     return action != DonationOperation.releaseRefund || noOutstandingTransfer;
   }

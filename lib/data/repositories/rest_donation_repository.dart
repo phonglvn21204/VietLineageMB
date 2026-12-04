@@ -4,6 +4,8 @@ import '../../api_client/api_error.dart';
 import '../../domain/failure.dart';
 import '../../domain/models/donation.dart';
 import '../../domain/models/donation_operation.dart';
+import '../../domain/models/donation_proof.dart';
+import '../../domain/models/private_photo.dart';
 import '../../domain/models/bank_transaction.dart';
 import '../../domain/models/donation_configuration.dart';
 import '../../domain/models/page_data.dart';
@@ -11,6 +13,7 @@ import '../../domain/repositories/donation_repository.dart';
 import '../../session_store/financial_intent_store.dart';
 import '../../shared_ui/constants/app_strings.dart';
 import '../mappers/donation_mapper.dart';
+import '../mappers/private_photo_mapper.dart';
 import '../mappers/json_reader.dart';
 
 class RestDonationRepository implements DonationRepository {
@@ -285,7 +288,8 @@ class RestDonationRepository implements DonationRepository {
         ApiEndpoints.refundCommand(donation.id, input.child!.id, 'review'),
       DonationOperation.withdrawRefund => ApiEndpoints.refundCommand(donation.id, input.child!.id, 'withdraw'),
       DonationOperation.releaseRefund => ApiEndpoints.refundCommand(donation.id, input.child!.id, 'release'),
-      DonationOperation.rejectClaim => ApiEndpoints.donationReviews(donation.id),
+      DonationOperation.rejectClaim || DonationOperation.confirmClaim => ApiEndpoints.donationReviews(donation.id),
+      DonationOperation.recordRefund => ApiEndpoints.refundCommand(donation.id, input.child!.id, 'transfers'),
       DonationOperation.openIssue => ApiEndpoints.donationIssues(donation.id),
     };
     final body = <String, dynamic>{
@@ -302,6 +306,15 @@ class RestDonationRepository implements DonationRepository {
       if (action == DonationOperation.approveRefund) 'decision': 'APPROVE',
       if (action == DonationOperation.rejectRefund) 'decision': 'REJECT',
       if (action == DonationOperation.rejectClaim) 'decision': 'REJECT_CLAIM',
+      if (action == DonationOperation.confirmClaim) 'decision': 'CONFIRM_RECEIPT',
+      if (action == DonationOperation.confirmClaim || action == DonationOperation.recordRefund) ...{
+        'amount': input.amount,
+        'proofId': input.proofId,
+        'bankReference': input.bankReference,
+        'bankOccurredAt': input.bankOccurredAt,
+        if (action == DonationOperation.confirmClaim && input.mismatchConsentId != null)
+          'mismatchConsentId': input.mismatchConsentId,
+      },
       if (action == DonationOperation.releaseRefund) 'noOutstandingTransfer': true,
     };
     try {
@@ -333,6 +346,65 @@ class RestDonationRepository implements DonationRepository {
       }
       rethrow;
     }
+  }
+
+  @override
+  Future<DonationProofTicket> reserveProof(Donation donation, DonationProofPurpose purpose, PrivatePhoto photo, {int? refundId}) async {
+    if (donation.clanId != clanId || donation.origin != 'MVP_RECORDED' ||
+        photo.bytes.length > 5242880 || (purpose == DonationProofPurpose.refund) != (refundId != null) ||
+        ((purpose == DonationProofPurpose.receipt || purpose == DonationProofPurpose.review) && !donation.pending)) {
+      throw const AppFailure(AppStrings.badRequest);
+    }
+    if (purpose.donor ? donation.donorId != userId : !await isOwner()) {
+      throw const AppFailure(AppStrings.forbidden);
+    }
+    _require();
+    final data = jsonObject(await api.post(ApiEndpoints.donationProofUploads(donation.id, purpose.donor), {
+      'expectedVersion': donation.version,
+      'mime': photo.mime,
+      'sizeBytes': photo.bytes.length,
+      if (!purpose.donor) 'purpose': purpose.wire,
+      if (refundId != null) 'refundRequestId': refundId,
+    }));
+    _require();
+    return DonationProofTicket(id: positiveId(data, 'ticketId'), donationId: donation.id,
+      version: donation.version, purpose: purpose, refundId: refundId,
+      file: decodeSignedPrivateFile(data, 'PUT', mime: photo.mime));
+  }
+
+  @override
+  Future<void> uploadProof(DonationProofTicket ticket, PrivatePhoto photo) async {
+    _require();
+    if (!ticket.file.fresh || ticket.file.method != 'PUT' ||
+        ticket.file.headers['content-type'] != photo.mime || photo.bytes.length > 5242880) {
+      throw const AppFailure(AppStrings.mediaStorageUnavailable);
+    }
+    await api.putSignedPhoto(ticket.file.url, photo.bytes, ticket.file.headers);
+    _require();
+  }
+
+  @override
+  Future<DonationProof> finalizeProof(DonationProofTicket ticket, PrivatePhoto photo) async {
+    _require();
+    final data = jsonObject(await api.post(
+      ApiEndpoints.donationProofFinalize(ticket.donationId, ticket.purpose.donor, ticket.id),
+      {'expectedVersion': ticket.version}));
+    _require();
+    if (data['purpose'] != ticket.purpose.wire || data['refundRequestId'] != ticket.refundId ||
+        data['mime'] != photo.mime || data['sizeBytes'] != photo.bytes.length) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return DonationProof(id: positiveId(data, 'id'), donationId: ticket.donationId,
+      purpose: ticket.purpose, refundId: ticket.refundId);
+  }
+
+  @override
+  Future<SignedPrivateFile> downloadProof(DonationProof proof) async {
+    final data = jsonObject(await _get(ApiEndpoints.donationProofDownload(proof.donationId, proof.purpose.donor, proof.id)));
+    if (positiveId(data, 'ticketId') != proof.id) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return decodeSignedPrivateFile(data, 'GET');
   }
 
   @override
