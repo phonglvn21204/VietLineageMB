@@ -93,6 +93,7 @@ class EventFilterLauncher extends StatelessWidget {
   final EventsController controller;
 
   Future<void> _open(BuildContext context) async {
+    FocusScope.of(context).unfocus();
     final result = await showModalBottomSheet<({String? type, String? status})>(
       context: context,
       useSafeArea: true,

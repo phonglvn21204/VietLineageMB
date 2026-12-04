@@ -119,3 +119,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Bổ sung regression filter draft/cancel/apply/reset, empty search/filter, inline validation + focus trên 320/393 dp với text scale 1/2.5, URL map + consent. Các fixture test không kết nối BE thật. Chưa xác nhận CI tại thời điểm ghi.
 
 - Run 47330211730 và 47330412592: pub get PASS, strict format FAIL, formatter export PASS; analyze/test/build skip. Đã lấy và đối chiếu 10 file Dart format (whitespace/trailing comma), khôi phục workflow gốc strict, điều chỉnh finder cuộn test không chọn nhầm scrollable trong TextField. CI commit tiếp theo chưa có kết quả.
+
+- Run 47330585501 (4c0ff0d): pub get/strict format/analyze PASS; 63/67 test pass (4 form responsive, empty search/filter, URL map, toàn bộ test cũ đạt). 4 test filter fail do find.byType(OutlinedButton) không match subtype OutlinedButton.icon; sửa tìm bằng label thực tế, giữ nguyên assertion và 4 tổ hợp. Build skip. Thêm đóng keyboard trước mở sheet, không xóa query. CI bản sửa chưa xác nhận.

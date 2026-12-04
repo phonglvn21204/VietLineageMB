@@ -96,7 +96,11 @@ void main() {
           scale,
         ));
         Future<void> open() async {
-          await _tap(tester, find.byType(OutlinedButton).first);
+          await _tap(
+              tester,
+              find.text(controller.filterCount == 0
+                  ? AppStrings.eventFiltersTitle
+                  : AppStrings.activeFilters(controller.filterCount)));
         }
 
         void choose(int index, String value) {
