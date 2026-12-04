@@ -70,7 +70,8 @@ void main() {
       await tester.tap(day);
       await tester.pumpAndSettle();
       expect(controller.selectedDay, DateTime.utc(2026, 12, 5));
-      expect(find.bySemanticsLabel(RegExp('5/12/2026.*Có sự kiện')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp('5/12/2026.*Có sự kiện')),
+          findsWidgets);
       expect(tester.takeException(), isNull);
       await tester.ensureVisible(find.byTooltip(AppStrings.nextMonth));
       await tester.tap(find.byTooltip(AppStrings.nextMonth));
