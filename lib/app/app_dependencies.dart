@@ -44,7 +44,8 @@ class AppDependencies {
   EventFinanceRepository eventFinance(int clanId, int eventId, int userId) =>
       RestEventFinanceRepository(api, clanId, eventId, userId);
 
-  DonationNoticeRepository donationNotices() => RestDonationNoticeRepository(api);
+  DonationNoticeRepository donationNotices() =>
+      RestDonationNoticeRepository(api);
 
   BankHubRepository bankHub(int clanId) => RestBankHubRepository(api, clanId);
 

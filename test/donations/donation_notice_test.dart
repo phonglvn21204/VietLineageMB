@@ -8,7 +8,8 @@ import 'package:vietlineage_mobile/domain/models/token_pair.dart';
 import '../api_client_test.dart' show MemoryStore;
 
 void main() {
-  test('notice count and read use account-wide routes without a body', () async {
+  test('notice count and read use account-wide routes without a body',
+      () async {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid/api/v1'));
     addTearDown(dio.close);
     final requests = <RequestOptions>[];
@@ -17,8 +18,10 @@ void main() {
       if (request.method == 'POST') {
         handler.resolve(Response(requestOptions: request, statusCode: 204));
       } else {
-        handler.resolve(Response(requestOptions: request, statusCode: 200,
-          data: {'status': 200, 'data': 4}));
+        handler.resolve(Response(
+            requestOptions: request,
+            statusCode: 200,
+            data: {'status': 200, 'data': 4}));
       }
     }));
     final api = ApiClient(MemoryStore(), dio: dio);

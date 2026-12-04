@@ -140,7 +140,8 @@ class RestDonationRepository implements DonationRepository {
 
   @override
   Future<Donation> detail(int id) async {
-    final item = decodeDonation(jsonObject(await _get(ApiEndpoints.donation(id))));
+    final item =
+        decodeDonation(jsonObject(await _get(ApiEndpoints.donation(id))));
     if (item.clanId != clanId || item.id != id) {
       throw const AppFailure(AppStrings.scopeMismatch);
     }

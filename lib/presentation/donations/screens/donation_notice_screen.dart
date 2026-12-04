@@ -53,7 +53,8 @@ class _DonationNoticeScreenState extends State<DonationNoticeScreen> {
                 children: [
                   Text(controller.unreadCount == null
                       ? AppStrings.donationUnreadUnknown
-                      : AppStrings.donationUnreadCount(controller.unreadCount!)),
+                      : AppStrings.donationUnreadCount(
+                          controller.unreadCount!)),
                   Wrap(
                     spacing: AppSizes.small,
                     children: [
@@ -74,7 +75,8 @@ class _DonationNoticeScreenState extends State<DonationNoticeScreen> {
                     child: const Text(AppStrings.donationCheck),
                   ),
                   if (controller.error != null)
-                    ErrorRetryView(message: controller.error!, onRetry: controller.open),
+                    ErrorRetryView(
+                        message: controller.error!, onRetry: controller.open),
                   if (controller.busy) const LoadingView(),
                 ],
               ),
@@ -87,7 +89,9 @@ class _DonationNoticeScreenState extends State<DonationNoticeScreen> {
                   trailing: notice.unread
                       ? IconButton(
                           tooltip: AppStrings.read,
-                          onPressed: controller.busy ? null : () => controller.markRead(notice),
+                          onPressed: controller.busy
+                              ? null
+                              : () => controller.markRead(notice),
                           icon: const Icon(Icons.done),
                         )
                       : null,

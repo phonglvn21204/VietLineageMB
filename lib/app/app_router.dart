@@ -122,16 +122,19 @@ GoRouter createRouter(AppDependencies dependencies) {
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
       GoRoute(
         path: AppRoutes.donationNotices,
-        builder: (_, state) => DonationNoticeScreen(key: state.pageKey, repository: dependencies.donationNotices()),
+        builder: (_, state) => DonationNoticeScreen(
+            key: state.pageKey, repository: dependencies.donationNotices()),
         routes: [
           GoRoute(
             path: AppRoutes.noticeReceiptChild,
-            redirect: (_, state) =>
-              _validId(state, AppRoutes.clanIdParam) && _validId(state, AppRoutes.donationIdParam)
-                ? null : AppRoutes.donationNotices,
+            redirect: (_, state) => _validId(state, AppRoutes.clanIdParam) &&
+                    _validId(state, AppRoutes.donationIdParam)
+                ? null
+                : AppRoutes.donationNotices,
             builder: (_, state) => DonationDetailScreen(
               key: state.pageKey,
-              repository: dependencies.donations(_clanId(state), auth.account!.id),
+              repository:
+                  dependencies.donations(_clanId(state), auth.account!.id),
               id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!),
             ),
           ),
