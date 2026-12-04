@@ -60,7 +60,8 @@ class _DonationConfigurationScreenState
             child: ListenableBuilder(
                 listenable: controller,
                 builder: (context, _) {
-                  if (controller.busy && (widget.fundOnly || !controller.owner)) {
+                  if (controller.busy &&
+                      (widget.fundOnly || !controller.owner)) {
                     return const LoadingView();
                   }
                   if (controller.error != null || !controller.owner) {

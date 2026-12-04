@@ -277,30 +277,32 @@ abstract final class AppStrings {
   static const bankTransactions = 'Giao dịch ngân hàng';
   static const bankTransactionsEmpty = 'Không có giao dịch phù hợp.';
   static const bankReviewRequired = 'Cần đối soát';
-  static const bankReviewNotice = 'Đối soát không chuyển tiền. Máy chủ xác minh tài khoản, giao dịch và khoản đóng góp; chỉ trạng thái do máy chủ trả về là kết quả.';
+  static const bankReviewNotice =
+      'Đối soát không chuyển tiền. Máy chủ xác minh tài khoản, giao dịch và khoản đóng góp; chỉ trạng thái do máy chủ trả về là kết quả.';
   static const bankMatch = 'Ghép giao dịch';
   static const bankIgnore = 'Bỏ qua giao dịch';
   static const bankNoMatch = 'Không có khoản chờ xác nhận cùng số tiền.';
   static const bankReviewReason = 'Lý do đối soát';
   static String bankMatchedDonation(int id) => 'Khoản đóng góp #$id';
-  static String bankDirection(String direction) => direction == 'credit' ? 'Tiền vào' : 'Tiền ra';
+  static String bankDirection(String direction) =>
+      direction == 'credit' ? 'Tiền vào' : 'Tiền ra';
   static String bankTransactionState(String status) => switch (status) {
-    'REVIEW_REQUIRED' => bankReviewRequired,
-    'MATCHED' => 'Đã ghép',
-    'CONFIRMED' => 'Đã xác nhận',
-    'IGNORED' => 'Đã bỏ qua',
-    'PENDING' => 'Đang xử lý',
-    _ => status,
-  };
+        'REVIEW_REQUIRED' => bankReviewRequired,
+        'MATCHED' => 'Đã ghép',
+        'CONFIRMED' => 'Đã xác nhận',
+        'IGNORED' => 'Đã bỏ qua',
+        'PENDING' => 'Đang xử lý',
+        _ => status,
+      };
   static String bankTransactionReason(String reason) => switch (reason) {
-    'MISSING_PAYMENT_CODE' => 'Thiếu mã thanh toán',
-    'AMBIGUOUS_PAYMENT_CODE' => 'Có nhiều mã thanh toán',
-    'UNKNOWN_PAYMENT_CODE' => 'Mã thanh toán không khớp',
-    'ACCOUNT_MISMATCH' => 'Không khớp tài khoản',
-    'OWNER_DISMISSED' => 'Chủ dòng họ bỏ qua',
-    'NOT_A_RECEIPT' => 'Không phải khoản thu',
-    _ => reason,
-  };
+        'MISSING_PAYMENT_CODE' => 'Thiếu mã thanh toán',
+        'AMBIGUOUS_PAYMENT_CODE' => 'Có nhiều mã thanh toán',
+        'UNKNOWN_PAYMENT_CODE' => 'Mã thanh toán không khớp',
+        'ACCOUNT_MISMATCH' => 'Không khớp tài khoản',
+        'OWNER_DISMISSED' => 'Chủ dòng họ bỏ qua',
+        'NOT_A_RECEIPT' => 'Không phải khoản thu',
+        _ => reason,
+      };
   static const bankNoAccounts = 'Chưa có tài khoản ngân hàng liên kết.';
   static const bankDisabled = 'Backend chưa bật kết nối ngân hàng.';
   static const bankAuthorization = 'Cần xác thực bởi chủ dòng họ hiện tại.';
@@ -383,47 +385,52 @@ abstract final class AppStrings {
   static const donationRefundDue = 'Có khoản cần xử lý hoàn tiền.';
   static const refundManagement = 'Hoàn tiền và xử lý khoản đóng góp';
   static const proofReceipt = 'Tải biên nhận chuyển khoản';
-  static const proofPrivacy = 'Minh chứng riêng tư, chỉ dùng ảnh JPG, PNG hoặc WebP tối đa 5 MB.';
+  static const proofPrivacy =
+      'Minh chứng riêng tư, chỉ dùng ảnh JPG, PNG hoặc WebP tối đa 5 MB.';
   static const proofInvalidImage = 'Ảnh không hợp lệ hoặc vượt 5 MB.';
   static const proofUpload = 'Tải và xác minh minh chứng';
   static const proofView = 'Xem minh chứng';
   static const proofSelected = 'Đã chọn ảnh';
-  static const proofUncertain = 'Chưa nhận được mã upload. Không tự tạo lại trong phiên này.';
-  static const proofRecordNotice = 'Chỉ ghi nhận giao dịch đã thực sự phát sinh. Không tạo lệnh chuyển tiền.';
+  static const proofUncertain =
+      'Chưa nhận được mã upload. Không tự tạo lại trong phiên này.';
+  static const proofRecordNotice =
+      'Chỉ ghi nhận giao dịch đã thực sự phát sinh. Không tạo lệnh chuyển tiền.';
   static const proofBankReference = 'Mã tham chiếu ngân hàng';
   static const proofBankTime = 'Thời điểm giao dịch (giờ Việt Nam)';
   static const proofConsentId = 'Mã đồng ý số tiền lệch (nếu có)';
   static String proofVerified(int id) => 'Minh chứng đã xác minh #$id';
   static const refundEmpty = 'Chưa có yêu cầu hoàn tiền.';
-  static const refundNotTransfer = 'Gửi yêu cầu hoặc duyệt không đồng nghĩa đã hoàn tiền. Số đã hoàn chỉ lấy từ Backend.';
+  static const refundNotTransfer =
+      'Gửi yêu cầu hoặc duyệt không đồng nghĩa đã hoàn tiền. Số đã hoàn chỉ lấy từ Backend.';
   static const refundRequested = 'Số đề nghị';
   static const refundApproved = 'Số được duyệt';
   static const refundReleased = 'Đã giải phóng khoản giữ';
   static const refundAvailable = 'Có thể đề nghị hoàn';
-  static const refundReleaseConfirm = 'Tôi xác nhận không có giao dịch hoàn tiền đang xử lý ngoài hệ thống.';
+  static const refundReleaseConfirm =
+      'Tôi xác nhận không có giao dịch hoàn tiền đang xử lý ngoài hệ thống.';
   static String refundStatus(String status) => switch (status) {
-    'REQUESTED' => 'Chờ duyệt',
-    'APPROVED' => 'Đã duyệt, chưa hoàn',
-    'PARTIALLY_COMPLETED' => 'Đã hoàn một phần',
-    'COMPLETED' => 'Đã hoàn',
-    'REJECTED' => 'Đã từ chối',
-    'WITHDRAWN' => 'Đã rút',
-    'RELEASED' => 'Đã giải phóng',
-    'PARTIALLY_RELEASED' => 'Hoàn một phần, đã giải phóng phần còn lại',
-    _ => status,
-  };
+        'REQUESTED' => 'Chờ duyệt',
+        'APPROVED' => 'Đã duyệt, chưa hoàn',
+        'PARTIALLY_COMPLETED' => 'Đã hoàn một phần',
+        'COMPLETED' => 'Đã hoàn',
+        'REJECTED' => 'Đã từ chối',
+        'WITHDRAWN' => 'Đã rút',
+        'RELEASED' => 'Đã giải phóng',
+        'PARTIALLY_RELEASED' => 'Hoàn một phần, đã giải phóng phần còn lại',
+        _ => status,
+      };
   static String donationOperation(String action) => switch (action) {
-    'requestRefund' => 'Gửi yêu cầu hoàn tiền',
-    'approveRefund' => 'Duyệt yêu cầu',
-    'rejectRefund' => 'Từ chối yêu cầu',
-    'withdrawRefund' => 'Rút yêu cầu',
-    'releaseRefund' => 'Giải phóng khoản giữ',
-    'rejectClaim' => 'Từ chối ghi nhận khoản đóng góp',
-    'confirmClaim' => 'Xác nhận đã nhận tiền',
-    'recordRefund' => 'Ghi nhận tiền đã hoàn',
-    'openIssue' => 'Báo vấn đề',
-    _ => donationUnknown,
-  };
+        'requestRefund' => 'Gửi yêu cầu hoàn tiền',
+        'approveRefund' => 'Duyệt yêu cầu',
+        'rejectRefund' => 'Từ chối yêu cầu',
+        'withdrawRefund' => 'Rút yêu cầu',
+        'releaseRefund' => 'Giải phóng khoản giữ',
+        'rejectClaim' => 'Từ chối ghi nhận khoản đóng góp',
+        'confirmClaim' => 'Xác nhận đã nhận tiền',
+        'recordRefund' => 'Ghi nhận tiền đã hoàn',
+        'openIssue' => 'Báo vấn đề',
+        _ => donationUnknown,
+      };
   static const donationSummary = 'Tổng ghi nhận';
   static const donationNotices = 'Thông báo đóng góp';
   static const donationLedger = 'Sổ đóng góp dòng họ';

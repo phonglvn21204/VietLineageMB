@@ -7,8 +7,8 @@ import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 
 class DonationProofPicker extends StatefulWidget {
-  const DonationProofPicker({super.key, required this.controller,
-    this.onVerified});
+  const DonationProofPicker(
+      {super.key, required this.controller, this.onVerified});
   final DonationProofController controller;
   final ValueChanged<DonationProof>? onVerified;
 
@@ -22,9 +22,13 @@ class _DonationProofPickerState extends State<DonationProofPicker> {
 
   Future<void> _pick() async {
     if (_picking || !widget.controller.canChoose) return;
-    setState(() { _picking = true; _error = null; });
+    setState(() {
+      _picking = true;
+      _error = null;
+    });
     try {
-      final image = await ImagePicker().pickImage(source: ImageSource.gallery, requestFullMetadata: false);
+      final image = await ImagePicker()
+          .pickImage(source: ImageSource.gallery, requestFullMetadata: false);
       if (image == null || !mounted) return;
       if (await image.length() > 5242880) {
         if (mounted) setState(() => _error = AppStrings.proofInvalidImage);
@@ -55,26 +59,37 @@ class _DonationProofPickerState extends State<DonationProofPicker> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: widget.controller,
-    builder: (context, _) {
-      final controller = widget.controller;
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text(AppStrings.proofPrivacy),
-        if (controller.proof != null) ...[
-          Text(AppStrings.proofVerified(controller.proof!.id)),
-          OutlinedButton(onPressed: controller.busy ? null : _download,
-            child: const Text(AppStrings.proofView)),
-        ] else ...[
-          OutlinedButton(onPressed: controller.canChoose && !_picking ? _pick : null,
-            child: Text(controller.photo == null ? AppStrings.mediaChoosePhoto : AppStrings.proofSelected)),
-          FilledButton(onPressed: controller.canSend ? _send : null,
-            child: const Text(AppStrings.proofUpload)),
-        ],
-        if (controller.busy || _picking) const LoadingView(),
-        if (controller.error != null) Text(controller.error!),
-        if (_error != null) Text(_error!),
-        if (controller.reserveAttempted && controller.ticket == null && controller.proof == null && !controller.busy)
-          const Text(AppStrings.proofUncertain),
-      ]);
-    });
+  Widget build(BuildContext context) => ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        final controller = widget.controller;
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(AppStrings.proofPrivacy),
+              if (controller.proof != null) ...[
+                Text(AppStrings.proofVerified(controller.proof!.id)),
+                OutlinedButton(
+                    onPressed: controller.busy ? null : _download,
+                    child: const Text(AppStrings.proofView)),
+              ] else ...[
+                OutlinedButton(
+                    onPressed: controller.canChoose && !_picking ? _pick : null,
+                    child: Text(controller.photo == null
+                        ? AppStrings.mediaChoosePhoto
+                        : AppStrings.proofSelected)),
+                FilledButton(
+                    onPressed: controller.canSend ? _send : null,
+                    child: const Text(AppStrings.proofUpload)),
+              ],
+              if (controller.busy || _picking) const LoadingView(),
+              if (controller.error != null) Text(controller.error!),
+              if (_error != null) Text(_error!),
+              if (controller.reserveAttempted &&
+                  controller.ticket == null &&
+                  controller.proof == null &&
+                  !controller.busy)
+                const Text(AppStrings.proofUncertain),
+            ]);
+      });
 }

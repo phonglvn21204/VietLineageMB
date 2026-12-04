@@ -21,13 +21,18 @@ abstract interface class DonationRepository {
   Future<PageData<Donation>> mine(int page);
   Future<PageData<Donation>> ledger(int page);
   Future<PageData<BankTransaction>> bankTransactions(int page);
-  Future<BankTransaction> reviewBank(BankTransaction transaction, String reason, {int? donationId});
+  Future<BankTransaction> reviewBank(BankTransaction transaction, String reason,
+      {int? donationId});
   Future<Donation> detail(int id);
   Future<PageData<RefundRequest>> refunds(int id, int page);
-  Future<Donation> financialOperation(Donation donation, DonationOperationInput input);
-  Future<DonationProofTicket> reserveProof(Donation donation, DonationProofPurpose purpose, PrivatePhoto photo, {int? refundId});
+  Future<Donation> financialOperation(
+      Donation donation, DonationOperationInput input);
+  Future<DonationProofTicket> reserveProof(
+      Donation donation, DonationProofPurpose purpose, PrivatePhoto photo,
+      {int? refundId});
   Future<void> uploadProof(DonationProofTicket ticket, PrivatePhoto photo);
-  Future<DonationProof> finalizeProof(DonationProofTicket ticket, PrivatePhoto photo);
+  Future<DonationProof> finalizeProof(
+      DonationProofTicket ticket, PrivatePhoto photo);
   Future<SignedPrivateFile> downloadProof(DonationProof proof);
   Future<DonationInstructions> instructions(int id);
   Future<PageData<DonationEntry>> history(int id, int page);

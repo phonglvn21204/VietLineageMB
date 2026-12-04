@@ -130,10 +130,14 @@ class _DonationDetailScreenState extends State<DonationDetailScreen>
                       const Text(AppStrings.donationPendingNotice),
                     if (donation.origin == 'MVP_RECORDED')
                       OutlinedButton(
-                        onPressed: controller.busy ? null : () async {
-                          await context.push<void>(AppRoutes.donationOperations(donation.clanId, donation.id));
-                          if (mounted) await _check();
-                        },
+                        onPressed: controller.busy
+                            ? null
+                            : () async {
+                                await context.push<void>(
+                                    AppRoutes.donationOperations(
+                                        donation.clanId, donation.id));
+                                if (mounted) await _check();
+                              },
                         child: const Text(AppStrings.refundManagement),
                       ),
                     if (controller.error != null) Text(controller.error!),
