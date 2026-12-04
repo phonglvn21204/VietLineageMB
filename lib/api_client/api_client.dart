@@ -51,6 +51,8 @@ class ApiClient {
   Future<dynamic> post(String path, Map<String, dynamic> body) =>
       _mutate('POST', path, body: body);
 
+  Future<dynamic> postEmpty(String path) => _mutate('POST', path);
+
   Future<dynamic> put(String path, Map<String, dynamic> body) =>
       _mutate('PUT', path, body: body);
 
