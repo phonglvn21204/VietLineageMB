@@ -201,11 +201,15 @@ class RestEventFeatureRepository implements EventFeatureRepository {
 
   @override
   Future<EventPlace> createPlace(int clanId, PlaceDraft input) async => _place(
-      await api.post(ApiEndpoints.locations(clanId), _placeBody(input)), clanId);
+      await api.post(ApiEndpoints.locations(clanId), _placeBody(input)),
+      clanId);
 
   @override
   Future<EventPlace> updatePlace(int clanId, int id, PlaceDraft input) async =>
-      _place(await api.patch(ApiEndpoints.location(clanId, id), _placeBody(input)), clanId, id);
+      _place(
+          await api.patch(ApiEndpoints.location(clanId, id), _placeBody(input)),
+          clanId,
+          id);
 
   @override
   Future<void> deletePlace(int clanId, int id) async {

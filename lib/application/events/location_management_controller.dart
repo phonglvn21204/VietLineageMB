@@ -15,10 +15,10 @@ class LocationManagementController extends EventState {
   bool owner = false;
 
   Future<void> open() => run(() async {
-    owner = false;
-    owner = await repository.isOwner(clanId);
-    if (active && owner) await places.refresh();
-  });
+        owner = false;
+        owner = await repository.isOwner(clanId);
+        if (active && owner) await places.refresh();
+      });
 
   Future<bool> _canWrite() async {
     if (!owner || !active) return false;
@@ -27,7 +27,8 @@ class LocationManagementController extends EventState {
     return owner && active;
   }
 
-  Future<List<PlaceSuggestion>> suggestions(String value) => repository.suggestions(value);
+  Future<List<PlaceSuggestion>> suggestions(String value) =>
+      repository.suggestions(value);
   Future<PlaceDraft> resolve(String id) => repository.placeSuggestion(id);
 
   Future<EventPlace?> save(PlaceDraft draft, {EventPlace? original}) async {
@@ -47,10 +48,10 @@ class LocationManagementController extends EventState {
   }
 
   Future<void> delete(EventPlace item) => run(() async {
-    if (!await _canWrite() || item.clanId != clanId) return;
-    await repository.deletePlace(clanId, item.id);
-    if (active) await places.refresh();
-  });
+        if (!await _canWrite() || item.clanId != clanId) return;
+        await repository.deletePlace(clanId, item.id);
+        if (active) await places.refresh();
+      });
 
   @override
   void dispose() {

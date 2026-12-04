@@ -230,7 +230,11 @@ GoRouter createRouter(AppDependencies dependencies) {
                   builder: (_, state) => MemberReportsScreen(
                       tools: MemberToolsController(
                           _clanId(state), dependencies.memberTools))),
-              GoRoute(path: AppRoutes.locationsChild, builder: (_, state) => LocationManagementScreen(clanId: _clanId(state), repository: dependencies.eventFeatures)),
+              GoRoute(
+                  path: AppRoutes.locationsChild,
+                  builder: (_, state) => LocationManagementScreen(
+                      clanId: _clanId(state),
+                      repository: dependencies.eventFeatures)),
               GoRoute(
                   path: AppRoutes.eventCreateChild,
                   builder: (_, state) => ChangeNotifierProvider(

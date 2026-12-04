@@ -158,12 +158,15 @@ class MonthCalendar extends StatelessWidget {
                 ])),
           );
         }),
-        const Wrap(spacing: AppSizes.small, runSpacing: AppSizes.small, children: [
-          Text(AppStrings.memorial,
-              style: TextStyle(color: AppColors.goldText)),
-          Text(AppStrings.calendarActivities,
-              style: TextStyle(color: AppColors.green)),
-        ]),
+        const Wrap(
+            spacing: AppSizes.small,
+            runSpacing: AppSizes.small,
+            children: [
+              Text(AppStrings.memorial,
+                  style: TextStyle(color: AppColors.goldText)),
+              Text(AppStrings.calendarActivities,
+                  style: TextStyle(color: AppColors.green)),
+            ]),
         Wrap(spacing: AppSizes.small, children: [
           TextButton(
               onPressed: controller.controlsBusy ? null : controller.today,

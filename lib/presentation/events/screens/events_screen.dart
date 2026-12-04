@@ -86,7 +86,10 @@ class _EventsBodyState extends State<_EventsBody> {
                       ),
                     if (controller.owner == true)
                       OutlinedButton(
-                        onPressed: controller.controlsBusy ? null : () => _open(context, controller, AppRoutes.locations(controller.clanId)),
+                        onPressed: controller.controlsBusy
+                            ? null
+                            : () => _open(context, controller,
+                                AppRoutes.locations(controller.clanId)),
                         child: const Text(AppStrings.locationsManage),
                       ),
                     Wrap(
