@@ -48,6 +48,16 @@ class _EventFormState extends State<_EventForm> {
 
   Future<void> _submit(bool publishing) async {
     FocusScope.of(context).unfocus();
+    if (publishing) {
+      final confirm = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+        title: const Text(AppStrings.publish), content: const Text(AppStrings.publishConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(AppStrings.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(AppStrings.publish)),
+        ],
+      ));
+      if (confirm != true || !mounted) return;
+    }
     final result = await controller.submit(publishing: publishing);
     if (!mounted || result == null) return;
     setState(() => _allowPop = true);

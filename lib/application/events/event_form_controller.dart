@@ -34,7 +34,10 @@ class EventFormController extends EventState {
       type = event.type;
       start = EventCalendar.parse(event.startTime);
       end = EventCalendar.parse(event.endTime);
-      if (event.memberId != null) member = EventOption(event.memberId!, AppStrings.optionId(event.memberId!));
+      if (event.memberId != null) {
+        try { member = await repository.member(event); }
+        catch (_) { member = EventOption(event.memberId!, AppStrings.optionId(event.memberId!)); }
+      }
       if (event.responsibleUserId != null) responsible = EventOption(event.responsibleUserId!,
         event.responsibleName ?? AppStrings.optionId(event.responsibleUserId!));
       if (event.locationId != null) {
@@ -111,6 +114,9 @@ class EventFormController extends EventState {
       if (type == 'MEMORIAL' && member == null) return AppStrings.publishMember;
       if (publishing && EventCalendar.dayKey(start!).compareTo(
         EventCalendar.dayKey(EventCalendar.vietnamNow())) < 0) return AppStrings.publishPast;
+      if (selected is EventMember && (selected.archived || selected.visibility == 'RESTRICTED')) {
+        return AppStrings.memberPrivate;
+      }
       final selectedPlace = place;
       if (selectedPlace is EventPlace && selectedPlace.visibility == 'PRIVATE') return AppStrings.locationPrivate;
     }
@@ -123,7 +129,7 @@ class EventFormController extends EventState {
       if (!owner || !ready) return;
       final invalid = validate(publishing);
       if (invalid != null) { error = invalid; return; }
-      final saved = await repository.save(clanId, EventInput(name: name,
+      final saved = original != null && !dirty ? original! : await repository.save(clanId, EventInput(name: name,
         description: description.trim().isEmpty ? null : description.trim(),
         type: type, startTime: start == null ? null : EventCalendar.wire(start!),
         endTime: end == null ? null : EventCalendar.wire(end!),

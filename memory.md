@@ -53,3 +53,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Đã viết lịch tháng, lọc, detail, draft/update/publish, lựa chọn người giỗ/người phụ trách, địa điểm đã lưu/tạo từ map proxy, xem trước ngày giỗ, mở bản đồ ngoài, quản lý reminder IN_APP và inbox/đánh dấu đã đọc.
 - Chưa có embedded Goong map, push OS, tạo hàng loạt ngày giỗ, media/finance, preference thông báo. Không giả lập.
 - Chưa kiểm thử live BE hay trên thiết bị; native runner/lockfile chưa commit. Kiểm tra Actions và manual test trước merge. Không thay đổi FE/BE.
+
+- Sửa lỗi analyzer base login_screen.dart (const ConstrainedBox) phát hiện từ Actions run 47270573467; bổ sung xem bản nháp chưa ấn định ngày và đọc member detail có scope. Chưa xác nhận CI mới.

@@ -27,7 +27,11 @@ class _EventsBody extends StatelessWidget {
   const _EventsBody();
 
   Future<void> _open(BuildContext context, EventsController controller, String path) async {
-    await context.push<Object?>(path);
+    final result = await context.push<Object?>(path);
+    if (!context.mounted || !controller.active) return;
+    if (path == AppRoutes.eventCreate(controller.clanId) && result is int) {
+      await context.push<Object?>(AppRoutes.eventDetail(controller.clanId, result));
+    }
     if (context.mounted && controller.active) await controller.open();
   }
 
@@ -52,14 +56,17 @@ class _EventsBody extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: () => _open(context, controller, AppRoutes.eventInbox(controller.clanId)),
                   icon: const Icon(Icons.notifications_outlined), label: const Text(AppStrings.inbox)),
-                TextButton(onPressed: controller.toggleCalendar,
+                TextButton(onPressed: controller.busy ? null : controller.showUnscheduled,
+                  child: Text(controller.unscheduledOnly ? AppStrings.calendarMode : AppStrings.unscheduled)),
+                if (!controller.unscheduledOnly) TextButton(onPressed: controller.toggleCalendar,
                   child: Text(controller.calendar ? AppStrings.listMode : AppStrings.calendarMode)),
               ]),
               if (controller.ownerError != null)
                 ErrorRetryView(message: AppStrings.permissionUnknown, onRetry: controller.open),
               const SizedBox(height: AppSizes.small),
               EventFilters(controller: controller),
-              if (controller.calendar) MonthCalendar(controller: controller)
+              if (controller.unscheduledOnly) const Text(AppStrings.unscheduled)
+              else if (controller.calendar) MonthCalendar(controller: controller)
               else Row(children: [
                 IconButton(tooltip: AppStrings.previousMonth,
                   onPressed: controller.busy ? null : () => controller.move(-1),

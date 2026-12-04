@@ -7,6 +7,8 @@ abstract interface class EventFeatureRepository {
   Future<bool> isOwner(int clanId);
   Future<PageData<EventDetail>> month(int clanId, int page, String from, String to,
       {String? type, String? status});
+  Future<PageData<EventDetail>> allEvents(int clanId, int page, {String? type, String? status});
+  Future<EventMember> member(EventDetail event);
   Future<EventDetail> detail(int clanId, int eventId);
   Future<EventDetail> save(int clanId, EventInput input, {EventDetail? original});
   Future<EventDetail> publish(EventDetail event);

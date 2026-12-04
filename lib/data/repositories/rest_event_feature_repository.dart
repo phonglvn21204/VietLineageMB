@@ -56,6 +56,30 @@ class RestEventFeatureRepository implements EventFeatureRepository {
     }), (json) => _event(json, clanId));
 
   @override
+  Future<PageData<EventDetail>> allEvents(int clanId, int page, {String? type, String? status}) async =>
+      decodePage(await api.get(ApiEndpoints.events(clanId), query: {
+        'page': page, 'size': 100, if (type != null) 'type': type,
+        if (status != null) 'status': status,
+      }), (json) => _event(json, clanId));
+
+  @override
+  Future<EventMember> member(EventDetail event) async {
+    final memberId = event.memberId;
+    final treeId = event.treeId;
+    if (memberId == null || treeId == null) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    final json = jsonObject(await api.get(ApiEndpoints.familyMember(memberId)));
+    if (positiveId(json, 'id') != memberId || positiveId(json, 'familyTreeId') != treeId) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return EventMember(memberId, requiredField<String>(json, 'fullName'),
+      treeId: treeId, lifeStatus: requiredField<String>(json, 'lifeStatus'),
+      archived: requiredField<bool>(json, 'archived'),
+      visibility: requiredField<String>(json, 'visibility'));
+  }
+
+  @override
   Future<EventDetail> detail(int clanId, int eventId) async =>
       _event(await api.get(ApiEndpoints.event(clanId, eventId)), clanId, eventId);
 

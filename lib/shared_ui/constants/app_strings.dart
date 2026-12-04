@@ -155,6 +155,7 @@ abstract final class AppStrings {
   static const reminderAtStart = 'Đúng giờ bắt đầu';
   static const eventStatusLabel = 'Trạng thái';
   static const placeVisibilityNote = 'Địa điểm mới được lưu cho thành viên dòng họ (MEMBERS_ONLY).';
+  static const memberPrivate = 'Hồ sơ được lưu trữ hoặc giới hạn quyền xem, không thể công bố sự kiện liên quan.';
   static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   static String monthLabel(int year, int month) => 'Tháng $month/$year';
   static String dayLabel(int day, int month, int year) => '$day/$month/$year';

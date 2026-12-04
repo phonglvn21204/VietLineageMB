@@ -1,9 +1,10 @@
 import '../../domain/failure.dart';
 import '../../domain/models/event_detail.dart';
+import '../../domain/models/clan_event.dart';
 import '../../domain/models/event_options.dart';
 import '../../domain/models/event_reminder.dart';
 import '../../shared_ui/constants/app_strings.dart';
-import 'event_mapper.dart';
+import '../../domain/models/event_calendar.dart';
 import 'json_reader.dart';
 
 int? optionalId(Map<String, dynamic> json, String key) =>
@@ -27,8 +28,7 @@ double? coordinate(Map<String, dynamic> json, String key, double limit) {
 String? wallClock(Map<String, dynamic> json, String key) {
   final value = optionalText(json, key);
   if (value == null) return null;
-  final valid = RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$').hasMatch(value);
-  if (!valid || DateTime.tryParse(value) == null) {
+  if (EventCalendar.parse(value) == null) {
     throw const AppFailure(AppStrings.invalidResponse);
   }
   return value.length == 16 ? '$value:00' : value;
@@ -42,8 +42,9 @@ EventDetail decodeEventDetail(Map<String, dynamic> json) {
       json['timeZone'] != 'Asia/Ho_Chi_Minh') {
     throw const AppFailure(AppStrings.invalidResponse);
   }
-  wallClock(json, 'startTime');
-  return EventDetail(summary: decodeEvent(json), version: nonnegative(json, 'version'),
+  final summary = ClanEvent(id: positiveId(json, 'id'), clanId: positiveId(json, 'clanId'),
+    name: requiredField<String>(json, 'name'), status: status, startTime: wallClock(json, 'startTime'));
+  return EventDetail(summary: summary, version: nonnegative(json, 'version'),
     type: type, endTime: wallClock(json, 'endTime'), description: optionalText(json, 'description'),
     memberId: optionalId(json, 'relatedMemberId'), treeId: optionalId(json, 'relatedTreeId'),
     locationId: optionalId(json, 'locationId'), responsibleUserId: optionalId(json, 'responsibleUserId'),

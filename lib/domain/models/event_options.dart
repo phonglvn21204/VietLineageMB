@@ -7,10 +7,11 @@ class EventOption {
 
 class EventMember extends EventOption {
   const EventMember(super.id, super.name, {required this.lifeStatus, required this.treeId,
-    required this.archived, super.subtitle});
+    required this.archived, this.visibility, super.subtitle});
   final String lifeStatus;
   final int treeId;
   final bool archived;
+  final String? visibility;
 }
 
 class EventPlace extends EventOption {

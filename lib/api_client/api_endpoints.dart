@@ -18,6 +18,7 @@ abstract final class ApiEndpoints {
   static String location(int clanId, int id) => '${locations(clanId)}/$id';
   static String anniversary(int clanId, int memberId) => '${clanAccounts(clanId)}/$memberId/anniversaries';
   static String reminders(int clanId, int eventId) => '${event(clanId, eventId)}/notification-rules';
+  static String familyMember(int id) => '/family-members/$id';
   static const mapAutocomplete = '/maps/places/autocomplete';
   static const mapDetail = '/maps/places/detail';
   static const notifications = '/notifications';

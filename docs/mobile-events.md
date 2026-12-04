@@ -43,3 +43,5 @@ Event input: name,type,description,startTime,endTime,relatedMemberId,locationId,
 5. Thêm/sửa/tắt lời nhắc, chờ BE phát IN_APP trong môi trường test; mở inbox và đánh dấu đã đọc.
 6. Thành viên thường chỉ xem sự kiện cho phép, không thấy action owner. Thử đổi clan/đăng xuất lúc tải. Test 320dp, bàn phím, back.
 7. flutter analyze, flutter test, debug APK; kiểm thử iOS và BE staging riêng.
+
+GET /family-members/{id}: đọc hồ sơ liên quan; kiểm tra id và familyTreeId khớp event đã xác thực scope. Chế độ Chưa có ngày dùng GET /clans/{c}/events không from/to và lọc startTime null; mở detail sau khi tạo để không thất lạc bản nháp chưa có ngày.

@@ -14,6 +14,7 @@ class EventsController extends EventState {
   bool? owner;
   String? ownerError;
   bool calendar = true;
+  bool unscheduledOnly = false;
   List<EventDetail> items = const [];
 
   List<EventDetail> get visible => selectedDay == null ? items :
@@ -39,11 +40,13 @@ class EventsController extends EventState {
     changed();
     final found = <int, EventDetail>{};
     for (var page = 0; page < 100; page++) {
-      final result = await repository.month(clanId, page,
-        EventCalendar.from(month), EventCalendar.to(month), type: type, status: status);
+      final result = unscheduledOnly
+        ? await repository.allEvents(clanId, page, type: type, status: status)
+        : await repository.month(clanId, page, EventCalendar.from(month),
+            EventCalendar.to(month), type: type, status: status);
       if (!active) return;
       for (final event in result.items) {
-        found[event.id] = event;
+        if (!unscheduledOnly || event.startTime == null) found[event.id] = event;
       }
       if (result.last) {
         items = List.unmodifiable(found.values);
@@ -81,6 +84,13 @@ class EventsController extends EventState {
   void selectDay(DateTime? day) {
     selectedDay = day;
     changed();
+  }
+
+  Future<void> showUnscheduled() async {
+    if (busy) return;
+    unscheduledOnly = !unscheduledOnly;
+    selectedDay = null;
+    await run(_load);
   }
 
   void toggleCalendar() {

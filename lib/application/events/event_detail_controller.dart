@@ -20,6 +20,12 @@ class EventDetailController extends EventState {
   Future<void> open() => run(_read);
 
   Future<void> _read() async {
+    event = null;
+    owner = null;
+    place = null;
+    member = null;
+    reminders = const [];
+    changed();
     event = await repository.detail(clanId, eventId);
     if (!active) return;
     ownerError = null;
@@ -49,13 +55,7 @@ class EventDetailController extends EventState {
     }
     if (current.memberId != null && active) {
       try {
-        for (var page = 0; page < 100 && active; page++) {
-          final result = await repository.members(clanId, '', page);
-          for (final item in result.items) {
-            if (item.id == current.memberId && item.treeId == current.treeId) member = item;
-          }
-          if (member != null || result.last) break;
-        }
+        member = await repository.member(current);
       } catch (_) {
         // A hidden/missing profile must not be inferred or shown by name.
       }
@@ -85,6 +85,9 @@ class EventDetailController extends EventState {
     if (start == null || EventCalendar.dayKey(start).compareTo(
         EventCalendar.dayKey(EventCalendar.vietnamNow())) < 0) {
       error = AppStrings.publishPast; return;
+    }
+    if (member?.archived == true || member?.visibility == 'RESTRICTED') {
+      error = AppStrings.memberPrivate; return;
     }
     if (place?.visibility == 'PRIVATE') {
       error = AppStrings.locationPrivate; return;

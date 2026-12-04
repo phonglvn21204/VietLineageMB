@@ -14,8 +14,7 @@ Future<T?> chooseEventOption<T extends EventOption>(
   bool searchable = false,
 }) => showModalBottomSheet<T>(
   context: context, isScrollControlled: true, useSafeArea: true,
-  builder: (_) => FractionallySizedBox(heightFactor: 0.85,
-    child: _OptionPicker<T>(title: title, load: load, searchable: searchable)),
+  builder: (_) => _OptionPicker<T>(title: title, load: load, searchable: searchable),
 );
 
 class _OptionPicker<T extends EventOption> extends StatefulWidget {
@@ -37,7 +36,7 @@ class _OptionPickerState<T extends EventOption> extends State<_OptionPicker<T>> 
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: Column(children: [
+    child: FractionallySizedBox(heightFactor: 0.85, child: Column(children: [
       ListTile(title: Text(widget.title), trailing: IconButton(
         tooltip: AppStrings.cancel, onPressed: () => Navigator.pop(context),
         icon: const Icon(Icons.close))),
@@ -59,6 +58,6 @@ class _OptionPickerState<T extends EventOption> extends State<_OptionPicker<T>> 
             onTap: () => Navigator.pop(context, option)),
         )),
       )),
-    ]),
+    ])),
   );
 }
