@@ -208,11 +208,19 @@ class _DonationListScreenState extends State<DonationListScreen> {
                             selected: _mine,
                             onSelected: (_) => setState(() => _mine = true)),
                         if (controller.owner)
-                          OutlinedButton.icon(onPressed: () => _open(AppRoutes.campaignCreate(widget.repository.clanId, eventId: widget.eventId)),
-                            icon: const Icon(Icons.add), label: const Text(AppStrings.campaignCreate)),
+                          OutlinedButton.icon(
+                              onPressed: () => _open(AppRoutes.campaignCreate(
+                                  widget.repository.clanId,
+                                  eventId: widget.eventId)),
+                              icon: const Icon(Icons.add),
+                              label: const Text(AppStrings.campaignCreate)),
                         if (controller.owner)
-                          OutlinedButton.icon(onPressed: () => _open(AppRoutes.fundAccounts(widget.repository.clanId)),
-                            icon: const Icon(Icons.account_balance_wallet_outlined), label: const Text(AppStrings.fundManage)),
+                          OutlinedButton.icon(
+                              onPressed: () => _open(AppRoutes.fundAccounts(
+                                  widget.repository.clanId)),
+                              icon: const Icon(
+                                  Icons.account_balance_wallet_outlined),
+                              label: const Text(AppStrings.fundManage)),
                         if (controller.owner)
                           OutlinedButton.icon(
                             onPressed: () => _open(

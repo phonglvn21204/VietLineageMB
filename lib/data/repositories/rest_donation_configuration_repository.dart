@@ -10,8 +10,10 @@ import '../../shared_ui/constants/app_strings.dart';
 import '../mappers/donation_mapper.dart';
 import '../mappers/json_reader.dart';
 
-class RestDonationConfigurationRepository implements DonationConfigurationRepository {
-  RestDonationConfigurationRepository(this.api, this.clanId) : _epoch = api.sessionEpoch;
+class RestDonationConfigurationRepository
+    implements DonationConfigurationRepository {
+  RestDonationConfigurationRepository(this.api, this.clanId)
+      : _epoch = api.sessionEpoch;
   final ApiClient api;
   @override
   final int clanId;
@@ -61,11 +63,13 @@ class RestDonationConfigurationRepository implements DonationConfigurationReposi
   }
 
   @override
-  Future<PageData<FundAccount>> funds(int page) async =>
-      decodePage(await _get(ApiEndpoints.fundAccounts(clanId), query: pageQuery(page)), _fund);
+  Future<PageData<FundAccount>> funds(int page) async => decodePage(
+      await _get(ApiEndpoints.fundAccounts(clanId), query: pageQuery(page)),
+      _fund);
 
   @override
-  Future<FundAccount> saveFund(FundAccountInput input, {FundAccount? original}) async {
+  Future<FundAccount> saveFund(FundAccountInput input,
+      {FundAccount? original}) async {
     if (!input.valid(editing: original != null) ||
         (original != null && original.clanId != clanId)) {
       throw const AppFailure(AppStrings.badRequest);
@@ -75,7 +79,8 @@ class RestDonationConfigurationRepository implements DonationConfigurationReposi
       if (original == null) ...{
         'bankSource': input.bankSource,
         'accountNumber': input.accountNumber,
-      } else 'expectedVersion': original.version,
+      } else
+        'expectedVersion': original.version,
       'holderName': input.holderName.trim(),
       'enabled': input.enabled,
     };
@@ -87,11 +92,12 @@ class RestDonationConfigurationRepository implements DonationConfigurationReposi
   }
 
   @override
-  Future<DonationCampaign> campaign(int id) async =>
-      _campaign(jsonObject(await _get(ApiEndpoints.donationCampaign(clanId, id))), id);
+  Future<DonationCampaign> campaign(int id) async => _campaign(
+      jsonObject(await _get(ApiEndpoints.donationCampaign(clanId, id))), id);
 
   @override
-  Future<DonationCampaign> saveCampaign(CampaignInput input, {DonationCampaign? original}) async {
+  Future<DonationCampaign> saveCampaign(CampaignInput input,
+      {DonationCampaign? original}) async {
     if (!input.valid(original: original) ||
         (original != null && original.clanId != clanId) ||
         (input.fund != null && input.fund!.clanId != clanId)) {
@@ -117,7 +123,8 @@ class RestDonationConfigurationRepository implements DonationConfigurationReposi
     };
     final raw = original == null
         ? await api.post(ApiEndpoints.donationCampaigns(clanId), body)
-        : await api.patch(ApiEndpoints.donationCampaign(clanId, original.id), body);
+        : await api.patch(
+            ApiEndpoints.donationCampaign(clanId, original.id), body);
     _require();
     final result = _campaign(jsonObject(raw), original?.id);
     if (result.status != (original?.status ?? 'DRAFT')) {

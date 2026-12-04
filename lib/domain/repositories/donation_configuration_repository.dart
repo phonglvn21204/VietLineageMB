@@ -9,5 +9,6 @@ abstract interface class DonationConfigurationRepository {
   Future<PageData<FundAccount>> funds(int page);
   Future<FundAccount> saveFund(FundAccountInput input, {FundAccount? original});
   Future<DonationCampaign> campaign(int id);
-  Future<DonationCampaign> saveCampaign(CampaignInput input, {DonationCampaign? original});
+  Future<DonationCampaign> saveCampaign(CampaignInput input,
+      {DonationCampaign? original});
 }

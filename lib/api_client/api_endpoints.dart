@@ -10,7 +10,8 @@ abstract final class ApiEndpoints {
       '${clan(clanId)}/restoration-usage';
 
   static String fundAccounts(int clanId) => '${clan(clanId)}/fund-accounts';
-  static String fundAccount(int clanId, int id) => '${fundAccounts(clanId)}/$id';
+  static String fundAccount(int clanId, int id) =>
+      '${fundAccounts(clanId)}/$id';
   static String donationCampaigns(int clanId) =>
       '${clan(clanId)}/donation-campaigns';
   static String donationCampaign(int clanId, int id) =>

@@ -9,7 +9,8 @@ import '../../domain/repositories/event_feature_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
 
 class DonationConfigurationController extends ChangeNotifier {
-  DonationConfigurationController(this.repository, this.events, {this.campaignId, this.fundOnly = false});
+  DonationConfigurationController(this.repository, this.events,
+      {this.campaignId, this.fundOnly = false});
   final DonationConfigurationRepository repository;
   final EventFeatureRepository events;
   final int? campaignId;
@@ -26,7 +27,8 @@ class DonationConfigurationController extends ChangeNotifier {
     if (active) notifyListeners();
   }
 
-  Future<List<T>> _all<T>(Future<PageData<T>> Function(int) read, int Function(T) id) async {
+  Future<List<T>> _all<T>(
+      Future<PageData<T>> Function(int) read, int Function(T) id) async {
     final found = <int, T>{};
     for (var page = 0; page < 100; page++) {
       final result = await read(page);
@@ -53,10 +55,12 @@ class DonationConfigurationController extends ChangeNotifier {
       if (!active) return;
       if (!allowed) throw const AppFailure(AppStrings.forbidden);
       final accounts = await _all(repository.funds, (item) => item.id);
-      final item = campaignId == null ? null : await repository.campaign(campaignId!);
+      final item =
+          campaignId == null ? null : await repository.campaign(campaignId!);
       final options = fundOnly || (item != null && item.status != 'DRAFT')
           ? <EventDetail>[]
-          : await _all((page) => events.allEvents(repository.clanId, page), (item) => item.id);
+          : await _all((page) => events.allEvents(repository.clanId, page),
+              (item) => item.id);
       if (!active) return;
       if (options.any((e) => e.clanId != repository.clanId)) {
         throw const AppFailure(AppStrings.scopeMismatch);
@@ -64,7 +68,8 @@ class DonationConfigurationController extends ChangeNotifier {
       owner = true;
       original = item;
       funds = accounts;
-      eventOptions = options.where((e) => e.status != 'CANCELLED').toList(growable: false);
+      eventOptions =
+          options.where((e) => e.status != 'CANCELLED').toList(growable: false);
       blocked = false;
     } catch (cause) {
       if (active) error = displayError(cause);
@@ -93,7 +98,8 @@ class DonationConfigurationController extends ChangeNotifier {
     }
   }
 
-  Future<FundAccount?> saveFund(FundAccountInput input, {FundAccount? original}) =>
+  Future<FundAccount?> saveFund(FundAccountInput input,
+          {FundAccount? original}) =>
       _save(() => repository.saveFund(input, original: original));
 
   Future<DonationCampaign?> saveCampaign(CampaignInput input) =>

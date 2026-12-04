@@ -46,11 +46,17 @@ DonationCampaign decodeCampaign(Map<String, dynamic> j) {
 }
 
 FundAccount decodeFundAccount(Map<String, dynamic> j) {
-  if (requiredField<String>(j, 'verificationBasis') != 'OWNER_DECLARED_NOT_BANK_VERIFIED') _invalid();
-  return FundAccount(id: positiveId(j, 'id'), clanId: positiveId(j, 'clanId'),
-    version: _nonnegative(j, 'version'), snapshotId: positiveId(j, 'snapshotId'),
-    enabled: requiredField<bool>(j, 'enabled'), bankSource: requiredField<String>(j, 'bankSource'),
-    accountNumber: requiredField<String>(j, 'accountNumber'), holderName: requiredField<String>(j, 'holderName'));
+  if (requiredField<String>(j, 'verificationBasis') !=
+      'OWNER_DECLARED_NOT_BANK_VERIFIED') _invalid();
+  return FundAccount(
+      id: positiveId(j, 'id'),
+      clanId: positiveId(j, 'clanId'),
+      version: _nonnegative(j, 'version'),
+      snapshotId: positiveId(j, 'snapshotId'),
+      enabled: requiredField<bool>(j, 'enabled'),
+      bankSource: requiredField<String>(j, 'bankSource'),
+      accountNumber: requiredField<String>(j, 'accountNumber'),
+      holderName: requiredField<String>(j, 'holderName'));
 }
 
 Donation decodeDonation(Map<String, dynamic> j) => Donation(

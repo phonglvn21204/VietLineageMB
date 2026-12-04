@@ -43,7 +43,8 @@ class AppDependencies {
   DonationRepository donations(int clanId, int userId) =>
       RestDonationRepository(api, _financialGuard, clanId, userId);
 
-  DonationConfigurationRepository donationConfiguration(int clanId) => RestDonationConfigurationRepository(api, clanId);
+  DonationConfigurationRepository donationConfiguration(int clanId) =>
+      RestDonationConfigurationRepository(api, clanId);
 
   EventFinanceRepository eventFinance(int clanId, int eventId, int userId) =>
       RestEventFinanceRepository(api, clanId, eventId, userId);
