@@ -31,36 +31,37 @@ class HomeScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(AppSizes.large),
                   child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    AppStrings.activeClan,
-                    style: TextStyle(color: AppColors.goldSoft),
-                  ),
-                  const SizedBox(height: AppSizes.small),
-                  Text(
-                    clan.name,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: Colors.white,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        AppStrings.activeClan,
+                        style: TextStyle(color: AppColors.goldSoft),
+                      ),
+                      const SizedBox(height: AppSizes.small),
+                      Text(
+                        clan.name,
+                        style:
+                            Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                  color: Colors.white,
+                                ),
+                      ),
+                      const SizedBox(height: AppSizes.small),
+                      Text(
+                        clan.description ?? AppStrings.workspaceDescription,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      const SizedBox(height: AppSizes.medium),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: AppColors.gold),
                         ),
+                        onPressed: () => context.go(AppRoutes.clans),
+                        icon: const Icon(AppAssets.clanIcon),
+                        label: const Text(AppStrings.changeClan),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSizes.small),
-                  Text(
-                    clan.description ?? AppStrings.workspaceDescription,
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: AppSizes.medium),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: AppColors.gold),
-                    ),
-                    onPressed: () => context.go(AppRoutes.clans),
-                    icon: const Icon(AppAssets.clanIcon),
-                    label: const Text(AppStrings.changeClan),
-                  ),
-                ],
-              ),
                 ),
               ],
             ),
