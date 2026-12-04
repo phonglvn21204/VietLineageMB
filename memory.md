@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-04 — rà soát sau PR #3, fix/events-review-readiness.
+Cập nhật lần cuối: 2026-12-04 — rà soát sau PR #4, fix/events-review-readiness.
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -85,3 +85,8 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Chưa có APK của code review tại lần kiểm tra cuối. APK phiên trước: [run 47274997764](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47274997764/artifacts/15812759944), chỉ dùng để đối chiếu, không phải bản sửa mới.
 - Kiểm thử thiết bị Android + BE test: CHƯA CHẠY cả owner, member và guest; không có thiết bị/BE test/tài khoản được cấp cho phiên chat. Không dùng kết quả unit/widget test thay nghiệm thu thật. Nhánh review không merge tự động; không sửa FE/BE.
 - Commit tài liệu này chỉ cập nhật bằng chứng kiểm tra của d86e24f, không thay đổi code hoặc workflow.
+
+## Rà soát sau PR #4
+- Remote main 13d8126e4710bf697c9cdd51da2238b2ef3ba78a; branch 2b0453d có cùng tree, fast-forward lên 13d8126, giữ toàn bộ commit; không sửa main. Không có Flutter/Android SDK/BE test được cấp trong phiên chat; thao tác bằng GitHub connector, không checkout local.
+- Sửa lịch phóng chữ và xử lý conflict lời nhắc, hai mã BE riêng, giữ input và xác nhận, khóa ghi khi mất quyền/hủy/xóa. Regression widget calendar và reminder, API fixture version/permission. Xem docs/mobile-events.md. Chưa có kết quả cuối CI tại thời điểm ghi.
+- Smoke test Android với BE test chưa chạy: owner tạo nháp → phụ trách → công bố → sửa lời nhắc; member tìm tên/địa điểm → chỉ đường → thông báo hai clan; guest lời mời → Back → mã sai/hết hạn/thu hồi. Không thay đổi cancel/delete/finance, OS push, Goong, Donation.
