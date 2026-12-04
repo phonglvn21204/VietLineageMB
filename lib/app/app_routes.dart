@@ -1,0 +1,19 @@
+abstract final class AppRoutes {
+  static const splash = '/splash';
+  static const login = '/login';
+  static const clans = '/clans';
+  static const clanChild = ':id';
+  static const clanIdParam = 'id';
+
+  static String workspace(int clanId) => '$clans/$clanId';
+
+  static const eventCreateChild = 'events/new';
+  static const eventDetailChild = 'events/:eventId';
+  static const eventEditChild = 'edit';
+  static const eventInboxChild = 'event-notifications';
+  static const eventIdParam = 'eventId';
+  static String eventCreate(int clanId) => '${workspace(clanId)}/$eventCreateChild';
+  static String eventDetail(int clanId, int eventId) => '${workspace(clanId)}/events/$eventId';
+  static String eventEdit(int clanId, int eventId) => '${eventDetail(clanId, eventId)}/$eventEditChild';
+  static String eventInbox(int clanId) => '${workspace(clanId)}/$eventInboxChild';
+}

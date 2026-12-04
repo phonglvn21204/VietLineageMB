@@ -1,6 +1,6 @@
 # Development rules — VietLineage Mobile
 
-Tài liệu bổ sung cho AGENTS.md, dành cho người và AI. Không phải danh sách tính năng đã hoàn thành.
+Tài liệu bổ sung cho AGENTS.md, dành cho người và AI. Bắt buộc đọc docs/MOBILE_CODE_RUBRIC.md (15 tiêu chí và quy tắc quản lý text). Không phải danh sách tính năng đã hoàn thành.
 
 ## 1. Quy trình feature
 - Xác định actor, quyền BE, màn hình, endpoint, request/response, trạng thái lỗi và tiêu chí nghiệm thu.
@@ -22,10 +22,9 @@ lib/
 test/                      # unit, widget, integration contract tests
 docs/                      # contract, decisions, rules
 ```
-Giữ file nền hiện tại; chỉ tách models.dart/rest_repositories.dart theo domain khi cần,
-không tạo đồng thời cấu trúc services/providers/models kiểu repo mẫu bên cạnh 8 package.
-Ví dụ feature thành viên: presentation/members/, application/member_controller.dart,
-domain model/interface, data/member_repository.dart, test/member_repository_test.dart.
+Model và repository được tách theo nghiệp vụ; models.dart, repositories.dart và rest_repositories.dart là barrel export, không chứa logic. UI theo presentation/<feature>/screens và widgets. Application có controller theo feature và common/paged_controller.dart. Không tạo đồng thời cấu trúc services/providers/models kiểu repo mẫu bên cạnh 8 package.
+Ví dụ feature thành viên: presentation/members/, application/members/member_controller.dart,
+domain/models/member.dart, domain/repositories/member_repository.dart, data/repositories/rest_member_repository.dart, test/member_repository_test.dart.
 Tên Dart file snake_case, type UpperCamelCase, biến/hàm lowerCamelCase. Dùng const,
 final, required, null safety; tránh dynamic ngoài ranh giới JSON; không ép kiểu mù
 với payload không tin cậy. Tách UI lớn thành widget có trách nhiệm rõ ràng.
@@ -43,7 +42,7 @@ với payload không tin cậy. Tách UI lớn thành widget có trách nhiệm 
 - Không sửa API BE trong repo Mobile. Nếu thiếu endpoint, mở issue/ghi blocker, không thêm endpoint giả.
 
 ## 4. Design system
-Dùng lib/shared_ui/theme.dart; đồng bộ FE src/shared/styles/tokens.css. Màu chủ đạo
+Dùng lib/shared_ui/theme/app_theme.dart và constants/app_colors.dart; đồng bộ FE src/shared/styles/tokens.css. Màu chủ đạo
 Emerald #012D1D, Paper #F5F0E6, Surface #FBF8F1, Heritage Gold #C6922E,
 Gold Text #885B25, Heritage Red #741417, Border #D8CEBC, Ink #24231F.
 Be Vietnam Pro là font mục tiêu của Web, chưa đóng gói trong base; không giả định đã cài.
@@ -89,3 +88,6 @@ Nếu thiếu SDK hoặc BE, ghi rõ “chưa chạy” cùng lý do. Test giả
 - Khi thay đổi dependency, giải thích lý do, kiểm tra tương thích SDK và cập nhật lockfile.
 - Review checklist: đúng scope, đúng contract, auth/permission, UI/error state, test, docs, không có secret.
 - Cập nhật memory.md khi code đổi, giữ nội dung ngắn; không ghi thông tin nhạy cảm hay log dài.
+
+## 7. Chuỗi UI và constants
+Không hard-code tiêu đề/label/hint/thông báo/tooltip/enum label trong widget. Dùng AppStrings, AppRoutes, AppColors, AppSizes, AppAssets và ApiEndpoints theo docs/MOBILE_CODE_RUBRIC.md. Không đưa dữ liệu người dùng vào constants. Logic phân trang nằm trong application/common/paged_controller.dart; UI render ListView.builder. Danh sách theo clan chỉ tải sau khi xác thực scope, tab mới tải khi được chọn.

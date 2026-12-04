@@ -47,13 +47,13 @@ flutter run --dart-define=API_BASE_URL=https://your-staging-host
 lib/
   main.dart
   app/             # DI, router, root widget
-  presentation/    # screens theo feature
-  application/     # ChangeNotifier, use case/session
-  domain/          # model, repository interface
-  data/            # REST repository, DTO mapping
+  presentation/    # feature/screens, feature/widgets
+  application/     # auth, clans, common/paged_controller
+  domain/          # models/, repositories/, failure
+  data/            # repositories/, mappers/
   api_client/      # config, Dio, refresh, lỗi
   session_store/   # secure token storage
-  shared_ui/       # theme, widget dùng chung
+  shared_ui/       # constants/, theme/, utils/, widgets/
 test/
 docs/
 ```
@@ -67,3 +67,15 @@ Xem [docs/api-contract.md](docs/api-contract.md) để mở rộng.
 ## Quy tắc làm việc cho thành viên và AI
 
 Đọc [AGENTS.md](AGENTS.md) trước khi sửa code, [memory.md](memory.md) để nắm trạng thái và [Development rules](docs/DEVELOPMENT_RULES.md) để triển khai đúng kiến trúc. Claude Code, Cursor, Copilot và Gemini có file hướng dẫn riêng trỏ về quy tắc chung; các công cụ khác cần đọc AGENTS.md trực tiếp nếu không tự nhận. Mặc định làm trên branch riêng và cập nhật memory.md sau thay đổi code.
+
+## Tiêu chí chấm code
+
+[15 tiêu chí chấm code và quản lý chuỗi hiển thị](docs/MOBILE_CODE_RUBRIC.md) là checklist bắt buộc cho mọi feature. AppStrings quản lý text; AppRoutes quản lý navigation; AppColors/AppSizes/AppAssets quản lý UI; ApiEndpoints quản lý path. Giữ 8 package, chia file theo feature như repo tham khảo.
+
+## CI
+
+Workflow Flutter checks dùng Flutter 3.29.3 làm mốc SDK kiểm thử, chạy pub get, format check (tạm advisory đến khi format toàn repo), analyze, test, và sinh runner tạm để thử build APK debug nếu thiếu android/. Runner/lockfile sinh trong CI không tự ghi ngược vào Git. Kiểm tra tab Actions trước khi merge. Không coi workflow có sẵn là đã pass.
+
+## Mobile events
+
+See [docs/mobile-events.md](docs/mobile-events.md). Monthly calendar, draft/edit/publish, member and responsible selection, saved/new locations with BE place lookup, external map, reminder rules and in-app inbox are implemented in the feature branch; verify CI and BE integration before release. No Goong embedded tiles or native push notification SDK is configured.

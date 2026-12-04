@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-03 — khởi tạo quy tắc teamwork/AI cho base Flutter.
+Cập nhật lần cuối: 2026-12-04 — feature Sự kiện trên feat/mobile-events, dựa trên base rubric chưa merge.
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -16,7 +16,7 @@ Cập nhật lần cuối: 2026-12-03 — khởi tạo quy tắc teamwork/AI cho
 ## Trạng thái code (đã viết, chưa xác nhận chạy)
 - Base main: 93b93e16936e760150fdd66b9f8ff0cbf287f804 trước commit tài liệu rules.
 - Có bootstrap/router/theme, login/restore/logout, secure token storage, GET refresh/retry, chọn clan, list cây và sự kiện, hồ sơ account, loading/error/empty/pagination.
-- Có test token pair, AuthController, refresh retry. Chưa chạy các test này.
+- Có test token pair, AuthController, refresh retry, paging, validation/mapping và widget login. Chưa chạy Flutter test.
 - 8 endpoint đã đối chiếu tĩnh với BE/FE; xem docs/api-contract.md.
 - Chưa có native runner Android/iOS và pubspec.lock.
 - Chưa có graph tương tác, CRUD gia phả, quản lý thành viên, register/OTP/Google, thông báo, đóng góp/quỹ, website, quyền UI chi tiết, font Be Vietnam Pro.
@@ -24,7 +24,7 @@ Cập nhật lần cuối: 2026-12-03 — khởi tạo quy tắc teamwork/AI cho
 ## Verification / blocker
 - Phiên tạo base đã xác nhận 24 file, kiểm tra cân bằng dấu ngoặc 19 file Dart; đây không phải kiểm tra cú pháp đầy đủ hay build.
 - Chưa chạy flutter pub get, flutter analyze, flutter test, build APK/iOS hoặc API live vì thiếu Flutter SDK/môi trường chạy. Không khẳng định app đã chạy thành công.
-- Phiên thêm rules chỉ thay đổi tài liệu; không thay đổi Dart/BE/FE.
+- Phiên rules trước chỉ thay đổi tài liệu. Phiên rubric refactor Mobile, không đổi FE/BE; đã tách models/repositories/mappers, router/DI, screens/widgets, quản lý text/route/size/color/icon/endpoint tập trung, lazy paging controller và list builder, thêm test mapping/validation/paging/login/workspace và mutation không replay. Bảo toàn phần chào và hướng dẫn chọn dòng họ, tập trung icon; kiểm tra import/export nội bộ của các file sinh ở commit refactor. Native runner, lockfile, Flutter format/analyze/test/build và live API vẫn chưa được xác nhận.
 
 ## Việc tiếp theo (đề xuất, chưa thực hiện)
 1. Sinh runner Android/iOS không overwrite source; flutter pub get, commit lockfile.
@@ -41,3 +41,19 @@ Cập nhật lần cuối: 2026-12-03 — khởi tạo quy tắc teamwork/AI cho
 - Việc tiếp theo:
 
 Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ liệu thật của người dùng.
+
+## Kiểm tra bổ sung của phiên rubric
+- Tách state AuthController thành field riêng tư/getter; UI không sửa trực tiếp.
+- Import/export nội bộ của file tạo mới đã được đối chiếu với danh sách tree trước commit. Chưa có Dart analyzer.
+- Đã thêm cấu hình Flutter checks; chưa có kết quả CI xác nhận. Format check tạm advisory vì chưa chạy formatter tại môi trường này. Native runner chỉ được sinh tạm nếu workflow chạy; chưa commit Android/iOS hay lockfile.
+
+## Bàn giao Sự kiện
+- Branch feat/mobile-events từ b5fc89f97cd4c30980432425dc982cb67d1dff76; PR base rubric #1 còn mở tại lúc bắt đầu. Không tự tạo PR mới hoặc merge.
+- FE ref 848586e2479b999704ec094445fc03029cfad945; BE ref 44effb825d810b9de4e583f7a28c64be4db0b352. Xem docs/mobile-events.md.
+- Đã viết lịch tháng, lọc, detail, draft/update/publish, lựa chọn người giỗ/người phụ trách, địa điểm đã lưu/tạo từ map proxy, xem trước ngày giỗ, mở bản đồ ngoài, quản lý reminder IN_APP và inbox/đánh dấu đã đọc.
+- Chưa có embedded Goong map, push OS, tạo hàng loạt ngày giỗ, media/finance, preference thông báo. Không giả lập.
+- Chưa kiểm thử live BE hay trên thiết bị; native runner/lockfile chưa commit. Kiểm tra Actions và manual test trước merge. Không thay đổi FE/BE.
+
+- Sửa lỗi analyzer base login_screen.dart (const ConstrainedBox) phát hiện từ Actions run 47270573467; bổ sung xem bản nháp chưa ấn định ngày và đọc member detail có scope. Chưa xác nhận CI mới.
+
+- CI 47271633631: pub get thành công; analyze không còn lỗi compile nhưng báo 6 lint curly_braces_in_flow_control_structures. Đã sửa sáu vị trí; chờ kết quả CI commit mới. Thêm 4 file test feature, chưa xác nhận pass.

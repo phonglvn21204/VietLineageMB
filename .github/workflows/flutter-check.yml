@@ -1,0 +1,40 @@
+name: Flutter checks
+on:
+  push:
+    branches: [main, 'codex/**', 'feat/**', 'fix/**', 'refactor/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Format check (advisory until initial formatting is committed)
+        continue-on-error: true
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Analyze
+        run: flutter analyze
+      - name: Unit and widget tests
+        run: flutter test
+      - name: Generate missing native runners for debug build
+        run: |
+          if [ ! -d android ]; then
+            flutter create --no-pub --platforms=android,ios --org com.vietlineage --project-name vietlineage_mobile .
+            flutter pub get
+          fi
+      - name: Android debug build
+        run: flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:18080

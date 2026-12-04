@@ -1,0 +1,67 @@
+import 'package:flutter/foundation.dart';
+import '../../domain/models.dart';
+import '../../domain/repositories.dart';
+import '../../shared_ui/constants/app_strings.dart';
+import '../common/paged_controller.dart';
+
+enum WorkspaceTab { home, genealogy, events, profile }
+
+/// One controller per clan route; disposed on account or clan navigation.
+class WorkspaceController extends ChangeNotifier {
+  WorkspaceController(
+    this.clanId,
+    this._clans,
+    FamilyTreeRepository trees,
+    EventRepository events,
+  ) : trees = PagedController<FamilyTree>((page) => trees.trees(clanId, page)),
+      events = PagedController<ClanEvent>((page) => events.events(clanId, page));
+
+  final int clanId;
+  final ClanRepository _clans;
+  final PagedController<FamilyTree> trees;
+  final PagedController<ClanEvent> events;
+  Clan? _clan;
+  bool _loading = false;
+  bool _disposed = false;
+  String? _error;
+  WorkspaceTab _tab = WorkspaceTab.home;
+
+  Clan? get clan => _clan;
+  bool get loading => _loading;
+  String? get error => _error;
+  WorkspaceTab get tab => _tab;
+
+  Future<void> open() async {
+    if (_disposed || _loading) return;
+    _loading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final clan = await _clans.clan(clanId);
+      if (!_disposed) _clan = clan;
+    } catch (error) {
+      if (!_disposed) _error = displayError(error);
+    } finally {
+      if (!_disposed) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  void selectTab(WorkspaceTab tab) {
+    if (_disposed || _clan == null) return;
+    _tab = tab;
+    notifyListeners();
+    if (tab == WorkspaceTab.genealogy) trees.start();
+    // EventsScreen owns its month-scoped controller and loads only when visible.
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    trees.dispose();
+    events.dispose();
+    super.dispose();
+  }
+}

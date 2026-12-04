@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../../../app/app_routes.dart';
+import '../../../application/clans/workspace_controller.dart';
+import '../../../shared_ui/constants/app_strings.dart';
+import '../../../shared_ui/constants/app_assets.dart';
+import '../../../shared_ui/widgets/feedback_views.dart';
+import '../../events/screens/events_screen.dart';
+import '../../genealogy/screens/family_trees_screen.dart';
+import '../../home/screens/home_screen.dart';
+import '../../profile/screens/profile_screen.dart';
+import '../widgets/workspace_navigation.dart';
+
+class WorkspaceScreen extends StatelessWidget {
+  const WorkspaceScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final workspace = context.watch<WorkspaceController>();
+    final clan = workspace.clan;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(clan?.name ?? AppStrings.workspace),
+        leading: IconButton(tooltip: AppStrings.changeClan,
+          icon: const Icon(AppAssets.backIcon),
+          onPressed: () => context.go(AppRoutes.clans)),
+      ),
+      body: SafeArea(child: _WorkspaceBody(workspace: workspace)),
+      bottomNavigationBar: clan == null || workspace.error != null ? null :
+        WorkspaceNavigation(tab: workspace.tab, onSelect: workspace.selectTab),
+    );
+  }
+}
+
+class _WorkspaceBody extends StatelessWidget {
+  const _WorkspaceBody({required this.workspace});
+  final WorkspaceController workspace;
+
+  @override
+  Widget build(BuildContext context) {
+    final clan = workspace.clan;
+    if (workspace.loading) return const Center(child: LoadingView());
+    if (workspace.error != null || clan == null) {
+      return Center(child: SingleChildScrollView(child: ErrorRetryView(
+        message: workspace.error ?? AppStrings.unknownError, onRetry: workspace.open)));
+    }
+    return IndexedStack(index: workspace.tab.index, children: [
+      HomeScreen(clan: clan, onSelect: workspace.selectTab),
+      FamilyTreesScreen(controller: workspace.trees),
+      if (workspace.tab == WorkspaceTab.events)
+        EventsScreen(clanId: workspace.clanId)
+      else const SizedBox.shrink(),
+      const ProfileScreen(),
+    ]);
+  }
+}

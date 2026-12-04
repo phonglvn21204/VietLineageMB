@@ -3,6 +3,8 @@ import '../domain/models.dart';
 import '../session_store/session_store.dart';
 import 'api_config.dart';
 import 'api_error.dart';
+import 'api_endpoints.dart';
+import '../shared_ui/constants/app_strings.dart';
 
 /// One client per app. Only authenticated GET is automatically replayed.
 class ApiClient {
@@ -45,11 +47,39 @@ class ApiClient {
   Future<dynamic> publicPost(String path, Map<String, dynamic> body) =>
     _send('POST', path, body: body);
 
+  /// Mutations are sent only once; never replay writes after 401 or timeout.
+  Future<dynamic> post(String path, Map<String, dynamic> body) =>
+      _mutate('POST', path, body: body);
+
+  Future<dynamic> postEmpty(String path) => _mutate('POST', path);
+
+  Future<dynamic> put(String path, Map<String, dynamic> body) =>
+      _mutate('PUT', path, body: body);
+
+  Future<dynamic> patch(String path, Map<String, dynamic> body) =>
+      _mutate('PATCH', path, body: body);
+
+  Future<dynamic> delete(String path, {Map<String, dynamic>? body}) =>
+      _mutate('DELETE', path, body: body);
+
+  Future<dynamic> _mutate(String method, String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    final tokens = _tokens;
+    final epoch = _sessionEpoch;
+    if (tokens == null || _ending) {
+      throw const ApiError(AppStrings.sessionExpired, status: 401);
+    }
+    final result = await _send(method, path, body: body, token: tokens.accessToken);
+    _requireCurrent(epoch);
+    return result;
+  }
+
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     final original = _tokens;
     final epoch = _sessionEpoch;
     if (original == null || _ending) {
-      throw const ApiError('Phiên đăng nhập đã hết hạn.', status: 401);
+      throw const ApiError(AppStrings.sessionExpired, status: 401);
     }
     try {
       final result = await _send('GET', path, query: query, token: original.accessToken);
@@ -59,7 +89,7 @@ class ApiClient {
       if (error.status != 401 || _ending || _tokens == null || epoch != _sessionEpoch) rethrow;
       final tokens = identical(original, _tokens) ? await _refresh() : _tokens!;
       if (_ending || epoch != _sessionEpoch || !identical(tokens, _tokens)) {
-        throw const ApiError('Phiên đăng nhập đã thay đổi.', status: 401);
+        throw const ApiError(AppStrings.sessionChanged, status: 401);
       }
       try {
         final result = await _send('GET', path, query: query, token: tokens.accessToken);
@@ -76,7 +106,7 @@ class ApiClient {
 
   void _requireCurrent(int epoch) {
     if (_ending || epoch != _sessionEpoch) {
-      throw const ApiError('Phiên đăng nhập đã thay đổi.', status: 401);
+      throw const ApiError(AppStrings.sessionChanged, status: 401);
     }
   }
 
@@ -85,7 +115,7 @@ class ApiClient {
     if (pending != null) return pending;
     final current = _tokens;
     if (current == null || _ending) {
-      throw const ApiError('Phiên đăng nhập đã hết hạn.', status: 401);
+      throw const ApiError(AppStrings.sessionExpired, status: 401);
     }
     final task = _rotate(current);
     _refreshing = task;
@@ -98,10 +128,10 @@ class ApiClient {
 
   Future<TokenPair> _rotate(TokenPair current) async {
     try {
-      final data = await publicPost('/auth/refresh', {'refreshToken': current.refreshToken});
+      final data = await publicPost(ApiEndpoints.refresh, {'refreshToken': current.refreshToken});
       final next = TokenPair.fromJson(data as Map<String, dynamic>);
       if (!identical(current, _tokens)) {
-        throw const ApiError('Phiên đăng nhập đã thay đổi.', status: 401);
+        throw const ApiError(AppStrings.sessionChanged, status: 401);
       }
       await _writeTokens(next);
       return next;
@@ -133,7 +163,7 @@ class ApiClient {
       final current = _tokens;
       try {
         if (current != null) {
-          await publicPost('/auth/logout', {'refreshToken': current.refreshToken});
+          await publicPost(ApiEndpoints.logout, {'refreshToken': current.refreshToken});
         }
       } finally {
         await clearSession();
@@ -155,13 +185,14 @@ class ApiClient {
         options: Options(method: method, followRedirects: false,
           headers: {if (token != null) 'Authorization': 'Bearer $token'}),
       );
+      if (response.statusCode == 204) return null;
       final envelope = response.data;
       if (envelope is! Map<String, dynamic>) {
-        throw const ApiError('Phản hồi máy chủ không hợp lệ.');
+        throw const ApiError(AppStrings.invalidResponse);
       }
       final status = envelope['status'];
       if (status is! int || status < 200 || status >= 300) {
-        throw ApiError('Máy chủ từ chối yêu cầu.',
+        throw ApiError(AppStrings.rejected,
           status: status is int ? status : null, code: envelope['errorCode']?.toString());
       }
       return envelope['data'];

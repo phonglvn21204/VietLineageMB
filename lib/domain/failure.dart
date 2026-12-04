@@ -6,5 +6,3 @@ class AppFailure implements Exception {
   String toString() => message;
 }
 
-String displayError(Object error) => error is AppFailure
-  ? error.message : 'Không thể xử lý dữ liệu. Vui lòng thử lại.';

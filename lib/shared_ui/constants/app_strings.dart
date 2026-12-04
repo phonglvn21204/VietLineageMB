@@ -1,0 +1,189 @@
+import '../../domain/failure.dart';
+
+/// Central source for Vietnamese UI copy, validation, and safe error messages.
+abstract final class AppStrings {
+  static const appName = 'VietLineage';
+  static const tagline = 'Gìn giữ cội nguồn, kết nối thế hệ';
+  static const login = 'Đăng nhập';
+  static const loginAgain = 'Đăng nhập lại';
+  static const email = 'Email';
+  static const password = 'Mật khẩu';
+  static const togglePassword = 'Hiện/ẩn mật khẩu';
+  static const invalidEmail = 'Nhập email hợp lệ';
+  static const requiredPassword = 'Nhập mật khẩu';
+  static const logout = 'Đăng xuất';
+  static const restoreFailed = 'Không thể khôi phục phiên.';
+  static const logoutWarning = 'Không xác nhận được đăng xuất với máy chủ hoặc bộ nhớ thiết bị.';
+  static const sessionExpired = 'Phiên đăng nhập đã hết hạn.';
+  static const sessionExpiredLogin = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+  static const sessionChanged = 'Phiên đăng nhập đã thay đổi.';
+  static const chooseClan = 'Chọn dòng họ';
+  static const chooseClanHint = 'Chọn dòng họ để vào không gian gia phả.';
+  static const noClans = 'Chưa có dòng họ để hiển thị.';
+  static const changeClan = 'Đổi dòng họ';
+  static const backToClans = 'Về danh sách dòng họ';
+  static const workspace = 'Không gian dòng họ';
+  static const workspaceDescription = 'Không gian lưu giữ ký ức dòng họ.';
+  static const home = 'Trang chủ';
+  static const genealogy = 'Gia phả';
+  static const familyTrees = 'Cây gia phả';
+  static const noTrees = 'Chưa có cây gia phả.';
+  static const events = 'Sự kiện';
+  static const noEvents = 'Chưa có sự kiện.';
+  static const profile = 'Tài khoản';
+  static const retry = 'Thử lại';
+  static const loadMore = 'Tải thêm';
+  static const loading = 'Đang tải…';
+  static const unknownError = 'Không thể xử lý dữ liệu. Vui lòng thử lại.';
+  static const badRequest = 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.';
+  static const unauthorized = 'Thông tin đăng nhập không đúng hoặc phiên đã hết hạn.';
+  static const forbidden = 'Bạn không có quyền thực hiện thao tác này.';
+  static const notFound = 'Không tìm thấy dữ liệu.';
+  static const conflict = 'Dữ liệu đã thay đổi. Vui lòng tải lại.';
+  static const rateLimit = 'Quá nhiều yêu cầu. Vui lòng thử lại sau.';
+  static const networkError = 'Không kết nối được máy chủ. Kiểm tra mạng và địa chỉ API.';
+  static const serverError = 'Máy chủ chưa xử lý được yêu cầu. Vui lòng thử lại.';
+  static const invalidResponse = 'Phản hồi máy chủ không hợp lệ.';
+  static const rejected = 'Máy chủ từ chối yêu cầu.';
+  static const scopeMismatch = 'Dữ liệu không thuộc dòng họ đang chọn. Vui lòng tải lại.';
+  static const draft = 'Bản nháp';
+  static const published = 'Đã công bố';
+  static const cancelled = 'Đã hủy';
+  static const unknownStatus = 'Chưa xác định';
+  static const confirm = 'Xác nhận';
+  static const cancel = 'Hủy';
+  static const saveSuccess = 'Lưu dữ liệu thành công';
+  static const confirmDelete = 'Bạn có chắc chắn muốn xóa?';
+
+  static const eventCalendar = 'Lịch sự kiện';
+  static const newEvent = 'Tạo sự kiện';
+  static const editEvent = 'Sửa sự kiện';
+  static const eventDetail = 'Chi tiết sự kiện';
+  static const eventName = 'Tên sự kiện';
+  static const eventTypeLabel = 'Loại sự kiện';
+  static const eventDescription = 'Nội dung';
+  static const start = 'Bắt đầu';
+  static const end = 'Kết thúc';
+  static const notScheduled = 'Chưa ấn định';
+  static const vietnamTime = 'Giờ Việt Nam (GMT+7)';
+  static const all = 'Tất cả';
+  static const memorial = 'Ngày giỗ / tưởng niệm';
+  static const clanMeeting = 'Họp dòng họ';
+  static const clanActivity = 'Sinh hoạt dòng họ';
+  static const otherEvent = 'Sự kiện khác';
+  static const publish = 'Công bố';
+  static const saveDraft = 'Lưu bản nháp';
+  static const saveEvent = 'Lưu thay đổi';
+  static const publishConfirm = 'Công bố sự kiện để thành viên đủ quyền có thể xem và nhận lời nhắc?';
+  static const publishPartial = 'Đã lưu sự kiện, nhưng chưa công bố được. Hãy kiểm tra lỗi rồi công bố lại, không tạo bản nháp mới.';
+  static const invalidEventName = 'Nhập tên từ 1–255 ký tự.';
+  static const invalidEnd = 'Giờ kết thúc phải sau giờ bắt đầu.';
+  static const publishStart = 'Cần chọn ngày giờ bắt đầu trước khi công bố.';
+  static const publishMember = 'Cần chọn người được giỗ trước khi công bố.';
+  static const publishPast = 'Ngày bắt đầu không được trước hôm nay khi công bố.';
+  static const aliveMember = 'Người được giỗ không thể là người đang sống.';
+  static const memberLabel = 'Người liên quan';
+  static const memorialMember = 'Người được giỗ';
+  static const responsibleLabel = 'Người phụ trách tổ chức';
+  static const locationLabel = 'Địa điểm';
+  static const chooseMember = 'Chọn người trong gia phả';
+  static const chooseResponsible = 'Chọn người phụ trách';
+  static const choosePlace = 'Chọn địa điểm';
+  static const noSelection = 'Chưa chọn';
+  static const unassigned = 'Chưa phân công';
+  static const clear = 'Bỏ chọn';
+  static const search = 'Tìm kiếm';
+  static const noResults = 'Không có kết quả.';
+  static const previousMonth = 'Tháng trước';
+  static const nextMonth = 'Tháng sau';
+  static const today = 'Hôm nay';
+  static const unscheduled = 'Chưa có ngày';
+  static const listMode = 'Danh sách';
+  static const calendarMode = 'Lịch tháng';
+  static const allDays = 'Cả tháng';
+  static const noDayEvents = 'Không có sự kiện trong ngày này.';
+  static const newPlace = 'Thêm địa điểm';
+  static const placeName = 'Tên địa điểm';
+  static const address = 'Địa chỉ';
+  static const latitude = 'Vĩ độ';
+  static const longitude = 'Kinh độ';
+  static const coordinatesError = 'Nhập cả hai tọa độ hợp lệ hoặc để trống.';
+  static const placeNameError = 'Tên địa điểm cần 2–255 ký tự.';
+  static const findPlace = 'Tìm địa chỉ trên bản đồ';
+  static const searchPlaceHint = 'Nhập ít nhất 2 ký tự';
+  static const openMap = 'Mở bản đồ / chỉ đường';
+  static const mapUnavailable = 'Chưa có tọa độ hoặc địa chỉ để mở bản đồ.';
+  static const mapError = 'Không mở được ứng dụng bản đồ.';
+  static const mapExternal = 'Mở bản đồ bên ngoài sẽ chia sẻ vị trí với nhà cung cấp bản đồ.';
+  static const reminders = 'Nhắc lịch cho thành viên';
+  static const reminderNote = 'Lời nhắc IN_APP do máy chủ gửi khi sự kiện được công bố; không phải báo thức của điện thoại.';
+  static const noReminders = 'Chưa có lời nhắc.';
+  static const addReminder = 'Thêm lời nhắc';
+  static const editReminder = 'Sửa lời nhắc';
+  static const reminderName = 'Nội dung lời nhắc';
+  static const reminderMinutes = 'Nhắc trước (phút)';
+  static const reminderInvalid = 'Nhập tên hợp lệ và số phút từ 0–43200.';
+  static const enabled = 'Đang bật';
+  static const disabled = 'Đã tắt';
+  static const saveReminder = 'Lưu lời nhắc';
+  static const inbox = 'Thông báo sự kiện';
+  static const read = 'Đánh dấu đã đọc';
+  static const noNotices = 'Chưa có thông báo.';
+  static const genericReminder = 'Lời nhắc sự kiện của dòng họ';
+  static const notificationRead = 'Đã đọc';
+  static const notificationSent = 'Đã gửi';
+  static const notificationPending = 'Đang chờ';
+  static const notificationFailed = 'Gửi thất bại';
+  static const anniversaryPreview = 'Xem ngày giỗ theo hồ sơ';
+  static const anniversaryUnavailable = 'Chưa có ngày giỗ phù hợp trong năm đã chọn.';
+  static const anniversarySelect = 'Chọn ngày giỗ';
+  static const pickDateTime = 'Chọn ngày giờ';
+  static const pickTime = 'Chọn giờ';
+  static const none = 'Không có';
+  static const eventSaved = 'Đã lưu sự kiện.';
+  static const eventPublished = 'Đã công bố sự kiện.';
+  static const permissionUnknown = 'Chưa xác nhận được quyền quản lý. Tải lại để kiểm tra.';
+  static const discardTitle = 'Bỏ thay đổi?';
+  static const discardBody = 'Các thay đổi chưa lưu sẽ bị bỏ.';
+  static const discard = 'Bỏ thay đổi';
+  static const keepEditing = 'Tiếp tục sửa';
+  static const locationPrivate = 'Địa điểm riêng tư không thể dùng khi công bố.';
+  static const placeSaved = 'Đã lưu địa điểm vào dòng họ.';
+  static const monthLimit = 'Danh sách vượt giới hạn tải. Hãy lọc theo loại hoặc trạng thái.';
+  static const memberUnknown = 'Hồ sơ liên quan';
+  static const mapTitle = 'Bản đồ';
+  static const reminderAtStart = 'Đúng giờ bắt đầu';
+  static const eventStatusLabel = 'Trạng thái';
+  static const placeVisibilityNote = 'Địa điểm mới được lưu cho thành viên dòng họ (MEMBERS_ONLY).';
+  static const memberPrivate = 'Hồ sơ được lưu trữ hoặc giới hạn quyền xem, không thể công bố sự kiện liên quan.';
+  static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  static String monthLabel(int year, int month) => 'Tháng $month/$year';
+  static String dayLabel(int day, int month, int year) => '$day/$month/$year';
+  static String eventType(String value) => switch (value) {
+    'MEMORIAL' => memorial, 'CLAN_MEETING' => clanMeeting,
+    'CLAN_ACTIVITY' => clanActivity, _ => otherEvent,
+  };
+  static String noticeStatus(String value) => switch (value) {
+    'READ' => notificationRead, 'SENT' => notificationSent,
+    'PENDING' => notificationPending, 'FAILED' => notificationFailed, _ => unknownStatus,
+  };
+  static String optionId(int id) => '#$id';
+  static String reminderDefault(String event) => 'Nhắc $event';
+  static String leadTime(int minutes) {
+    if (minutes == 0) return reminderAtStart;
+    if (minutes % 1440 == 0) return '${minutes ~/ 1440} ngày trước';
+    if (minutes % 60 == 0) return '${minutes ~/ 60} giờ trước';
+    return '$minutes phút trước';
+  }
+  static String greeting(String name) => name.isEmpty ? appName : 'Xin chào, $name';
+  static String treeNumber(int id) => 'Cây gia phả #$id';
+  static String eventStatus(String value) => switch (value) {
+    'DRAFT' => draft,
+    'PUBLISHED' => published,
+    'CANCELLED' => cancelled,
+    _ => unknownStatus,
+  };
+}
+
+String displayError(Object error) =>
+    error is AppFailure ? error.message : AppStrings.unknownError;

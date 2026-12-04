@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../../../app/app_routes.dart';
+import '../../../application/events/events_controller.dart';
+import '../../../domain/repositories/event_feature_repository.dart';
+import '../../../shared_ui/constants/app_sizes.dart';
+import '../../../shared_ui/constants/app_strings.dart';
+import '../../../shared_ui/widgets/feedback_views.dart';
+import '../widgets/event_card.dart';
+import '../widgets/event_filters.dart';
+import '../widgets/month_calendar.dart';
+
+class EventsScreen extends StatelessWidget {
+  const EventsScreen({super.key, required this.clanId});
+  final int clanId;
+
+  @override
+  Widget build(BuildContext context) => ChangeNotifierProvider(
+    key: ValueKey(clanId),
+    create: (context) => EventsController(clanId, context.read<EventFeatureRepository>())..open(),
+    child: const _EventsBody(),
+  );
+}
+
+class _EventsBody extends StatelessWidget {
+  const _EventsBody();
+
+  Future<void> _open(BuildContext context, EventsController controller, String path) async {
+    final result = await context.push<Object?>(path);
+    if (!context.mounted || !controller.active) return;
+    if (path == AppRoutes.eventCreate(controller.clanId) && result is int) {
+      await context.push<Object?>(AppRoutes.eventDetail(controller.clanId, result));
+    }
+    if (context.mounted && controller.active) await controller.open();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<EventsController>();
+    final visible = controller.visible;
+    return RefreshIndicator(
+      onRefresh: controller.open,
+      child: CustomScrollView(physics: const AlwaysScrollableScrollPhysics(), slivers: [
+        SliverPadding(padding: const EdgeInsets.all(AppSizes.medium),
+          sliver: SliverToBoxAdapter(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(AppStrings.eventCalendar, style: Theme.of(context).textTheme.headlineSmall),
+              const Text(AppStrings.vietnamTime),
+              Wrap(spacing: AppSizes.small, children: [
+                if (controller.owner == true)
+                  FilledButton.icon(
+                    onPressed: controller.busy ? null : () => _open(context, controller,
+                      AppRoutes.eventCreate(controller.clanId)),
+                    icon: const Icon(Icons.add), label: const Text(AppStrings.newEvent)),
+                OutlinedButton.icon(
+                  onPressed: () => _open(context, controller, AppRoutes.eventInbox(controller.clanId)),
+                  icon: const Icon(Icons.notifications_outlined), label: const Text(AppStrings.inbox)),
+                TextButton(onPressed: controller.busy ? null : controller.showUnscheduled,
+                  child: Text(controller.unscheduledOnly ? AppStrings.calendarMode : AppStrings.unscheduled)),
+                if (!controller.unscheduledOnly) TextButton(onPressed: controller.toggleCalendar,
+                  child: Text(controller.calendar ? AppStrings.listMode : AppStrings.calendarMode)),
+              ]),
+              if (controller.ownerError != null)
+                ErrorRetryView(message: AppStrings.permissionUnknown, onRetry: controller.open),
+              const SizedBox(height: AppSizes.small),
+              EventFilters(controller: controller),
+              if (controller.unscheduledOnly) const Text(AppStrings.unscheduled)
+              else if (controller.calendar) MonthCalendar(controller: controller)
+              else Row(children: [
+                IconButton(tooltip: AppStrings.previousMonth,
+                  onPressed: controller.busy ? null : () => controller.move(-1),
+                  icon: const Icon(Icons.chevron_left)),
+                Expanded(child: Text(AppStrings.monthLabel(controller.month.year, controller.month.month),
+                  textAlign: TextAlign.center)),
+                IconButton(tooltip: AppStrings.nextMonth,
+                  onPressed: controller.busy ? null : () => controller.move(1),
+                  icon: const Icon(Icons.chevron_right)),
+                TextButton(onPressed: () => controller.selectDay(null),
+                  child: const Text(AppStrings.allDays)),
+              ]),
+              if (controller.busy) const LoadingView(),
+              if (controller.error != null)
+                ErrorRetryView(message: controller.error!, onRetry: controller.open),
+              if (!controller.busy && controller.error == null && visible.isEmpty)
+                EmptyState(message: controller.selectedDay == null ? AppStrings.noEvents : AppStrings.noDayEvents),
+            ],
+          ))),
+        SliverPadding(padding: const EdgeInsets.symmetric(horizontal: AppSizes.medium),
+          sliver: SliverList.builder(itemCount: visible.length,
+            itemBuilder: (context, index) => EventCard(event: visible[index],
+              onTap: () => _open(context, controller,
+                AppRoutes.eventDetail(controller.clanId, visible[index].id))))),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSizes.medium)),
+      ]),
+    );
+  }
+}

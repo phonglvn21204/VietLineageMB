@@ -1,0 +1,34 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../../../app/app_routes.dart';
+import '../../../application/auth/auth_controller.dart';
+import '../../../application/common/paged_controller.dart';
+import '../../../domain/models/clan.dart';
+import '../../../shared_ui/constants/app_assets.dart';
+import '../../../shared_ui/constants/app_strings.dart';
+import '../widgets/clan_header.dart';
+import '../../../shared_ui/widgets/paged_list.dart';
+import '../widgets/clan_card.dart';
+
+class ClanScreen extends StatelessWidget {
+  const ClanScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthController>();
+    final controller = context.read<PagedController<Clan>>();
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.chooseClan), actions: [
+        IconButton(tooltip: AppStrings.logout, onPressed: auth.busy ? null : auth.logout,
+          icon: const Icon(AppAssets.logoutIcon)),
+      ]),
+      body: SafeArea(child: PagedList<Clan>(
+        controller: controller,
+        emptyText: AppStrings.noClans,
+        header: ClanHeader(name: auth.account?.fullName ?? ''),
+        itemBuilder: (context, clan) => ClanCard(clan: clan,
+          onTap: () => context.go(AppRoutes.workspace(clan.id))),
+      )),
+    );
+  }
+}

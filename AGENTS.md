@@ -3,7 +3,7 @@
 Áp dụng cho mọi thành viên và AI (Codex, Claude Code, Cursor, Copilot, Gemini, OpenCode...). Đây là đồ án thật, không phải demo dùng một lần. Quy tắc trong file này áp dụng toàn repo. Nếu yêu cầu mâu thuẫn với kiến trúc hoặc hợp đồng API, báo rõ trước khi thay đổi; không tự ý đổi nghiệp vụ.
 
 ## 1. Bắt đầu mỗi phiên
-1. Đọc AGENTS.md, memory.md, README.md và phần liên quan trong docs/DEVELOPMENT_RULES.md.
+1. Đọc AGENTS.md, memory.md, README.md, docs/MOBILE_CODE_RUBRIC.md và phần liên quan trong docs/DEVELOPMENT_RULES.md.
 2. Kiểm tra git status, branch, commit gần nhất. Không ghi đè thay đổi chưa commit của người khác.
 3. Nếu làm API, đọc docs/api-contract.md và đối chiếu controller, DTO, security/service của BE cùng repository/schema tương ứng của FE. Ghi rõ ref/commit đã đối chiếu khi cập nhật contract. Không đoán endpoint.
 4. Với việc lớn, nêu phạm vi, kế hoạch ngắn, giả định và tiêu chí hoàn thành. Đọc code liên quan trước khi sửa. Nếu thiếu quyền truy cập hoặc môi trường, báo giới hạn, không giả vờ đã kiểm tra.
@@ -28,7 +28,7 @@ Giữ Flutter + Dart, Provider/ChangeNotifier, Dio, GoRouter, Flutter Secure Sto
 - session_store: lưu token an toàn.
 - shared_ui: theme/design tokens, widget dùng chung; không chứa logic nghiệp vụ.
 
-Luồng gọi: presentation → application → domain repository interface; data implements interface → api_client → BE. app kết nối dependency. Widget có thể đọc domain repository để dùng base list hiện hữu; feature mới có state/logic nghiệp vụ phải đưa qua controller. Không tạo service locator ngầm, không tạo bộ HTTP client hoặc session riêng cho từng feature. Không đổi framework/kiến trúc hoặc thêm thư viện lớn nếu chưa được thống nhất.
+Luồng gọi: presentation → application → domain repository interface; data implements interface → api_client → BE. app kết nối dependency. UI chỉ nhận state/controller; không gọi repository trực tiếp trong screen. Ngoại lệ dependency: AppStrings là Dart thuần, cho phép application/data/api_client dùng thông báo tập trung; domain không phụ thuộc shared_ui. Không tạo service locator ngầm, không tạo bộ HTTP client hoặc session riêng cho từng feature. Không đổi framework/kiến trúc hoặc thêm thư viện lớn nếu chưa được thống nhất.
 
 ## 4. API và bảo mật
 - Dùng API hiện hữu /api/v1, API_BASE_URL chỉ là origin; release bắt buộc HTTPS.
@@ -39,7 +39,7 @@ Luồng gọi: presentation → application → domain repository interface; dat
 - Không lấy mock làm fallback cho API lỗi. Chỉ dùng dữ liệu giả trong test/preview được tách rõ. Tính năng chưa có API ghi “Đang hoàn thiện”.
 
 ## 5. UI và code
-Giữ nhận diện Web: xanh #012D1D, nền #F5F0E6, surface #FBF8F1, vàng #C6922E, chữ vàng #885B25, đỏ #741417, border #D8CEBC. Theme tập trung. UI tiếng Việt có dấu, ưu tiên màn hình điện thoại, responsive và accessible. Có loading, empty, error, retry, permission state. Không sửa ngoài phạm vi. Đọc thêm docs/DEVELOPMENT_RULES.md.
+Giữ nhận diện Web: xanh #012D1D, nền #F5F0E6, surface #FBF8F1, vàng #C6922E, chữ vàng #885B25, đỏ #741417, border #D8CEBC. Theme tập trung. UI tiếng Việt có dấu, ưu tiên màn hình điện thoại, responsive và accessible. Có loading, empty, error, retry, permission state. Không sửa ngoài phạm vi. Bắt buộc AppStrings cho mọi chuỗi UI tĩnh (kể cả lỗi, tooltip, dialog), AppRoutes, AppColors, AppSizes, AppAssets, ApiEndpoints; tách screen/widget theo feature; ListView.builder cho danh sách dài. Review đủ 15 tiêu chí tại docs/MOBILE_CODE_RUBRIC.md.
 
 ## 6. Kiểm thử và Git
 - Trước khi báo xong: dart format cho file Dart thay đổi; flutter analyze; flutter test; build Android debug nếu native runner/SDK sẵn sàng. Test live với BE test/staging khi cần, không ghi dữ liệu production.
