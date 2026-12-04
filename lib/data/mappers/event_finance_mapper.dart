@@ -28,7 +28,9 @@ FinanceBudgetItem _item(Map<String, dynamic> j) => FinanceBudgetItem(
     unitCost: _integer(j, 'unitCost'),
     plannedAmount: _integer(j, 'plannedAmount'),
     workState: _choice(j, 'workState', {'TODO', 'IN_PROGRESS', 'DONE'}),
-    assigneeName: optionalText(j, 'assigneeName'));
+    assigneeName: optionalText(j, 'assigneeName'),
+    description: optionalText(j, 'description'),
+    assigneeId: j['assigneeId'] == null ? null : positiveId(j, 'assigneeId'));
 
 FinancePlan decodeFinancePlan(Map<String, dynamic> j) => FinancePlan(
     id: positiveId(j, 'id'),

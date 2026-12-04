@@ -1,4 +1,6 @@
 import '../api_client/api_client.dart';
+import '../domain/repositories/finance_management_repository.dart';
+import '../data/repositories/rest_finance_management_repository.dart';
 import '../data/repositories/rest_donation_configuration_repository.dart';
 import '../domain/repositories/donation_configuration_repository.dart';
 import '../data/repositories/rest_donation_notice_repository.dart';
@@ -48,6 +50,8 @@ class AppDependencies {
 
   EventFinanceRepository eventFinance(int clanId, int eventId, int userId) =>
       RestEventFinanceRepository(api, clanId, eventId, userId);
+
+  FinanceManagementRepository financeManagement(int clanId,int eventId,int userId) => RestFinanceManagementRepository(api,_financialGuard,clanId,eventId,userId);
 
   DonationNoticeRepository donationNotices() =>
       RestDonationNoticeRepository(api);

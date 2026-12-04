@@ -55,6 +55,8 @@ abstract final class AppRoutes {
   static const eventDetailChild = 'events/:eventId';
   static const eventEditChild = 'edit';
   static const eventFinanceChild = 'finance';
+  static const eventFinanceManageChild = 'finance-manage';
+  static String eventFinanceManage(int clanId,int eventId) => '${eventDetail(clanId,eventId)}/$eventFinanceManageChild';
   static String eventFinance(int clanId, int eventId) =>
       '${eventDetail(clanId, eventId)}/$eventFinanceChild';
   static const guestRoute = '/families/:slug';

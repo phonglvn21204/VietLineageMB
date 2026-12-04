@@ -43,7 +43,9 @@ class BankTransactionsController extends ChangeNotifier {
 
   Future<List<Donation>> candidates(BankTransaction transaction) async {
     if (!active || !owner || busy || blocked || !transaction.canMatch)
-      return [];
+      {
+        return [];
+      }
     final found = <int, Donation>{};
     for (var page = 0; page < 100; page++) {
       final result = await repository.ledger(page);

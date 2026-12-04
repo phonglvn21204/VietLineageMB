@@ -41,8 +41,9 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
             donation: donation,
             child: child,
             repository: widget.repository));
-    if (!mounted || !identical(controller.donation, donation) || input == null)
+    if (!mounted || !identical(controller.donation, donation) || input == null) {
       return;
+    }
     await controller.send(input);
   }
 
@@ -51,8 +52,9 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
     if (donation == null ||
         !controller.donor ||
         !donation.pending ||
-        controller.busy ||
+        controller.busy || {
         controller.uncertain) return;
+      }
     final proof = DonationProofController(
         widget.repository, donation, DonationProofPurpose.receipt);
     try {
