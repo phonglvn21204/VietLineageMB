@@ -20,7 +20,8 @@ class RestBankHubRepository implements BankHubRepository {
   @override
   Future<BankHubStatus> status() async {
     _require();
-    final result = decodeBankStatus(jsonObject(await api.get(ApiEndpoints.bankHub(clanId))));
+    final result = decodeBankStatus(
+        jsonObject(await api.get(ApiEndpoints.bankHub(clanId))));
     _require();
     return result;
   }
@@ -28,8 +29,10 @@ class RestBankHubRepository implements BankHubRepository {
   @override
   Future<PageData<BankHubAccount>> accounts(int page) async {
     _require();
-    final result = decodePage(await api.get(ApiEndpoints.bankHubAccounts(clanId),
-        query: pageQuery(page)), decodeBankAccount);
+    final result = decodePage(
+        await api.get(ApiEndpoints.bankHubAccounts(clanId),
+            query: pageQuery(page)),
+        decodeBankAccount);
     _require();
     return result;
   }
@@ -38,14 +41,19 @@ class RestBankHubRepository implements BankHubRepository {
   Future<BankHostedLink> link(BankHubStatus status, BankLinkPurpose purpose,
       {int? accountId}) async {
     _require();
-    if (!status.enabled || status.state == 'PENDING' ||
+    if (!status.enabled ||
+        status.state == 'PENDING' ||
         (purpose == BankLinkPurpose.link) != (accountId == null)) {
       throw const AppFailure(AppStrings.badRequest);
     }
-    final result = decodeBankLink(jsonObject(await api.post(ApiEndpoints.bankHubLink(clanId), {
-      'expectedVersion': status.version, 'purpose': purpose.wire,
-      if (accountId != null) 'accountId': accountId,
-    })), status.environment, purpose);
+    final result = decodeBankLink(
+        jsonObject(await api.post(ApiEndpoints.bankHubLink(clanId), {
+          'expectedVersion': status.version,
+          'purpose': purpose.wire,
+          if (accountId != null) 'accountId': accountId,
+        })),
+        status.environment,
+        purpose);
     _require();
     return result;
   }
@@ -54,8 +62,10 @@ class RestBankHubRepository implements BankHubRepository {
   Future<void> refresh(BankHubAccount account) async {
     _require();
     final result = decodeBankAccount(jsonObject(await api.post(
-      ApiEndpoints.bankHubRefresh(clanId, account.id), {'expectedVersion': account.version})));
+        ApiEndpoints.bankHubRefresh(clanId, account.id),
+        {'expectedVersion': account.version})));
     _require();
-    if (result.id != account.id) throw const AppFailure(AppStrings.scopeMismatch);
+    if (result.id != account.id)
+      throw const AppFailure(AppStrings.scopeMismatch);
   }
 }

@@ -1,58 +1,121 @@
 class FinanceBudgetItem {
-  const FinanceBudgetItem({required this.id, required this.version,
-    required this.name, required this.quantity, required this.unitCost,
-    required this.plannedAmount, required this.workState, this.assigneeName});
+  const FinanceBudgetItem(
+      {required this.id,
+      required this.version,
+      required this.name,
+      required this.quantity,
+      required this.unitCost,
+      required this.plannedAmount,
+      required this.workState,
+      this.assigneeName});
   final int id, version, quantity, unitCost, plannedAmount;
   final String name, workState;
   final String? assigneeName;
 }
 
 class FinancePlan {
-  const FinancePlan({required this.id, required this.clanId, required this.eventId,
-    required this.version, required this.budgetRevision, required this.name,
-    required this.purpose, required this.environment, required this.state,
-    required this.budgetTotal, required this.items});
+  const FinancePlan(
+      {required this.id,
+      required this.clanId,
+      required this.eventId,
+      required this.version,
+      required this.budgetRevision,
+      required this.name,
+      required this.purpose,
+      required this.environment,
+      required this.state,
+      required this.budgetTotal,
+      required this.items});
   final int id, clanId, eventId, version, budgetRevision, budgetTotal;
   final String name, purpose, environment, state;
   final List<FinanceBudgetItem> items;
 }
 
 class FinanceTotals {
-  const FinanceTotals({required this.received, required this.refunded,
-    required this.refundReserved, required this.spent, required this.returned,
-    required this.expenseReserved, required this.allocationIn,
-    required this.allocationOut, required this.balance, required this.available});
-  final int received, refunded, refundReserved, spent, returned, expenseReserved,
-      allocationIn, allocationOut, balance, available;
+  const FinanceTotals(
+      {required this.received,
+      required this.refunded,
+      required this.refundReserved,
+      required this.spent,
+      required this.returned,
+      required this.expenseReserved,
+      required this.allocationIn,
+      required this.allocationOut,
+      required this.balance,
+      required this.available});
+  final int received,
+      refunded,
+      refundReserved,
+      spent,
+      returned,
+      expenseReserved,
+      allocationIn,
+      allocationOut,
+      balance,
+      available;
 }
 
 class FinanceReport {
-  const FinanceReport({required this.planId, required this.eventId,
-    required this.environment, required this.state, required this.budgetRevision,
-    required this.budgetTotal, required this.bank, required this.cash,
-    required this.totalReceived, required this.totalRefunded, required this.totalSpent,
-    required this.totalReturned, required this.balance, required this.available,
-    required this.reportedAt, required this.basis});
-  final int planId, eventId, budgetRevision, budgetTotal, totalReceived,
-      totalRefunded, totalSpent, totalReturned, balance, available;
+  const FinanceReport(
+      {required this.planId,
+      required this.eventId,
+      required this.environment,
+      required this.state,
+      required this.budgetRevision,
+      required this.budgetTotal,
+      required this.bank,
+      required this.cash,
+      required this.totalReceived,
+      required this.totalRefunded,
+      required this.totalSpent,
+      required this.totalReturned,
+      required this.balance,
+      required this.available,
+      required this.reportedAt,
+      required this.basis});
+  final int planId,
+      eventId,
+      budgetRevision,
+      budgetTotal,
+      totalReceived,
+      totalRefunded,
+      totalSpent,
+      totalReturned,
+      balance,
+      available;
   final String environment, state, reportedAt, basis;
   final FinanceTotals bank, cash;
 }
 
 class FinanceCashReceipt {
-  const FinanceCashReceipt({required this.id, required this.planId,
-    required this.version, required this.donorId, required this.receiptNumber,
-    required this.state, required this.amount, required this.refundedAmount,
-    required this.receivedAt, this.donorName});
+  const FinanceCashReceipt(
+      {required this.id,
+      required this.planId,
+      required this.version,
+      required this.donorId,
+      required this.receiptNumber,
+      required this.state,
+      required this.amount,
+      required this.refundedAmount,
+      required this.receivedAt,
+      this.donorName});
   final int id, planId, version, donorId, amount, refundedAmount;
   final String receiptNumber, state, receivedAt;
   final String? donorName;
 }
 
 class FinanceExpense {
-  const FinanceExpense({required this.id, required this.planId, required this.version,
-    required this.budgetItemId, required this.description, required this.method,
-    required this.state, required this.amount, required this.returnedAmount, this.payee});
+  const FinanceExpense(
+      {required this.id,
+      required this.planId,
+      required this.version,
+      required this.budgetItemId,
+      required this.description,
+      required this.method,
+      required this.state,
+      required this.amount,
+      required this.returnedAmount,
+      this.payee});
   final int id, planId, version, budgetItemId, amount, returnedAmount;
   final String description, method, state;
   final String? payee;

@@ -189,60 +189,65 @@ abstract final class AppStrings {
   static const financeCash = 'Tiền mặt';
   static const financeNoCash = 'Chưa có phiếu tiền mặt của bạn.';
   static const financeNoExpense = 'Chưa có khoản chi được phép xem.';
-  static const financeUnavailable = 'Không có kế hoạch hoặc bạn chưa được phép xem.';
-  static const financePendingCash = 'Phiếu chờ xác nhận, chưa cộng vào tổng thu.';
+  static const financeUnavailable =
+      'Không có kế hoạch hoặc bạn chưa được phép xem.';
+  static const financePendingCash =
+      'Phiếu chờ xác nhận, chưa cộng vào tổng thu.';
   static const financeApprovedNotPaid = 'Đã duyệt, chưa ghi nhận đã chi.';
   static const financeSnapshot = 'Báo cáo chốt tại thời điểm quyết toán.';
   static String financeQuantity(int value) => 'Số lượng: $value';
   static String financeEnvironment(String value) => value == 'SANDBOX'
-      ? 'SANDBOX · chỉ ghi nhận thử nghiệm' : 'LIVE · dữ liệu thực';
+      ? 'SANDBOX · chỉ ghi nhận thử nghiệm'
+      : 'LIVE · dữ liệu thực';
   static String financeState(String value) => switch (value) {
-    'DRAFT' => 'Bản nháp',
-    'APPROVED' => 'Đã duyệt',
-    'FUNDRAISING' => 'Đang thu',
-    'CLOSED' => 'Đã đóng thu',
-    'SETTLED' => 'Đã quyết toán',
-    'PENDING' => 'Chờ xác nhận',
-    'CONFIRMED' => 'Đã xác nhận',
-    'REJECTED' => 'Đã từ chối',
-    'SUBMITTED' => 'Chờ duyệt',
-    'PAID' => 'Đã chi',
-    'CANCELLED' => 'Đã hủy',
-    _ => donationUnknown,
-  };
+        'DRAFT' => 'Bản nháp',
+        'APPROVED' => 'Đã duyệt',
+        'FUNDRAISING' => 'Đang thu',
+        'CLOSED' => 'Đã đóng thu',
+        'SETTLED' => 'Đã quyết toán',
+        'PENDING' => 'Chờ xác nhận',
+        'CONFIRMED' => 'Đã xác nhận',
+        'REJECTED' => 'Đã từ chối',
+        'SUBMITTED' => 'Chờ duyệt',
+        'PAID' => 'Đã chi',
+        'CANCELLED' => 'Đã hủy',
+        _ => donationUnknown,
+      };
   static String financeWorkState(String value) => switch (value) {
-    'TODO' => 'Chưa thực hiện',
-    'IN_PROGRESS' => 'Đang thực hiện',
-    'DONE' => 'Hoàn tất',
-    _ => donationUnknown,
-  };
+        'TODO' => 'Chưa thực hiện',
+        'IN_PROGRESS' => 'Đang thực hiện',
+        'DONE' => 'Hoàn tất',
+        _ => donationUnknown,
+      };
 
   static const bankManagement = 'Ngân hàng SePay';
   static const bankNoAccounts = 'Chưa có tài khoản ngân hàng liên kết.';
   static const bankDisabled = 'Backend chưa bật kết nối ngân hàng.';
   static const bankAuthorization = 'Cần xác thực bởi chủ dòng họ hiện tại.';
-  static const bankPendingLost = 'Có phiên liên kết đang chờ. Nếu mất đường dẫn, chờ hết hạn rồi kiểm tra lại; không tạo phiên mới.';
+  static const bankPendingLost =
+      'Có phiên liên kết đang chờ. Nếu mất đường dẫn, chờ hết hạn rồi kiểm tra lại; không tạo phiên mới.';
   static const bankContinue = 'Tiếp tục trên SePay';
   static const bankSync = 'Đồng bộ tài khoản';
   static const bankLaunchError = 'Không mở được trình duyệt.';
-  static const bankExternalConfirm = 'Bạn sẽ thực hiện thao tác tại SePay. Kết quả chỉ được xác nhận khi Backend cập nhật.';
+  static const bankExternalConfirm =
+      'Bạn sẽ thực hiện thao tác tại SePay. Kết quả chỉ được xác nhận khi Backend cập nhật.';
   static String bankState(String value) => switch (value) {
-    'DISCONNECTED' => 'Chưa kết nối',
-    'PENDING' => 'Đang chờ liên kết',
-    'CONNECTED' => 'Đã kết nối',
-    'REAUTHORIZATION_REQUIRED' => 'Cần xác thực lại',
-    'ACTIVE' => 'Đang hoạt động',
-    'INACTIVE' => 'Không hoạt động',
-    'UNLINKED' => 'Đã ngắt liên kết',
-    'SUSPENDED' => 'Tạm ngưng',
-    _ => donationUnknown,
-  };
+        'DISCONNECTED' => 'Chưa kết nối',
+        'PENDING' => 'Đang chờ liên kết',
+        'CONNECTED' => 'Đã kết nối',
+        'REAUTHORIZATION_REQUIRED' => 'Cần xác thực lại',
+        'ACTIVE' => 'Đang hoạt động',
+        'INACTIVE' => 'Không hoạt động',
+        'UNLINKED' => 'Đã ngắt liên kết',
+        'SUSPENDED' => 'Tạm ngưng',
+        _ => donationUnknown,
+      };
   static String bankPurpose(String value) => switch (value) {
-    'LINK_BANK_ACCOUNT' => 'Liên kết tài khoản mới',
-    'UNLINK_BANK_ACCOUNT' => 'Ngắt liên kết',
-    'REACTIVATE_BANK_ACCOUNT' => 'Kích hoạt lại',
-    _ => donationUnknown,
-  };
+        'LINK_BANK_ACCOUNT' => 'Liên kết tài khoản mới',
+        'UNLINK_BANK_ACCOUNT' => 'Ngắt liên kết',
+        'REACTIVATE_BANK_ACCOUNT' => 'Kích hoạt lại',
+        _ => donationUnknown,
+      };
 
   static const donationFinance = 'Đóng góp & thu chi';
   static const donationFinanceIntro = 'Đợt đóng góp và khoản tiền của bạn';

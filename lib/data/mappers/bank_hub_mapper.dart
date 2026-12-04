@@ -29,29 +29,43 @@ BankHubStatus decodeBankStatus(Map<String, dynamic> j) => BankHubStatus(
     enabled: requiredField<bool>(j, 'enabled'),
     environment: _choice(j, 'environment', {'SANDBOX', 'LIVE'}),
     version: _version(j, 'version'),
-    state: _choice(j, 'state', {'DISCONNECTED', 'PENDING', 'CONNECTED', 'REAUTHORIZATION_REQUIRED'}),
+    state: _choice(j, 'state',
+        {'DISCONNECTED', 'PENDING', 'CONNECTED', 'REAUTHORIZATION_REQUIRED'}),
     authorizationRequired: requiredField<bool>(j, 'authorizationRequired'),
     pendingUntil: _instant(optionalText(j, 'pendingUntil')));
 
 BankHubAccount decodeBankAccount(Map<String, dynamic> j) => BankHubAccount(
-    id: positiveId(j, 'id'), version: _version(j, 'version'),
+    id: positiveId(j, 'id'),
+    version: _version(j, 'version'),
     bankCode: requiredField<String>(j, 'bankCode'),
     maskedAccountNumber: requiredField<String>(j, 'maskedAccountNumber'),
     holderName: requiredField<String>(j, 'holderName'),
     state: _choice(j, 'state', {'ACTIVE', 'INACTIVE', 'UNLINKED', 'SUSPENDED'}),
-    authorizedByCurrentOwner: requiredField<bool>(j, 'authorizedByCurrentOwner'),
-    fundAccountId: j['fundAccountId'] == null ? null : positiveId(j, 'fundAccountId'));
+    authorizedByCurrentOwner:
+        requiredField<bool>(j, 'authorizedByCurrentOwner'),
+    fundAccountId:
+        j['fundAccountId'] == null ? null : positiveId(j, 'fundAccountId'));
 
-BankHostedLink decodeBankLink(Map<String, dynamic> j, String environment, BankLinkPurpose purpose) {
+BankHostedLink decodeBankLink(
+    Map<String, dynamic> j, String environment, BankLinkPurpose purpose) {
   final uri = Uri.tryParse(requiredField<String>(j, 'hostedLinkUrl'));
   final host = environment == 'SANDBOX'
-      ? 'bankhub-sandbox.sepay.vn' : environment == 'LIVE' ? 'bankhub.sepay.vn' : null;
-  if (host == null || uri == null || uri.scheme != 'https' || uri.host != host ||
-      uri.hasPort || uri.userInfo.isNotEmpty ||
+      ? 'bankhub-sandbox.sepay.vn'
+      : environment == 'LIVE'
+          ? 'bankhub.sepay.vn'
+          : null;
+  if (host == null ||
+      uri == null ||
+      uri.scheme != 'https' ||
+      uri.host != host ||
+      uri.hasPort ||
+      uri.userInfo.isNotEmpty ||
       requiredField<String>(j, 'purpose') != purpose.wire) {
     _invalid();
   }
   return BankHostedLink(
-      connectionVersion: _version(j, 'connectionVersion'), purpose: purpose,
-      url: uri, expiresAt: _instant(requiredField<String>(j, 'expiresAt'))!);
+      connectionVersion: _version(j, 'connectionVersion'),
+      purpose: purpose,
+      url: uri,
+      expiresAt: _instant(requiredField<String>(j, 'expiresAt'))!);
 }

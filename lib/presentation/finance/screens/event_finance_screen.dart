@@ -36,113 +36,153 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
   }
 
   String _label(_FinanceTab tab) => switch (tab) {
-    _FinanceTab.plan => AppStrings.financePlan,
-    _FinanceTab.cash => AppStrings.financeMyCash,
-    _FinanceTab.expenses => AppStrings.financeExpenses,
-    _FinanceTab.report => AppStrings.financeReport,
-  };
+        _FinanceTab.plan => AppStrings.financePlan,
+        _FinanceTab.cash => AppStrings.financeMyCash,
+        _FinanceTab.expenses => AppStrings.financeExpenses,
+        _FinanceTab.report => AppStrings.financeReport,
+      };
 
   Widget _plan(FinancePlan plan) => ListView(
-    padding: const EdgeInsets.all(AppSizes.medium),
-    children: [
-      AppSection(title: plan.name, children: [
-        Text(AppStrings.financeEnvironment(plan.environment)),
-        Text(AppStrings.financeState(plan.state)),
-        Text(plan.purpose),
-        DonationAmount(label: AppStrings.financeBudget, amount: plan.budgetTotal),
-      ]),
-      for (final item in plan.items)
-        Card(child: ListTile(
-          title: Text(item.name),
-          subtitle: Text([
-            AppStrings.financeQuantity(item.quantity),
-            donationMoney(item.unitCost),
-            if (item.assigneeName != null) item.assigneeName!,
-            AppStrings.financeWorkState(item.workState),
-          ].join(' · ')),
-          trailing: null,
-          isThreeLine: false,
-        )),
-      OutlinedButton(onPressed: controller.open, child: const Text(AppStrings.donationCheck)),
-    ],
-  );
+        padding: const EdgeInsets.all(AppSizes.medium),
+        children: [
+          AppSection(title: plan.name, children: [
+            Text(AppStrings.financeEnvironment(plan.environment)),
+            Text(AppStrings.financeState(plan.state)),
+            Text(plan.purpose),
+            DonationAmount(
+                label: AppStrings.financeBudget, amount: plan.budgetTotal),
+          ]),
+          for (final item in plan.items)
+            Card(
+                child: ListTile(
+              title: Text(item.name),
+              subtitle: Text([
+                AppStrings.financeQuantity(item.quantity),
+                donationMoney(item.unitCost),
+                if (item.assigneeName != null) item.assigneeName!,
+                AppStrings.financeWorkState(item.workState),
+              ].join(' · ')),
+              trailing: null,
+              isThreeLine: false,
+            )),
+          OutlinedButton(
+              onPressed: controller.open,
+              child: const Text(AppStrings.donationCheck)),
+        ],
+      );
 
   Widget _report(FinanceReport report) => ListView(
-    padding: const EdgeInsets.all(AppSizes.medium),
-    children: [
-      AppSection(title: AppStrings.financeReport, children: [
-        Text(AppStrings.financeEnvironment(report.environment)),
-        Text(AppStrings.financeState(report.state)),
-        if (report.state == 'SETTLED') const Text(AppStrings.financeSnapshot),
-        DonationAmount(label: AppStrings.donationReceived, amount: report.totalReceived),
-        DonationAmount(label: AppStrings.donationRefund, amount: report.totalRefunded),
-        DonationAmount(label: AppStrings.financeSpent, amount: report.totalSpent),
-        DonationAmount(label: AppStrings.financeReturned, amount: report.totalReturned),
-        DonationAmount(label: AppStrings.financeBalance, amount: report.balance),
-        DonationAmount(label: AppStrings.financeAvailable, amount: report.available),
-        const Text(AppStrings.donationNotBankBalance),
-      ]),
-      FinanceTotalsCard(title: AppStrings.financeBank, totals: report.bank),
-      FinanceTotalsCard(title: AppStrings.financeCash, totals: report.cash),
-      OutlinedButton(onPressed: controller.open, child: const Text(AppStrings.donationCheck)),
-    ],
-  );
+        padding: const EdgeInsets.all(AppSizes.medium),
+        children: [
+          AppSection(title: AppStrings.financeReport, children: [
+            Text(AppStrings.financeEnvironment(report.environment)),
+            Text(AppStrings.financeState(report.state)),
+            if (report.state == 'SETTLED')
+              const Text(AppStrings.financeSnapshot),
+            DonationAmount(
+                label: AppStrings.donationReceived,
+                amount: report.totalReceived),
+            DonationAmount(
+                label: AppStrings.donationRefund, amount: report.totalRefunded),
+            DonationAmount(
+                label: AppStrings.financeSpent, amount: report.totalSpent),
+            DonationAmount(
+                label: AppStrings.financeReturned,
+                amount: report.totalReturned),
+            DonationAmount(
+                label: AppStrings.financeBalance, amount: report.balance),
+            DonationAmount(
+                label: AppStrings.financeAvailable, amount: report.available),
+            const Text(AppStrings.donationNotBankBalance),
+          ]),
+          FinanceTotalsCard(title: AppStrings.financeBank, totals: report.bank),
+          FinanceTotalsCard(title: AppStrings.financeCash, totals: report.cash),
+          OutlinedButton(
+              onPressed: controller.open,
+              child: const Text(AppStrings.donationCheck)),
+        ],
+      );
 
   Widget _content(FinancePlan plan, FinanceReport report) => switch (_tab) {
-    _FinanceTab.plan => _plan(plan),
-    _FinanceTab.report => _report(report),
-    _FinanceTab.cash => PagedList<FinanceCashReceipt>(
-      controller: controller.cash, emptyText: AppStrings.financeNoCash,
-      itemBuilder: (context, item) => Card(child: Padding(
-        padding: const EdgeInsets.all(AppSizes.medium),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(item.receiptNumber),
-          Text(AppStrings.financeState(item.state)),
-          DonationAmount(label: AppStrings.donationDeclared, amount: item.amount),
-          DonationAmount(label: AppStrings.donationRefund, amount: item.refundedAmount),
-          if (item.state == 'PENDING') const Text(AppStrings.financePendingCash),
-        ]),
-      )),
-    ),
-    _FinanceTab.expenses => PagedList<FinanceExpense>(
-      controller: controller.expenses, emptyText: AppStrings.financeNoExpense,
-      itemBuilder: (context, item) => Card(child: Padding(
-        padding: const EdgeInsets.all(AppSizes.medium),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(item.description),
-          Text(AppStrings.financeState(item.state)),
-          Text(item.method == 'CASH' ? AppStrings.financeCash : AppStrings.financeBank),
-          DonationAmount(label: AppStrings.donationAmountVnd, amount: item.amount),
-          DonationAmount(label: AppStrings.financeReturned, amount: item.returnedAmount),
-          if (item.state == 'APPROVED') const Text(AppStrings.financeApprovedNotPaid),
-        ]),
-      )),
-    ),
-  };
+        _FinanceTab.plan => _plan(plan),
+        _FinanceTab.report => _report(report),
+        _FinanceTab.cash => PagedList<FinanceCashReceipt>(
+            controller: controller.cash,
+            emptyText: AppStrings.financeNoCash,
+            itemBuilder: (context, item) => Card(
+                child: Padding(
+              padding: const EdgeInsets.all(AppSizes.medium),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item.receiptNumber),
+                    Text(AppStrings.financeState(item.state)),
+                    DonationAmount(
+                        label: AppStrings.donationDeclared,
+                        amount: item.amount),
+                    DonationAmount(
+                        label: AppStrings.donationRefund,
+                        amount: item.refundedAmount),
+                    if (item.state == 'PENDING')
+                      const Text(AppStrings.financePendingCash),
+                  ]),
+            )),
+          ),
+        _FinanceTab.expenses => PagedList<FinanceExpense>(
+            controller: controller.expenses,
+            emptyText: AppStrings.financeNoExpense,
+            itemBuilder: (context, item) => Card(
+                child: Padding(
+              padding: const EdgeInsets.all(AppSizes.medium),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item.description),
+                    Text(AppStrings.financeState(item.state)),
+                    Text(item.method == 'CASH'
+                        ? AppStrings.financeCash
+                        : AppStrings.financeBank),
+                    DonationAmount(
+                        label: AppStrings.donationAmountVnd,
+                        amount: item.amount),
+                    DonationAmount(
+                        label: AppStrings.financeReturned,
+                        amount: item.returnedAmount),
+                    if (item.state == 'APPROVED')
+                      const Text(AppStrings.financeApprovedNotPaid),
+                  ]),
+            )),
+          ),
+      };
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text(AppStrings.donationFinance)),
-    body: SafeArea(child: ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        if (controller.busy) return const LoadingView();
-        final plan = controller.plan;
-        final report = controller.report;
-        if (plan == null || report == null) {
-          return ErrorRetryView(message: controller.error ?? AppStrings.financeUnavailable,
-            onRetry: controller.open);
-        }
-        return Column(children: [
-          Padding(padding: const EdgeInsets.all(AppSizes.small),
-            child: Wrap(spacing: AppSizes.small, children: [
-              for (final tab in _FinanceTab.values)
-                ChoiceChip(label: Text(_label(tab)), selected: _tab == tab,
-                  onSelected: (_) => setState(() => _tab = tab)),
-            ])),
-          Expanded(child: _content(plan, report)),
-        ]);
-      },
-    )),
-  );
+        appBar: AppBar(title: const Text(AppStrings.donationFinance)),
+        body: SafeArea(
+            child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            if (controller.busy) return const LoadingView();
+            final plan = controller.plan;
+            final report = controller.report;
+            if (plan == null || report == null) {
+              return ErrorRetryView(
+                  message: controller.error ?? AppStrings.financeUnavailable,
+                  onRetry: controller.open);
+            }
+            return Column(children: [
+              Padding(
+                  padding: const EdgeInsets.all(AppSizes.small),
+                  child: Wrap(spacing: AppSizes.small, children: [
+                    for (final tab in _FinanceTab.values)
+                      ChoiceChip(
+                          label: Text(_label(tab)),
+                          selected: _tab == tab,
+                          onSelected: (_) => setState(() => _tab = tab)),
+                  ])),
+              Expanded(child: _content(plan, report)),
+            ]);
+          },
+        )),
+      );
 }

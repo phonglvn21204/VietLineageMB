@@ -207,7 +207,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                     path: AppRoutes.eventFinanceChild,
                     builder: (_, state) => EventFinanceScreen(
                       key: state.pageKey,
-                      repository: dependencies.eventFinance(_clanId(state), _eventId(state), auth.account!.id),
+                      repository: dependencies.eventFinance(
+                          _clanId(state), _eventId(state), auth.account!.id),
                     ),
                   ),
                   GoRoute(

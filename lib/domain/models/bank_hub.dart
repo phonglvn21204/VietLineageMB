@@ -1,7 +1,11 @@
 class BankHubStatus {
-  const BankHubStatus({required this.enabled, required this.environment,
-    required this.version, required this.state,
-    required this.authorizationRequired, this.pendingUntil});
+  const BankHubStatus(
+      {required this.enabled,
+      required this.environment,
+      required this.version,
+      required this.state,
+      required this.authorizationRequired,
+      this.pendingUntil});
   final bool enabled, authorizationRequired;
   final String environment, state;
   final int version;
@@ -9,10 +13,15 @@ class BankHubStatus {
 }
 
 class BankHubAccount {
-  const BankHubAccount({required this.id, required this.version,
-    required this.bankCode, required this.maskedAccountNumber,
-    required this.holderName, required this.state,
-    required this.authorizedByCurrentOwner, this.fundAccountId});
+  const BankHubAccount(
+      {required this.id,
+      required this.version,
+      required this.bankCode,
+      required this.maskedAccountNumber,
+      required this.holderName,
+      required this.state,
+      required this.authorizedByCurrentOwner,
+      this.fundAccountId});
   final int id, version;
   final int? fundAccountId;
   final String bankCode, maskedAccountNumber, holderName, state;
@@ -29,8 +38,11 @@ enum BankLinkPurpose {
 }
 
 class BankHostedLink {
-  const BankHostedLink({required this.connectionVersion, required this.purpose,
-    required this.url, required this.expiresAt});
+  const BankHostedLink(
+      {required this.connectionVersion,
+      required this.purpose,
+      required this.url,
+      required this.expiresAt});
   final int connectionVersion;
   final BankLinkPurpose purpose;
   final Uri url;

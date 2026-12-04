@@ -5,7 +5,8 @@ import '../../shared_ui/constants/app_strings.dart';
 import '../common/paged_controller.dart';
 
 class BankHubController extends ChangeNotifier {
-  BankHubController(this.repository) : accounts = PagedController(repository.accounts);
+  BankHubController(this.repository)
+      : accounts = PagedController(repository.accounts);
   final BankHubRepository repository;
   final PagedController<BankHubAccount> accounts;
   BankHubStatus? status;
@@ -14,21 +15,31 @@ class BankHubController extends ChangeNotifier {
   bool busy = false;
   bool _disposed = false;
   bool get active => !_disposed && repository.sessionActive;
-  bool get canContinue => active && hosted != null &&
-      DateTime.now().isBefore(hosted!.expiresAt) && status?.state == 'PENDING';
-  bool get canChange => active && !busy && status?.enabled == true &&
-      status?.state != 'PENDING' && error == null;
+  bool get canContinue =>
+      active &&
+      hosted != null &&
+      DateTime.now().isBefore(hosted!.expiresAt) &&
+      status?.state == 'PENDING';
+  bool get canChange =>
+      active &&
+      !busy &&
+      status?.enabled == true &&
+      status?.state != 'PENDING' &&
+      error == null;
 
   Future<void> _reload() async {
     final value = await repository.status();
     if (!active) return;
     status = value;
-    if (value.state != 'PENDING' || (hosted != null &&
-        !DateTime.now().isBefore(hosted!.expiresAt))) hosted = null;
+    if (value.state != 'PENDING' ||
+        (hosted != null && !DateTime.now().isBefore(hosted!.expiresAt))) {
+      hosted = null;
+    }
     await accounts.refresh();
   }
 
-  Future<void> _run(Future<void> Function() action, {bool reloadOnError = false}) async {
+  Future<void> _run(Future<void> Function() action,
+      {bool reloadOnError = false}) async {
     if (busy || !active) return;
     busy = true;
     error = null;
@@ -39,7 +50,12 @@ class BankHubController extends ChangeNotifier {
       if (active) {
         error = displayError(e);
         if (reloadOnError) {
-          try { await _reload(); } catch (_) { status = null; hosted = null; }
+          try {
+            await _reload();
+          } catch (_) {
+            status = null;
+            hosted = null;
+          }
         } else {
           status = null;
           hosted = null;
@@ -57,7 +73,8 @@ class BankHubController extends ChangeNotifier {
     if (!canChange) return;
     final current = status!;
     await _run(() async {
-      final value = await repository.link(current, purpose, accountId: accountId);
+      final value =
+          await repository.link(current, purpose, accountId: accountId);
       if (!active) return;
       hosted = value;
       await _reload();
