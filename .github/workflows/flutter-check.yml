@@ -41,6 +41,15 @@ jobs:
           if [ "${#files[@]}" -gt 0 ]; then
             dart format --output=none --set-exit-if-changed "${files[@]}"
           fi
+      - name: Export formatting diagnostics
+        if: failure()
+        run: |
+          f=test/donations/event_finance_read_test.dart
+          dart format "$f"
+          echo "FORMAT_BEGIN:$f"
+          base64 -w0 "$f"
+          echo
+          echo "FORMAT_END:$f"
       - name: Analyze
         run: flutter analyze
       - name: Unit and widget tests
