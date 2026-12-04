@@ -1,4 +1,7 @@
 import 'dart:async';
+import '../../../shared_ui/constants/app_assets.dart';
+import '../../../shared_ui/constants/app_sizes.dart';
+import '../../../shared_ui/widgets/workspace_heading.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/app_routes.dart';
@@ -10,8 +13,20 @@ import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 
-class EventInboxScreen extends StatelessWidget {
+class EventInboxScreen extends StatefulWidget {
   const EventInboxScreen({super.key});
+
+  @override
+  State<EventInboxScreen> createState() => _EventInboxScreenState();
+}
+
+class _EventInboxScreenState extends State<EventInboxScreen> {
+  String _query = '';
+  bool _unread = false;
+
+  String _title(EventNotice notice) => notice.title.trim() == 'Event reminder'
+      ? AppStrings.genericReminder
+      : notice.title;
   Future<void> _open(BuildContext context, EventInboxController controller,
       EventNotice notice) async {
     final event = await controller.resolve(notice);
@@ -28,7 +43,7 @@ class EventInboxScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<EventInboxController>();
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.inbox)),
+      appBar: AppBar(title: const Text(AppStrings.noticesTitle)),
       body: SafeArea(
           child: Column(children: [
         if (controller.error != null)
@@ -37,8 +52,53 @@ class EventInboxScreen extends StatelessWidget {
         Expanded(
             child: PagedList<EventNotice>(
           controller: controller.pages,
-          emptyText: AppStrings.noNotices,
-          header: EventPreferences(controller: controller),
+          emptyText: _unread || _query.isNotEmpty
+              ? AppStrings.notificationNoMatch
+              : AppStrings.noNotices,
+          matches: (notice) =>
+              (!_unread || notice.status == 'SENT') &&
+              _title(notice).toLowerCase().contains(_query),
+          header: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const WorkspaceHeading(
+                title: AppStrings.noticesTitle,
+                description: AppStrings.noticesSubtitle,
+                icon: AppAssets.noticesIcon,
+              ),
+              const SizedBox(height: AppSizes.gap),
+              TextField(
+                onChanged: (text) =>
+                    setState(() => _query = text.trim().toLowerCase()),
+                decoration: const InputDecoration(
+                  hintText: AppStrings.notificationSearch,
+                  prefixIcon: Icon(AppAssets.searchIcon),
+                ),
+              ),
+              const SizedBox(height: AppSizes.small),
+              Wrap(
+                spacing: AppSizes.small,
+                children: [
+                  ChoiceChip(
+                    label: const Text(AppStrings.notificationAll),
+                    selected: !_unread,
+                    onSelected: (_) => setState(() => _unread = false),
+                  ),
+                  ChoiceChip(
+                    label: const Text(AppStrings.notificationUnread),
+                    selected: _unread,
+                    onSelected: (_) => setState(() => _unread = true),
+                  ),
+                ],
+              ),
+              Card(
+                child: ExpansionTile(
+                  title: const Text(AppStrings.notificationPreferences),
+                  children: [EventPreferences(controller: controller)],
+                ),
+              ),
+            ],
+          ),
           itemBuilder: (context, notice) => Card(
               child: ListTile(
             onTap: controller.busy
@@ -47,9 +107,7 @@ class EventInboxScreen extends StatelessWidget {
             leading: Icon(notice.status == 'READ'
                 ? Icons.mark_email_read_outlined
                 : Icons.notifications_outlined),
-            title: Text(notice.title.trim() == 'Event reminder'
-                ? AppStrings.genericReminder
-                : notice.title),
+            title: Text(_title(notice)),
             subtitle: Text([
               DateFormatter.eventTime(notice.createdAt),
               AppStrings.noticeStatus(notice.status)

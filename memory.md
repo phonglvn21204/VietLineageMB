@@ -85,3 +85,33 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Chưa có APK của code review tại lần kiểm tra cuối. APK phiên trước: [run 47274997764](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47274997764/artifacts/15812759944), chỉ dùng để đối chiếu, không phải bản sửa mới.
 - Kiểm thử thiết bị Android + BE test: CHƯA CHẠY cả owner, member và guest; không có thiết bị/BE test/tài khoản được cấp cho phiên chat. Không dùng kết quả unit/widget test thay nghiệm thu thật. Nhánh review không merge tự động; không sửa FE/BE.
 - Commit tài liệu này chỉ cập nhật bằng chứng kiểm tra của d86e24f, không thay đổi code hoặc workflow.
+
+## Android runner local — 2026-12-04
+- Working tree main tại 13d8126. Tạo runner Android bằng Flutter 3.29.3, thêm quyền Internet ở manifest chính và HTTP ở manifest debug. AGP dùng NDK 27.0.12077973 theo các plugin hiện tại. Không sửa hợp đồng BE/FE.
+- Cấu hình Flutter local dùng Microsoft JDK 17 do Gradle 8.10.2 lỗi khi dùng Java 25 của Android Studio. Chạy pub get sau khi tạo runner để sinh GeneratedPluginRegistrant.
+- Flutter analyze không lỗi, flutter test 40/40. Build APK debug thành công và xác nhận màn hình Đăng nhập mở trên emulator-5554 với API_BASE_URL=http://10.0.2.2:18080.
+- Backend cổng 18080 chưa mở khi kiểm tra. Chưa thử đăng nhập với BE thật, chưa tạo runner iOS. Các thay đổi runner chưa commit.
+
+## Tài khoản preview local — 2026-12-04
+- Thêm máy chủ fixture Node trong test/preview/local-api.mjs, chỉ bind loopback 18080, biệt lập khỏi BE thật. Hướng dẫn khởi động và tài khoản hư cấu trong README.
+- node --check và smoke HTTP đăng nhập, account, clan, cây, danh sách/chi tiết sự kiện, tạo nháp và công bố đều đạt. Dữ liệu giữ trong bộ nhớ. Không đổi mã Flutter hoặc contract BE.
+- Máy ảo emulator-5554: đã xác nhận đăng nhập và mở không gian Họ Nguyễn qua adb reverse tcp:18080 tcp:18080 và API_BASE_URL=http://127.0.0.1:18080.
+
+## Tiện ích dòng họ — 2026-12-04
+- Nhánh feat/mobile-heritage-feedback-ui. Thêm lối vào Thư viện ảnh, Phục hồi ảnh AI, Thông báo và Yêu cầu phản ánh từ Trang chủ. Thông báo tái sử dụng EventInboxController và AppRoutes.notifications.
+- Thư viện có hai album mẫu, ba ảnh minh họa lấy từ tài nguyên hiện có của VietLineage Web và trình xem thu phóng. Phục hồi ảnh hỗ trợ chọn ảnh mẫu và mục tiêu. Phản ánh có chủ đề, tiêu đề, nội dung. Chưa nối API lưu ảnh, xử lý AI hoặc gửi phản ánh.
+- Flutter 3.29.3: format, analyze sạch, 43/43 test đạt. APK debug build/cài thành công; đã mở cả bốn mục trên emulator-5554 với máy chủ preview local. Chưa kiểm thử thông báo với dữ liệu backend thật.
+
+## Đồng bộ UI web/mobile — 2026-12-04
+- Nhánh feat/mobile-heritage-feedback-ui. Đối chiếu token web và các trang Heritage, Restoration, Notifications, Requests. Thêm Be Vietnam Pro kèm OFL, đồng bộ theme chung, ảnh bìa Trang chủ, tìm album, các bước phục hồi, lọc thông báo và tab phản ánh.
+- Flutter 3.29.3: analyze sạch, 43/43 test đạt. Build và cài debug trên emulator-5554; đã mở cả bốn mục trong preview local. Luồng ghi album, xử lý AI và gửi phản ánh vẫn chưa nối dịch vụ. Lọc thông báo áp dụng trên các trang đã tải.
+
+## Quay lại trong không gian dòng họ
+- Từ tab Gia phả hoặc Sự kiện, nút trên thanh tiêu đề và Back Android chọn lại tab Trang chủ của dòng họ đang mở. Từ Trang chủ, nút Đổi dòng họ tiếp tục về danh sách dòng họ. Điều hướng màn con giữ nguyên.
+- Flutter 3.29.3: analyze sạch, 44/44 test đạt. Build debug và xác nhận hai thao tác trên emulator-5554 với Họ Nguyễn mẫu.
+
+## Tiện ích dành cho thành viên dòng họ
+- Đối chiếu FE Web backend-heritage/backend-reports/backend-restoration và BE ref 44effb825d810b9de4e583f7a28c64be4db0b352 (ClanMediaAlbumController, ClanMediaAssetController, ReportController, RestorationController, tài liệu storage). Thư viện đọc album có phân trang và tìm kiếm, thêm ảnh qua ticket PUT có allowlist, không chuyển Bearer sang kho; phản ánh trang dòng họ có UUID ổn định khi thử lại và xem biên nhận. Thông báo tiếp tục dùng repository hiện có.
+- Quyền AI dựa trên phản hồi API restoration-usage. Thành viên nhận 403 và thấy giải thích. Xử lý AI của chủ dòng họ, phản ánh theo đối tượng hồ sơ/quan hệ/bài viết và sửa/xóa ảnh chưa nối.
+- Flutter 3.29.3: analyze sạch, 48/48 test, APK debug build tốt. Smoke HTTP trên fixture cô lập: đăng nhập thành viên, album, phản ánh, từ chối AI, PUT ảnh và đọc lại bytes đều đạt. Chưa nghiệm thu với Spring Boot staging/kho lưu trữ thật.
+- Máy ảo emulator-5554 dùng preview riêng cổng 18084: đăng nhập member, mở Thư viện, Thông báo, thấy giới hạn quyền AI và gửi phản ánh mẫu thấy Chờ xem xét. Chưa thử chọn ảnh Android và tải bằng UI; PUT/đăng ký/đọc ảnh đã thử qua HTTP preview.

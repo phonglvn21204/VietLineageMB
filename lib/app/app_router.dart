@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import '../application/member_tools/member_tools_controller.dart';
+import '../presentation/feedback/screens/member_reports_screen.dart';
+import '../presentation/heritage/screens/member_library_screen.dart';
+import '../presentation/heritage/screens/restoration_access_screen.dart';
 import '../application/events/guest_events_controller.dart';
 import '../domain/models/guest_event.dart';
 import '../presentation/events/screens/guest_events_screen.dart';
@@ -105,6 +109,21 @@ GoRouter createRouter(AppDependencies dependencies) {
               );
             },
             routes: [
+              GoRoute(
+                  path: AppRoutes.photoLibraryChild,
+                  builder: (_, state) => MemberLibraryScreen(
+                      tools: MemberToolsController(
+                          _clanId(state), dependencies.memberTools))),
+              GoRoute(
+                  path: AppRoutes.restorationChild,
+                  builder: (_, state) => RestorationAccessScreen(
+                      tools: MemberToolsController(
+                          _clanId(state), dependencies.memberTools))),
+              GoRoute(
+                  path: AppRoutes.feedbackChild,
+                  builder: (_, state) => MemberReportsScreen(
+                      tools: MemberToolsController(
+                          _clanId(state), dependencies.memberTools))),
               GoRoute(
                   path: AppRoutes.eventCreateChild,
                   builder: (_, state) => ChangeNotifierProvider(

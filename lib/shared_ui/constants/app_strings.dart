@@ -137,6 +137,99 @@ abstract final class AppStrings {
   static const enabled = 'Đang bật';
   static const disabled = 'Đã tắt';
   static const saveReminder = 'Lưu lời nhắc';
+  static const memberLibraryIntro =
+      'Ảnh và tư liệu được chia sẻ trong dòng họ.';
+  static const noAlbums = 'Thư viện chưa có album nào.';
+  static const emptyAlbum = 'Album chưa có tư liệu.';
+  static const mediaAddPhoto = 'Thêm ảnh';
+  static const mediaCaption = 'Chú thích ảnh';
+  static const mediaChoosePhoto = 'Chọn ảnh từ điện thoại';
+  static const mediaInvalidPhoto =
+      'Chọn ảnh JPG, PNG hoặc WebP có kích thước tối đa 20 MB.';
+  static const mediaStorageUnavailable =
+      'Kho lưu trữ chưa được cấu hình hoặc liên kết đã hết hạn.';
+  static const mediaUploadFailed = 'Không tải được ảnh lên kho lưu trữ.';
+  static const mediaUploaded = 'Đã thêm ảnh vào album.';
+  static const mediaFile = 'Tệp tư liệu';
+  static const mediaUnavailable = 'Không mở được tư liệu này.';
+  static const restorationOwnerOnly =
+      'Chỉ chủ dòng họ được sử dụng phục hồi ảnh AI.';
+  static const noReports = 'Bạn chưa gửi phản ánh nào.';
+  static const reportWebsiteTarget = 'Đối tượng phản ánh: Trang dòng họ';
+  static const reportMinDescription = 'Nhập ít nhất 10 ký tự.';
+  static const reportConcernsOwner = 'Phản ánh liên quan đến chủ dòng họ';
+  static const feedbackSent = 'Đã gửi phản ánh.';
+  static const reportContentUnavailable =
+      'Nội dung phản ánh không còn khả dụng.';
+  static const reportReviewNote = 'Kết quả xử lý';
+  static String reportNumber(int id) => 'Phản ánh #$id';
+  static String reportStatus(String status) => switch (status) {
+        'PENDING' => 'Chờ xem xét',
+        'REVIEWING' => 'Đang xem xét',
+        'RESOLVED' => 'Đã xử lý',
+        'REJECTED' => 'Không chấp nhận',
+        _ => unknownStatus,
+      };
+  static String reportReason(String code) => switch (code) {
+        'CONTENT_INACCURACY' => 'Nội dung chưa chính xác',
+        'PRIVACY_CONCERN' => 'Vấn đề quyền riêng tư',
+        'INAPPROPRIATE_CONTENT' => 'Nội dung không phù hợp',
+        _ => 'Lý do khác',
+      };
+  static const workspaceTools = 'Tiện ích dòng họ';
+  static const photoLibrary = 'Thư viện di sản';
+  static const albumSearch = 'Tìm album theo tên';
+  static const noMatchingAlbums = 'Không có album nào khớp';
+  static String albumCount(int count) => '$count album';
+  static const restStepPhoto = '1. Chọn ảnh gốc';
+  static const restStepMethod = '2. Cách phục hồi';
+  static const restStepConfirm = '3. Xác nhận & gửi';
+  static const restStepCompare = '4. Đối chiếu & tải về';
+  static const restoreConsent = 'Tôi có quyền sử dụng ảnh đã chọn.';
+  static const feedbackTracking =
+      'Theo dõi ý kiến bạn đã gửi và kết quả xử lý.';
+  static const feedbackMine = 'Phản ánh của tôi';
+  static const feedbackProposals = 'Đề xuất chỉnh sửa';
+  static const feedbackProposalHelp =
+      'Gửi đề xuất từ hồ sơ thành viên khi chức năng được kết nối.';
+  static const feedbackPreview = 'Soạn phản ánh';
+  static const notificationSearch = 'Tìm thông báo';
+  static const notificationAll = 'Tất cả';
+  static const notificationUnread = 'Chưa đọc';
+  static const notificationNoMatch = 'Không có thông báo phù hợp.';
+  static const libraryPreview = 'Ảnh minh họa từ thư viện mẫu';
+  static const familyAlbum = 'Kỷ niệm gia đình';
+  static const heritageAlbum = 'Di sản dòng họ';
+  static const familyMemory = 'Nghi lễ dòng họ';
+  static const clanTemple = 'Nhà thờ họ';
+  static const ancestralHome = 'Nhà xưa';
+  static String photoCount(int count) => '$count ảnh';
+  static const restorePhoto = 'Phục hồi ảnh AI';
+  static const restorePhotoSubtitle = 'Chọn ảnh và nội dung cần phục hồi';
+  static const chooseSamplePhoto = 'Chọn ảnh mẫu';
+  static const changeSamplePhoto = 'Đổi ảnh mẫu';
+  static const choosePhotoFirst = 'Chọn một ảnh để xem trước.';
+  static const originalPhoto = 'Ảnh gốc';
+  static const restorationGoal = 'Bạn muốn phục hồi gì?';
+  static const restoreClarity = 'Làm rõ chi tiết';
+  static const restoreDamage = 'Giảm vết xước';
+  static const restoreColor = 'Khôi phục màu sắc';
+  static const restorationUnavailable = 'Dịch vụ phục hồi ảnh đang hoàn thiện.';
+  static const startRestoration = 'Bắt đầu phục hồi';
+  static const noticesTitle = 'Thông báo';
+  static const noticesSubtitle = 'Nhắc lịch và cập nhật sự kiện';
+  static const feedbackTitle = 'Yêu cầu & phản ánh';
+  static const feedbackSubtitle = 'Góp ý hoặc báo vấn đề trong dòng họ';
+  static const feedbackIntro = 'Chọn chủ đề và mô tả vấn đề bạn muốn phản ánh.';
+  static const feedbackTopic = 'Chủ đề';
+  static const feedbackGenealogy = 'Thông tin gia phả';
+  static const feedbackTechnical = 'Sự cố kỹ thuật';
+  static const feedbackSuggestion = 'Góp ý khác';
+  static const feedbackSubject = 'Tiêu đề';
+  static const feedbackDetails = 'Nội dung phản ánh';
+  static const feedbackUnavailable =
+      'Tính năng tiếp nhận phản ánh đang hoàn thiện.';
+  static const sendFeedback = 'Gửi phản ánh';
   static const inbox = 'Thông báo sự kiện';
   static const read = 'Đánh dấu đã đọc';
   static const noNotices = 'Chưa có thông báo.';

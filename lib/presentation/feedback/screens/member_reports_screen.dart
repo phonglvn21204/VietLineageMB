@@ -1,0 +1,250 @@
+import 'package:flutter/material.dart';
+
+import '../../../application/member_tools/member_tools_controller.dart';
+import '../../../domain/repositories/member_tools_repository.dart';
+import '../../../shared_ui/constants/app_assets.dart';
+import '../../../shared_ui/constants/app_sizes.dart';
+import '../../../shared_ui/constants/app_strings.dart';
+import '../../../shared_ui/utils/date_formatter.dart';
+import '../../../shared_ui/widgets/feedback_views.dart';
+import '../../../shared_ui/widgets/paged_list.dart';
+import '../../../shared_ui/widgets/workspace_heading.dart';
+
+class MemberReportsScreen extends StatefulWidget {
+  const MemberReportsScreen({super.key, required this.tools});
+
+  final MemberToolsController tools;
+
+  @override
+  State<MemberReportsScreen> createState() => _MemberReportsScreenState();
+}
+
+class _MemberReportsScreenState extends State<MemberReportsScreen> {
+  late final _reports = widget.tools.openReports();
+
+  @override
+  void dispose() {
+    _reports.dispose();
+    super.dispose();
+  }
+
+  Future<void> _compose() async {
+    final sent = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => _ReportForm(tools: widget.tools)),
+    );
+    if (sent == true && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text(AppStrings.feedbackSent)));
+      await _reports.refresh();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text(AppStrings.feedbackTitle)),
+        body: SafeArea(
+          child: PagedList<ReportReceipt>(
+            controller: _reports,
+            emptyText: AppStrings.noReports,
+            header: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const WorkspaceHeading(
+                    title: AppStrings.feedbackTitle,
+                    description: AppStrings.feedbackTracking,
+                    icon: AppAssets.feedbackIcon,
+                  ),
+                  const SizedBox(height: AppSizes.gap),
+                  FilledButton(
+                      onPressed: _compose,
+                      child: const Text(AppStrings.sendFeedback)),
+                  const SizedBox(height: AppSizes.medium),
+                  Text(AppStrings.feedbackMine,
+                      style: Theme.of(context).textTheme.titleMedium),
+                ]),
+            itemBuilder: (context, item) => Card(
+                child: ListTile(
+              title: Text(AppStrings.reportNumber(item.id)),
+              subtitle: Text(AppStrings.reportStatus(item.status)),
+              trailing: const Icon(AppAssets.nextIcon),
+              onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(
+                builder: (_) =>
+                    _ReportDetailScreen(tools: widget.tools, id: item.id),
+              )),
+            )),
+          ),
+        ),
+      );
+}
+
+class _ReportDetailScreen extends StatefulWidget {
+  const _ReportDetailScreen({required this.tools, required this.id});
+
+  final MemberToolsController tools;
+  final int id;
+
+  @override
+  State<_ReportDetailScreen> createState() => _ReportDetailScreenState();
+}
+
+class _ReportDetailScreenState extends State<_ReportDetailScreen> {
+  late Future<ReportDetail> _detail = widget.tools.report(widget.id);
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(AppStrings.reportNumber(widget.id))),
+        body: SafeArea(
+            child: FutureBuilder<ReportDetail>(
+          future: _detail,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: LoadingView());
+            }
+            if (snapshot.hasError) {
+              return Center(
+                  child: ErrorRetryView(
+                message: displayError(snapshot.error!),
+                onRetry: () =>
+                    setState(() => _detail = widget.tools.report(widget.id)),
+              ));
+            }
+            final detail = snapshot.requireData;
+            return ListView(
+                padding: const EdgeInsets.all(AppSizes.page),
+                children: [
+                  ListTile(
+                    title: Text(AppStrings.reportStatus(detail.receipt.status)),
+                    subtitle: Text(
+                        DateFormatter.eventTime(detail.receipt.submittedAt) ??
+                            detail.receipt.submittedAt),
+                  ),
+                  ListTile(
+                      title: const Text(AppStrings.feedbackDetails),
+                      subtitle: Text(detail.description ??
+                          AppStrings.reportContentUnavailable)),
+                  if (detail.note case final String note)
+                    ListTile(
+                        title: const Text(AppStrings.reportReviewNote),
+                        subtitle: Text(note)),
+                ]);
+          },
+        )),
+      );
+}
+
+class _ReportForm extends StatefulWidget {
+  const _ReportForm({required this.tools});
+  final MemberToolsController tools;
+
+  @override
+  State<_ReportForm> createState() => _ReportFormState();
+}
+
+class _ReportFormState extends State<_ReportForm> {
+  final _description = TextEditingController();
+  final _form = GlobalKey<FormState>();
+  WebsiteReportReason _reason = WebsiteReportReason.inaccurate;
+  WebsiteReport? _lastAttempt;
+  bool _concernsOwner = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _description.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    final description = _description.text.trim();
+    final previous = _lastAttempt;
+    final requestId = previous != null &&
+            previous.description == description &&
+            previous.reason == _reason &&
+            previous.concernsOwner == _concernsOwner
+        ? previous.requestId
+        : MemberToolsController.requestId();
+    final input = (
+      requestId: requestId,
+      description: description,
+      reason: _reason,
+      concernsOwner: _concernsOwner
+    );
+    setState(() {
+      _lastAttempt = input;
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.tools.submit(input);
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (error) {
+      if (mounted) setState(() => _error = displayError(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+        canPop: !_busy,
+        child: Scaffold(
+          appBar: AppBar(title: const Text(AppStrings.sendFeedback)),
+          body: SafeArea(
+              child: Form(
+            key: _form,
+            child: ListView(
+                padding: const EdgeInsets.all(AppSizes.page),
+                children: [
+                  const Text(AppStrings.reportWebsiteTarget),
+                  const SizedBox(height: AppSizes.gap),
+                  DropdownButtonFormField<WebsiteReportReason>(
+                    value: _reason,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                        labelText: AppStrings.feedbackTopic),
+                    items: [
+                      for (final reason in WebsiteReportReason.values)
+                        DropdownMenuItem(
+                            value: reason,
+                            child: Text(AppStrings.reportReason(reason.code)))
+                    ],
+                    onChanged: _busy
+                        ? null
+                        : (value) => setState(() => _reason = value ?? _reason),
+                  ),
+                  const SizedBox(height: AppSizes.gap),
+                  TextFormField(
+                    controller: _description,
+                    enabled: !_busy,
+                    minLines: 4,
+                    maxLines: 8,
+                    maxLength: 4000,
+                    decoration: const InputDecoration(
+                        labelText: AppStrings.feedbackDetails),
+                    validator: (value) => (value?.trim().length ?? 0) < 10
+                        ? AppStrings.reportMinDescription
+                        : null,
+                  ),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _concernsOwner,
+                    title: const Text(AppStrings.reportConcernsOwner),
+                    onChanged: _busy
+                        ? null
+                        : (value) =>
+                            setState(() => _concernsOwner = value ?? false),
+                  ),
+                  if (_error case final String error)
+                    Text(error,
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.error)),
+                  FilledButton(
+                      onPressed: _busy ? null : _submit,
+                      child: const Text(AppStrings.sendFeedback)),
+                ]),
+          )),
+        ),
+      );
+}

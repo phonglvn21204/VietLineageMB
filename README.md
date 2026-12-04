@@ -83,3 +83,38 @@ See [docs/mobile-events.md](docs/mobile-events.md). Monthly calendar, draft/edit
 ## APK debug với BE test
 
 APK từ CI dùng http://10.0.2.2:18080 (Android Emulator). Khởi động BE test trên máy host cổng 18080, không dùng dữ liệu production. Tải artifact vietlineage-debug-apk trong Actions của commit review, giải nén và chạy adb install -r app-debug.apk. Kiểm tra adb devices trước. Với điện thoại thật, build riêng bằng Flutter và adb reverse tcp:18080 tcp:18080, API_BASE_URL=http://127.0.0.1:18080; hoặc HTTPS staging. Chỉ origin, không thêm /api/v1. Dùng JDK 17. Nếu HTTP debug bị chặn, cấu hình cleartext riêng manifest debug; không thay đổi release. Smoke test owner, member, guest theo docs/mobile-events.md.
+
+## Tài khoản preview local
+
+Chạy `node test/preview/local-api.mjs` từ thư mục repo khi cổng 18080 còn trống.
+Máy chủ preview chỉ lắng nghe 127.0.0.1. Với thiết bị Android hoặc máy ảo,
+chạy `adb reverse tcp:18080 tcp:18080` rồi dùng
+`--dart-define=API_BASE_URL=http://127.0.0.1:18080` cho bản debug.
+
+- Email: `owner@example.test`
+- Mật khẩu mẫu: `VietLineageLocal2026!`
+
+Dùng để thử đăng nhập, chọn dòng họ, xem danh sách cây và lịch, tạo/sửa/công bố sự kiện mẫu.
+Dữ liệu chỉ lưu trong bộ nhớ và được làm mới khi khởi động lại preview.
+Các API ngoài phạm vi preview trả lỗi rõ ràng. Bản app chỉ kết nối tới URL đã cấu hình.
+
+### Thử các tiện ích bằng vai trò thành viên
+
+Dùng email `member@example.test` với cùng mật khẩu preview ở trên.
+Tài khoản này có thể xem và thêm ảnh vào album mẫu, gửi phản ánh về trang dòng họ
+và kiểm tra trạng thái đã gửi. Backend preview từ chối thao tác phục hồi AI của thành viên.
+Ảnh tải lên và phản ánh chỉ tồn tại trong bộ nhớ của preview.
+
+Nếu cần giữ nguyên preview đang chạy cổng 18080, khởi động thêm phiên riêng:
+
+```powershell
+node test/preview/local-api.mjs --isolated-check
+```
+
+Trong terminal Android, chạy `adb reverse tcp:18084 tcp:18084` rồi chạy Flutter với
+`--dart-define=API_BASE_URL=http://127.0.0.1:18084`. Nếu app đang giữ phiên preview
+ở cổng khác, đăng xuất rồi đăng nhập bằng tài khoản thành viên.
+
+Với backend staging, nếu kho ảnh khác origin API, cấu hình thêm
+`--dart-define=STORAGE_ALLOWED_ORIGINS=https://storage.example.vn` theo URL thật.
+Có thể phân cách nhiều origin HTTPS bằng dấu phẩy.

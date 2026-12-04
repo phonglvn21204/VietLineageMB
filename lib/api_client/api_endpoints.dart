@@ -1,4 +1,14 @@
 abstract final class ApiEndpoints {
+  static const presignedUpload = '/storage/presigned-upload-url';
+  static String mediaAssets(int clanId) => '${clan(clanId)}/media-assets';
+  static String mediaAlbums(int clanId) => '${clan(clanId)}/media-albums';
+  static String mediaAlbum(int clanId, int id) => '${mediaAlbums(clanId)}/$id';
+  static String clanReports(int clanId) => '${clan(clanId)}/reports';
+  static const myReports = '/reports/me';
+  static String myReport(int id) => '$myReports/$id';
+  static String restorationUsage(int clanId) =>
+      '${clan(clanId)}/restoration-usage';
+
   static const login = '/auth/login';
   static const refresh = '/auth/refresh';
   static const logout = '/auth/logout';

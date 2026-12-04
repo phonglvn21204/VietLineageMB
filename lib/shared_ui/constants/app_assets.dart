@@ -14,5 +14,14 @@ abstract final class AppAssets {
   static const showPasswordIcon = Icons.visibility;
   static const hidePasswordIcon = Icons.visibility_off;
   static const nextIcon = Icons.chevron_right;
+  static const libraryIcon = Icons.photo_library_outlined;
+  static const restorePhotoIcon = Icons.auto_fix_high_outlined;
+  static const noticesIcon = Icons.notifications_outlined;
+  static const feedbackIcon = Icons.rate_review_outlined;
+  static const searchIcon = Icons.search;
+  static const photoIcon = Icons.image_outlined;
+  static const familyMemoryPhoto = 'assets/heritage/ceremony-01.jpg';
+  static const templePhoto = 'assets/heritage/stitch-hero-temple.jpg';
+  static const housePhoto = 'assets/heritage/stitch-login-house.jpg';
   static const backIcon = Icons.arrow_back;
 }

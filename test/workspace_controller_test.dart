@@ -1,7 +1,18 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:vietlineage_mobile/application/auth/auth_controller.dart';
+import 'package:vietlineage_mobile/presentation/workspace/screens/workspace_screen.dart';
+import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
+
+import 'auth_controller_test.dart' show FakeAuth;
+import 'events/member_calendar_completion_test.dart'
+    show MemberCalendarRepository;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vietlineage_mobile/application/clans/workspace_controller.dart';
 import 'package:vietlineage_mobile/domain/models.dart';
 import 'package:vietlineage_mobile/domain/repositories.dart';
+import 'package:vietlineage_mobile/domain/repositories/event_feature_repository.dart';
 
 class _Clans implements ClanRepository {
   @override
@@ -49,5 +60,41 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(trees.calls, [7]);
     workspace.dispose();
+  });
+
+  testWidgets('workspace back returns genealogy and events to clan home',
+      (tester) async {
+    final workspace = WorkspaceController(7, _Clans(), _Trees(), _Events());
+    final auth = AuthController(FakeAuth());
+    final events = MemberCalendarRepository();
+    events.ownership.complete(false);
+    events.monthResult.complete(const PageData([], last: true));
+    addTearDown(workspace.dispose);
+    addTearDown(auth.dispose);
+    await workspace.open();
+
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: workspace),
+        ChangeNotifierProvider.value(value: auth),
+        Provider<EventFeatureRepository>.value(value: events),
+      ],
+      child: const MaterialApp(home: WorkspaceScreen()),
+    ));
+    await tester.pumpAndSettle();
+
+    workspace.selectTab(WorkspaceTab.genealogy);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(
+        of: find.byType(AppBar), matching: find.byTooltip(AppStrings.home)));
+    await tester.pumpAndSettle();
+    expect(workspace.tab, WorkspaceTab.home);
+
+    workspace.selectTab(WorkspaceTab.events);
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(workspace.tab, WorkspaceTab.home);
+    expect(find.byTooltip(AppStrings.changeClan), findsOneWidget);
   });
 }

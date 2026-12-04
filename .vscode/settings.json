@@ -1,0 +1,7 @@
+﻿{
+    "dart.flutterSdkPaths":  [
+                                 "C:/SDK_Flutter/flutter",
+                                 "C:/SDK_Flutter/flutter_windows_3.29.3-stable/flutter"
+                             ],
+    "dart.flutterSdkPath":  "C:/SDK_Flutter/flutter_windows_3.29.3-stable/flutter"
+}
