@@ -22,7 +22,8 @@ class CampaignActions extends StatelessWidget {
       context: context,
       builder: (_) => _CampaignConfirm(action: action, title: _label(action)),
     );
-    if (!context.mounted || reason == null ||
+    if (!context.mounted ||
+        reason == null ||
         !identical(original, controller.campaign)) return;
     await controller.manage(action, reason: reason);
   }
@@ -30,8 +31,10 @@ class CampaignActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final campaign = controller.campaign!;
-    final missing = campaign.purpose == null || campaign.cancellationRules == null ||
-        campaign.supportContact == null || campaign.opensAt == null ||
+    final missing = campaign.purpose == null ||
+        campaign.cancellationRules == null ||
+        campaign.supportContact == null ||
+        campaign.opensAt == null ||
         campaign.fundAccountVersion == null;
     return AppSection(
       title: AppStrings.campaignManage,
@@ -91,9 +94,11 @@ class _CampaignConfirmState extends State<_CampaignConfirm> {
                   TextFormField(
                     controller: _reason,
                     maxLength: 2000,
-                    decoration: const InputDecoration(labelText: AppStrings.campaignCancelReason),
+                    decoration: const InputDecoration(
+                        labelText: AppStrings.campaignCancelReason),
                     validator: (value) => value == null || value.trim().isEmpty
-                      ? AppStrings.campaignCancelReasonInvalid : null,
+                        ? AppStrings.campaignCancelReasonInvalid
+                        : null,
                   ),
                 ],
               ],

@@ -52,8 +52,13 @@ class CampaignController extends ChangeNotifier {
   }
 
   bool canManage(CampaignAction action) =>
-      active && !busy && !uncertain && owner && !managementBlocked &&
-      campaign != null && action.allows(campaign!.status);
+      active &&
+      !busy &&
+      !uncertain &&
+      owner &&
+      !managementBlocked &&
+      campaign != null &&
+      action.allows(campaign!.status);
 
   Future<bool> manage(CampaignAction action, {String? reason}) async {
     if (!canManage(action)) return false;
@@ -62,7 +67,8 @@ class CampaignController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      final acknowledged = await repository.command(current, action, reason: reason);
+      final acknowledged =
+          await repository.command(current, action, reason: reason);
       if (!active) return false;
       campaign = acknowledged;
       summary = null;

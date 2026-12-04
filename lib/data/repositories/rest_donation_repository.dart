@@ -75,20 +75,24 @@ class RestDonationRepository implements DonationRepository {
       jsonObject(await _get(ApiEndpoints.donationSummary(clanId, id))));
 
   @override
-  Future<DonationCampaign> command(DonationCampaign current, CampaignAction action, {String? reason}) async {
+  Future<DonationCampaign> command(
+      DonationCampaign current, CampaignAction action,
+      {String? reason}) async {
     if (current.clanId != clanId || !action.allows(current.status)) {
       throw const AppFailure(AppStrings.conflict);
     }
     final text = reason?.trim();
     if (action == CampaignAction.cancel &&
-        (text == null || text.isEmpty || text.length > 2000 ||
+        (text == null ||
+            text.isEmpty ||
+            text.length > 2000 ||
             RegExp(r'[\x00-\x1f\x7f-\x9f]').hasMatch(text))) {
       throw const AppFailure(AppStrings.campaignCancelReasonInvalid);
     }
     if (!await isOwner()) throw const AppFailure(AppStrings.forbidden);
     _require();
-    final raw = await api.post(
-        ApiEndpoints.campaignCommand(clanId, current.id, action.name), {
+    final raw = await api
+        .post(ApiEndpoints.campaignCommand(clanId, current.id, action.name), {
       'expectedVersion': current.version,
       if (action == CampaignAction.cancel) 'reason': text,
     });
@@ -166,8 +170,8 @@ class RestDonationRepository implements DonationRepository {
 
   @override
   Future<PageData<Donation>> ledger(int page) async => decodePage(
-      await _get(ApiEndpoints.donationLedger(clanId), query: pageQuery(page)),
-      (json) {
+          await _get(ApiEndpoints.donationLedger(clanId),
+              query: pageQuery(page)), (json) {
         final item = decodeDonation(json);
         if (item.clanId != clanId) {
           throw const AppFailure(AppStrings.scopeMismatch);

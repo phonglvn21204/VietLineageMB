@@ -46,47 +46,73 @@ class _DonationLedgerScreenState extends State<DonationLedgerScreen> {
             builder: (context, _) {
               if (controller.busy) return const LoadingView();
               if (!controller.owner) {
-                return ErrorRetryView(message: controller.error ?? AppStrings.forbidden, onRetry: controller.open);
+                return ErrorRetryView(
+                    message: controller.error ?? AppStrings.forbidden,
+                    onRetry: controller.open);
               }
               final campaigns = controller.campaigns;
-              final selected = campaigns.any((c) => c.id == _campaign) ? _campaign : 0;
+              final selected =
+                  campaigns.any((c) => c.id == _campaign) ? _campaign : 0;
               return PagedList<Donation>(
                 controller: controller.pages,
                 emptyText: AppStrings.donationLedgerEmpty,
-                matches: (item) => (selected == 0 || item.campaignId == selected) &&
-                  (_status.isEmpty || donationStatus(item) == _status),
+                matches: (item) =>
+                    (selected == 0 || item.campaignId == selected) &&
+                    (_status.isEmpty || donationStatus(item) == _status),
                 header: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Text(AppStrings.donationNotBankBalance),
                     AppDropdown<int>(
                       value: selected,
-                      decoration: const InputDecoration(labelText: AppStrings.donationCampaigns),
+                      decoration: const InputDecoration(
+                          labelText: AppStrings.donationCampaigns),
                       items: [
-                        const DropdownMenuItem(value: 0, child: Text(AppStrings.all)),
+                        const DropdownMenuItem(
+                            value: 0, child: Text(AppStrings.all)),
                         for (final campaign in campaigns)
-                          DropdownMenuItem(value: campaign.id, child: Text(campaign.name ?? AppStrings.optionId(campaign.id), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(
+                              value: campaign.id,
+                              child: Text(
+                                  campaign.name ??
+                                      AppStrings.optionId(campaign.id),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis)),
                       ],
-                      onChanged: (value) => setState(() => _campaign = value ?? 0),
+                      onChanged: (value) =>
+                          setState(() => _campaign = value ?? 0),
                     ),
                     const SizedBox(height: AppSizes.small),
                     AppDropdown<String>(
                       value: _status,
-                      decoration: const InputDecoration(labelText: AppStrings.eventStatusLabel),
+                      decoration: const InputDecoration(
+                          labelText: AppStrings.eventStatusLabel),
                       items: [
-                        const DropdownMenuItem(value: '', child: Text(AppStrings.all)),
+                        const DropdownMenuItem(
+                            value: '', child: Text(AppStrings.all)),
                         for (final label in [
-                          AppStrings.donationPending, AppStrings.donationConfirmed,
-                          AppStrings.donationFailed, AppStrings.donationPartial,
-                          AppStrings.donationRefunded, AppStrings.donationLegacy,
+                          AppStrings.donationPending,
+                          AppStrings.donationConfirmed,
+                          AppStrings.donationFailed,
+                          AppStrings.donationPartial,
+                          AppStrings.donationRefunded,
+                          AppStrings.donationLegacy,
                         ])
-                          DropdownMenuItem(value: label, child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(
+                              value: label,
+                              child: Text(label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis)),
                       ],
-                      onChanged: (value) => setState(() => _status = value ?? ''),
+                      onChanged: (value) =>
+                          setState(() => _status = value ?? ''),
                     ),
                     if (controller.error != null)
-                      ErrorRetryView(message: controller.error!, onRetry: controller.open),
-                    TextButton(onPressed: controller.open, child: const Text(AppStrings.donationCheck)),
+                      ErrorRetryView(
+                          message: controller.error!, onRetry: controller.open),
+                    TextButton(
+                        onPressed: controller.open,
+                        child: const Text(AppStrings.donationCheck)),
                   ],
                 ),
                 itemBuilder: (context, item) => Card(
@@ -95,14 +121,27 @@ class _DonationLedgerScreenState extends State<DonationLedgerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(item.donorName ?? AppStrings.donationDonorUnknown, style: Theme.of(context).textTheme.titleMedium),
-                        Text(controller.name(item.campaignId) ?? (item.campaignId == null ? AppStrings.donationUnknown : AppStrings.optionId(item.campaignId!))),
+                        Text(item.donorName ?? AppStrings.donationDonorUnknown,
+                            style: Theme.of(context).textTheme.titleMedium),
+                        Text(controller.name(item.campaignId) ??
+                            (item.campaignId == null
+                                ? AppStrings.donationUnknown
+                                : AppStrings.optionId(item.campaignId!))),
                         Text(donationStatus(item)),
-                        Text(DateFormatter.eventTime(item.createdAt) ?? AppStrings.donationUnknown),
-                        DonationAmount(label: AppStrings.donationDeclared, amount: item.declaredAmount),
-                        DonationAmount(label: AppStrings.donationReceived, amount: item.confirmedAmount),
-                        DonationAmount(label: AppStrings.donationRefund, amount: item.refundedAmount),
-                        OutlinedButton(onPressed: () => _open(item), child: const Text(AppStrings.donationDetail)),
+                        Text(DateFormatter.eventTime(item.createdAt) ??
+                            AppStrings.donationUnknown),
+                        DonationAmount(
+                            label: AppStrings.donationDeclared,
+                            amount: item.declaredAmount),
+                        DonationAmount(
+                            label: AppStrings.donationReceived,
+                            amount: item.confirmedAmount),
+                        DonationAmount(
+                            label: AppStrings.donationRefund,
+                            amount: item.refundedAmount),
+                        OutlinedButton(
+                            onPressed: () => _open(item),
+                            child: const Text(AppStrings.donationDetail)),
                       ],
                     ),
                   ),

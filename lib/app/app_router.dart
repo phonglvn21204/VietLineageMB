@@ -205,7 +205,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                     path: AppRoutes.donationLedgerChild,
                     builder: (_, state) => DonationLedgerScreen(
                       key: state.pageKey,
-                      repository: dependencies.donations(_clanId(state), auth.account!.id),
+                      repository: dependencies.donations(
+                          _clanId(state), auth.account!.id),
                     ),
                   ),
                   GoRoute(

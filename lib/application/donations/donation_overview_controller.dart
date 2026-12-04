@@ -140,11 +140,14 @@ class DonationOverviewController extends ChangeNotifier {
       owner = allowed;
       if (allowed && (eventId == null || error == null)) {
         try {
-          final ledger = await _all(repository.ledger, (item) => item.id, generation);
+          final ledger =
+              await _all(repository.ledger, (item) => item.id, generation);
           if (!_current(generation)) return;
           final ids = campaigns.map((item) => item.campaign.id).toSet();
-          ownerPending = ledger.where((item) =>
-              item.pending && (eventId == null || ids.contains(item.campaignId)))
+          ownerPending = ledger
+              .where((item) =>
+                  item.pending &&
+                  (eventId == null || ids.contains(item.campaignId)))
               .fold<int>(0, (sum, item) => sum + item.declaredAmount);
         } catch (cause) {
           if (_current(generation)) ledgerError = displayError(cause);

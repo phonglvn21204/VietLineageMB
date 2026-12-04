@@ -9,7 +9,9 @@ import '../api_client_test.dart' show MemoryStore;
 import 'donation_contract_test.dart' show MemoryIntentStore;
 
 void main() {
-  test('campaign actions follow BE lifecycle and cancel sends version and reason', () async {
+  test(
+      'campaign actions follow BE lifecycle and cancel sends version and reason',
+      () async {
     expect(CampaignAction.open.allows('DRAFT'), isTrue);
     expect(CampaignAction.open.allows('CLOSED'), isFalse);
     expect(CampaignAction.close.allows('DRAFT'), isFalse);
@@ -28,12 +30,15 @@ void main() {
     }));
     final api = ApiClient(MemoryStore(), dio: dio);
     await api.setSession(const TokenPair('access', 'refresh'));
-    final repo = RestDonationRepository(api, FinancialIntentGuard(MemoryIntentStore()), 7, 5);
+    final repo = RestDonationRepository(
+        api, FinancialIntentGuard(MemoryIntentStore()), 7, 5);
     final result = await repo.command(
         const DonationCampaign(id: 4, clanId: 7, version: 2, status: 'OPEN'),
-        CampaignAction.cancel, reason: 'Cancel fixture');
+        CampaignAction.cancel,
+        reason: 'Cancel fixture');
     expect(result.status, 'CANCELLED');
     expect(requests.last.path, '/clans/7/donation-campaigns/4/cancel');
-    expect(requests.last.data, {'expectedVersion': 2, 'reason': 'Cancel fixture'});
+    expect(
+        requests.last.data, {'expectedVersion': 2, 'reason': 'Cancel fixture'});
   });
 }

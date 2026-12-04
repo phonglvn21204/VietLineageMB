@@ -67,7 +67,9 @@ class _DonationListScreenState extends State<DonationListScreen> {
               label: AppStrings.donationNet, amount: controller.totalRecorded),
           const Text(AppStrings.donationNotBankBalance),
           if (controller.owner)
-            DonationAmount(label: AppStrings.donationOwnerPending, amount: controller.ownerPending),
+            DonationAmount(
+                label: AppStrings.donationOwnerPending,
+                amount: controller.ownerPending),
           if (controller.ledgerError != null) Text(controller.ledgerError!),
           if (controller.personalError != null)
             Text(controller.personalError!)
@@ -81,7 +83,8 @@ class _DonationListScreenState extends State<DonationListScreen> {
               amount: controller.personalPending),
           if (controller.campaigns.any((item) => item.error != null) ||
               controller.error != null ||
-              controller.personalError != null || controller.ledgerError != null)
+              controller.personalError != null ||
+              controller.ledgerError != null)
             OutlinedButton(
                 onPressed: _refresh, child: const Text(AppStrings.retry)),
         ],
@@ -213,7 +216,8 @@ class _DonationListScreenState extends State<DonationListScreen> {
                           ),
                         if (controller.owner)
                           OutlinedButton.icon(
-                            onPressed: () => _open(AppRoutes.donationLedger(widget.repository.clanId)),
+                            onPressed: () => _open(AppRoutes.donationLedger(
+                                widget.repository.clanId)),
                             icon: const Icon(Icons.receipt_long_outlined),
                             label: const Text(AppStrings.donationLedger),
                           ),

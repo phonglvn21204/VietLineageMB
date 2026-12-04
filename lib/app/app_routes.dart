@@ -14,7 +14,8 @@ abstract final class AppRoutes {
   static String bankHub(int clanId) => '${donations(clanId)}/$bankHubChild';
   static const donationListChild = 'donations';
   static const donationLedgerChild = 'ledger';
-  static String donationLedger(int clanId) => '${donations(clanId)}/$donationLedgerChild';
+  static String donationLedger(int clanId) =>
+      '${donations(clanId)}/$donationLedgerChild';
   static const donationCampaignChild = 'campaign/:campaignId';
   static const donationDetailChild = 'receipt/:donationId';
   static const campaignIdParam = 'campaignId';
