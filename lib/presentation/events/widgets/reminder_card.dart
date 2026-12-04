@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../application/events/event_detail_controller.dart';
+import '../../../application/events/reminder_edit_controller.dart';
 import '../../../domain/models/event_reminder.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
@@ -10,13 +11,20 @@ class ReminderCard extends StatelessWidget {
   final EventDetailController controller;
 
   Future<void> _edit(BuildContext context, EventReminder? rule) async {
-    await showDialog<bool>(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => _RuleForm(
-            rule: rule,
-            eventName: controller.event!.name,
-            controller: controller));
+    final editor = controller.editReminder(rule);
+    if (editor == null) return;
+    try {
+      await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => _RuleForm(
+              rule: rule,
+              eventName: controller.event!.name,
+              controller: editor));
+    } finally {
+      editor.dispose();
+      if (controller.active) await controller.open();
+    }
   }
 
   @override
@@ -68,7 +76,7 @@ class _RuleForm extends StatefulWidget {
       {required this.rule, required this.eventName, required this.controller});
   final EventReminder? rule;
   final String eventName;
-  final EventDetailController controller;
+  final ReminderEditController controller;
   @override
   State<_RuleForm> createState() => _RuleFormState();
 }
@@ -78,6 +86,15 @@ class _RuleFormState extends State<_RuleForm> {
   late bool _enabled;
   String? _error;
   bool _busy = false;
+  bool get _locked => _busy || widget.controller.blocked;
+
+  Future<void> _reload() async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    await widget.controller.reload();
+    if (!mounted) return;
+    setState(() { _busy = false; _error = widget.controller.error; });
+  }
   static const _presets = [0, 60, 180, 720, 1440, 4320, 10080, 43200];
   @override
   void initState() {
@@ -101,7 +118,7 @@ class _RuleFormState extends State<_RuleForm> {
   }
 
   Future<void> _save() async {
-    if (_busy || !widget.controller.active) return;
+    if (_busy || !widget.controller.canSave) return;
     final minutes = int.tryParse(_minutes.text.trim());
     final name = _name.text.trim();
     if (minutes == null ||
@@ -116,8 +133,27 @@ class _RuleFormState extends State<_RuleForm> {
       _busy = true;
       _error = null;
     });
-    final saved = await widget.controller
-        .saveReminder(name, minutes, _enabled, widget.rule);
+    if (widget.controller.requiresConfirmation) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text(AppStrings.saveReminder),
+          content: const Text(AppStrings.reminderConfirm),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false),
+                child: const Text(AppStrings.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(context, true),
+                child: const Text(AppStrings.saveReminder)),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (confirmed != true) {
+        setState(() => _busy = false);
+        return;
+      }
+    }
+    final saved = await widget.controller.save(name, minutes, _enabled, confirmed: true);
     if (!mounted) return;
     if (saved) {
       Navigator.pop(context, true);
@@ -140,13 +176,13 @@ class _RuleFormState extends State<_RuleForm> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(
               controller: _name,
-              enabled: !_busy,
+              enabled: !_locked,
               maxLength: 255,
               decoration:
                   const InputDecoration(labelText: AppStrings.reminderName)),
           TextField(
               controller: _minutes,
-              enabled: !_busy,
+              enabled: !_locked,
               keyboardType: TextInputType.number,
               decoration:
                   const InputDecoration(labelText: AppStrings.reminderMinutes)),
@@ -154,7 +190,7 @@ class _RuleFormState extends State<_RuleForm> {
             for (final value in _presets)
               ActionChip(
                   label: Text(AppStrings.leadTime(value)),
-                  onPressed: _busy
+                  onPressed: _locked
                       ? null
                       : () => setState(() => _minutes.text = value.toString())),
           ]),
@@ -163,8 +199,11 @@ class _RuleFormState extends State<_RuleForm> {
               title: const Text(AppStrings.enabled),
               value: _enabled,
               onChanged:
-                  _busy ? null : (value) => setState(() => _enabled = value)),
+                  _locked ? null : (value) => setState(() => _enabled = value)),
           if (_busy) const LinearProgressIndicator(),
+          if (widget.controller.conflict && !widget.controller.blocked)
+            OutlinedButton(onPressed: _busy ? null : _reload,
+                child: const Text(AppStrings.reloadReminderVersion)),
           if (_error != null)
             Text(_error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -174,7 +213,7 @@ class _RuleFormState extends State<_RuleForm> {
               onPressed: _busy ? null : () => Navigator.pop(context),
               child: const Text(AppStrings.cancel)),
           FilledButton(
-              onPressed: _busy ? null : _save,
+              onPressed: _busy || !widget.controller.canSave ? null : _save,
               child: const Text(AppStrings.saveReminder)),
         ],
       ));
