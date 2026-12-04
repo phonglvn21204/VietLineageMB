@@ -137,8 +137,9 @@ class RestDonationRepository implements DonationRepository {
     if (!d.pending) throw const AppFailure(AppStrings.conflict);
     final value = decodeInstructions(
         jsonObject(await _get(ApiEndpoints.donationInstructions(id))));
-    if (value.amount != d.declaredAmount)
+    if (value.amount != d.declaredAmount) {
       throw const AppFailure(AppStrings.invalidResponse);
+    }
     return value;
   }
 

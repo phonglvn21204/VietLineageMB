@@ -41,8 +41,9 @@ class _DonationDetailScreenState extends State<DonationDetailScreen>
     _timer?.cancel();
     if (!mounted ||
         !controller.canPoll ||
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed)
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
+    }
     _timer = Timer.periodic(const Duration(seconds: 4), (_) {
       if (!mounted ||
           ModalRoute.of(context)?.isCurrent != true ||
