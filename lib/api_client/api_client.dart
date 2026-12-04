@@ -22,6 +22,9 @@ class ApiClient {
   int _sessionEpoch = 0;
   void Function()? onExpired;
 
+  int get sessionEpoch => _sessionEpoch;
+  void requireSessionEpoch(int epoch) => _requireCurrent(epoch);
+
   Future<bool> loadSession() async {
     _sessionEpoch++;
     _tokens = await store.read();

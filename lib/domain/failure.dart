@@ -10,3 +10,7 @@ class AppFailure implements Exception {
 class EventVersionConflict extends AppFailure {
   const EventVersionConflict(super.message);
 }
+
+class GuestAccessDenied extends AppFailure {
+  const GuestAccessDenied(super.message);
+}

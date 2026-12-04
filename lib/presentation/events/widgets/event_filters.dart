@@ -26,7 +26,8 @@ class EventFilters extends StatelessWidget {
     ),
     const SizedBox(height: AppSizes.small),
     AppDropdown<String>(
-      value: controller.owner != true && controller.status == 'DRAFT' ? '' : controller.status ?? '',
+      value: controller.upcomingOnly ? 'PUBLISHED' :
+        controller.owner != true && controller.status == 'DRAFT' ? '' : controller.status ?? '',
       isExpanded: true,
       decoration: const InputDecoration(labelText: AppStrings.eventStatusLabel),
       items: [

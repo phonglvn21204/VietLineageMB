@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../domain/failure.dart';
 import '../../domain/models/guest_event.dart';
 import '../../domain/repositories/guest_event_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
@@ -53,10 +54,12 @@ class GuestEventsController extends EventState {
       }
     } catch (cause) {
       if (!active || epoch != _epoch) return;
-      _grant = null;
-      _expiry?.cancel();
-      needsCode = true;
-      error = '${AppStrings.guestDenied}\n${displayError(cause)}';
+      if (cause is GuestAccessDenied) {
+        _grant = null;
+        _expiry?.cancel();
+        needsCode = true;
+      }
+      error = displayError(cause);
     }
   }
 

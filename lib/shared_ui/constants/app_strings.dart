@@ -161,7 +161,7 @@ abstract final class AppStrings {
   static const past = 'Đã kết thúc';
   static const upcomingWindow = 'Sự kiện sắp diễn ra trong 400 ngày tới';
   static const eventSearch = 'Tìm tên sự kiện hoặc địa điểm';
-  static const placeSearchUnavailable = 'Chưa tải được địa điểm; vẫn có thể tìm tên sự kiện.';
+  static const placeSearchUnavailable = 'Chưa tải đầy đủ địa điểm; vẫn có thể tìm tên sự kiện.';
   static const directions = 'Chỉ đường';
   static const notificationPreferences = 'Nhắc lịch theo loại sự kiện';
   static const noticeUnavailable = 'Sự kiện không còn được chia sẻ hoặc bạn không còn quyền xem.';

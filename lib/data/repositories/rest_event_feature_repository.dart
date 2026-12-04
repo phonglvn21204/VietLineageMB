@@ -213,17 +213,23 @@ class RestEventFeatureRepository implements EventFeatureRepository {
   }
   @override
   Future<EventDetail?> resolveNotice(int eventId) async {
+    final epoch = api.sessionEpoch;
     final clans = RestClanRepository(api);
     final trees = RestFamilyTreeRepository(api);
     final seen = <int>{};
     for (var page = 0; page < 100; page++) {
+      api.requireSessionEpoch(epoch);
       final result = await clans.clans(page);
       for (final clan in result.items) {
+        api.requireSessionEpoch(epoch);
         if (!seen.add(clan.id)) continue;
         try {
           // Same authority probe as FE web; the event endpoint verifies scope again.
           await trees.trees(clan.id, 0);
-          return await detail(clan.id, eventId);
+          api.requireSessionEpoch(epoch);
+          final event = await detail(clan.id, eventId);
+          api.requireSessionEpoch(epoch);
+          return event;
         } on ApiError catch (error) {
           if (error.status != 403 && error.status != 404) rethrow;
         }

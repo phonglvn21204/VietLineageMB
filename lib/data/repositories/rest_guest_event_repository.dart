@@ -1,4 +1,5 @@
 import '../../api_client/api_client.dart';
+import '../../api_client/api_error.dart';
 import '../../domain/failure.dart';
 import '../../domain/models/guest_event.dart';
 import '../../domain/repositories/guest_event_repository.dart';
@@ -18,7 +19,15 @@ class RestGuestEventRepository implements GuestEventRepository {
   Future<List<GuestEvent>> events(String slug, {WebsiteGrant? grant}) async {
     _validate(slug);
     if (grant?.expired == true) throw const AppFailure(AppStrings.guestExpired);
-    final raw = await api.guestEvents(slug, accessToken: grant?.token);
+    final Object? raw;
+    try {
+      raw = await api.guestEvents(slug, accessToken: grant?.token);
+    } on ApiError catch (error) {
+      if (const [401, 403, 404].contains(error.status)) {
+        throw const GuestAccessDenied(AppStrings.guestDenied);
+      }
+      rethrow;
+    }
     if (raw is! List) throw const AppFailure(AppStrings.invalidResponse);
     return List.unmodifiable(raw.map((item) {
       final json = jsonObject(item);

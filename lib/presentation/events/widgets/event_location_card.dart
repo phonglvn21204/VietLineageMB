@@ -19,7 +19,7 @@ class EventLocationCard extends StatelessWidget {
       title: const Text(AppStrings.mapTitle), content: const Text(AppStrings.mapExternal),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(AppStrings.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text(AppStrings.openMap)),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(directions ? AppStrings.directions : AppStrings.openMap)),
       ],
     ));
     if (consent != true || !context.mounted) return;

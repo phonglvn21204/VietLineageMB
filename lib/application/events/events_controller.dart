@@ -87,6 +87,7 @@ class EventsController extends EventState {
           if (place.clanId == clanId) found[place.id] = place;
         }
         if (result.last) break;
+        if (page == 99) placeError = AppStrings.placeSearchUnavailable;
       }
       if (active) _places = Map.unmodifiable(found);
     } catch (cause) {
@@ -142,7 +143,8 @@ class EventsController extends EventState {
       if (result.last) break;
       if (page == 99) error = AppStrings.monthLimit;
     }
-    if (upcomingOnly) {
+    if (loadUnscheduled && owner != true) return;
+    if (loadUpcoming) {
       _upcoming = found.values.toList()..sort((a, b) =>
         (a.startTime ?? '').compareTo(b.startTime ?? ''));
     } else {

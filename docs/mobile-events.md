@@ -45,3 +45,15 @@ Event input: name,type,description,startTime,endTime,relatedMemberId,locationId,
 7. flutter analyze, flutter test, debug APK; kiểm thử iOS và BE staging riêng.
 
 GET /family-members/{id}: đọc hồ sơ liên quan; kiểm tra id và familyTreeId khớp event đã xác thực scope. Chế độ Chưa có ngày dùng GET /clans/{c}/events không from/to và lọc startTime null; mở detail sau khi tạo để không thất lạc bản nháp chưa có ngày.
+
+
+## Bổ sung hoàn thiện từ 481b4ad (feat/mobile-events-completion)
+- FE 848586e2479b999704ec094445fc03029cfad945: backend-events/pages/ApiNotificationsPage.tsx, event-facts.ts, queries.ts, backend-workspace/clan-context.tsx, backend-website/repository.ts, model.ts, app/routes/AppRoutes.tsx.
+- BE 44effb825d810b9de4e583f7a28c64be4db0b352: GuestWebsiteController, GuestWebsiteResources, GuestWebsiteResourcesService, WebsiteSharingServiceImpl, EventNotificationController.
+- CI Flutter 3.29.3 giữ nguyên; JDK Temurin 17; kiểm tra daemon JVM bằng Gradle init script. 3 dropdown dùng AppDropdown (InputDecorator + DropdownButton) thay vì value/initialValue của FormField, hỗ trợ state controlled; chưa xác nhận thực chạy local 3.41.6.
+- Sắp diễn ra: từ now đến +400 ngày, lấy các page theo API, chỉ PUBLISHED và start > now. Phân loại theo giờ VN, thiếu end coi kết thúc lúc 00:00 ngày kế tiếp. Search fold tiếng Việt tại client trong phạm vi đang xem; địa điểm từ API locations đã lọc quyền, không dùng q cho events. Lỗi tải địa điểm không chặn lịch. Draft/unscheduled chỉ owner xác nhận; IndexedStack giữ state sau lần mở tab; dispose khi đổi clan/logout.
+- Directions: https://www.google.com/maps/dir/?api=1&destination=...; ưu tiên tọa độ, fallback address, xác nhận trước khi chia sẻ dữ liệu ra map provider.
+- Inbox chung theo account: /notifications (AppRoutes.notifications); giữ route cũ redirect. Hiếu tích hợp trên route này; chưa trao đổi trực tiếp. Resolve eventId bằng catalog clan và probe /family-trees?clanId=...; bỏ qua 403/404, kiểm tra clan/id của detail, không suy đoán. Có GET /notifications/preferences và PUT /notifications/preferences/{eventType} body {channel: IN_APP, enabled: bool}; push OS ngoài scope.
+- Guest: /families/:slug (giống web) không qua auth guard; login có nhập link/slug. GET /public/clan-websites/{slug}/events trả list projection id/name/description/type/startTime/endTime/timeZone; BE chỉ trả event đã công bố và được chọn chia sẻ. POST /public/clan-websites/{slug}/access body {code}, 43 ký tự, nhận accessToken/expiresAt. Header X-Website-Access-Token, không Bearer; token và data trong bộ nhớ route, clear khi hết hạn/403/404, tải lại khi mở detail/resume/refresh; không dùng nội bộ. BE không cung cấp địa điểm cho guest. OS App Links chưa cấu hình vì chưa có domain/runner xác minh; nhập link và route nội bộ là đường dẫn đã viết. Thu hồi được phát hiện khi revalidate, không tức thời khi offline.
+- 409 EVENT_VERSION_CONFLICT: giữ bản người dùng đang sửa, khóa submit, tải version mới và rebase trường chưa sửa, cho review thủ công rồi lưu. Không tự replay mutation.
+- Hủy/xóa, thu tiền mặt, duyệt chi, quyết toán, Donation và đề xuất/duyệt event không thay đổi.
