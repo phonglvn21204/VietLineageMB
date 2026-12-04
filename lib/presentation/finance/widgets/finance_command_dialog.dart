@@ -35,7 +35,7 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog>{
     try{
       final picked=await ImagePicker().pickImage(source:ImageSource.gallery);
       if(!mounted||picked==null)return;
-      if(await picked.length()>5242880){setState(()=>_error=AppStrings.proofInvalidImage);return;}
+      if(await picked.length()>5242880){if(!mounted)return;setState(()=>_error=AppStrings.proofInvalidImage);return;}
       final photo=PrivatePhoto.parse(await picked.readAsBytes(),maxBytes:5242880);
       if(!mounted)return;
       if(photo==null){setState(()=>_error=AppStrings.proofInvalidImage);return;}

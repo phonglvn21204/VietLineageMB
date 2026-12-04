@@ -72,8 +72,11 @@ class FinanceManagementController extends ChangeNotifier {
       await repository.execute(command);
       _pending=null;
       await _read();
+    } on FinanceCommandRejected catch(cause){
+      _pending=null;
+      if(active){try{await _read();}catch(_){owner=false;plan=null;} error=displayError(cause);}
     }catch(cause){
-      if(active){error=displayError(cause);}
+      if(active){error=displayError(cause);if(_pending==null){owner=false;plan=null;}}
     }finally{busy=false;_notify();}
   }
   Future<int> upload(int targetId,int version,String purpose,PrivatePhoto photo) async {

@@ -48,7 +48,7 @@ class RestFinanceManagementRepository implements FinanceManagementRepository {
   @override
   Future<void> execute(FinanceCommand command) async {
     _require();
-    await guard.send<void>(slot:'finance.$userId.$clanId.$eventId',
+    try { await guard.send<void>(slot:'finance.$userId.$clanId.$eventId',
       body:{'path':command.path,'method':command.method,'body':command.body},
       requireSession:_require,
       request:(key) async {
@@ -65,7 +65,11 @@ class RestFinanceManagementRepository implements FinanceManagementRepository {
           throw const AppFailure(AppStrings.invalidResponse);
         }
       },
-      definitelyRejected:(e)=>e is ApiError && const {400,401,403,404,409,415,422}.contains(e.status));
+      definitelyRejected:(e)=>e is ApiError && const {400,403,404,415,422}.contains(e.status));
+    } on ApiError catch(e) {
+      if(const {400,403,404,415,422}.contains(e.status)) {throw FinanceCommandRejected(e.message);}
+      rethrow;
+    }
   }
   @override
   Future<int> proof(int planId,int id,int version,String purpose,PrivatePhoto photo) async {

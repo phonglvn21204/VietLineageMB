@@ -22,6 +22,10 @@ class ReminderWriteBlocked extends AppFailure {
   const ReminderWriteBlocked(super.message);
 }
 
+class FinanceCommandRejected extends AppFailure {
+  const FinanceCommandRejected(super.message);
+}
+
 class FinancePlanUnavailable extends AppFailure {
   const FinancePlanUnavailable(super.message);
 }

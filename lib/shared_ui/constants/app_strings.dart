@@ -223,6 +223,7 @@ abstract final class AppStrings {
   static const enabled = 'Đang bật';
   static const disabled = 'Đã tắt';
   static const saveReminder = 'Lưu lời nhắc';
+  static const financeEnvironmentLabel = 'Môi trường';
   static const financeManage = 'Quản lý thu chi';
   static const financeCreatePlan = 'Lập dự toán';
   static const financeEditPlan = 'Sửa dự toán';

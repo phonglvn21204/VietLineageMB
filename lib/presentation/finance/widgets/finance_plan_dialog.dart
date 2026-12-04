@@ -36,7 +36,7 @@ class _FinancePlanDialogState extends State<FinancePlanDialog>{
     title:Text(widget.plan==null?AppStrings.financeCreatePlan:AppStrings.financeEditPlan),
     content:SizedBox(width:480,child:Form(key:_form,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
       _text(_name,AppStrings.financePlanName),_text(_purpose,AppStrings.financePurpose,max:2000),
-      DropdownButtonFormField<String>(value:_environment,decoration:const InputDecoration(labelText:'Môi trường'),
+      DropdownButtonFormField<String>(value:_environment,decoration:const InputDecoration(labelText:AppStrings.financeEnvironmentLabel),
         items:[for(final env in ['SANDBOX','LIVE'])DropdownMenuItem(value:env,child:Text(AppStrings.financeEnvironment(env)))],
         onChanged:(v){if(v!=null)setState(()=>_environment=v);}),
       for(final row in _rows)Card(key:ObjectKey(row),child:Padding(padding:const EdgeInsets.all(AppSizes.small),child:Column(children:[
@@ -49,7 +49,7 @@ class _FinancePlanDialogState extends State<FinancePlanDialog>{
             for(final a in widget.accounts)DropdownMenuItem(value:a.id,child:Text(a.name))],
           onChanged:(v)=>setState(()=>row.assignee=v??0)),
         if(_rows.length>1)IconButton(onPressed:()=>setState((){_rows.remove(row);row.dispose();}),icon:const Icon(Icons.remove_circle_outline)),
-      ])))),
+      ]))),
       OutlinedButton(onPressed:_rows.length>=100?null:()=>setState(()=>_rows.add(_BudgetRow(null))),child:const Text(AppStrings.financeAddItem)),
       if(_error!=null)Text(_error!),
     ])))),
