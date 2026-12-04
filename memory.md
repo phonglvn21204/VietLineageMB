@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-05 — tích hợp UI và branding Android; kết quả CI mới chưa xác nhận.
+Cập nhật lần cuối: 2026-12-05 — tích hợp UI/branding; pub get, format, analyze và unit/widget test CI đạt; xem trạng thái APK cuối file.
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -199,3 +199,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Thêm fixture login 320/393dp x text scale 1/2.5 với inset bàn phím, giữ test cũ và cập nhật thao tác cuộn preview phục hồi. Kiểm tra tĩnh anchor thay thế và phạm vi file; terminal không resolve GitHub, không có Flutter/Dart/Android SDK/thiết bị/BE test. Chưa chạy format/analyze/test/build hoặc xác nhận hình ảnh native trên thiết bị. CI strict sẵn có chạy khi push; không coi fixture là live BE. Cần xác nhận CI chính commit, smoke API <31 và >=31, ảnh màn hình, tên dài, Back, lỗi/empty/permission trước PR.
 
 - CI 47406475261 và 47406691577: pub get PASS; strict format FAIL chỉ ở login_screen.dart và login_screen_test.dart; analyze/test/build bị skip. Đã lấy chính output dart format của CI, đối chiếu nội dung ngoài whitespace/trailing comma giữ nguyên, khôi phục workflow gốc (strict). CI commit mới chưa có kết quả lúc ghi.
+
+- Nghiệm thu code 5c3bda7863a4471aad75af0872ac166c3bd0677e: [CI 47406923915](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47406923915), Flutter 3.29.3: pub get success; strict dart format success; analyze success; toàn bộ unit/widget test success; Verify Gradle JVM in_progress; APK debug pending; upload artifact pending. Trạng thái ghi tại lần kiểm tra, không suy diễn bước còn pending là pass. Chưa smoke test thiết bị/BE thật hoặc ảnh chụp launcher/splash trên Android <31 và >=31. Diff từ e0ee181: 27 file trước commit tài liệu này, không có thay đổi API, domain/application/data/session/router, dependency/lockfile hay workflow CI cuối. Chỉ push cùng nhánh, không tạo/merge PR.
