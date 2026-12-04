@@ -127,6 +127,7 @@ class _CampaignScreenState extends State<CampaignScreen> {
                     if (item.acceptsDonation || controller.uncertain)
                       AppSection(title: AppStrings.donationCreate, children: [
                         TextFormField(
+                          key: const ValueKey('donation-amount'),
                           controller: _amount,
                           enabled: !controller.busy && !controller.uncertain,
                           decoration: const InputDecoration(

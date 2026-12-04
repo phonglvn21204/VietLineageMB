@@ -67,9 +67,14 @@ void main() {
           home: CampaignScreen(repository: repository, id: 8),
         ));
         await tester.pumpAndSettle();
-        final input = find.byType(TextFormField).first;
-        await tester.scrollUntilVisible(input, 120,
-            scrollable: find.byType(Scrollable).first);
+        final input = find.byKey(const ValueKey('donation-amount'));
+        final scrollable = find.byWidgetPredicate(
+            (widget) => widget is Scrollable &&
+                widget.axisDirection == AxisDirection.down);
+        await tester.scrollUntilVisible(input, 120, scrollable: scrollable);
+        await tester.ensureVisible(input);
+        await tester.pumpAndSettle();
+        expect(input.hitTestable(), findsOneWidget);
         await tester.showKeyboard(input);
         tester.view.viewInsets = const FakeViewPadding(bottom: 260);
         addTearDown(tester.view.resetViewInsets);
@@ -77,12 +82,13 @@ void main() {
         await tester.pumpAndSettle();
         final submit =
             find.widgetWithText(FilledButton, AppStrings.donationCreate);
-        await tester.scrollUntilVisible(submit, 120,
-            scrollable: find.byType(Scrollable).first);
+        await tester.scrollUntilVisible(submit, 120, scrollable: scrollable);
         await tester.ensureVisible(submit);
         await tester.pumpAndSettle();
+        expect(submit.hitTestable(), findsOneWidget);
         await tester.tap(submit);
         await tester.pumpAndSettle();
+        expect(find.text(AppStrings.donationAmountInvalid), findsOneWidget);
         expect(repository.calls, 0);
         expect(tester.takeException(), isNull);
       });
