@@ -186,9 +186,7 @@ class RestEventFeatureRepository implements EventFeatureRepository {
   Future<EventPlace> place(int clanId, int id) async =>
       _place(await api.get(ApiEndpoints.location(clanId, id)), clanId, id);
 
-  @override
-  Future<EventPlace> createPlace(int clanId, PlaceDraft input) async => _place(
-      await api.post(ApiEndpoints.locations(clanId), {
+  Map<String, dynamic> _placeBody(PlaceDraft input) => {
         'name': input.name.trim(),
         'address': input.address,
         'commune': input.commune,
@@ -198,8 +196,28 @@ class RestEventFeatureRepository implements EventFeatureRepository {
         'longitude': input.longitude,
         'locationType': input.type,
         'visibility': input.visibility,
-      }),
-      clanId);
+        'description': input.description,
+      };
+
+  @override
+  Future<EventPlace> createPlace(int clanId, PlaceDraft input) async => _place(
+      await api.post(ApiEndpoints.locations(clanId), _placeBody(input)), clanId);
+
+  @override
+  Future<EventPlace> updatePlace(int clanId, int id, PlaceDraft input) async =>
+      _place(await api.patch(ApiEndpoints.location(clanId, id), _placeBody(input)), clanId, id);
+
+  @override
+  Future<void> deletePlace(int clanId, int id) async {
+    try {
+      await api.delete(ApiEndpoints.location(clanId, id));
+    } on ApiError catch (error) {
+      if (error.code == 'LOCATION_IN_USE') {
+        throw const AppFailure(AppStrings.locationInUse);
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<List<PlaceSuggestion>> suggestions(String query) async => _list(

@@ -153,6 +153,32 @@ abstract final class AppStrings {
   static const allDays = 'Cả tháng';
   static const noDayEvents = 'Không có sự kiện trong ngày này.';
   static const newPlace = 'Thêm địa điểm';
+  static const locationsManage = 'Quản lý địa điểm';
+  static const locationEdit = 'Sửa địa điểm';
+  static const locationDelete = 'Xóa địa điểm';
+  static const locationEmpty = 'Chưa có địa điểm.';
+  static const locationEditWarning = 'Thay đổi địa điểm sẽ ảnh hưởng các sự kiện đang sử dụng địa điểm này.';
+  static const locationInUse = 'Địa điểm đang được sự kiện sử dụng nên không thể xóa.';
+  static const locationCommune = 'Xã/phường';
+  static const locationDistrict = 'Quận/huyện';
+  static const locationProvince = 'Tỉnh/thành phố';
+  static const locationDescription = 'Ghi chú';
+  static const locationType = 'Loại địa điểm';
+  static const locationVisibility = 'Quyền xem';
+  static String locationDeleteConfirm(String name) => 'Xóa địa điểm "$name"? Không thể hoàn tác.';
+  static String locationTypeLabel(String value) => switch (value) {
+    'ANCESTRAL_HOUSE' => 'Nhà tổ',
+    'CLAN_TEMPLE' => 'Từ đường',
+    'CEMETERY' => 'Nghĩa trang',
+    'HISTORICAL_SITE' => 'Di tích lịch sử',
+    _ => 'Khác',
+  };
+  static String locationVisibilityLabel(String value) => switch (value) {
+    'PUBLIC' => 'Công khai',
+    'MEMBERS_ONLY' => 'Thành viên',
+    'PRIVATE' => 'Chỉ chủ dòng họ',
+    _ => unknownStatus,
+  };
   static const placeName = 'Tên địa điểm';
   static const address = 'Địa chỉ';
   static const latitude = 'Vĩ độ';

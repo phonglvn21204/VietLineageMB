@@ -84,6 +84,11 @@ class _EventsBodyState extends State<_EventsBody> {
                         icon: const Icon(Icons.add),
                         label: const Text(AppStrings.newEvent),
                       ),
+                    if (controller.owner == true)
+                      OutlinedButton(
+                        onPressed: controller.controlsBusy ? null : () => _open(context, controller, AppRoutes.locations(controller.clanId)),
+                        child: const Text(AppStrings.locationsManage),
+                      ),
                     Wrap(
                       spacing: AppSizes.small,
                       children: [

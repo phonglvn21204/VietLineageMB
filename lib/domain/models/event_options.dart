@@ -16,10 +16,10 @@ class EventMember extends EventOption {
 
 class EventPlace extends EventOption {
   const EventPlace(super.id, super.name, {required this.clanId, required this.visibility,
-    this.address, this.latitude, this.longitude, super.subtitle});
+    this.address, this.latitude, this.longitude, this.type = 'OTHER', this.streetAddress, this.commune, this.district, this.province, this.description, super.subtitle});
   final int clanId;
-  final String visibility;
-  final String? address;
+  final String visibility, type;
+  final String? address, streetAddress, commune, district, province, description;
   final double? latitude, longitude;
 }
 
@@ -30,10 +30,10 @@ class PlaceSuggestion {
 
 class PlaceDraft {
   const PlaceDraft({required this.name, this.address, this.commune, this.district,
-    this.province, this.latitude, this.longitude, this.type = 'OTHER',
+    this.province, this.latitude, this.longitude, this.description, this.type = 'OTHER',
     this.visibility = 'MEMBERS_ONLY'});
   final String name, type, visibility;
-  final String? address, commune, district, province;
+  final String? address, commune, district, province, description;
   final double? latitude, longitude;
 }
 

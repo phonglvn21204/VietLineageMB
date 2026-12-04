@@ -100,6 +100,12 @@ EventPlace decodeEventPlace(Map<String, dynamic> json) {
       clanId: positiveId(json, 'clanId'),
       visibility: requiredField<String>(json, 'visibility'),
       address: address,
+      streetAddress: optionalText(json, 'address'),
+      commune: optionalText(json, 'commune'),
+      district: optionalText(json, 'district'),
+      province: optionalText(json, 'province'),
+      description: optionalText(json, 'description'),
+      type: optionalText(json, 'locationType') ?? 'OTHER',
       subtitle: address,
       latitude: coordinate(json, 'latitude', 90),
       longitude: coordinate(json, 'longitude', 180));

@@ -3,20 +3,41 @@ import '../../../application/events/event_form_controller.dart';
 import '../../../domain/models/event_options.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
+import '../../../shared_ui/widgets/app_dropdown.dart';
 
 Future<EventPlace?> showPlaceForm(
         BuildContext context, EventFormController controller) =>
-    showModalBottomSheet<EventPlace>(
-        context: context,
-        isScrollControlled: true,
-        isDismissible: false,
-        enableDrag: false,
-        useSafeArea: true,
-        builder: (_) => _PlaceForm(controller: controller));
+    showManagedPlaceForm(context, suggestions: controller.suggestions,
+      resolve: controller.resolvePlace, save: controller.createPlace,
+      active: () => controller.active, error: () => controller.error);
+
+Future<EventPlace?> showManagedPlaceForm(
+  BuildContext context, {
+  EventPlace? original,
+  required Future<List<PlaceSuggestion>> Function(String) suggestions,
+  required Future<PlaceDraft> Function(String) resolve,
+  required Future<EventPlace?> Function(PlaceDraft) save,
+  required bool Function() active,
+  required String? Function() error,
+}) => showModalBottomSheet<EventPlace>(
+  context: context,
+  isScrollControlled: true,
+  isDismissible: false,
+  enableDrag: false,
+  useSafeArea: true,
+  builder: (_) => _PlaceForm(original: original, suggestions: suggestions,
+    resolve: resolve, save: save, active: active, error: error),
+);
 
 class _PlaceForm extends StatefulWidget {
-  const _PlaceForm({required this.controller});
-  final EventFormController controller;
+  const _PlaceForm({this.original, required this.suggestions, required this.resolve,
+    required this.save, required this.active, required this.error});
+  final EventPlace? original;
+  final Future<List<PlaceSuggestion>> Function(String) suggestions;
+  final Future<PlaceDraft> Function(String) resolve;
+  final Future<EventPlace?> Function(PlaceDraft) save;
+  final bool Function() active;
+  final String? Function() error;
   @override
   State<_PlaceForm> createState() => _PlaceFormState();
 }
@@ -30,11 +51,35 @@ class _PlaceFormState extends State<_PlaceForm> {
   List<PlaceSuggestion> _suggestions = const [];
   bool _busy = false;
   String? _error;
-  String? _commune, _district, _province;
+  final _commune = TextEditingController();
+  final _district = TextEditingController();
+  final _province = TextEditingController();
+  final _description = TextEditingController();
+  static const _types = ['ANCESTRAL_HOUSE', 'CLAN_TEMPLE', 'CEMETERY', 'HISTORICAL_SITE', 'OTHER'];
+  static const _visibilities = ['PUBLIC', 'MEMBERS_ONLY', 'PRIVATE'];
+  String _type = 'OTHER';
+  String _visibility = 'MEMBERS_ONLY';
+
+  @override
+  void initState() {
+    super.initState();
+    final item = widget.original;
+    if (item == null) return;
+    _name.text = item.name;
+    _address.text = item.streetAddress ?? '';
+    _commune.text = item.commune ?? '';
+    _district.text = item.district ?? '';
+    _province.text = item.province ?? '';
+    _description.text = item.description ?? '';
+    _lat.text = item.latitude?.toString() ?? '';
+    _lng.text = item.longitude?.toString() ?? '';
+    _type = _types.contains(item.type) ? item.type : 'OTHER';
+    _visibility = _visibilities.contains(item.visibility) ? item.visibility : 'MEMBERS_ONLY';
+  }
 
   @override
   void dispose() {
-    for (final field in [_name, _address, _lat, _lng, _query]) {
+    for (final field in [_name, _address, _lat, _lng, _query, _commune, _district, _province, _description]) {
       field.dispose();
     }
     super.dispose();
@@ -54,7 +99,7 @@ class _PlaceFormState extends State<_PlaceForm> {
       _suggestions = const [];
     });
     try {
-      final result = await widget.controller.suggestions(query);
+      final result = await widget.suggestions(query);
       if (mounted) setState(() => _suggestions = result);
     } catch (error) {
       if (mounted) setState(() => _error = displayError(error));
@@ -70,16 +115,16 @@ class _PlaceFormState extends State<_PlaceForm> {
       _error = null;
     });
     try {
-      final place = await widget.controller.resolvePlace(suggestion.id);
+      final place = await widget.resolve(suggestion.id);
       if (!mounted) return;
       setState(() {
         _name.text = place.name;
         _address.text = place.address ?? '';
         _lat.text = place.latitude?.toString() ?? '';
         _lng.text = place.longitude?.toString() ?? '';
-        _commune = place.commune;
-        _district = place.district;
-        _province = place.province;
+        _commune.text = place.commune ?? '';
+        _district.text = place.district ?? '';
+        _province.text = place.province ?? '';
         _suggestions = const [];
       });
     } catch (error) {
@@ -90,7 +135,7 @@ class _PlaceFormState extends State<_PlaceForm> {
   }
 
   Future<void> _save() async {
-    if (_busy || !widget.controller.active) return;
+    if (_busy || !widget.active()) return;
     final name = _name.text.trim();
     final lat = double.tryParse(_lat.text.trim());
     final lng = double.tryParse(_lng.text.trim());
@@ -112,23 +157,26 @@ class _PlaceFormState extends State<_PlaceForm> {
     final draft = PlaceDraft(
         name: name,
         address: _address.text.trim().isEmpty ? null : _address.text.trim(),
-        commune: _commune,
-        district: _district,
-        province: _province,
+        commune: _commune.text.trim(),
+        district: _district.text.trim(),
+        province: _province.text.trim(),
+        description: _description.text.trim(),
+        type: _type,
+        visibility: _visibility,
         latitude: lat,
         longitude: lng);
     setState(() {
       _busy = true;
       _error = null;
     });
-    final result = await widget.controller.createPlace(draft);
+    final result = await widget.save(draft);
     if (!mounted) return;
     if (result != null) {
       Navigator.pop(context, result);
     } else {
       setState(() {
         _busy = false;
-        _error = widget.controller.error ?? AppStrings.rejected;
+        _error = widget.error() ?? AppStrings.rejected;
       });
     }
   }
@@ -144,7 +192,7 @@ class _PlaceFormState extends State<_PlaceForm> {
             MediaQuery.viewInsetsOf(context).bottom + AppSizes.large),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(AppStrings.newPlace,
+          Text(widget.original == null ? AppStrings.newPlace : AppStrings.locationEdit,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSizes.medium),
           TextField(
@@ -174,12 +222,28 @@ class _PlaceFormState extends State<_PlaceForm> {
               controller: _address,
               maxLength: 255,
               enabled: !_busy,
-              onChanged: (_) {
-                _commune = null;
-                _district = null;
-                _province = null;
-              },
               decoration: const InputDecoration(labelText: AppStrings.address)),
+          for (final (controller, label) in [
+            (_commune, AppStrings.locationCommune),
+            (_district, AppStrings.locationDistrict),
+            (_province, AppStrings.locationProvince),
+            (_description, AppStrings.locationDescription),
+          ])
+            TextField(controller: controller, enabled: !_busy, maxLength: 255,
+              decoration: InputDecoration(labelText: label)),
+          AppDropdown<String>(
+            value: _type,
+            decoration: const InputDecoration(labelText: AppStrings.locationType),
+            items: [for (final type in _types) DropdownMenuItem(value: type, child: Text(AppStrings.locationTypeLabel(type)))],
+            onChanged: _busy ? null : (value) => setState(() => _type = value!),
+          ),
+          const SizedBox(height: AppSizes.small),
+          AppDropdown<String>(
+            value: _visibility,
+            decoration: const InputDecoration(labelText: AppStrings.locationVisibility),
+            items: [for (final value in _visibilities) DropdownMenuItem(value: value, child: Text(AppStrings.locationVisibilityLabel(value)))],
+            onChanged: _busy ? null : (value) => setState(() => _visibility = value!),
+          ),
           const SizedBox(height: AppSizes.small),
           TextField(
               controller: _lat,
@@ -200,7 +264,7 @@ class _PlaceFormState extends State<_PlaceForm> {
             Text(_error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
           const SizedBox(height: AppSizes.medium),
-          const Text(AppStrings.placeVisibilityNote),
+          if (widget.original != null) const Text(AppStrings.locationEditWarning),
           FilledButton(
               onPressed: _busy ? null : _save,
               child: const Text(AppStrings.saveEvent)),

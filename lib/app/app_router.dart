@@ -19,6 +19,7 @@ import '../application/events/event_detail_controller.dart';
 import '../application/events/event_form_controller.dart';
 import '../application/events/event_inbox_controller.dart';
 import '../presentation/events/screens/event_detail_screen.dart';
+import '../presentation/events/screens/location_management_screen.dart';
 import '../presentation/events/screens/event_form_screen.dart';
 import '../presentation/events/screens/event_inbox_screen.dart';
 import '../application/clans/workspace_controller.dart';
@@ -227,6 +228,7 @@ GoRouter createRouter(AppDependencies dependencies) {
                   builder: (_, state) => MemberReportsScreen(
                       tools: MemberToolsController(
                           _clanId(state), dependencies.memberTools))),
+              GoRoute(path: AppRoutes.locationsChild, builder: (_, state) => LocationManagementScreen(clanId: _clanId(state), repository: dependencies.eventFeatures)),
               GoRoute(
                   path: AppRoutes.eventCreateChild,
                   builder: (_, state) => ChangeNotifierProvider(

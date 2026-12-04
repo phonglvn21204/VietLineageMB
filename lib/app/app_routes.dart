@@ -34,6 +34,8 @@ abstract final class AppRoutes {
       '${workspace(clanId)}/$restorationChild';
   static String feedback(int clanId) => '${workspace(clanId)}/$feedbackChild';
 
+  static const locationsChild = 'locations';
+  static String locations(int clanId) => '${workspace(clanId)}/$locationsChild';
   static const eventCreateChild = 'events/new';
   static const eventDetailChild = 'events/:eventId';
   static const eventEditChild = 'edit';
