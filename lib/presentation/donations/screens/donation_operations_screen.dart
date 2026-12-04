@@ -52,9 +52,10 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
     if (donation == null ||
         !controller.donor ||
         !donation.pending ||
-        controller.busy || {
-        controller.uncertain) return;
-      }
+        controller.busy ||
+        controller.uncertain) {
+      return;
+    }
     final proof = DonationProofController(
         widget.repository, donation, DonationProofPurpose.receipt);
     try {
