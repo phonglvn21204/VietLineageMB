@@ -33,14 +33,18 @@ class GuestEventsController extends EventState {
 
   void _scheduleExpiry(WebsiteGrant grant) {
     _expiry?.cancel();
-    _expiry = Timer(grant.expiresAt.difference(DateTime.now().toUtc()), _expire);
+    _expiry =
+        Timer(grant.expiresAt.difference(DateTime.now().toUtc()), _expire);
   }
 
   Future<void> _load({int? eventId}) async {
     _clear();
     changed();
     final epoch = _epoch;
-    if (_grant?.expired == true) { _expire(); return; }
+    if (_grant?.expired == true) {
+      _expire();
+      return;
+    }
     try {
       final result = await repository.events(slug, grant: _grant);
       if (!active || epoch != _epoch) return;
@@ -66,22 +70,25 @@ class GuestEventsController extends EventState {
   Future<void> open() => run(() => _load(eventId: selected?.id));
 
   Future<void> unlock(String code) => run(() async {
-    _epoch++;
-    _clear();
-    _grant = null;
-    _expiry?.cancel();
-    needsCode = true;
-    changed();
-    final epoch = _epoch;
-    final grant = await repository.exchange(slug, code);
-    if (!active || epoch != _epoch) return;
-    _grant = grant;
-    _scheduleExpiry(grant);
-    await _load();
-  });
+        _epoch++;
+        _clear();
+        _grant = null;
+        _expiry?.cancel();
+        needsCode = true;
+        changed();
+        final epoch = _epoch;
+        final grant = await repository.exchange(slug, code);
+        if (!active || epoch != _epoch) return;
+        _grant = grant;
+        _scheduleExpiry(grant);
+        await _load();
+      });
 
   Future<void> detail(int id) => run(() => _load(eventId: id));
-  void closeDetail() { selected = null; changed(); }
+  void closeDetail() {
+    selected = null;
+    changed();
+  }
 
   @override
   void dispose() {

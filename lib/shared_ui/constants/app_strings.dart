@@ -13,9 +13,11 @@ abstract final class AppStrings {
   static const requiredPassword = 'Nhập mật khẩu';
   static const logout = 'Đăng xuất';
   static const restoreFailed = 'Không thể khôi phục phiên.';
-  static const logoutWarning = 'Không xác nhận được đăng xuất với máy chủ hoặc bộ nhớ thiết bị.';
+  static const logoutWarning =
+      'Không xác nhận được đăng xuất với máy chủ hoặc bộ nhớ thiết bị.';
   static const sessionExpired = 'Phiên đăng nhập đã hết hạn.';
-  static const sessionExpiredLogin = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+  static const sessionExpiredLogin =
+      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
   static const sessionChanged = 'Phiên đăng nhập đã thay đổi.';
   static const chooseClan = 'Chọn dòng họ';
   static const chooseClanHint = 'Chọn dòng họ để vào không gian gia phả.';
@@ -36,16 +38,20 @@ abstract final class AppStrings {
   static const loading = 'Đang tải…';
   static const unknownError = 'Không thể xử lý dữ liệu. Vui lòng thử lại.';
   static const badRequest = 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.';
-  static const unauthorized = 'Thông tin đăng nhập không đúng hoặc phiên đã hết hạn.';
+  static const unauthorized =
+      'Thông tin đăng nhập không đúng hoặc phiên đã hết hạn.';
   static const forbidden = 'Bạn không có quyền thực hiện thao tác này.';
   static const notFound = 'Không tìm thấy dữ liệu.';
   static const conflict = 'Dữ liệu đã thay đổi. Vui lòng tải lại.';
   static const rateLimit = 'Quá nhiều yêu cầu. Vui lòng thử lại sau.';
-  static const networkError = 'Không kết nối được máy chủ. Kiểm tra mạng và địa chỉ API.';
-  static const serverError = 'Máy chủ chưa xử lý được yêu cầu. Vui lòng thử lại.';
+  static const networkError =
+      'Không kết nối được máy chủ. Kiểm tra mạng và địa chỉ API.';
+  static const serverError =
+      'Máy chủ chưa xử lý được yêu cầu. Vui lòng thử lại.';
   static const invalidResponse = 'Phản hồi máy chủ không hợp lệ.';
   static const rejected = 'Máy chủ từ chối yêu cầu.';
-  static const scopeMismatch = 'Dữ liệu không thuộc dòng họ đang chọn. Vui lòng tải lại.';
+  static const scopeMismatch =
+      'Dữ liệu không thuộc dòng họ đang chọn. Vui lòng tải lại.';
   static const draft = 'Bản nháp';
   static const published = 'Đã công bố';
   static const cancelled = 'Đã hủy';
@@ -74,13 +80,16 @@ abstract final class AppStrings {
   static const publish = 'Công bố';
   static const saveDraft = 'Lưu bản nháp';
   static const saveEvent = 'Lưu thay đổi';
-  static const publishConfirm = 'Công bố sự kiện để thành viên đủ quyền có thể xem và nhận lời nhắc?';
-  static const publishPartial = 'Đã lưu sự kiện, nhưng chưa công bố được. Hãy kiểm tra lỗi rồi công bố lại, không tạo bản nháp mới.';
+  static const publishConfirm =
+      'Công bố sự kiện để thành viên đủ quyền có thể xem và nhận lời nhắc?';
+  static const publishPartial =
+      'Đã lưu sự kiện, nhưng chưa công bố được. Hãy kiểm tra lỗi rồi công bố lại, không tạo bản nháp mới.';
   static const invalidEventName = 'Nhập tên từ 1–255 ký tự.';
   static const invalidEnd = 'Giờ kết thúc phải sau giờ bắt đầu.';
   static const publishStart = 'Cần chọn ngày giờ bắt đầu trước khi công bố.';
   static const publishMember = 'Cần chọn người được giỗ trước khi công bố.';
-  static const publishPast = 'Ngày bắt đầu không được trước hôm nay khi công bố.';
+  static const publishPast =
+      'Ngày bắt đầu không được trước hôm nay khi công bố.';
   static const aliveMember = 'Người được giỗ không thể là người đang sống.';
   static const memberLabel = 'Người liên quan';
   static const memorialMember = 'Người được giỗ';
@@ -114,9 +123,11 @@ abstract final class AppStrings {
   static const openMap = 'Mở bản đồ / chỉ đường';
   static const mapUnavailable = 'Chưa có tọa độ hoặc địa chỉ để mở bản đồ.';
   static const mapError = 'Không mở được ứng dụng bản đồ.';
-  static const mapExternal = 'Mở bản đồ bên ngoài sẽ chia sẻ vị trí với nhà cung cấp bản đồ.';
+  static const mapExternal =
+      'Mở bản đồ bên ngoài sẽ chia sẻ vị trí với nhà cung cấp bản đồ.';
   static const reminders = 'Nhắc lịch cho thành viên';
-  static const reminderNote = 'Lời nhắc IN_APP do máy chủ gửi khi sự kiện được công bố; không phải báo thức của điện thoại.';
+  static const reminderNote =
+      'Lời nhắc IN_APP do máy chủ gửi khi sự kiện được công bố; không phải báo thức của điện thoại.';
   static const noReminders = 'Chưa có lời nhắc.';
   static const addReminder = 'Thêm lời nhắc';
   static const editReminder = 'Sửa lời nhắc';
@@ -135,65 +146,85 @@ abstract final class AppStrings {
   static const notificationPending = 'Đang chờ';
   static const notificationFailed = 'Gửi thất bại';
   static const anniversaryPreview = 'Xem ngày giỗ theo hồ sơ';
-  static const anniversaryUnavailable = 'Chưa có ngày giỗ phù hợp trong năm đã chọn.';
+  static const anniversaryUnavailable =
+      'Chưa có ngày giỗ phù hợp trong năm đã chọn.';
   static const anniversarySelect = 'Chọn ngày giỗ';
   static const pickDateTime = 'Chọn ngày giờ';
   static const pickTime = 'Chọn giờ';
   static const none = 'Không có';
   static const eventSaved = 'Đã lưu sự kiện.';
   static const eventPublished = 'Đã công bố sự kiện.';
-  static const permissionUnknown = 'Chưa xác nhận được quyền quản lý. Tải lại để kiểm tra.';
+  static const permissionUnknown =
+      'Chưa xác nhận được quyền quản lý. Tải lại để kiểm tra.';
   static const discardTitle = 'Bỏ thay đổi?';
   static const discardBody = 'Các thay đổi chưa lưu sẽ bị bỏ.';
   static const discard = 'Bỏ thay đổi';
   static const keepEditing = 'Tiếp tục sửa';
-  static const locationPrivate = 'Địa điểm riêng tư không thể dùng khi công bố.';
+  static const locationPrivate =
+      'Địa điểm riêng tư không thể dùng khi công bố.';
   static const placeSaved = 'Đã lưu địa điểm vào dòng họ.';
-  static const monthLimit = 'Danh sách vượt giới hạn tải. Hãy lọc theo loại hoặc trạng thái.';
+  static const monthLimit =
+      'Danh sách vượt giới hạn tải. Hãy lọc theo loại hoặc trạng thái.';
   static const memberUnknown = 'Hồ sơ liên quan';
   static const mapTitle = 'Bản đồ';
   static const reminderAtStart = 'Đúng giờ bắt đầu';
   static const eventStatusLabel = 'Trạng thái';
-  static const placeVisibilityNote = 'Địa điểm mới được lưu cho thành viên dòng họ (MEMBERS_ONLY).';
-  static const memberPrivate = 'Hồ sơ được lưu trữ hoặc giới hạn quyền xem, không thể công bố sự kiện liên quan.';
+  static const placeVisibilityNote =
+      'Địa điểm mới được lưu cho thành viên dòng họ (MEMBERS_ONLY).';
+  static const memberPrivate =
+      'Hồ sơ được lưu trữ hoặc giới hạn quyền xem, không thể công bố sự kiện liên quan.';
   static const upcoming = 'Sắp diễn ra';
   static const ongoing = 'Đang diễn ra';
   static const past = 'Đã kết thúc';
   static const upcomingWindow = 'Sự kiện sắp diễn ra trong 400 ngày tới';
   static const eventSearch = 'Tìm tên sự kiện hoặc địa điểm';
-  static const placeSearchUnavailable = 'Chưa tải đầy đủ địa điểm; vẫn có thể tìm tên sự kiện.';
+  static const placeSearchUnavailable =
+      'Chưa tải đầy đủ địa điểm; vẫn có thể tìm tên sự kiện.';
   static const directions = 'Chỉ đường';
   static const notificationPreferences = 'Nhắc lịch theo loại sự kiện';
-  static const noticeUnavailable = 'Sự kiện không còn được chia sẻ hoặc bạn không còn quyền xem.';
-  static const clanLookupIncomplete = 'Chưa kiểm tra hết các dòng họ. Vui lòng thử lại.';
+  static const noticeUnavailable =
+      'Sự kiện không còn được chia sẻ hoặc bạn không còn quyền xem.';
+  static const clanLookupIncomplete =
+      'Chưa kiểm tra hết các dòng họ. Vui lòng thử lại.';
   static const guestEvents = 'Sự kiện chia sẻ công khai';
   static const guestNotice = 'Chỉ hiển thị sự kiện được dòng họ chọn chia sẻ.';
   static const guestInvitation = 'Dán lời mời hoặc link website dòng họ';
   static const optionalGuestCode = 'Mã truy cập (nếu có)';
-  static const invalidGuestInvitation = 'Lời mời, link hoặc mã truy cập không hợp lệ.';
+  static const invalidGuestInvitation =
+      'Lời mời, link hoặc mã truy cập không hợp lệ.';
   static const guestLink = 'Link website dòng họ hoặc slug';
   static const openGuestLink = 'Xem sự kiện bằng link dòng họ';
   static const invalidGuestLink = 'Link website dòng họ không hợp lệ.';
   static const guestAccessCode = 'Mã truy cập do dòng họ cấp';
   static const invalidGuestCode = 'Mã truy cập cần đúng 43 ký tự.';
   static const guestUnlock = 'Mở bằng mã truy cập';
-  static const guestDenied = 'Không thể xem website: có thể cần mã, mã đã hết hạn, bị thu hồi hoặc website không còn chia sẻ.';
-  static const guestExpired = 'Phiên xem khách đã hết hạn. Nhập mã mới để tiếp tục.';
-  static const conflictReload = 'Sự kiện đã được chỉnh sửa ở nơi khác. Tải phiên bản mới trước khi lưu lại.';
+  static const guestDenied =
+      'Không thể xem website: có thể cần mã, mã đã hết hạn, bị thu hồi hoặc website không còn chia sẻ.';
+  static const guestExpired =
+      'Phiên xem khách đã hết hạn. Nhập mã mới để tiếp tục.';
+  static const conflictReload =
+      'Sự kiện đã được chỉnh sửa ở nơi khác. Tải phiên bản mới trước khi lưu lại.';
   static const reloadVersion = 'Tải bản mới, giữ nội dung đã sửa';
-  static const confirmRebased = 'Bạn đã kiểm tra phiên bản mới và muốn gửi lại nội dung đang sửa?';
-  static const reviewRebased = 'Đã tải phiên bản mới và giữ các trường bạn đã sửa. Hãy kiểm tra lại trước khi lưu.';
+  static const confirmRebased =
+      'Bạn đã kiểm tra phiên bản mới và muốn gửi lại nội dung đang sửa?';
+  static const reviewRebased =
+      'Đã tải phiên bản mới và giữ các trường bạn đã sửa. Hãy kiểm tra lại trước khi lưu.';
   static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   static String monthLabel(int year, int month) => 'Tháng $month/$year';
   static String dayLabel(int day, int month, int year) => '$day/$month/$year';
   static String eventType(String value) => switch (value) {
-    'MEMORIAL' => memorial, 'CLAN_MEETING' => clanMeeting,
-    'CLAN_ACTIVITY' => clanActivity, _ => otherEvent,
-  };
+        'MEMORIAL' => memorial,
+        'CLAN_MEETING' => clanMeeting,
+        'CLAN_ACTIVITY' => clanActivity,
+        _ => otherEvent,
+      };
   static String noticeStatus(String value) => switch (value) {
-    'READ' => notificationRead, 'SENT' => notificationSent,
-    'PENDING' => notificationPending, 'FAILED' => notificationFailed, _ => unknownStatus,
-  };
+        'READ' => notificationRead,
+        'SENT' => notificationSent,
+        'PENDING' => notificationPending,
+        'FAILED' => notificationFailed,
+        _ => unknownStatus,
+      };
   static String optionId(int id) => '#$id';
   static String reminderDefault(String event) => 'Nhắc $event';
   static String leadTime(int minutes) {
@@ -202,16 +233,20 @@ abstract final class AppStrings {
     if (minutes % 60 == 0) return '${minutes ~/ 60} giờ trước';
     return '$minutes phút trước';
   }
-  static String greeting(String name) => name.isEmpty ? appName : 'Xin chào, $name';
+
+  static String greeting(String name) =>
+      name.isEmpty ? appName : 'Xin chào, $name';
   static String treeNumber(int id) => 'Cây gia phả #$id';
   static String eventStatus(String value) => switch (value) {
-    'UPCOMING' => upcoming, 'ONGOING' => ongoing, 'PAST' => past,
-    'UNSCHEDULED' => unscheduled,
-    'DRAFT' => draft,
-    'PUBLISHED' => published,
-    'CANCELLED' => cancelled,
-    _ => unknownStatus,
-  };
+        'UPCOMING' => upcoming,
+        'ONGOING' => ongoing,
+        'PAST' => past,
+        'UNSCHEDULED' => unscheduled,
+        'DRAFT' => draft,
+        'PUBLISHED' => published,
+        'CANCELLED' => cancelled,
+        _ => unknownStatus,
+      };
 }
 
 String displayError(Object error) =>

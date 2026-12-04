@@ -8,24 +8,35 @@ import 'package:vietlineage_mobile/domain/models/page_data.dart';
 import 'package:vietlineage_mobile/domain/repositories/event_feature_repository.dart';
 
 EventDetail item({required bool draft}) => EventDetail(
-  summary: ClanEvent(id: draft ? 2 : 1, clanId: 7, name: 'Test',
-    status: draft ? 'DRAFT' : 'PUBLISHED',
-    startTime: draft ? null : '2027-01-01T08:00:00'),
-  type: 'OTHER', version: 1);
+    summary: ClanEvent(
+        id: draft ? 2 : 1,
+        clanId: 7,
+        name: 'Test',
+        status: draft ? 'DRAFT' : 'PUBLISHED',
+        startTime: draft ? null : '2027-01-01T08:00:00'),
+    type: 'OTHER',
+    version: 1);
 
 class RefreshRepository implements EventFeatureRepository {
   Completer<bool>? permission;
   Completer<PageData<EventDetail>>? pending;
   @override
-  Future<bool> isOwner(int clanId) async => permission == null ? true : permission!.future;
+  Future<bool> isOwner(int clanId) async =>
+      permission == null ? true : permission!.future;
   @override
-  Future<PageData<EventDetail>> month(int clanId, int page, String from, String to,
-    {String? type, String? status}) async => PageData([item(draft: false)], last: true);
+  Future<PageData<EventDetail>> month(
+          int clanId, int page, String from, String to,
+          {String? type, String? status}) async =>
+      PageData([item(draft: false)], last: true);
   @override
-  Future<PageData<EventDetail>> allEvents(int clanId, int page, {String? type, String? status}) async =>
-    pending == null ? PageData([item(draft: true)], last: true) : pending!.future;
+  Future<PageData<EventDetail>> allEvents(int clanId, int page,
+          {String? type, String? status}) async =>
+      pending == null
+          ? PageData([item(draft: true)], last: true)
+          : pending!.future;
   @override
-  Future<PageData<EventPlace>> places(int clanId, int page) async => PageData([], last: true);
+  Future<PageData<EventPlace>> places(int clanId, int page) async =>
+      const PageData([], last: true);
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -33,7 +44,8 @@ class RefreshRepository implements EventFeatureRepository {
 void main() {
   for (final ownerFirst in [true, false]) {
     for (final allowed in [true, false]) {
-      test('unscheduled refresh ownerFirst=$ownerFirst allowed=$allowed', () async {
+      test('unscheduled refresh ownerFirst=$ownerFirst allowed=$allowed',
+          () async {
         final repo = RefreshRepository();
         final controller = EventsController(7, repo);
         addTearDown(controller.dispose);
@@ -55,7 +67,8 @@ void main() {
         }
         await refresh;
         expect(controller.unscheduledOnly, allowed);
-        expect(controller.visible.single.status, allowed ? 'DRAFT' : 'PUBLISHED');
+        expect(
+            controller.visible.single.status, allowed ? 'DRAFT' : 'PUBLISHED');
       });
     }
   }

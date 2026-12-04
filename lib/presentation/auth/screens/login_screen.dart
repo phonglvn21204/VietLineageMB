@@ -8,16 +8,21 @@ class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(child: Center(child: SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSizes.large),
-      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
-        child: const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          BrandHeader(),
-          SizedBox(height: AppSizes.section),
-          LoginForm(),
-          GuestLinkEntry(),
-        ]),
-      ),
-    ))),
-  );
+        body: SafeArea(
+            child: Center(
+                child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSizes.large),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+            child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BrandHeader(),
+                  SizedBox(height: AppSizes.section),
+                  LoginForm(),
+                  GuestLinkEntry(),
+                ]),
+          ),
+        ))),
+      );
 }

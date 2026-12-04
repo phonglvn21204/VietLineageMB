@@ -8,12 +8,17 @@ import '../shared_ui/constants/app_strings.dart';
 
 /// One client per app. Only authenticated GET is automatically replayed.
 class ApiClient {
-  ApiClient(this.store, {Dio? dio}) : _dio = dio ?? Dio(BaseOptions(
-    baseUrl: ApiConfig.baseUrl,
-    connectTimeout: const Duration(seconds: 15),
-    receiveTimeout: const Duration(seconds: 20),
-    headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
-  ));
+  ApiClient(this.store, {Dio? dio})
+      : _dio = dio ??
+            Dio(BaseOptions(
+              baseUrl: ApiConfig.baseUrl,
+              connectTimeout: const Duration(seconds: 15),
+              receiveTimeout: const Duration(seconds: 20),
+              headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+              },
+            ));
   final Dio _dio;
   final SessionStore store;
   TokenPair? _tokens;
@@ -48,7 +53,7 @@ class ApiClient {
   }
 
   Future<dynamic> publicPost(String path, Map<String, dynamic> body) =>
-    _send('POST', path, body: body);
+      _send('POST', path, body: body);
 
   /// Guest reads deliberately send no account Bearer token and never refresh it.
   Future<dynamic> guestEvents(String slug, {String? accessToken}) =>
@@ -72,7 +77,9 @@ class ApiClient {
   Future<dynamic> delete(String path, {Map<String, dynamic>? body}) =>
       _mutate('DELETE', path, body: body);
 
-  Future<dynamic> _mutate(String method, String path, {
+  Future<dynamic> _mutate(
+    String method,
+    String path, {
     Map<String, dynamic>? body,
   }) async {
     final tokens = _tokens;
@@ -80,7 +87,8 @@ class ApiClient {
     if (tokens == null || _ending) {
       throw const ApiError(AppStrings.sessionExpired, status: 401);
     }
-    final result = await _send(method, path, body: body, token: tokens.accessToken);
+    final result =
+        await _send(method, path, body: body, token: tokens.accessToken);
     _requireCurrent(epoch);
     return result;
   }
@@ -92,11 +100,15 @@ class ApiClient {
       throw const ApiError(AppStrings.sessionExpired, status: 401);
     }
     try {
-      final result = await _send('GET', path, query: query, token: original.accessToken);
+      final result =
+          await _send('GET', path, query: query, token: original.accessToken);
       _requireCurrent(epoch);
       return result;
     } on ApiError catch (error) {
-      if (error.status != 401 || _ending || _tokens == null || epoch != _sessionEpoch) {
+      if (error.status != 401 ||
+          _ending ||
+          _tokens == null ||
+          epoch != _sessionEpoch) {
         rethrow;
       }
       final tokens = identical(original, _tokens) ? await _refresh() : _tokens!;
@@ -104,11 +116,15 @@ class ApiClient {
         throw const ApiError(AppStrings.sessionChanged, status: 401);
       }
       try {
-        final result = await _send('GET', path, query: query, token: tokens.accessToken);
+        final result =
+            await _send('GET', path, query: query, token: tokens.accessToken);
         _requireCurrent(epoch);
         return result;
       } on ApiError catch (retryError) {
-        if (retryError.status == 401 && epoch == _sessionEpoch && !_ending && identical(tokens, _tokens)) {
+        if (retryError.status == 401 &&
+            epoch == _sessionEpoch &&
+            !_ending &&
+            identical(tokens, _tokens)) {
           await _expire();
         }
         rethrow;
@@ -140,7 +156,8 @@ class ApiClient {
 
   Future<TokenPair> _rotate(TokenPair current) async {
     try {
-      final data = await publicPost(ApiEndpoints.refresh, {'refreshToken': current.refreshToken});
+      final data = await publicPost(
+          ApiEndpoints.refresh, {'refreshToken': current.refreshToken});
       final next = TokenPair.fromJson(data as Map<String, dynamic>);
       if (!identical(current, _tokens)) {
         throw const ApiError(AppStrings.sessionChanged, status: 401);
@@ -148,7 +165,8 @@ class ApiClient {
       await _writeTokens(next);
       return next;
     } on ApiError catch (error) {
-      if ([400, 401, 403].contains(error.status) && identical(current, _tokens)) {
+      if ([400, 401, 403].contains(error.status) &&
+          identical(current, _tokens)) {
         await _expire();
       }
       rethrow;
@@ -175,7 +193,8 @@ class ApiClient {
       final current = _tokens;
       try {
         if (current != null) {
-          await publicPost(ApiEndpoints.logout, {'refreshToken': current.refreshToken});
+          await publicPost(
+              ApiEndpoints.logout, {'refreshToken': current.refreshToken});
         }
       } finally {
         await clearSession();
@@ -185,19 +204,28 @@ class ApiClient {
     }
   }
 
-  Future<dynamic> _send(String method, String path, {
-    Map<String, dynamic>? body, Map<String, dynamic>? query, String? token,
+  Future<dynamic> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    Map<String, dynamic>? query,
+    String? token,
     String? websiteToken,
   }) async {
-    if (!path.startsWith('/') || path.startsWith('//') || path.contains('://')) {
+    if (!path.startsWith('/') ||
+        path.startsWith('//') ||
+        path.contains('://')) {
       throw ArgumentError('Only relative API paths are accepted');
     }
     try {
-      final response = await _dio.request<dynamic>(path,
-        data: body, queryParameters: query,
-        options: Options(method: method, followRedirects: false,
-          headers: {if (token != null) 'Authorization': 'Bearer $token',
-            if (websiteToken != null) 'X-Website-Access-Token': websiteToken}),
+      final response = await _dio.request<dynamic>(
+        path,
+        data: body,
+        queryParameters: query,
+        options: Options(method: method, followRedirects: false, headers: {
+          if (token != null) 'Authorization': 'Bearer $token',
+          if (websiteToken != null) 'X-Website-Access-Token': websiteToken
+        }),
       );
       if (response.statusCode == 204) return null;
       final envelope = response.data;
@@ -207,7 +235,8 @@ class ApiClient {
       final status = envelope['status'];
       if (status is! int || status < 200 || status >= 300) {
         throw ApiError(AppStrings.rejected,
-          status: status is int ? status : null, code: envelope['errorCode']?.toString());
+            status: status is int ? status : null,
+            code: envelope['errorCode']?.toString());
       }
       return envelope['data'];
     } on DioException catch (error) {

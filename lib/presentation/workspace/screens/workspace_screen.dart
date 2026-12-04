@@ -21,13 +21,18 @@ class WorkspaceScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(clan?.name ?? AppStrings.workspace),
-        leading: IconButton(tooltip: AppStrings.changeClan,
-          icon: const Icon(AppAssets.backIcon),
-          onPressed: () => context.go(AppRoutes.clans)),
+        leading: IconButton(
+            tooltip: AppStrings.changeClan,
+            icon: const Icon(AppAssets.backIcon),
+            onPressed: () => context.go(AppRoutes.clans)),
       ),
-      body: SafeArea(child: _WorkspaceBody(key: ValueKey(workspace.clanId), workspace: workspace)),
-      bottomNavigationBar: clan == null || workspace.error != null ? null :
-        WorkspaceNavigation(tab: workspace.tab, onSelect: workspace.selectTab),
+      body: SafeArea(
+          child: _WorkspaceBody(
+              key: ValueKey(workspace.clanId), workspace: workspace)),
+      bottomNavigationBar: clan == null || workspace.error != null
+          ? null
+          : WorkspaceNavigation(
+              tab: workspace.tab, onSelect: workspace.selectTab),
     );
   }
 }
@@ -49,15 +54,19 @@ class _WorkspaceBodyState extends State<_WorkspaceBody> {
     final clan = workspace.clan;
     if (workspace.loading) return const Center(child: LoadingView());
     if (workspace.error != null || clan == null) {
-      return Center(child: SingleChildScrollView(child: ErrorRetryView(
-        message: workspace.error ?? AppStrings.unknownError, onRetry: workspace.open)));
+      return Center(
+          child: SingleChildScrollView(
+              child: ErrorRetryView(
+                  message: workspace.error ?? AppStrings.unknownError,
+                  onRetry: workspace.open)));
     }
     return IndexedStack(index: workspace.tab.index, children: [
       HomeScreen(clan: clan, onSelect: workspace.selectTab),
       FamilyTreesScreen(controller: workspace.trees),
       if (_eventsVisited)
         EventsScreen(clanId: workspace.clanId)
-      else const SizedBox.shrink(),
+      else
+        const SizedBox.shrink(),
       const ProfileScreen(),
     ]);
   }

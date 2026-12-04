@@ -35,12 +35,17 @@ class RestGuestEventRepository implements GuestEventRepository {
       final json = jsonObject(item);
       final type = requiredField<String>(json, 'type');
       if (json['timeZone'] != 'Asia/Ho_Chi_Minh' ||
-          !const ['MEMORIAL', 'CLAN_MEETING', 'CLAN_ACTIVITY', 'OTHER'].contains(type)) {
+          !const ['MEMORIAL', 'CLAN_MEETING', 'CLAN_ACTIVITY', 'OTHER']
+              .contains(type)) {
         throw const AppFailure(AppStrings.invalidResponse);
       }
-      return GuestEvent(id: positiveId(json, 'id'), name: requiredField<String>(json, 'name'),
-        type: type, description: optionalText(json, 'description'),
-        startTime: wallClock(json, 'startTime'), endTime: wallClock(json, 'endTime'));
+      return GuestEvent(
+          id: positiveId(json, 'id'),
+          name: requiredField<String>(json, 'name'),
+          type: type,
+          description: optionalText(json, 'description'),
+          startTime: wallClock(json, 'startTime'),
+          endTime: wallClock(json, 'endTime'));
     }));
   }
 

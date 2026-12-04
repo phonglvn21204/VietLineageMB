@@ -12,31 +12,45 @@ class EventFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-    AppDropdown<String>(
-      value: controller.type ?? '',
-      isExpanded: true,
-      decoration: const InputDecoration(labelText: AppStrings.eventTypeLabel),
-      items: [
-        const DropdownMenuItem(value: '', child: Text(AppStrings.all)),
-        for (final type in types)
-          DropdownMenuItem(value: type, child: Text(AppStrings.eventType(type))),
-      ],
-      onChanged: controller.controlsBusy ? null : (value) => controller.filters(
-        nextType: value == '' ? null : value, nextStatus: controller.status),
-    ),
-    const SizedBox(height: AppSizes.small),
-    AppDropdown<String>(
-      value: controller.upcomingOnly ? 'PUBLISHED' :
-        controller.owner != true && controller.status == 'DRAFT' ? '' : controller.status ?? '',
-      isExpanded: true,
-      decoration: const InputDecoration(labelText: AppStrings.eventStatusLabel),
-      items: [
-        const DropdownMenuItem(value: '', child: Text(AppStrings.all)),
-        for (final status in statuses.where((value) => value != 'DRAFT' || controller.owner == true))
-          DropdownMenuItem(value: status, child: Text(AppStrings.eventStatus(status))),
-      ],
-      onChanged: controller.controlsBusy || controller.upcomingOnly ? null : (value) => controller.filters(
-        nextType: controller.type, nextStatus: value == '' ? null : value),
-    ),
-  ]);
+        AppDropdown<String>(
+          value: controller.type ?? '',
+          isExpanded: true,
+          decoration:
+              const InputDecoration(labelText: AppStrings.eventTypeLabel),
+          items: [
+            const DropdownMenuItem(value: '', child: Text(AppStrings.all)),
+            for (final type in types)
+              DropdownMenuItem(
+                  value: type, child: Text(AppStrings.eventType(type))),
+          ],
+          onChanged: controller.controlsBusy
+              ? null
+              : (value) => controller.filters(
+                  nextType: value == '' ? null : value,
+                  nextStatus: controller.status),
+        ),
+        const SizedBox(height: AppSizes.small),
+        AppDropdown<String>(
+          value: controller.upcomingOnly
+              ? 'PUBLISHED'
+              : controller.owner != true && controller.status == 'DRAFT'
+                  ? ''
+                  : controller.status ?? '',
+          isExpanded: true,
+          decoration:
+              const InputDecoration(labelText: AppStrings.eventStatusLabel),
+          items: [
+            const DropdownMenuItem(value: '', child: Text(AppStrings.all)),
+            for (final status in statuses
+                .where((value) => value != 'DRAFT' || controller.owner == true))
+              DropdownMenuItem(
+                  value: status, child: Text(AppStrings.eventStatus(status))),
+          ],
+          onChanged: controller.controlsBusy || controller.upcomingOnly
+              ? null
+              : (value) => controller.filters(
+                  nextType: controller.type,
+                  nextStatus: value == '' ? null : value),
+        ),
+      ]);
 }

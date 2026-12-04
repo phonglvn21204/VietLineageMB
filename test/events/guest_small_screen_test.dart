@@ -11,28 +11,30 @@ import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
 class GuestDeniedRepo implements GuestEventRepository {
   @override
   Future<List<GuestEvent>> events(String slug, {WebsiteGrant? grant}) async =>
-    throw const GuestAccessDenied(AppStrings.guestDenied);
+      throw const GuestAccessDenied(AppStrings.guestDenied);
   @override
   Future<WebsiteGrant> exchange(String slug, String code) async =>
-    throw const AppFailure(AppStrings.invalidGuestCode);
+      throw const AppFailure(AppStrings.invalidGuestCode);
 }
 
 class PublicRepo implements GuestEventRepository {
   @override
   Future<List<GuestEvent>> events(String slug, {WebsiteGrant? grant}) async =>
-    [GuestEvent(id: 1, name: slug, type: 'OTHER')];
+      [GuestEvent(id: 1, name: slug, type: 'OTHER')];
   @override
   Future<WebsiteGrant> exchange(String slug, String code) async =>
-    throw const AppFailure(AppStrings.invalidGuestCode);
+      throw const AppFailure(AppStrings.invalidGuestCode);
 }
 
 void main() {
-  testWidgets('guest system back and toolbar back return to list', (tester) async {
+  testWidgets('guest system back and toolbar back return to list',
+      (tester) async {
     final controller = GuestEventsController('ho-dang', PublicRepo());
     addTearDown(controller.dispose);
     await controller.open();
-    await tester.pumpWidget(ChangeNotifierProvider.value(value: controller,
-      child: const MaterialApp(home: GuestEventsScreen())));
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+        value: controller,
+        child: const MaterialApp(home: GuestEventsScreen())));
     await tester.tap(find.text('ho-dang'));
     await tester.pumpAndSettle();
     expect(controller.selected?.id, 1);
@@ -54,8 +56,9 @@ void main() {
     final controller = GuestEventsController('ho-dang', GuestDeniedRepo());
     addTearDown(controller.dispose);
     await controller.open();
-    await tester.pumpWidget(ChangeNotifierProvider.value(value: controller,
-      child: const MaterialApp(home: GuestEventsScreen())));
+    await tester.pumpWidget(ChangeNotifierProvider.value(
+        value: controller,
+        child: const MaterialApp(home: GuestEventsScreen())));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.guestAccessCode), findsOneWidget);
     expect(tester.takeException(), isNull);
