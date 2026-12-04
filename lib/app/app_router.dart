@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../application/auth/auth_controller.dart';
+import '../application/events/event_detail_controller.dart';
+import '../application/events/event_form_controller.dart';
+import '../application/events/event_inbox_controller.dart';
+import '../presentation/events/screens/event_detail_screen.dart';
+import '../presentation/events/screens/event_form_screen.dart';
+import '../presentation/events/screens/event_inbox_screen.dart';
 import '../application/clans/workspace_controller.dart';
 import '../application/common/paged_controller.dart';
 import '../domain/models/clan.dart';
@@ -53,6 +59,30 @@ GoRouter createRouter(AppDependencies dependencies) {
                 child: const WorkspaceScreen(),
               );
             },
+            routes: [
+              GoRoute(path: AppRoutes.eventCreateChild, builder: (_, state) =>
+                ChangeNotifierProvider(create: (_) => EventFormController(
+                  _clanId(state), dependencies.eventFeatures)..open(), child: const EventFormScreen())),
+              GoRoute(path: AppRoutes.eventInboxChild, builder: (_, __) =>
+                ChangeNotifierProvider(create: (_) => EventInboxController(dependencies.eventFeatures)..open(),
+                  child: const EventInboxScreen())),
+              GoRoute(path: AppRoutes.eventDetailChild,
+                redirect: (_, state) {
+                  final id = int.tryParse(state.pathParameters[AppRoutes.eventIdParam] ?? '');
+                  return id == null || id < 1 ? AppRoutes.workspace(_clanId(state)) : null;
+                },
+                builder: (_, state) => ChangeNotifierProvider(
+                  key: ValueKey(state.matchedLocation),
+                  create: (_) => EventDetailController(_clanId(state), _eventId(state),
+                    dependencies.eventFeatures)..open(), child: const EventDetailScreen()),
+                routes: [
+                  GoRoute(path: AppRoutes.eventEditChild, builder: (_, state) =>
+                    ChangeNotifierProvider(key: ValueKey(state.matchedLocation),
+                      create: (_) => EventFormController(_clanId(state), dependencies.eventFeatures,
+                        eventId: _eventId(state))..open(), child: const EventFormScreen())),
+                ],
+              ),
+            ],
           ),
         ],
       ),
@@ -61,3 +91,6 @@ GoRouter createRouter(AppDependencies dependencies) {
       onPressed: () => context.go(AppRoutes.clans), child: const Text(AppStrings.backToClans)))),
   );
 }
+
+int _clanId(GoRouterState state) => int.parse(state.pathParameters[AppRoutes.clanIdParam]!);
+int _eventId(GoRouterState state) => int.parse(state.pathParameters[AppRoutes.eventIdParam]!);

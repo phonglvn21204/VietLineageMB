@@ -30,7 +30,7 @@ class _Events implements EventRepository {
 }
 
 void main() {
-  test('opens verified clan before lazy loading only the selected tab', () async {
+  test('opens clan and avoids redundant legacy event list requests', () async {
     final trees = _Trees();
     final events = _Events();
     final workspace = WorkspaceController(7, _Clans(), trees, events);
@@ -43,7 +43,7 @@ void main() {
     workspace.selectTab(WorkspaceTab.events);
     await Future<void>.delayed(Duration.zero);
     workspace.selectTab(WorkspaceTab.events);
-    expect(events.calls, [7]);
+    expect(events.calls, isEmpty);
     expect(trees.calls, isEmpty);
     workspace.selectTab(WorkspaceTab.genealogy);
     await Future<void>.delayed(Duration.zero);

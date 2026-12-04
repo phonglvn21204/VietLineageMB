@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-03 — refactor base theo 15 tiêu chí chấm code và tài liệu AppStrings (branch codex/mobile-rubric-base).
+Cập nhật lần cuối: 2026-12-04 — feature Sự kiện trên feat/mobile-events, dựa trên base rubric chưa merge.
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -46,3 +46,10 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Tách state AuthController thành field riêng tư/getter; UI không sửa trực tiếp.
 - Import/export nội bộ của file tạo mới đã được đối chiếu với danh sách tree trước commit. Chưa có Dart analyzer.
 - Đã thêm cấu hình Flutter checks; chưa có kết quả CI xác nhận. Format check tạm advisory vì chưa chạy formatter tại môi trường này. Native runner chỉ được sinh tạm nếu workflow chạy; chưa commit Android/iOS hay lockfile.
+
+## Bàn giao Sự kiện
+- Branch feat/mobile-events từ b5fc89f97cd4c30980432425dc982cb67d1dff76; PR base rubric #1 còn mở tại lúc bắt đầu. Không tự tạo PR mới hoặc merge.
+- FE ref 848586e2479b999704ec094445fc03029cfad945; BE ref 44effb825d810b9de4e583f7a28c64be4db0b352. Xem docs/mobile-events.md.
+- Đã viết lịch tháng, lọc, detail, draft/update/publish, lựa chọn người giỗ/người phụ trách, địa điểm đã lưu/tạo từ map proxy, xem trước ngày giỗ, mở bản đồ ngoài, quản lý reminder IN_APP và inbox/đánh dấu đã đọc.
+- Chưa có embedded Goong map, push OS, tạo hàng loạt ngày giỗ, media/finance, preference thông báo. Không giả lập.
+- Chưa kiểm thử live BE hay trên thiết bị; native runner/lockfile chưa commit. Kiểm tra Actions và manual test trước merge. Không thay đổi FE/BE.

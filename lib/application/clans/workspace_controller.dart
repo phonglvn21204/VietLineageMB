@@ -54,7 +54,7 @@ class WorkspaceController extends ChangeNotifier {
     _tab = tab;
     notifyListeners();
     if (tab == WorkspaceTab.genealogy) trees.start();
-    if (tab == WorkspaceTab.events) events.start();
+    // EventsScreen owns its month-scoped controller and loads only when visible.
   }
 
   @override

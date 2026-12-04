@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../application/auth/auth_controller.dart';
+import '../domain/repositories/event_feature_repository.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import '../shared_ui/constants/app_strings.dart';
 import '../shared_ui/theme/app_theme.dart';
 import 'app_dependencies.dart';
@@ -33,9 +35,12 @@ class _VietLineageAppState extends State<VietLineageApp> {
   }
 
   @override
-  Widget build(BuildContext context) => ChangeNotifierProvider<AuthController>.value(
-    value: dependencies.auth,
+  Widget build(BuildContext context) => MultiProvider(
+    providers: [ChangeNotifierProvider<AuthController>.value(value: dependencies.auth),
+      Provider<EventFeatureRepository>.value(value: dependencies.eventFeatures)],
     child: MaterialApp.router(title: AppStrings.appName,
-      debugShowCheckedModeBanner: false, theme: appTheme(), routerConfig: router),
+      debugShowCheckedModeBanner: false, theme: appTheme(), routerConfig: router,
+      locale: const Locale('vi'), supportedLocales: const [Locale('vi'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates),
   );
 }

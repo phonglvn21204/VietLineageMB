@@ -47,7 +47,9 @@ class _WorkspaceBody extends StatelessWidget {
     return IndexedStack(index: workspace.tab.index, children: [
       HomeScreen(clan: clan, onSelect: workspace.selectTab),
       FamilyTreesScreen(controller: workspace.trees),
-      EventsScreen(controller: workspace.events),
+      if (workspace.tab == WorkspaceTab.events)
+        EventsScreen(clanId: workspace.clanId)
+      else const SizedBox.shrink(),
       const ProfileScreen(),
     ]);
   }

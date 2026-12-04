@@ -75,3 +75,7 @@ Xem [docs/api-contract.md](docs/api-contract.md) để mở rộng.
 ## CI
 
 Workflow Flutter checks dùng Flutter 3.29.3 làm mốc SDK kiểm thử, chạy pub get, format check (tạm advisory đến khi format toàn repo), analyze, test, và sinh runner tạm để thử build APK debug nếu thiếu android/. Runner/lockfile sinh trong CI không tự ghi ngược vào Git. Kiểm tra tab Actions trước khi merge. Không coi workflow có sẵn là đã pass.
+
+## Mobile events
+
+See [docs/mobile-events.md](docs/mobile-events.md). Monthly calendar, draft/edit/publish, member and responsible selection, saved/new locations with BE place lookup, external map, reminder rules and in-app inbox are implemented in the feature branch; verify CI and BE integration before release. No Goong embedded tiles or native push notification SDK is configured.
