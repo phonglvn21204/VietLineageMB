@@ -70,3 +70,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - CI run 47273872642 (trước regression tests mới) analyze và test PASS; CI 47274198313 đã format file sửa và phát hiện 14 lint do format làm if thành nhiều dòng. Đã sửa tất cả 14 vị trí và thêm dấu ngoặc ở test guest theo run 47274396896. Chạy formatter trong CI working copy, patch tải ở Actions, chưa commit toàn bộ kết quả formatter. Kiểm tra workflow cuối trước merge.
 
 - Remote main cập nhật trong phiên: c85f1f5151c29e116ff970356c4c19c7ad582b27 là merge PR #3 với parent 6a93823; các commit test/lint sau đó vẫn chỉ ở feat/mobile-events-completion. Không sửa main, không tự tạo PR. Test guest bổ sung mất mạng rồi retry với grant cũ; chưa xác nhận pass. Run 47274686085 cho commit 51af1eb đang chạy tại thời điểm rà soát.
+
+- Xác minh cuối: Actions run 47274686085 (51af1eb) Format changed Dart files PASS, Analyze PASS, Unit and widget tests PASS; Android build chưa kết thúc. Commit 0a2bb1d bổ sung case mạng guest, run 47274878054 chưa có kết quả khi bàn giao. Không đánh đồng CI test fixture với smoke test Android/BE thật. Không merge cho tới khi run cuối pass.
