@@ -47,6 +47,9 @@ abstract final class AppRoutes {
   static String guestEvents(String slug) =>
       '/families/${Uri.encodeComponent(slug)}';
   static const notifications = '/notifications';
+  static const donationNotices = '/donation-notices';
+  static const noticeReceiptChild = ':id/receipt/:donationId';
+  static String noticeReceipt(int clanId, int id) => '$donationNotices/$clanId/receipt/$id';
   static const eventInboxChild = 'event-notifications';
   static const eventIdParam = 'eventId';
   static String eventCreate(int clanId) =>

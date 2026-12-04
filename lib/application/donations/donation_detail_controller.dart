@@ -54,7 +54,7 @@ class DonationDetailController extends ChangeNotifier {
       if (!active) return;
       final previous = donation;
       donation = next;
-      if (!next.pending) {
+      if (!next.pending || next.donorId != repository.userId) {
         instructions = null;
       } else if (instructions == null) {
         final result = await repository.instructions(id);

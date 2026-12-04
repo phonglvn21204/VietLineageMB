@@ -318,6 +318,14 @@ abstract final class AppStrings {
   static const donationPartial = 'Đã hoàn một phần';
   static const donationRefundDue = 'Có khoản cần xử lý hoàn tiền.';
   static const donationSummary = 'Tổng ghi nhận';
+  static const donationNotices = 'Thông báo đóng góp';
+  static const donationNoticeIntro = 'Cập nhật đóng góp và hoàn tiền của tài khoản';
+  static const donationNoticeEmpty = 'Không có thông báo đóng góp phù hợp.';
+  static const donationUnreadUnknown = 'Chưa tải được số thông báo chưa đọc.';
+  static String donationUnreadCount(int count) => '$count thông báo chưa đọc';
+  static String donationNoticeKind(String kind) => kind == 'CAMPAIGN_CANCELLED'
+      ? 'Đợt đóng góp đã hủy'
+      : donationEntryKind(kind);
   static const donationPurposeRecorded = 'Đã ghi nhận cho mục đích';
   static const donationNoTarget = 'Không đặt mục tiêu';
   static const donationSupport = 'Liên hệ hỗ trợ';

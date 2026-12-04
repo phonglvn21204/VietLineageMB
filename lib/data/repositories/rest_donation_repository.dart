@@ -139,13 +139,25 @@ class RestDonationRepository implements DonationRepository {
   }
 
   @override
-  Future<Donation> detail(int id) async =>
-      _donation(jsonObject(await _get(ApiEndpoints.donation(id))), id: id);
+  Future<Donation> detail(int id) async {
+    final item = decodeDonation(jsonObject(await _get(ApiEndpoints.donation(id))));
+    if (item.clanId != clanId || item.id != id) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    // Backend allows donor or current owner. Recheck owner before exposing
+    // someone else's record; own-only create/mine validation is unchanged.
+    if (item.donorId != null && item.donorId != userId && !await isOwner()) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return item;
+  }
 
   @override
   Future<DonationInstructions> instructions(int id) async {
     final d = await detail(id);
-    if (!d.pending) throw const AppFailure(AppStrings.conflict);
+    if (d.donorId != userId || !d.pending) {
+      throw const AppFailure(AppStrings.conflict);
+    }
     final value = decodeInstructions(
         jsonObject(await _get(ApiEndpoints.donationInstructions(id))));
     if (value.amount != d.declaredAmount) {

@@ -122,6 +122,12 @@ class HomeScreen extends StatelessWidget {
               AppRoutes.notifications
             ),
             (
+              AppAssets.noticesIcon,
+              AppStrings.donationNotices,
+              AppStrings.donationNoticeIntro,
+              AppRoutes.donationNotices
+            ),
+            (
               AppAssets.feedbackIcon,
               AppStrings.feedbackTitle,
               AppStrings.feedbackSubtitle,

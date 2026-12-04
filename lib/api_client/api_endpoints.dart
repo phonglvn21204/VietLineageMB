@@ -18,6 +18,9 @@ abstract final class ApiEndpoints {
   static String createDonation(int clanId, int id) =>
       '${donationCampaign(clanId, id)}/donations';
   static const myDonations = '/donations/me';
+  static const donationNotices = '/donations/notifications';
+  static const donationUnread = '$donationNotices/unread-count';
+  static String donationNoticeRead(int id) => '$donationNotices/$id/read';
   static String donation(int id) => '/donations/$id';
   static String donationInstructions(int id) =>
       '${donation(id)}/transfer-instructions';
