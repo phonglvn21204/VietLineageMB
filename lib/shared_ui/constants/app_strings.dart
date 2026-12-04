@@ -238,6 +238,8 @@ abstract final class AppStrings {
   static const financeAvailable = 'Khả dụng';
   static const financeBank = 'Chuyển khoản';
   static const financeCash = 'Tiền mặt';
+  static const financePlanNotVisible =
+      'Chưa có kế hoạch tài chính được phép xem. Liên hệ chủ dòng họ để biết thêm thông tin.';
   static const financeNoCash = 'Chưa có phiếu tiền mặt của bạn.';
   static const financeNoExpense = 'Chưa có khoản chi được phép xem.';
   static const financeUnavailable =

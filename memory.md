@@ -218,3 +218,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Location CRUD: BE 21889c2 LocationController, Create/UpdateLocationRequest, LocationResponse, enums, LocationServiceImpl. Owner-only manager with paged list, create/edit/delete and existing Goong autocomplete/detail; all type/visibility/admin divisions/description/coordinates fields; PATCH explicitly supported without version, delete maps LOCATION_IN_USE; no invented version or endpoint. Shared form reused in event creation; no embedded map (client key/SDK not established). CI pending.
 
 - CI 47416012112: strict format passed, analyzer reported nullable fold inference and lint issues; addressed with explicit integer folds, braces and const. Location CRUD and fixes require a fresh CI run; no live BE/device verification yet.
+
+- Finance read-only screen: BE EventFinanceAccess.plan masks missing and unauthorized/draft plans as 404. Map only the plan GET 404 to a neutral empty state (no invented permission or zero totals); leave report and other failures as errors. Add fixture mapper/repository/controller tests for integer VND, scope, and masked 404. Finance mutations remain unimplemented.

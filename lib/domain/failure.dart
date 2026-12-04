@@ -21,3 +21,7 @@ class ReminderRuleVersionConflict extends AppFailure {
 class ReminderWriteBlocked extends AppFailure {
   const ReminderWriteBlocked(super.message);
 }
+
+class FinancePlanUnavailable extends AppFailure {
+  const FinancePlanUnavailable(super.message);
+}

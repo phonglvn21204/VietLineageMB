@@ -1,5 +1,6 @@
 import '../../api_client/api_client.dart';
 import '../../api_client/api_endpoints.dart';
+import '../../api_client/api_error.dart';
 import '../../domain/failure.dart';
 import '../../domain/models/event_finance.dart';
 import '../../domain/models/page_data.dart';
@@ -29,10 +30,17 @@ class RestEventFinanceRepository implements EventFinanceRepository {
 
   @override
   Future<FinancePlan> plan() async {
-    final item = decodeFinancePlan(
-        jsonObject(await _get(ApiEndpoints.financePlan(clanId, eventId))));
-    if (item.clanId != clanId || item.eventId != eventId) _scope();
-    return item;
+    try {
+      final item = decodeFinancePlan(
+          jsonObject(await _get(ApiEndpoints.financePlan(clanId, eventId))));
+      if (item.clanId != clanId || item.eventId != eventId) _scope();
+      return item;
+    } on ApiError catch (error) {
+      if (error.status == 404) {
+        throw const FinancePlanUnavailable(AppStrings.financePlanNotVisible);
+      }
+      rethrow;
+    }
   }
 
   @override
