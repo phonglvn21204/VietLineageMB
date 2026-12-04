@@ -176,6 +176,9 @@ abstract final class AppStrings {
   static const guestUnlock = 'Mở bằng mã truy cập';
   static const guestDenied = 'Không thể xem website: có thể cần mã, mã đã hết hạn, bị thu hồi hoặc website không còn chia sẻ.';
   static const guestExpired = 'Phiên xem khách đã hết hạn. Nhập mã mới để tiếp tục.';
+  static const conflictReload = 'Sự kiện đã được chỉnh sửa ở nơi khác. Tải phiên bản mới trước khi lưu lại.';
+  static const reloadVersion = 'Tải bản mới, giữ nội dung đã sửa';
+  static const reviewRebased = 'Đã tải phiên bản mới và giữ các trường bạn đã sửa. Hãy kiểm tra lại trước khi lưu.';
   static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   static String monthLabel(int year, int month) => 'Tháng $month/$year';
   static String dayLabel(int day, int month, int year) => '$day/$month/$year';

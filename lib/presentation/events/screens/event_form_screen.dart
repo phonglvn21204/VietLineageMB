@@ -109,8 +109,15 @@ class _EventFormState extends State<_EventForm> {
         onChanged: (value) => controller.edit(nextDescription: value)),
       if (controller.error != null)
         Text(controller.error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+      if (controller.versionConflict)
+        OutlinedButton(onPressed: controller.busy ? null : () async {
+          await controller.reloadLatest();
+          if (!mounted) return;
+          _name.text = controller.name;
+          _description.text = controller.description;
+        }, child: const Text(AppStrings.reloadVersion)),
       if (controller.busy) const LoadingView(),
-      FilledButton(onPressed: controller.busy ? null : () => _submit(false),
+      FilledButton(onPressed: controller.busy || controller.versionConflict ? null : () => _submit(false),
         child: Text(controller.original?.status == 'PUBLISHED' ? AppStrings.saveEvent : AppStrings.saveDraft)),
       if (controller.original?.status != 'PUBLISHED')
         OutlinedButton(onPressed: controller.busy ? null : () => _submit(true),

@@ -32,12 +32,14 @@ class EventDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<EventDetailController>();
-    final event = controller.event;
+    final raw = controller.event;
+    final event = raw != null && (raw.status == 'DRAFT' || raw.startTime == null) &&
+      controller.owner != true ? null : raw;
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.eventDetail)),
       body: SafeArea(child: event == null
         ? controller.busy ? const Center(child: LoadingView()) :
-          Center(child: ErrorRetryView(message: controller.error ?? AppStrings.unknownError,
+          Center(child: ErrorRetryView(message: controller.error ?? (raw != null ? AppStrings.permissionUnknown : AppStrings.unknownError),
             onRetry: controller.open))
         : RefreshIndicator(onRefresh: controller.open,
           child: ListView(physics: const AlwaysScrollableScrollPhysics(),

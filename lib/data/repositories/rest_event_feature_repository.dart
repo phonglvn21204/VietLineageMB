@@ -92,14 +92,29 @@ class RestEventFeatureRepository implements EventFeatureRepository {
     }
     final body = encodeEvent(input);
     if (original == null) return _event(await api.post(ApiEndpoints.events(clanId), body), clanId);
-    return _event(await api.patch(ApiEndpoints.event(clanId, original.id),
-      {'expectedVersion': original.version, ...body}), clanId, original.id);
+    try {
+      return _event(await api.patch(ApiEndpoints.event(clanId, original.id),
+        {'expectedVersion': original.version, ...body}), clanId, original.id);
+    } on ApiError catch (error) {
+      if (error.status == 409 && error.code == 'EVENT_VERSION_CONFLICT') {
+        throw const EventVersionConflict(AppStrings.conflict);
+      }
+      rethrow;
+    }
   }
 
   @override
-  Future<EventDetail> publish(EventDetail event) async => _event(
-    await api.post(ApiEndpoints.publishEvent(event.clanId, event.id),
-      {'expectedVersion': event.version}), event.clanId, event.id);
+  Future<EventDetail> publish(EventDetail event) async {
+    try {
+      return _event(await api.post(ApiEndpoints.publishEvent(event.clanId, event.id),
+        {'expectedVersion': event.version}), event.clanId, event.id);
+    } on ApiError catch (error) {
+      if (error.status == 409 && error.code == 'EVENT_VERSION_CONFLICT') {
+        throw const EventVersionConflict(AppStrings.conflict);
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<PageData<EventMember>> members(int clanId, String query, int page) async => decodePage(

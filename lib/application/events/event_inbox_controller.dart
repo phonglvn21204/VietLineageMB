@@ -36,9 +36,9 @@ class EventInboxController extends EventState {
 
   Future<void> setPreference(EventPreference preference, bool enabled) => run(() async {
     final result = await repository.setPreference(preference.type, enabled);
-    if (active) preferences = [
-      for (final item in preferences) item.type == result.type ? result : item,
-    ];
+    if (active) {
+      preferences = [for (final item in preferences) item.type == result.type ? result : item];
+    }
   });
 
   Future<EventDetail?> resolve(EventNotice notice) async {

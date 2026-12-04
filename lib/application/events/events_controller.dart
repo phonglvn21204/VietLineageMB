@@ -23,6 +23,7 @@ class EventsController extends EventState {
   List<EventDetail> _upcoming = const [];
   Map<int, EventPlace> _places = const {};
   bool _checkingOwner = false;
+  bool _opening = false;
 
   List<EventDetail> get items => _items.where((event) =>
     (owner == true || event.status != 'DRAFT') &&
@@ -96,16 +97,25 @@ class EventsController extends EventState {
   }
 
   Future<void> open() async {
-    if (busy || !active) return;
+    if (busy || !active || _opening) return;
+    _opening = true;
+    final wasUnscheduled = unscheduledOnly;
+    final wasDraft = status == 'DRAFT';
     // Reads begin without waiting for the owner probe.
     final ownership = _probeOwner();
     final places = _loadPlaces();
     await run(_load);
     await Future.wait([ownership, places]);
+    if (active && owner != true && (wasUnscheduled || wasDraft)) {
+      await run(_load);
+    }
+    _opening = false;
   }
 
   Future<void> _load() async {
     if (!active) return;
+    final loadUpcoming = upcomingOnly;
+    final loadUnscheduled = unscheduledOnly;
     _items = const [];
     _upcoming = const [];
     changed();
@@ -113,19 +123,19 @@ class EventsController extends EventState {
     final now = EventCalendar.vietnamNow();
     final until = now.add(const Duration(days: 400));
     for (var page = 0; page < 100; page++) {
-      final result = upcomingOnly
+      final result = loadUpcoming
         ? await repository.month(clanId, page, EventCalendar.wire(now),
             EventCalendar.wire(until), type: type, status: 'PUBLISHED')
-        : unscheduledOnly
+        : loadUnscheduled
           ? await repository.allEvents(clanId, page, type: type, status: status)
           : await repository.month(clanId, page, EventCalendar.from(month),
               EventCalendar.to(month), type: type, status: status);
       if (!active) return;
       for (final event in result.items) {
         if (event.clanId != clanId) continue;
-        if (upcomingOnly) {
+        if (loadUpcoming) {
           if (EventCalendar.phase(event, now) == 'UPCOMING') found[event.id] = event;
-        } else if (!unscheduledOnly || event.startTime == null) {
+        } else if (!loadUnscheduled || event.startTime == null) {
           found[event.id] = event;
         }
       }
