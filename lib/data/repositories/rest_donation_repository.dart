@@ -3,6 +3,7 @@ import '../../api_client/api_endpoints.dart';
 import '../../api_client/api_error.dart';
 import '../../domain/failure.dart';
 import '../../domain/models/donation.dart';
+import '../../domain/models/donation_operation.dart';
 import '../../domain/models/bank_transaction.dart';
 import '../../domain/models/donation_configuration.dart';
 import '../../domain/models/page_data.dart';
@@ -239,6 +240,99 @@ class RestDonationRepository implements DonationRepository {
       throw const AppFailure(AppStrings.scopeMismatch);
     }
     return item;
+  }
+
+  RefundRequest _refund(Map<String, dynamic> j) {
+    int number(String key) {
+      final value = requiredField<int>(j, key);
+      if (value < 0) throw const AppFailure(AppStrings.invalidResponse);
+      return value;
+    }
+    final item = RefundRequest(
+      id: positiveId(j, 'id'), version: number('version'), status: requiredField<String>(j, 'status'),
+      requested: number('requestedAmount'), approved: number('approvedAmount'),
+      completed: number('completedAmount'), released: number('releasedAmount'),
+      outstanding: number('outstandingAmount'), bankCode: optionalText(j, 'destinationBankCode'),
+      accountNumber: optionalText(j, 'destinationAccountNumber'), holderName: optionalText(j, 'destinationHolderName'),
+      requestReason: optionalText(j, 'requestReason'), decisionReason: optionalText(j, 'decisionReason'));
+    if (item.approved > item.requested ||
+        item.approved - item.completed - item.released != item.outstanding) {
+      throw const AppFailure(AppStrings.invalidResponse);
+    }
+    return item;
+  }
+
+  @override
+  Future<PageData<RefundRequest>> refunds(int id, int page) async {
+    await detail(id);
+    return decodePage(await _get(ApiEndpoints.refundRequests(id), query: pageQuery(page)), _refund);
+  }
+
+  @override
+  Future<Donation> financialOperation(Donation donation, DonationOperationInput input) async {
+    if (donation.clanId != clanId || !input.valid(donation)) {
+      throw const AppFailure(AppStrings.badRequest);
+    }
+    final action = input.action;
+    final donor = donation.donorId == userId;
+    final owner = action.ownerOnly || !donor ? await isOwner() : false;
+    if (!action.allows(donation, input.child, donor: donor, owner: owner)) {
+      throw const AppFailure(AppStrings.forbidden);
+    }
+    final path = switch (action) {
+      DonationOperation.requestRefund => ApiEndpoints.refundRequests(donation.id),
+      DonationOperation.approveRefund || DonationOperation.rejectRefund =>
+        ApiEndpoints.refundCommand(donation.id, input.child!.id, 'review'),
+      DonationOperation.withdrawRefund => ApiEndpoints.refundCommand(donation.id, input.child!.id, 'withdraw'),
+      DonationOperation.releaseRefund => ApiEndpoints.refundCommand(donation.id, input.child!.id, 'release'),
+      DonationOperation.rejectClaim => ApiEndpoints.donationReviews(donation.id),
+      DonationOperation.openIssue => ApiEndpoints.donationIssues(donation.id),
+    };
+    final body = <String, dynamic>{
+      'expectedVersion': donation.version,
+      if (action.childRequired) 'expectedRequestVersion': input.child!.version,
+      'reason': input.reason.trim(),
+      if (action == DonationOperation.requestRefund || action == DonationOperation.approveRefund)
+        'amount': input.amount,
+      if (action == DonationOperation.requestRefund) ...{
+        'destinationBankCode': input.bankCode,
+        'destinationAccountNumber': input.accountNumber,
+        'destinationHolderName': input.holderName,
+      },
+      if (action == DonationOperation.approveRefund) 'decision': 'APPROVE',
+      if (action == DonationOperation.rejectRefund) 'decision': 'REJECT',
+      if (action == DonationOperation.rejectClaim) 'decision': 'REJECT_CLAIM',
+      if (action == DonationOperation.releaseRefund) 'noOutstandingTransfer': true,
+    };
+    try {
+      return await guard.send(
+        slot: 'operation.$userId.$clanId.${donation.id}',
+        body: {'path': path, ...body},
+        requireSession: _require,
+        request: (key) async {
+          final raw = jsonObject(await api.post(path, body, idempotencyKey: key));
+          _require();
+          final result = decodeDonation(jsonObject(raw['donation']));
+          if (result.id != donation.id || result.clanId != clanId ||
+              result.donorId != donation.donorId || result.version < donation.version) {
+            throw const AppFailure(AppStrings.scopeMismatch);
+          }
+          return result;
+        },
+        definitelyRejected: (e) => e is ApiError &&
+          ([400, 403, 404, 415, 422].contains(e.status) || e.code == 'DONATION_VERSION_CONFLICT'),
+      );
+    } on FinancialIntentBlocked {
+      throw const DonationWriteFailure(DonationWriteProblem.unresolved);
+    } on ApiError catch (e) {
+      if (e.code == 'DONATION_VERSION_CONFLICT') {
+        throw const DonationWriteFailure(DonationWriteProblem.staleVersion);
+      }
+      if ([400, 403, 404, 415, 422].contains(e.status)) {
+        throw DonationWriteFailure(DonationWriteProblem.rejected, message: e.message);
+      }
+      rethrow;
+    }
   }
 
   @override

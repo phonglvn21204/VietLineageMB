@@ -62,6 +62,8 @@ abstract final class AppRoutes {
       '/families/${Uri.encodeComponent(slug)}';
   static const notifications = '/notifications';
   static const donationNotices = '/donation-notices';
+  static const donationOperationsRoute = '/donation-operations/:id/:donationId';
+  static String donationOperations(int clanId, int id) => '/donation-operations/$clanId/$id';
   static const noticeReceiptChild = ':id/receipt/:donationId';
   static String noticeReceipt(int clanId, int id) =>
       '$donationNotices/$clanId/receipt/$id';

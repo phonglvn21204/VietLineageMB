@@ -3,6 +3,7 @@ import '../api_client/api_error.dart';
 import '../presentation/donations/screens/bank_hub_screen.dart';
 import '../presentation/donations/screens/bank_transactions_screen.dart';
 import '../presentation/donations/screens/donation_notice_screen.dart';
+import '../presentation/donations/screens/donation_operations_screen.dart';
 import '../presentation/finance/screens/event_finance_screen.dart';
 import '../presentation/donations/screens/donation_list_screen.dart';
 import '../presentation/donations/screens/donation_configuration_screen.dart';
@@ -51,6 +52,7 @@ GoRouter createRouter(AppDependencies dependencies) {
         case SessionStatus.restoreFailed:
           if (path == AppRoutes.notifications ||
               path.startsWith(AppRoutes.donationNotices) ||
+              path.startsWith('/donation-operations/') ||
               path.startsWith('${AppRoutes.clans}/')) {
             pendingDeepLink = state.uri.toString();
           }
@@ -123,6 +125,13 @@ GoRouter createRouter(AppDependencies dependencies) {
           }),
       GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashScreen()),
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
+      GoRoute(
+        path: AppRoutes.donationOperationsRoute,
+        redirect: (_, state) => _validId(state, AppRoutes.clanIdParam) && _validId(state, AppRoutes.donationIdParam) ? null : AppRoutes.clans,
+        builder: (_, state) => DonationOperationsScreen(key: state.pageKey,
+          repository: dependencies.donations(_clanId(state), auth.account!.id),
+          id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!)),
+      ),
       GoRoute(
         path: AppRoutes.donationNotices,
         builder: (_, state) => DonationNoticeScreen(

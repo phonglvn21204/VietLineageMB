@@ -1,4 +1,5 @@
 import '../models/donation.dart';
+import '../models/donation_operation.dart';
 import '../models/bank_transaction.dart';
 import '../models/page_data.dart';
 
@@ -20,6 +21,8 @@ abstract interface class DonationRepository {
   Future<PageData<BankTransaction>> bankTransactions(int page);
   Future<BankTransaction> reviewBank(BankTransaction transaction, String reason, {int? donationId});
   Future<Donation> detail(int id);
+  Future<PageData<RefundRequest>> refunds(int id, int page);
+  Future<Donation> financialOperation(Donation donation, DonationOperationInput input);
   Future<DonationInstructions> instructions(int id);
   Future<PageData<DonationEntry>> history(int id, int page);
 }

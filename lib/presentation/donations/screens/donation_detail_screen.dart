@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../application/donations/donation_detail_controller.dart';
 import '../../../domain/models/donation.dart';
 import '../../../domain/repositories/donation_repository.dart';
@@ -126,6 +128,14 @@ class _DonationDetailScreenState extends State<DonationDetailScreen>
                           expired: controller.expired),
                     if (donation.pending)
                       const Text(AppStrings.donationPendingNotice),
+                    if (donation.origin == 'MVP_RECORDED')
+                      OutlinedButton(
+                        onPressed: controller.busy ? null : () async {
+                          await context.push<void>(AppRoutes.donationOperations(donation.clanId, donation.id));
+                          if (mounted) await _check();
+                        },
+                        child: const Text(AppStrings.refundManagement),
+                      ),
                     if (controller.error != null) Text(controller.error!),
                     OutlinedButton(
                       onPressed: controller.busy ? null : _check,

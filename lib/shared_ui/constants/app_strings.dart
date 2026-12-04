@@ -381,6 +381,35 @@ abstract final class AppStrings {
   static const donationRefunded = 'Đã hoàn toàn bộ';
   static const donationPartial = 'Đã hoàn một phần';
   static const donationRefundDue = 'Có khoản cần xử lý hoàn tiền.';
+  static const refundManagement = 'Hoàn tiền và xử lý khoản đóng góp';
+  static const refundEmpty = 'Chưa có yêu cầu hoàn tiền.';
+  static const refundNotTransfer = 'Gửi yêu cầu hoặc duyệt không đồng nghĩa đã hoàn tiền. Số đã hoàn chỉ lấy từ Backend.';
+  static const refundRequested = 'Số đề nghị';
+  static const refundApproved = 'Số được duyệt';
+  static const refundReleased = 'Đã giải phóng khoản giữ';
+  static const refundAvailable = 'Có thể đề nghị hoàn';
+  static const refundReleaseConfirm = 'Tôi xác nhận không có giao dịch hoàn tiền đang xử lý ngoài hệ thống.';
+  static String refundStatus(String status) => switch (status) {
+    'REQUESTED' => 'Chờ duyệt',
+    'APPROVED' => 'Đã duyệt, chưa hoàn',
+    'PARTIALLY_COMPLETED' => 'Đã hoàn một phần',
+    'COMPLETED' => 'Đã hoàn',
+    'REJECTED' => 'Đã từ chối',
+    'WITHDRAWN' => 'Đã rút',
+    'RELEASED' => 'Đã giải phóng',
+    'PARTIALLY_RELEASED' => 'Hoàn một phần, đã giải phóng phần còn lại',
+    _ => status,
+  };
+  static String donationOperation(String action) => switch (action) {
+    'requestRefund' => 'Gửi yêu cầu hoàn tiền',
+    'approveRefund' => 'Duyệt yêu cầu',
+    'rejectRefund' => 'Từ chối yêu cầu',
+    'withdrawRefund' => 'Rút yêu cầu',
+    'releaseRefund' => 'Giải phóng khoản giữ',
+    'rejectClaim' => 'Từ chối ghi nhận khoản đóng góp',
+    'openIssue' => 'Báo vấn đề',
+    _ => donationUnknown,
+  };
   static const donationSummary = 'Tổng ghi nhận';
   static const donationNotices = 'Thông báo đóng góp';
   static const donationLedger = 'Sổ đóng góp dòng họ';
