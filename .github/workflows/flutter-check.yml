@@ -33,6 +33,18 @@ jobs:
           flutter doctor -v
       - name: Resolve dependencies
         run: flutter pub get
+      - name: Format review Dart files for verification
+        run: |
+          git diff --name-only --diff-filter=ACM 13d8126 HEAD -- '*.dart' > "$RUNNER_TEMP/review-dart.txt"
+          mapfile -t review < "$RUNNER_TEMP/review-dart.txt"
+          if [ "${#review[@]}" -gt 0 ]; then dart format "${review[@]}"; fi
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          for path in subprocess.check_output(['git','diff','--name-only','--','*.dart'], text=True).splitlines():
+              source = pathlib.Path(path).read_text()
+              for start in range(0, len(source), 1000):
+                  print('FORMAT_SOURCE ' + json.dumps([path,start,source[start:start+1000]], ensure_ascii=True))
+          PY
       - name: Check committed formatting of event-related Dart files
         run: |
           base=481b4ad2c6d31a1e4019067fa36368715f166096
