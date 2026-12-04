@@ -66,9 +66,12 @@ void main() {
         ));
         final open = find.widgetWithText(FilledButton, AppStrings.openClan);
         await tester.ensureVisible(open);
+        await tester.pumpAndSettle();
+        expect(open.hitTestable(), findsOneWidget);
         await tester.tap(open);
+        await tester.pumpAndSettle();
         expect(openedClan, isTrue);
-        await tester.ensureVisible(find.text(event.name));
+        await tester.scrollUntilVisible(find.text(event.name), 100);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.text(AppStrings.memorial), findsOneWidget);

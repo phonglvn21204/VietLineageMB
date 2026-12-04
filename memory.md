@@ -108,3 +108,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Run 47326855387 cho 2c61966: pub get PASS; strict dart format FAIL (56 file, 6 cần format); analyze/test/build bị skip. Tạm thêm bước xuất source đã format trong CI khi gate fail, không bỏ gate. Sẽ khôi phục workflow ban đầu sau khi lấy formatter output. Bổ sung test theme/logo và card ở 320/393 dp, scale 1.0/2.5; chưa xác nhận pass.
 
 - Run 47327234096: pub get PASS; strict format FAIL (61 file, 11 cần format); bước xuất source format PASS. Đã đối chiếu đủ 11 source sau formatter, giữ nguyên nội dung ngoài whitespace/trailing commas, khôi phục workflow strict gốc tại 7569003. Analyze/test/build của commit format chưa xác nhận.
+
+- Run 47327438489 (fd4d4eb): pub get/strict format/analyze PASS; 52 test pass, 2 test fail ở 320/393 dp scale 2.5 vì tap khi nút ngoài viewport; build skip. Đã chuyển avatar clan lên trên tên ở text scale lớn và thêm pump sau cuộn, kiểm tra hit test thực tế, giữ đủ 4 tổ hợp responsive; chờ CI xác nhận.

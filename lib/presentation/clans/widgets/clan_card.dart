@@ -11,40 +11,50 @@ class ClanCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.medium),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+  Widget build(BuildContext context) {
+    final largeText =
+        MediaQuery.textScalerOf(context).scale(AppSizes.labelSize) >
+            AppSizes.bodySize;
+    const avatar = CircleAvatar(
+      backgroundColor: AppColors.greenSoft,
+      foregroundColor: AppColors.green,
+      child: Icon(AppAssets.clanIcon),
+    );
+    final name = Text(
+      clan.name,
+      style: Theme.of(context).textTheme.titleLarge,
+    );
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSizes.medium),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (largeText) ...[
+              const Align(alignment: Alignment.centerLeft, child: avatar),
+              const SizedBox(height: AppSizes.small),
+              name,
+            ] else
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CircleAvatar(
-                    backgroundColor: AppColors.greenSoft,
-                    foregroundColor: AppColors.green,
-                    child: Icon(AppAssets.clanIcon),
-                  ),
+                  avatar,
                   const SizedBox(width: AppSizes.gap),
-                  Expanded(
-                    child: Text(
-                      clan.name,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
+                  Expanded(child: name),
                 ],
               ),
-              if (clan.description != null) ...[
-                const SizedBox(height: AppSizes.small),
-                Text(clan.description!),
-              ],
-              const SizedBox(height: AppSizes.gap),
-              FilledButton(
-                onPressed: onTap,
-                child: const Text(AppStrings.openClan),
-              ),
+            if (clan.description != null) ...[
+              const SizedBox(height: AppSizes.small),
+              Text(clan.description!),
             ],
-          ),
+            const SizedBox(height: AppSizes.gap),
+            FilledButton(
+              onPressed: onTap,
+              child: const Text(AppStrings.openClan),
+            ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
