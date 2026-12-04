@@ -24,6 +24,7 @@ class EventsController extends EventState {
   Map<int, EventPlace> _places = const {};
   bool _checkingOwner = false;
   bool _opening = false;
+  int overviewRevision = 0;
   bool get controlsBusy => busy || _opening;
   int get filterCount =>
       (type == null ? 0 : 1) + (upcomingOnly || status == null ? 0 : 1);
@@ -151,6 +152,7 @@ class EventsController extends EventState {
       await run(_load);
     }
     _opening = false;
+    overviewRevision++;
     changed();
   }
 

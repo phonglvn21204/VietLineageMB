@@ -223,6 +223,10 @@ abstract final class AppStrings {
   static const enabled = 'Đang bật';
   static const disabled = 'Đã tắt';
   static const saveReminder = 'Lưu lời nhắc';
+  static String eventOverview(String kind)=>switch(kind){'upcoming'=>'Sắp tới (400 ngày)','memorial'=>'Ngày giỗ (12 tháng)','month'=>'Sự kiện tháng đang xem','draft'=>'Bản nháp','past'=>'Đã kết thúc',_=>kind};
+  static String eventCreator(int id)=>'Người tạo: #$id';
+  static String eventGeneration(int n)=>'Đời thứ $n';
+  static String eventLifeDates(String? birth,String? death)=>'${birth??'—'} – ${death??'—'}';
   static const financeEnvironmentLabel = 'Môi trường';
   static const financeManage = 'Quản lý thu chi';
   static const financeCreatePlan = 'Lập dự toán';

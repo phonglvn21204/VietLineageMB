@@ -9,6 +9,7 @@ import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../widgets/event_card.dart';
+import '../widgets/event_overview_cards.dart';
 import '../widgets/event_filters.dart';
 import '../widgets/month_calendar.dart';
 
@@ -75,6 +76,8 @@ class _EventsBodyState extends State<_EventsBody> {
                   children: [
                     Text(AppStrings.eventCalendar,
                         style: Theme.of(context).textTheme.headlineSmall),
+                    if (!controller.controlsBusy && controller.owner != null)
+                      EventOverviewCards(key:ValueKey((controller.clanId,controller.overviewRevision,controller.month)),repository:controller.repository,clanId:controller.clanId,month:controller.month,owner:controller.owner==true),
                     if (controller.owner == true)
                       FilledButton.icon(
                         onPressed: controller.controlsBusy

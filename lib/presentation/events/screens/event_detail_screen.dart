@@ -203,11 +203,14 @@ class EventDetailScreen extends StatelessWidget {
                                   (event.memberId == null
                                       ? AppStrings.noSelection
                                       : AppStrings.memberUnknown)),
+                              if(controller.member?.generationLevel!=null)Text(AppStrings.eventGeneration(controller.member!.generationLevel!)),
+                              if(controller.member?.dateOfBirth!=null||controller.member?.dateOfDeath!=null)Text(AppStrings.eventLifeDates(controller.member?.dateOfBirth,controller.member?.dateOfDeath)),
                             ],
                           ),
                         AppSection(
                           title: AppStrings.eventOrganizer,
                           children: [
+                            if(event.organizerId!=null)Text(AppStrings.eventCreator(event.organizerId!)),
                             const Text(AppStrings.responsibleLabel),
                             Text(event.responsibleName ??
                                 (event.responsibleUserId == null

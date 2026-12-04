@@ -3,12 +3,12 @@ import 'clan_event.dart';
 class EventDetail {
   const EventDetail({required this.summary, required this.version, required this.type,
     this.endTime, this.description, this.memberId, this.treeId, this.locationId,
-    this.responsibleUserId, this.responsibleName});
+    this.responsibleUserId, this.responsibleName,this.organizerId});
   final ClanEvent summary;
   final int version;
   final String type;
   final String? endTime, description, responsibleName;
-  final int? memberId, treeId, locationId, responsibleUserId;
+  final int? memberId, treeId, locationId, responsibleUserId, organizerId;
   int get id => summary.id;
   int get clanId => summary.clanId;
   String get name => summary.name;
