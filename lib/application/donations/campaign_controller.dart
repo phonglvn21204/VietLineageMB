@@ -27,6 +27,8 @@ class CampaignController extends ChangeNotifier {
     if (!active || busy) return;
     busy = true;
     error = null;
+    owner = false;
+    ownerError = null;
     _notify();
     try {
       final next = await repository.campaign(id);
@@ -44,7 +46,12 @@ class CampaignController extends ChangeNotifier {
       }
       if (active) managementBlocked = false;
     } catch (e) {
-      if (active) error = displayError(e);
+      if (active) {
+        error = displayError(e);
+        campaign = null;
+        summary = null;
+        managementBlocked = true;
+      }
     } finally {
       busy = false;
       _notify();

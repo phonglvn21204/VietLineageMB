@@ -24,7 +24,9 @@ class CampaignActions extends StatelessWidget {
     );
     if (!context.mounted ||
         reason == null ||
-        !identical(original, controller.campaign)) return;
+        !identical(original, controller.campaign)) {
+      return;
+    }
     await controller.manage(action, reason: reason);
   }
 
