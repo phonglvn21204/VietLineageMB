@@ -53,6 +53,7 @@ abstract final class ApiEndpoints {
   static String event(int clanId, int id) => '${events(clanId)}/$id';
   static String publishEvent(int clanId, int id) =>
       '${event(clanId, id)}/publish';
+  static String cancelEvent(int clanId, int id) => '${event(clanId, id)}/cancel';
   static String clanAccounts(int clanId) => '${clan(clanId)}/members';
   static String clanMembers(int clanId) => '${clan(clanId)}/family-members';
   static String responsible(int clanId) =>

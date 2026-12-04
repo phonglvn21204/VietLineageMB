@@ -39,6 +39,7 @@ class EventDetailController extends EventState {
       ownerError = displayError(cause);
     }
     await _extras();
+    if (active && owner == true) managementBlocked = false;
   }
 
   Future<void> _extras() async {
@@ -112,6 +113,36 @@ class EventDetailController extends EventState {
           await _extras();
         }
       });
+
+  // After any failed mutation, require a fresh read and confirmation.
+  bool managementBlocked = false;
+
+  Future<bool> manage({required bool delete}) async {
+    final current = event;
+    if (!active || busy || managementBlocked || owner != true ||
+        current == null || current.status != (delete ? 'DRAFT' : 'PUBLISHED')) {
+      return false;
+    }
+    var acknowledged = false;
+    await run(() async {
+      try {
+        if (delete) {
+          await repository.deleteDraft(current);
+        } else {
+          final next = await repository.cancelEvent(current);
+          if (next.status != 'CANCELLED') {
+            throw StateError('Invalid cancellation acknowledgement');
+          }
+          if (active) event = next;
+        }
+        acknowledged = true;
+      } catch (_) {
+        if (active) managementBlocked = true;
+        rethrow;
+      }
+    });
+    return active && acknowledged;
+  }
 
   ReminderEditController? editReminder(EventReminder? rule) {
     final current = event;

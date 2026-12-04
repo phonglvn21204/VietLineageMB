@@ -14,6 +14,10 @@ abstract final class AppStrings {
   static String eventSelectedDay(String day) => 'Ngày đang chọn: $day';
   static String eventEnds(String time) => 'Kết thúc: $time';
   static const eventNoLocation = 'Chưa chọn địa điểm';
+  static const eventDeleteDraft = 'Xóa bản nháp';
+  static const eventCancelPublished = 'Hủy sự kiện';
+  static const eventDeleteDraftConfirm = 'Xóa bản nháp này? Không thể hoàn tác.';
+  static const eventCancelConfirm = 'Hủy sự kiện đã công bố? Thao tác không tự hoàn tiền.';
   static const eventLocationUnavailable = 'Chưa tải được địa điểm';
   static const templeIllustration = 'Ảnh từ đường minh họa';
   static const heritageIllustration = 'Ảnh minh họa di sản, không thuộc album.';

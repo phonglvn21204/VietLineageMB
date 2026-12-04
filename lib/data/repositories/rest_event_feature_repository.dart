@@ -141,6 +141,28 @@ class RestEventFeatureRepository implements EventFeatureRepository {
   }
 
   @override
+  Future<EventDetail> cancelEvent(EventDetail event) async {
+    if (event.status != 'PUBLISHED') {
+      throw const AppFailure(AppStrings.conflict);
+    }
+    return _event(
+      await api.post(ApiEndpoints.cancelEvent(event.clanId, event.id),
+          {'expectedVersion': event.version}),
+      event.clanId,
+      event.id,
+    );
+  }
+
+  @override
+  Future<void> deleteDraft(EventDetail event) async {
+    if (event.status != 'DRAFT') {
+      throw const AppFailure(AppStrings.conflict);
+    }
+    await api.delete(ApiEndpoints.event(event.clanId, event.id),
+        query: {'expectedVersion': event.version});
+  }
+
+  @override
   Future<PageData<EventMember>> members(
           int clanId, String query, int page) async =>
       decodePage(

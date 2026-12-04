@@ -15,6 +15,8 @@ abstract interface class EventFeatureRepository {
   Future<EventDetail> save(int clanId, EventInput input,
       {EventDetail? original});
   Future<EventDetail> publish(EventDetail event);
+  Future<EventDetail> cancelEvent(EventDetail event);
+  Future<void> deleteDraft(EventDetail event);
   Future<PageData<EventMember>> members(int clanId, String query, int page);
   Future<PageData<EventOption>> responsible(int clanId, int page);
   Future<PageData<EventPlace>> places(int clanId, int page);
