@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_routes.dart';
 import '../../../application/events/events_controller.dart';
+import '../../../application/events/event_calendar.dart';
 import '../../../domain/repositories/event_feature_repository.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
@@ -182,6 +183,13 @@ class _EventsBodyState extends State<_EventsBody> {
                       TextButton(
                           onPressed: () => controller.selectDay(null),
                           child: const Text(AppStrings.allDays)),
+                    if (!controller.upcomingOnly &&
+                        !controller.unscheduledOnly &&
+                        controller.selectedDay != null)
+                      Text(AppStrings.eventSelectedDay(EventCalendar.dayKey(controller.selectedDay!))),
+                    if (!controller.controlsBusy && controller.error == null)
+                      Text(AppStrings.eventResultCount(visible.length),
+                          style: Theme.of(context).textTheme.titleMedium),
                     if (controller.controlsBusy) const LoadingView(),
                     if (controller.error != null)
                       ErrorRetryView(
@@ -222,6 +230,9 @@ class _EventsBodyState extends State<_EventsBody> {
                     itemBuilder: (context, index) => EventCard(
                         event: visible[index],
                         placeName: controller.placeName(visible[index]),
+                        onEdit: controller.owner == true && visible[index].status != 'CANCELLED'
+                            ? () => _open(context, controller, AppRoutes.eventEdit(controller.clanId, visible[index].id))
+                            : null,
                         onTap: () => _open(
                             context,
                             controller,

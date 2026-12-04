@@ -37,6 +37,31 @@ class EventsController extends EventState {
 
   String? placeName(EventDetail event) => _places[event.locationId]?.name;
 
+  static const _phases = {'UPCOMING', 'ONGOING', 'PAST'};
+
+  String? get _serverStatus => _phases.contains(status) ? 'PUBLISHED' : status;
+
+  bool _matchesStatus(EventDetail event, DateTime now) {
+    final filter = status;
+    if (filter == null) return event.status != 'CANCELLED';
+    if (_phases.contains(filter)) {
+      return EventCalendar.phase(event, now) == filter;
+    }
+    return event.status == filter;
+  }
+
+  /// All matching days, independent of the selected day.
+  List<EventDetail> get calendarItems {
+    final now = EventCalendar.vietnamNow();
+    return items
+        .where((event) => _matches(event) && _matchesStatus(event, now))
+        .toList(growable: false);
+  }
+
+  List<EventDetail> eventsOn(DateTime day) => calendarItems
+      .where((event) => EventCalendar.covers(event, day))
+      .toList(growable: false);
+
   bool _matches(EventDetail event) {
     final needle = VietnameseSearch.fold(query);
     if (needle.isEmpty) return true;
@@ -48,7 +73,7 @@ class EventsController extends EventState {
   }
 
   List<EventDetail> get visible {
-    final source = upcomingOnly ? _upcoming : items;
+    final source = upcomingOnly ? _upcoming : calendarItems;
     return source
         .where((event) =>
             _matches(event) &&
@@ -146,10 +171,10 @@ class EventsController extends EventState {
               type: type, status: 'PUBLISHED')
           : loadUnscheduled
               ? await repository.allEvents(clanId, page,
-                  type: type, status: status)
+                  type: type, status: _serverStatus)
               : await repository.month(clanId, page, EventCalendar.from(month),
                   EventCalendar.to(month),
-                  type: type, status: status);
+                  type: type, status: _serverStatus);
       if (!active) return;
       for (final event in result.items) {
         if (event.clanId != clanId) continue;

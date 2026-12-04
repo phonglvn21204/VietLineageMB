@@ -9,7 +9,7 @@ class EventFilters extends StatefulWidget {
   const EventFilters({super.key, required this.controller});
   final EventsController controller;
   static const types = ['MEMORIAL', 'CLAN_MEETING', 'CLAN_ACTIVITY', 'OTHER'];
-  static const statuses = ['DRAFT', 'PUBLISHED', 'CANCELLED'];
+  static const statuses = ['UPCOMING', 'ONGOING', 'PAST', 'DRAFT', 'PUBLISHED', 'CANCELLED'];
 
   @override
   State<EventFilters> createState() => _EventFiltersState();
@@ -54,7 +54,7 @@ class _EventFiltersState extends State<EventFilters> {
               decoration:
                   const InputDecoration(labelText: AppStrings.eventStatusLabel),
               items: [
-                const DropdownMenuItem(value: '', child: Text(AppStrings.all)),
+                const DropdownMenuItem(value: '', child: Text(AppStrings.eventsExceptCancelled)),
                 for (final status in EventFilters.statuses.where(
                     (value) => value != 'DRAFT' || controller.owner == true))
                   DropdownMenuItem(

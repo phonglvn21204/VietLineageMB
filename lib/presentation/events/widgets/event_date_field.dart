@@ -19,12 +19,17 @@ class EventDateField extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final current = value ?? EventCalendar.vietnamNow();
-    final initial = DateTime(current.year, current.month, current.day);
+    final first = DateTime(1900);
+    final last = DateTime(2098, 12, 31);
+    final candidate = DateTime(current.year, current.month, current.day);
+    final initial = candidate.isBefore(first)
+        ? first
+        : candidate.isAfter(last) ? last : candidate;
     final date = await showDatePicker(
         context: context,
         initialDate: initial,
-        firstDate: DateTime(1900),
-        lastDate: DateTime(2098, 12, 31));
+        firstDate: first,
+        lastDate: last);
     if (date == null || !context.mounted) return;
     final time = await showTimePicker(
         context: context,

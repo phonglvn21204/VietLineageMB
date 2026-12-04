@@ -8,6 +8,13 @@ abstract final class AppStrings {
   static const loginIntro = 'Đăng nhập để tiếp nối câu chuyện dòng họ.';
   static const openClan = 'Mở dòng họ';
   static const activeClan = 'Dòng họ đang xem';
+  static const eventsExceptCancelled = 'Tất cả trừ đã hủy';
+  static const calendarActivities = 'Hoạt động khác';
+  static String eventResultCount(int count) => '$count sự kiện';
+  static String eventSelectedDay(String day) => 'Ngày đang chọn: $day';
+  static String eventEnds(String time) => 'Kết thúc: $time';
+  static const eventNoLocation = 'Chưa chọn địa điểm';
+  static const eventLocationUnavailable = 'Chưa tải được địa điểm';
   static const templeIllustration = 'Ảnh từ đường minh họa';
   static const heritageIllustration = 'Ảnh minh họa di sản, không thuộc album.';
   static const restorationIllustration =
