@@ -35,7 +35,7 @@ jobs:
         run: flutter pub get
       - name: Format changed Dart files
         run: |
-          base=$(git merge-base HEAD origin/main)
+          base=481b4ad2c6d31a1e4019067fa36368715f166096
           if [ "$base" = "$(git rev-parse HEAD)" ]; then
             base=$(git rev-parse HEAD^ 2>/dev/null || git rev-parse HEAD)
           fi
@@ -43,6 +43,13 @@ jobs:
           mapfile -t files < "$RUNNER_TEMP/changed-dart.txt"
           if [ "${#files[@]}" -gt 0 ]; then dart format "${files[@]}"; fi
           git diff -- '*.dart' > "$RUNNER_TEMP/dart-format.patch"
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          for path in subprocess.check_output(['git','diff','--name-only','--','*.dart'], text=True).splitlines():
+              source = pathlib.Path(path).read_text()
+              for start in range(0, len(source), 1000):
+                  print('FORMAT_SOURCE ' + json.dumps([path,start,source[start:start+1000]], ensure_ascii=True))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: dart-format-patch

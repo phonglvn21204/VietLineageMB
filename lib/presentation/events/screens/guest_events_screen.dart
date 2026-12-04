@@ -37,7 +37,9 @@ class _GuestEventsScreenState extends State<GuestEventsScreen> with WidgetsBindi
     final selected = controller.selected;
     return PopScope(canPop: selected == null && !controller.busy,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && selected != null && !controller.busy) controller.closeDetail();
+        if (!didPop && selected != null && !controller.busy) {
+          controller.closeDetail();
+        }
       }, child: Scaffold(
       appBar: AppBar(leading: selected == null ? null : BackButton(onPressed: controller.closeDetail), title: Text(selected == null ? AppStrings.guestEvents : AppStrings.eventDetail),
         actions: [IconButton(tooltip: AppStrings.retry,

@@ -24,6 +24,7 @@ class EventsController extends EventState {
   Map<int, EventPlace> _places = const {};
   bool _checkingOwner = false;
   bool _opening = false;
+  bool get controlsBusy => busy || _opening;
 
   List<EventDetail> get items => _items.where((event) =>
     (owner == true || event.status != 'DRAFT') &&

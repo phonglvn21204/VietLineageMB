@@ -34,7 +34,9 @@ class _PlaceFormState extends State<_PlaceForm> {
 
   Future<void> _search() async {
     final query = _query.text.trim();
-    if (_busy || query.length < 2 || query.length > 120 || query.contains(RegExp(r'[\r\n]'))) return;
+    if (_busy || query.length < 2 || query.length > 120 || query.contains(RegExp(r'[\r\n]'))) {
+      return;
+    }
     setState(() { _busy = true; _error = null; _suggestions = const []; });
     try {
       final result = await widget.controller.suggestions(query);

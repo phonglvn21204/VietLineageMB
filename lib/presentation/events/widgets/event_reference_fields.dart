@@ -13,19 +13,25 @@ class EventReferenceFields extends StatelessWidget {
   Future<void> _member(BuildContext context) async {
     final option = await chooseEventOption<EventMember>(context, title: AppStrings.chooseMember,
       searchable: true, load: controller.members);
-    if (option != null && context.mounted && controller.active) controller.setMember(option);
+    if (option != null && context.mounted && controller.active) {
+      controller.setMember(option);
+    }
   }
 
   Future<void> _responsible(BuildContext context) async {
     final option = await chooseEventOption<EventOption>(context, title: AppStrings.chooseResponsible,
       load: (_, page) => controller.responsibles(page));
-    if (option != null && context.mounted && controller.active) controller.setResponsible(option);
+    if (option != null && context.mounted && controller.active) {
+      controller.setResponsible(option);
+    }
   }
 
   Future<void> _place(BuildContext context) async {
     final option = await chooseEventOption<EventPlace>(context, title: AppStrings.choosePlace,
       load: (_, page) => controller.places(page));
-    if (option != null && context.mounted && controller.active) controller.setPlace(option);
+    if (option != null && context.mounted && controller.active) {
+      controller.setPlace(option);
+    }
   }
 
   @override

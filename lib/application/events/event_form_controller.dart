@@ -190,7 +190,9 @@ class EventFormController extends EventState {
   Future<EventDetail?> submit({required bool publishing, bool confirmedReview = false}) async {
     EventDetail? complete;
     await run(() async {
-      if (!owner || !ready || versionConflict || (reviewRequired && !confirmedReview)) return;
+      if (!owner || !ready || versionConflict || (reviewRequired && !confirmedReview)) {
+        return;
+      }
       final invalid = validate(publishing);
       if (invalid != null) { error = invalid; return; }
       final EventDetail saved;

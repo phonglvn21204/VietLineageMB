@@ -54,7 +54,13 @@ class GuestInvitation {
     final manual = separateCode.trim();
     if (manual.isNotEmpty && embedded != null && manual != embedded) return null;
     final code = manual.isNotEmpty ? manual : embedded;
-    if (code != null && !RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(code)) return null;
+    if (code != null && !RegExp(r'^[A-Za-z0-9_-]{43}
+    return GuestInvitation(slug, code: code);
+  }
+}
+).hasMatch(code)) {
+      return null;
+    }
     return GuestInvitation(slug, code: code);
   }
 }
