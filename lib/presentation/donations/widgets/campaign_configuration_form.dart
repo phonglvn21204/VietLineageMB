@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import '../../../app/app_routes.dart';
 import '../../../application/donations/donation_configuration_controller.dart';
 import '../../../domain/models/donation.dart';
 import '../../../domain/models/donation_configuration.dart';
@@ -37,7 +36,7 @@ class _CampaignConfigurationFormState extends State<CampaignConfigurationForm> {
       : widget.controller.eventOptions.any((e) => e.id == widget.initialEventId)
           ? widget.initialEventId!
           : 0;
-  int _fund = -1;
+  late int _fund = original == null ? 0 : -1;
   bool _invalid = false;
 
   String? _wire(String? value) {
@@ -103,7 +102,6 @@ class _CampaignConfigurationFormState extends State<CampaignConfigurationForm> {
             ));
     if (!mounted || ok != true) return;
     final result = await widget.controller.saveCampaign(value);
-    // Parent owns the busy/error state; it may rebuild and unmount this form.
     if (result != null && mounted) context.pop();
   }
 
@@ -168,8 +166,9 @@ class _CampaignConfigurationFormState extends State<CampaignConfigurationForm> {
                   decoration:
                       const InputDecoration(labelText: AppStrings.fundManage),
                   items: [
-                    const DropdownMenuItem(
-                        value: -1, child: Text(AppStrings.configKeep)),
+                    if (original != null)
+                      const DropdownMenuItem(
+                          value: -1, child: Text(AppStrings.configKeep)),
                     const DropdownMenuItem(
                         value: 0, child: Text(AppStrings.none)),
                     for (final account in widget.controller.funds)

@@ -47,7 +47,9 @@ DonationCampaign decodeCampaign(Map<String, dynamic> j) {
 
 FundAccount decodeFundAccount(Map<String, dynamic> j) {
   if (requiredField<String>(j, 'verificationBasis') !=
-      'OWNER_DECLARED_NOT_BANK_VERIFIED') _invalid();
+      'OWNER_DECLARED_NOT_BANK_VERIFIED') {
+    _invalid();
+  }
   return FundAccount(
       id: positiveId(j, 'id'),
       clanId: positiveId(j, 'clanId'),

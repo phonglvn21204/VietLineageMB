@@ -60,8 +60,9 @@ class _DonationConfigurationScreenState
             child: ListenableBuilder(
                 listenable: controller,
                 builder: (context, _) {
-                  if (controller.busy && (widget.fundOnly || !controller.owner))
+                  if (controller.busy && (widget.fundOnly || !controller.owner)) {
                     return const LoadingView();
+                  }
                   if (controller.error != null || !controller.owner) {
                     return ListView(
                         padding: const EdgeInsets.all(AppSizes.medium),
@@ -84,7 +85,7 @@ class _DonationConfigurationScreenState
                     padding: const EdgeInsets.all(AppSizes.medium),
                     itemCount: controller.funds.length + 1,
                     itemBuilder: (context, index) {
-                      if (index == 0)
+                      if (index == 0) {
                         return Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -97,6 +98,7 @@ class _DonationConfigurationScreenState
                               if (controller.funds.isEmpty)
                                 const EmptyState(message: AppStrings.fundEmpty),
                             ]);
+                      }
                       final item = controller.funds[index - 1];
                       return Card(
                           child: ListTile(
