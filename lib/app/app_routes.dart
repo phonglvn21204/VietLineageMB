@@ -13,6 +13,12 @@ abstract final class AppRoutes {
   static const bankHubChild = 'bank-hub';
   static String bankHub(int clanId) => '${donations(clanId)}/$bankHubChild';
   static const donationListChild = 'donations';
+  static const fundAccountsChild = 'fund-accounts';
+  static const campaignCreateChild = 'campaign-new';
+  static const campaignEditChild = 'campaign/:campaignId/edit';
+  static String fundAccounts(int clanId) => '${donations(clanId)}/$fundAccountsChild';
+  static String campaignCreate(int clanId, {int? eventId}) => '${donations(clanId)}/$campaignCreateChild${eventId == null ? '' : '?$donationEventParam=$eventId'}';
+  static String campaignEdit(int clanId, int id) => '${donationCampaign(clanId, id)}/edit';
   static const donationLedgerChild = 'ledger';
   static String donationLedger(int clanId) =>
       '${donations(clanId)}/$donationLedgerChild';

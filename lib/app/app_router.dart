@@ -4,6 +4,7 @@ import '../presentation/donations/screens/bank_hub_screen.dart';
 import '../presentation/donations/screens/donation_notice_screen.dart';
 import '../presentation/finance/screens/event_finance_screen.dart';
 import '../presentation/donations/screens/donation_list_screen.dart';
+import '../presentation/donations/screens/donation_configuration_screen.dart';
 import '../presentation/donations/screens/donation_ledger_screen.dart';
 import '../presentation/donations/screens/campaign_screen.dart';
 import '../presentation/donations/screens/donation_detail_screen.dart';
@@ -201,6 +202,24 @@ GoRouter createRouter(AppDependencies dependencies) {
                           ''),
                 ),
                 routes: [
+                  GoRoute(
+                    path: AppRoutes.fundAccountsChild,
+                    builder: (_, state) => DonationConfigurationScreen(key: state.pageKey,
+                      repository: dependencies.donationConfiguration(_clanId(state)), events: dependencies.eventFeatures, fundOnly: true),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.campaignCreateChild,
+                    builder: (_, state) => DonationConfigurationScreen(key: state.pageKey,
+                      repository: dependencies.donationConfiguration(_clanId(state)), events: dependencies.eventFeatures,
+                      initialEventId: int.tryParse(state.uri.queryParameters[AppRoutes.donationEventParam] ?? '')),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.campaignEditChild,
+                    redirect: (_, state) => _validId(state, AppRoutes.campaignIdParam) ? null : AppRoutes.donations(_clanId(state)),
+                    builder: (_, state) => DonationConfigurationScreen(key: state.pageKey,
+                      repository: dependencies.donationConfiguration(_clanId(state)), events: dependencies.eventFeatures,
+                      campaignId: int.parse(state.pathParameters[AppRoutes.campaignIdParam]!)),
+                  ),
                   GoRoute(
                     path: AppRoutes.donationLedgerChild,
                     builder: (_, state) => DonationLedgerScreen(

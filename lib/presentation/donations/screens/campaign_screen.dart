@@ -134,6 +134,14 @@ class _CampaignScreenState extends State<CampaignScreen> {
                         CampaignProgress(campaign: item, summary: totals),
                         const Text(AppStrings.donationNotBankBalance),
                       ]),
+                    if (controller.owner && item.status != 'CANCELLED')
+                      OutlinedButton(
+                        onPressed: controller.busy || controller.uncertain ? null : () async {
+                          await context.push<void>(AppRoutes.campaignEdit(widget.repository.clanId, item.id));
+                          if (mounted) await controller.open();
+                        },
+                        child: const Text(AppStrings.campaignEdit),
+                      ),
                     if (controller.owner)
                       CampaignActions(controller: controller),
                     if (controller.ownerError != null)

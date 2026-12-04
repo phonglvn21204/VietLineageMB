@@ -1,4 +1,6 @@
 import '../api_client/api_client.dart';
+import '../data/repositories/rest_donation_configuration_repository.dart';
+import '../domain/repositories/donation_configuration_repository.dart';
 import '../data/repositories/rest_donation_notice_repository.dart';
 import '../domain/repositories/donation_notice_repository.dart';
 import '../domain/repositories/bank_hub_repository.dart';
@@ -40,6 +42,8 @@ class AppDependencies {
       FinancialIntentGuard(const SecureFinancialIntentStore());
   DonationRepository donations(int clanId, int userId) =>
       RestDonationRepository(api, _financialGuard, clanId, userId);
+
+  DonationConfigurationRepository donationConfiguration(int clanId) => RestDonationConfigurationRepository(api, clanId);
 
   EventFinanceRepository eventFinance(int clanId, int eventId, int userId) =>
       RestEventFinanceRepository(api, clanId, eventId, userId);

@@ -11,6 +11,7 @@ class DonationCampaign {
     this.targetAmount,
     this.eventId,
     this.fundAccountVersion,
+    this.fundAccountVersionId,
     this.opensAt,
     this.closesAt,
   });
@@ -22,7 +23,7 @@ class DonationCampaign {
       supportContact,
       opensAt,
       closesAt;
-  final int? targetAmount, eventId, fundAccountVersion;
+  final int? targetAmount, eventId, fundAccountVersion, fundAccountVersionId;
 
   bool get acceptsDonation => status == 'OPEN' && fundAccountVersion != null;
 }
