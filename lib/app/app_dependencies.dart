@@ -1,4 +1,6 @@
 import '../api_client/api_client.dart';
+import '../domain/repositories/bank_hub_repository.dart';
+import '../data/repositories/rest_bank_hub_repository.dart';
 import '../domain/repositories/event_finance_repository.dart';
 import '../data/repositories/rest_event_finance_repository.dart';
 import '../session_store/financial_intent_store.dart';
@@ -35,6 +37,8 @@ class AppDependencies {
 
   EventFinanceRepository eventFinance(int clanId, int eventId, int userId) =>
       RestEventFinanceRepository(api, clanId, eventId, userId);
+
+  BankHubRepository bankHub(int clanId) => RestBankHubRepository(api, clanId);
 
   late final ApiClient api;
   late final MemberToolsRepository memberTools;

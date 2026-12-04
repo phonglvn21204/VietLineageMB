@@ -29,6 +29,11 @@ abstract final class ApiEndpoints {
   static String financeMyCash(int clanId, int eventId) => '${finance(clanId, eventId)}/cash-contributions/me';
   static String financeExpenses(int clanId, int eventId) => '${finance(clanId, eventId)}/expenses';
 
+  static String bankHub(int clanId) => '${clan(clanId)}/bank-hub';
+  static String bankHubAccounts(int clanId) => '${bankHub(clanId)}/accounts';
+  static String bankHubLink(int clanId) => '${bankHub(clanId)}/link-tokens';
+  static String bankHubRefresh(int clanId, int id) => '${bankHubAccounts(clanId)}/$id/refresh';
+
   static const login = '/auth/login';
   static const refresh = '/auth/refresh';
   static const logout = '/auth/logout';

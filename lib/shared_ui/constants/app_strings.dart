@@ -217,6 +217,33 @@ abstract final class AppStrings {
     _ => donationUnknown,
   };
 
+  static const bankManagement = 'Ngân hàng SePay';
+  static const bankNoAccounts = 'Chưa có tài khoản ngân hàng liên kết.';
+  static const bankDisabled = 'Backend chưa bật kết nối ngân hàng.';
+  static const bankAuthorization = 'Cần xác thực bởi chủ dòng họ hiện tại.';
+  static const bankPendingLost = 'Có phiên liên kết đang chờ. Nếu mất đường dẫn, chờ hết hạn rồi kiểm tra lại; không tạo phiên mới.';
+  static const bankContinue = 'Tiếp tục trên SePay';
+  static const bankSync = 'Đồng bộ tài khoản';
+  static const bankLaunchError = 'Không mở được trình duyệt.';
+  static const bankExternalConfirm = 'Bạn sẽ thực hiện thao tác tại SePay. Kết quả chỉ được xác nhận khi Backend cập nhật.';
+  static String bankState(String value) => switch (value) {
+    'DISCONNECTED' => 'Chưa kết nối',
+    'PENDING' => 'Đang chờ liên kết',
+    'CONNECTED' => 'Đã kết nối',
+    'REAUTHORIZATION_REQUIRED' => 'Cần xác thực lại',
+    'ACTIVE' => 'Đang hoạt động',
+    'INACTIVE' => 'Không hoạt động',
+    'UNLINKED' => 'Đã ngắt liên kết',
+    'SUSPENDED' => 'Tạm ngưng',
+    _ => donationUnknown,
+  };
+  static String bankPurpose(String value) => switch (value) {
+    'LINK_BANK_ACCOUNT' => 'Liên kết tài khoản mới',
+    'UNLINK_BANK_ACCOUNT' => 'Ngắt liên kết',
+    'REACTIVATE_BANK_ACCOUNT' => 'Kích hoạt lại',
+    _ => donationUnknown,
+  };
+
   static const donationFinance = 'Đóng góp & thu chi';
   static const donationFinanceIntro = 'Đợt đóng góp và khoản tiền của bạn';
   static const donationCampaigns = 'Đợt đóng góp';

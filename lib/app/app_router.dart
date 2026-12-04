@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../presentation/donations/screens/bank_hub_screen.dart';
 import '../presentation/finance/screens/event_finance_screen.dart';
 import '../presentation/donations/screens/donation_list_screen.dart';
 import '../presentation/donations/screens/campaign_screen.dart';
@@ -124,6 +125,13 @@ GoRouter createRouter(AppDependencies dependencies) {
                           ''),
                 ),
                 routes: [
+                  GoRoute(
+                    path: AppRoutes.bankHubChild,
+                    builder: (_, state) => BankHubScreen(
+                      key: state.pageKey,
+                      repository: dependencies.bankHub(_clanId(state)),
+                    ),
+                  ),
                   GoRoute(
                     path: AppRoutes.donationCampaignChild,
                     redirect: (_, state) =>

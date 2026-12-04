@@ -22,12 +22,22 @@ class _DonationListScreenState extends State<DonationListScreen> {
   late final PagedController<DonationCampaign> campaigns;
   late final PagedController<Donation> mine;
   bool _mine = false;
+  bool _owner = false;
+  Future<void> _checkOwner() async {
+    try {
+      final allowed = await widget.repository.isOwner();
+      if (mounted && widget.repository.sessionActive) setState(() => _owner = allowed);
+    } catch (_) {
+      if (mounted) setState(() => _owner = false);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     campaigns = PagedController(widget.repository.campaigns)..start();
     mine = PagedController(widget.repository.mine);
+    _checkOwner();
   }
 
   @override
@@ -42,6 +52,7 @@ class _DonationListScreenState extends State<DonationListScreen> {
     if (mounted && widget.repository.sessionActive) {
       await campaigns.refresh();
       if (_mine) await mine.refresh();
+      await _checkOwner();
     }
   }
 
@@ -61,6 +72,12 @@ class _DonationListScreenState extends State<DonationListScreen> {
                   selected: !_mine,
                   onSelected: (_) => setState(() => _mine = false),
                 ),
+                if (_owner)
+                  OutlinedButton.icon(
+                    onPressed: () => _open(AppRoutes.bankHub(clanId)),
+                    icon: const Icon(Icons.account_balance_outlined),
+                    label: const Text(AppStrings.bankManagement),
+                  ),
                 ChoiceChip(
                   label: const Text(AppStrings.donationMine),
                   selected: _mine,

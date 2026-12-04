@@ -50,6 +50,17 @@ class RestDonationRepository implements DonationRepository {
   }
 
   @override
+  Future<bool> isOwner() async {
+    try {
+      await _get(ApiEndpoints.bankHub(clanId));
+      return true;
+    } on ApiError catch (e) {
+      if (e.status == 403 || e.status == 404) return false;
+      rethrow;
+    }
+  }
+
+  @override
   Future<PageData<DonationCampaign>> campaigns(int page) async => decodePage(
       await _get(ApiEndpoints.donationCampaigns(clanId),
           query: pageQuery(page)),

@@ -6,6 +6,7 @@ abstract interface class DonationRepository {
   int get clanId;
   int get userId;
   bool get sessionActive;
+  Future<bool> isOwner();
   Future<PageData<DonationCampaign>> campaigns(int page);
   Future<DonationCampaign> campaign(int id);
   Future<DonationSummary> summary(int id);
