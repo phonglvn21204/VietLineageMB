@@ -33,12 +33,6 @@ jobs:
           flutter doctor -v
       - name: Resolve dependencies
         run: flutter pub get
-      - name: Export resolved dependency lock
-        run: |
-          echo LOCK_BEGIN
-          base64 -w0 pubspec.lock
-          echo
-          echo LOCK_END
       - name: Check committed formatting of event-related Dart files
         run: |
           base=481b4ad2c6d31a1e4019067fa36368715f166096
@@ -47,16 +41,6 @@ jobs:
           if [ "${#files[@]}" -gt 0 ]; then
             dart format --output=none --set-exit-if-changed "${files[@]}"
           fi
-      - name: Export formatting diagnostics
-        if: failure()
-        run: |
-          for f in lib/data/mappers/donation_mapper.dart lib/presentation/donations/screens/donation_configuration_screen.dart lib/presentation/donations/widgets/campaign_configuration_form.dart test/donations/donation_configuration_test.dart lib/domain/models/bank_transaction.dart lib/api_client/api_endpoints.dart lib/domain/repositories/donation_repository.dart lib/data/repositories/rest_donation_repository.dart lib/application/donations/bank_transactions_controller.dart lib/presentation/donations/screens/bank_transactions_screen.dart lib/presentation/donations/widgets/bank_review_dialog.dart lib/app/app_routes.dart lib/app/app_router.dart lib/presentation/donations/screens/donation_list_screen.dart lib/shared_ui/constants/app_strings.dart lib/domain/models/donation_operation.dart lib/application/donations/donation_operations_controller.dart lib/presentation/donations/screens/donation_operations_screen.dart lib/presentation/donations/widgets/donation_operation_dialog.dart lib/presentation/donations/screens/donation_detail_screen.dart lib/domain/models/private_photo.dart lib/data/mappers/private_photo_mapper.dart lib/domain/models/donation_proof.dart lib/application/donations/donation_proof_controller.dart lib/presentation/donations/widgets/donation_proof_picker.dart lib/domain/models/event_finance.dart lib/data/mappers/event_finance_mapper.dart lib/domain/models/finance_management.dart lib/domain/repositories/finance_management_repository.dart lib/data/repositories/rest_finance_management_repository.dart lib/app/app_dependencies.dart lib/presentation/events/screens/event_detail_screen.dart lib/presentation/finance/screens/finance_management_screen.dart lib/presentation/finance/widgets/finance_plan_dialog.dart lib/presentation/finance/widgets/finance_command_dialog.dart lib/application/finance/finance_management_controller.dart lib/domain/failure.dart test/finance/finance_management_test.dart lib/application/events/event_overview.dart lib/presentation/events/widgets/event_overview_cards.dart lib/application/events/events_controller.dart lib/presentation/events/screens/events_screen.dart lib/domain/models/event_detail.dart lib/domain/models/event_options.dart lib/data/mappers/event_feature_mapper.dart lib/data/repositories/rest_event_feature_repository.dart lib/domain/models/event_media.dart lib/domain/repositories/event_media_repository.dart lib/data/repositories/rest_event_media_repository.dart lib/application/events/event_media_controller.dart lib/presentation/events/screens/event_media_screen.dart lib/presentation/events/widgets/goong_map_preview.dart lib/presentation/events/widgets/event_location_card.dart lib/shared_ui/constants/app_sizes.dart; do
-            dart format "$f"
-            echo "FORMAT_BEGIN:$f"
-            base64 -w0 "$f"
-            echo
-            echo "FORMAT_END:$f"
-          done
       - name: Analyze
         run: flutter analyze
       - name: Unit and widget tests
