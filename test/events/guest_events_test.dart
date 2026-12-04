@@ -32,7 +32,9 @@ void main() {
         return;
       }
       expect(request.path, '/public/clan-websites/ho-dang/events');
-      if (granted) expect(request.headers['X-Website-Access-Token'], 'guest-token');
+      if (granted) {
+        expect(request.headers['X-Website-Access-Token'], 'guest-token');
+      }
       if (!granted || revoked) {
         handler.reject(DioException(requestOptions: request, type: DioExceptionType.badResponse,
           response: Response(requestOptions: request, statusCode: 404)));

@@ -66,3 +66,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Hiếu cần dùng AppRoutes.notifications và EventInboxController; chưa phối hợp trực tiếp. Chưa cấu hình OS App Links do thiếu domain và assetlinks; không có push OS, không thêm finance/donation/admin cancel-delete.
 
 - Bổ sung 5 file regression test: tìm tiếng Việt/địa điểm, lịch độc lập quyền/đổi clan đang tải, phase qua nửa đêm, thông báo hai clan/preferences, guest token/revoke/expiry/màn nhỏ, 409 rebase. Giữ test cũ partial publish. Chưa có kết quả CI cho test mới khi ghi dòng này.
+
+- CI run 47273872642 (trước regression tests mới) analyze và test PASS; CI 47274198313 đã format file sửa và phát hiện 14 lint do format làm if thành nhiều dòng. Đã sửa tất cả 14 vị trí và thêm dấu ngoặc ở test guest theo run 47274396896. Chạy formatter trong CI working copy, patch tải ở Actions, chưa commit toàn bộ kết quả formatter. Kiểm tra workflow cuối trước merge.
