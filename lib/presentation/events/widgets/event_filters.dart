@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared_ui/widgets/app_dropdown.dart';
 import '../../../application/events/events_controller.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
@@ -11,7 +12,7 @@ class EventFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-    DropdownButtonFormField<String>(
+    AppDropdown<String>(
       value: controller.type ?? '',
       isExpanded: true,
       decoration: const InputDecoration(labelText: AppStrings.eventTypeLabel),
@@ -24,16 +25,16 @@ class EventFilters extends StatelessWidget {
         nextType: value == '' ? null : value, nextStatus: controller.status),
     ),
     const SizedBox(height: AppSizes.small),
-    DropdownButtonFormField<String>(
-      value: controller.status ?? '',
+    AppDropdown<String>(
+      value: controller.owner != true && controller.status == 'DRAFT' ? '' : controller.status ?? '',
       isExpanded: true,
       decoration: const InputDecoration(labelText: AppStrings.eventStatusLabel),
       items: [
         const DropdownMenuItem(value: '', child: Text(AppStrings.all)),
-        for (final status in statuses)
+        for (final status in statuses.where((value) => value != 'DRAFT' || controller.owner == true))
           DropdownMenuItem(value: status, child: Text(AppStrings.eventStatus(status))),
       ],
-      onChanged: controller.busy ? null : (value) => controller.filters(
+      onChanged: controller.busy || controller.upcomingOnly ? null : (value) => controller.filters(
         nextType: controller.type, nextStatus: value == '' ? null : value),
     ),
   ]);

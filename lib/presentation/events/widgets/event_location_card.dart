@@ -9,7 +9,7 @@ class EventLocationCard extends StatelessWidget {
   final EventPlace? place;
   final String? error;
 
-  Future<void> _map(BuildContext context) async {
+  Future<void> _map(BuildContext context, {bool directions = false}) async {
     final current = place;
     if (current == null) return;
     final coordinates = current.latitude != null && current.longitude != null;
@@ -24,7 +24,8 @@ class EventLocationCard extends StatelessWidget {
     ));
     if (consent != true || !context.mounted) return;
     try {
-      final uri = Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': query});
+      final uri = Uri.https('www.google.com', directions ? '/maps/dir/' : '/maps/search/',
+        {'api': '1', if (directions) 'destination': query else 'query': query});
       if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
     } catch (_) {
       // No bearer token or application data is sent to the map provider.
@@ -47,10 +48,12 @@ class EventLocationCard extends StatelessWidget {
         Text(current?.name ?? AppStrings.noSelection),
         if (current?.address?.isNotEmpty ?? false) Text(current!.address!),
         if (error != null) Text(error!),
-        if (hasMap)
+        if (hasMap) ...[
           OutlinedButton.icon(onPressed: () => _map(context),
-            icon: const Icon(Icons.map_outlined), label: const Text(AppStrings.openMap))
-        else const Text(AppStrings.mapUnavailable),
+            icon: const Icon(Icons.map_outlined), label: const Text(AppStrings.openMap)),
+          OutlinedButton.icon(onPressed: () => _map(context, directions: true),
+            icon: const Icon(Icons.directions), label: const Text(AppStrings.directions)),
+        ] else const Text(AppStrings.mapUnavailable),
       ]),
     ));
   }

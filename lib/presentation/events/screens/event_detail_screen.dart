@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../domain/models/event_calendar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_routes.dart';
@@ -42,7 +43,7 @@ class EventDetailScreen extends StatelessWidget {
           child: ListView(physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AppSizes.medium), children: [
               Text(event.name, style: Theme.of(context).textTheme.headlineSmall),
-              Text('${AppStrings.eventType(event.type)} · ${AppStrings.eventStatus(event.status)}'),
+              Text('${AppStrings.eventType(event.type)} · ${AppStrings.eventStatus(EventCalendar.phase(event))}'),
               const SizedBox(height: AppSizes.medium),
               if (controller.ownerError != null)
                 ErrorRetryView(message: AppStrings.permissionUnknown, onRetry: controller.open),

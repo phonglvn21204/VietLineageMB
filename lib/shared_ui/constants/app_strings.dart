@@ -156,6 +156,13 @@ abstract final class AppStrings {
   static const eventStatusLabel = 'Trạng thái';
   static const placeVisibilityNote = 'Địa điểm mới được lưu cho thành viên dòng họ (MEMBERS_ONLY).';
   static const memberPrivate = 'Hồ sơ được lưu trữ hoặc giới hạn quyền xem, không thể công bố sự kiện liên quan.';
+  static const upcoming = 'Sắp diễn ra';
+  static const ongoing = 'Đang diễn ra';
+  static const past = 'Đã kết thúc';
+  static const upcomingWindow = 'Sự kiện sắp diễn ra trong 400 ngày tới';
+  static const eventSearch = 'Tìm tên sự kiện hoặc địa điểm';
+  static const placeSearchUnavailable = 'Chưa tải được địa điểm; vẫn có thể tìm tên sự kiện.';
+  static const directions = 'Chỉ đường';
   static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   static String monthLabel(int year, int month) => 'Tháng $month/$year';
   static String dayLabel(int day, int month, int year) => '$day/$month/$year';
@@ -178,6 +185,8 @@ abstract final class AppStrings {
   static String greeting(String name) => name.isEmpty ? appName : 'Xin chào, $name';
   static String treeNumber(int id) => 'Cây gia phả #$id';
   static String eventStatus(String value) => switch (value) {
+    'UPCOMING' => upcoming, 'ONGOING' => ongoing, 'PAST' => past,
+    'UNSCHEDULED' => unscheduled,
     'DRAFT' => draft,
     'PUBLISHED' => published,
     'CANCELLED' => cancelled,

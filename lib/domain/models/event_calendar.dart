@@ -24,6 +24,17 @@ abstract final class EventCalendar {
     }
     return date;
   }
+  static String phase(EventDetail event, [DateTime? now]) {
+    if (event.status == 'CANCELLED' || event.status == 'DRAFT') return event.status;
+    final start = parse(event.startTime);
+    if (start == null) return 'UNSCHEDULED';
+    final clock = now ?? vietnamNow();
+    if (start.isAfter(clock)) return 'UPCOMING';
+    final end = parse(event.endTime) ??
+        DateTime.utc(start.year, start.month, start.day + 1);
+    return end.isAfter(clock) ? 'ONGOING' : 'PAST';
+  }
+
   static bool covers(EventDetail event, DateTime day) {
     final start = parse(event.startTime);
     if (start == null) return false;

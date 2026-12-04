@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared_ui/widgets/app_dropdown.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../application/events/event_form_controller.dart';
@@ -90,7 +91,7 @@ class _EventFormState extends State<_EventForm> {
       TextField(controller: _name, enabled: !controller.busy, maxLength: 255,
         decoration: const InputDecoration(labelText: AppStrings.eventName),
         onChanged: (value) => controller.edit(nextName: value)),
-      DropdownButtonFormField<String>(value: controller.type, isExpanded: true,
+      AppDropdown<String>(value: controller.type, isExpanded: true,
         decoration: const InputDecoration(labelText: AppStrings.eventTypeLabel),
         items: [for (final type in EventFilters.types)
           DropdownMenuItem(value: type, child: Text(AppStrings.eventType(type)))],
