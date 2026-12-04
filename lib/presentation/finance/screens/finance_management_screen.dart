@@ -51,8 +51,9 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         context: context,
         builder: (_) =>
             FinancePlanDialog(plan: original, accounts: controller.accounts));
-    if (!mounted || draft == null || !identical(original, controller.plan))
+    if (!mounted || draft == null || !identical(original, controller.plan)) {
       return;
+    }
     await controller.submit(FinanceCommand.plan(draft, original));
   }
 
@@ -328,7 +329,7 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
               listenable: controller,
               builder: (context, _) {
                 if (controller.busy) return const LoadingView();
-                if (controller.uncertain)
+                if (controller.uncertain) {
                   return Center(
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Text(controller.error ?? AppStrings.donationUncertain),
@@ -336,12 +337,14 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
                         onPressed: controller.retry,
                         child: const Text(AppStrings.financeRetryIntent))
                   ]));
-                if (controller.error != null || !controller.owner)
+                }
+                if (controller.error != null || !controller.owner) {
                   return ErrorRetryView(
                       message: controller.error ?? AppStrings.forbidden,
                       onRetry: controller.open);
+                }
                 final plan = controller.plan;
-                if (plan == null)
+                if (plan == null) {
                   return Center(
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                     const Text(AppStrings.financePlanNotVisible),
@@ -351,6 +354,7 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
                           onPressed: controller.canWrite ? _plan : null,
                           child: const Text(AppStrings.financeCreatePlan)),
                   ]));
+                }
                 return Column(children: [
                   Wrap(spacing: AppSizes.small, children: [
                     for (final entry in [

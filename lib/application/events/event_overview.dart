@@ -29,8 +29,9 @@ Future<List<EventDetail>> loadEventOverview(EventFeatureRepository repository,
         EventOverviewKind.past =>
           repository.allEvents(clanId, page, status: 'PUBLISHED'),
       };
-  if (kind == EventOverviewKind.draft && !owner)
+  if (kind == EventOverviewKind.draft && !owner) {
     throw const AppFailure(AppStrings.forbidden);
+  }
   final found = <int, EventDetail>{};
   for (var page = 0; page < 100; page++) {
     final result = await read(page);

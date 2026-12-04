@@ -26,7 +26,9 @@ class RestEventMediaRepository implements EventMediaRepository {
         !const {'image/jpeg', 'image/png', 'image/webp', 'image/gif'}
             .contains(mime) ||
         size < 1 ||
-        size > 20971520) throw const AppFailure(AppStrings.invalidResponse);
+        size > 20971520) {
+      throw const AppFailure(AppStrings.invalidResponse);
+    }
     return EventMedia(
         positiveId(j, 'id'), mime, size, requiredField<String>(j, 'createdAt'));
   }
@@ -48,8 +50,9 @@ class RestEventMediaRepository implements EventMediaRepository {
       'fileSize': photo.bytes.length
     }));
     _require();
-    if (j['eventVersion'] != version)
+    if (j['eventVersion'] != version) {
       throw const AppFailure(AppStrings.invalidResponse);
+    }
     return EventMediaTicket(
         positiveId(j, 'uploadId'),
         version,
@@ -60,8 +63,9 @@ class RestEventMediaRepository implements EventMediaRepository {
   @override
   Future<void> upload(EventMediaTicket ticket, PrivatePhoto photo) async {
     _require();
-    if (!ticket.file.fresh)
+    if (!ticket.file.fresh) {
       throw const AppFailure(AppStrings.mediaStorageUnavailable);
+    }
     await api.putSignedPhoto(ticket.file.url, photo.bytes, ticket.file.headers);
     _require();
   }
@@ -72,8 +76,9 @@ class RestEventMediaRepository implements EventMediaRepository {
     final j = jsonObject(await api.post('$_base/uploads/${ticket.id}/finalize',
         {'expectedVersion': ticket.version}));
     _require();
-    if (requiredField<int>(j, 'eventVersion') < ticket.version)
+    if (requiredField<int>(j, 'eventVersion') < ticket.version) {
       throw const AppFailure(AppStrings.invalidResponse);
+    }
     return _decode(jsonObject(j['media']));
   }
 
@@ -91,8 +96,9 @@ class RestEventMediaRepository implements EventMediaRepository {
         jsonObject(await api.post('$_base/$id', {'expectedVersion': version}));
     _require();
     if (_decode(jsonObject(j['media'])).id != id ||
-        requiredField<int>(j, 'eventVersion') < version)
+        requiredField<int>(j, 'eventVersion') < version) {
       throw const AppFailure(AppStrings.invalidResponse);
+    }
   }
 
   @override

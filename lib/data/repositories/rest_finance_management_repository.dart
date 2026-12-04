@@ -39,8 +39,9 @@ class RestFinanceManagementRepository implements FinanceManagementRepository {
     _require();
     return decodePage(raw, (j) {
       final value = decodeFinanceCash(j);
-      if (value.planId != planId)
+      if (value.planId != planId) {
         throw const AppFailure(AppStrings.scopeMismatch);
+      }
       return value;
     });
   }
@@ -127,8 +128,9 @@ class RestFinanceManagementRepository implements FinanceManagementRepository {
         {'expectedVersion': version}));
     _require();
     validate(result);
-    if (result['state'] != 'READY')
+    if (result['state'] != 'READY') {
       throw const AppFailure(AppStrings.invalidResponse);
+    }
     return ticketId;
   }
 }

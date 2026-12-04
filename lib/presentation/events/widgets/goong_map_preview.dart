@@ -48,7 +48,9 @@ class _GoongMapPreviewState extends State<GoongMapPreview> {
     if (!_configured ||
         !_supported ||
         !validMapPoint(widget.latitude, widget.longitude) ||
-        _loading) return;
+        _loading) {
+      return;
+    }
     final accepted = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -77,11 +79,12 @@ class _GoongMapPreviewState extends State<GoongMapPreview> {
               ? NavigationDecision.navigate
               : NavigationDecision.prevent,
           onWebResourceError: (error) {
-            if (mounted && error.isForMainFrame == true)
+            if (mounted && error.isForMainFrame == true) {
               setState(() {
                 _failed = true;
                 _loading = false;
               });
+            }
           }));
       await web.addJavaScriptChannel('MapStatus', onMessageReceived: (message) {
         if (!mounted) return;
@@ -112,20 +115,23 @@ setTimeout(()=>{if(!map.loaded())MapStatus.postMessage("error");},15000);
 } catch(e) {MapStatus.postMessage("error");}
 </script></body></html>''');
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _failed = true;
           _loading = false;
         });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!validMapPoint(widget.latitude, widget.longitude))
+    if (!validMapPoint(widget.latitude, widget.longitude)) {
       return const SizedBox.shrink();
-    if (!_configured || !_supported)
+    }
+    if (!_configured || !_supported) {
       return const Text(AppStrings.goongUnavailable);
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_web != null && !_failed)
         SizedBox(

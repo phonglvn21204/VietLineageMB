@@ -42,9 +42,10 @@ class _EventMediaScreenState extends State<EventMediaScreen> {
   }
 
   void _message(String value) {
-    if (mounted)
+    if (mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(value)));
+    }
   }
 
   Future<void> _pick() async {
@@ -90,8 +91,9 @@ class _EventMediaScreenState extends State<EventMediaScreen> {
       if (!mounted || consent != true) return;
       final uri = await controller.download(item.id);
       if (!mounted || !controller.active) return;
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication))
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         _message(AppStrings.mediaStorageUnavailable);
+      }
     } catch (cause) {
       _message(displayError(cause));
     }
@@ -111,8 +113,9 @@ class _EventMediaScreenState extends State<EventMediaScreen> {
                       onPressed: () => Navigator.pop(context, true),
                       child: const Text(AppStrings.eventMediaDetach))
                 ]));
-    if (mounted && accepted == true)
+    if (mounted && accepted == true) {
       await controller.change(item, attach: false);
+    }
   }
 
   @override

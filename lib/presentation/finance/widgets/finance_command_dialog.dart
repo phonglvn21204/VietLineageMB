@@ -63,11 +63,12 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
       }
       _uploadAttempted = true;
       final id = await widget.upload!(photo);
-      if (mounted)
+      if (mounted) {
         setState(() {
           _proof = id;
           _error = null;
         });
+      }
     } catch (cause) {
       if (mounted) setState(() => _error = displayError(cause));
     } finally {
@@ -78,7 +79,9 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
   void _submit() {
     if (_busy ||
         !_form.currentState!.validate() ||
-        (widget.upload != null && _proof == null)) return;
+        (widget.upload != null && _proof == null)) {
+      return;
+    }
     final values = <String, dynamic>{};
     for (final f in widget.fields) {
       final value = _controllers[f.key]!.text.trim();
@@ -90,19 +93,23 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
 
   String? _validate(FinanceField field, String? input) {
     final value = input?.trim() ?? '';
-    if (value.isEmpty || value.length > field.max)
+    if (value.isEmpty || value.length > field.max) {
       return AppStrings.financeInvalid;
+    }
     if (field.number) {
       final n = int.tryParse(value);
-      if (n == null || n < 1 || n > 999999999999)
+      if (n == null || n < 1 || n > 999999999999) {
         return AppStrings.financeInvalid;
+      }
     }
-    if (field.options.isNotEmpty && !field.options.containsKey(value))
+    if (field.options.isNotEmpty && !field.options.containsKey(value)) {
       return AppStrings.financeInvalid;
+    }
     if (field.key == 'receivedAt' || field.key == 'occurredAt') {
       final date = EventCalendar.parse(value);
-      if (date == null || EventCalendar.wire(date) != value)
+      if (date == null || EventCalendar.wire(date) != value) {
         return AppStrings.financeInvalid;
+      }
     }
     return null;
   }
