@@ -16,9 +16,10 @@ abstract interface class DonationRepository {
   Future<PageData<DonationEntry>> history(int id, int page);
 }
 
-enum DonationWriteProblem { staleVersion, unresolved }
+enum DonationWriteProblem { staleVersion, unresolved, rejected }
 
 class DonationWriteFailure implements Exception {
-  const DonationWriteFailure(this.problem);
+  const DonationWriteFailure(this.problem, {this.message});
   final DonationWriteProblem problem;
+  final String? message;
 }

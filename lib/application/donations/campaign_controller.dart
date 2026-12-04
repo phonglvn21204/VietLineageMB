@@ -74,6 +74,9 @@ class CampaignController extends ChangeNotifier {
           summary = null;
         }
         error = AppStrings.donationReviewVersion;
+      } else if (e.problem == DonationWriteProblem.rejected) {
+        _intent = null;
+        error = e.message ?? AppStrings.rejected;
       } else {
         error = AppStrings.donationUncertain;
       }

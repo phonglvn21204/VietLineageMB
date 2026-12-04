@@ -96,6 +96,9 @@ class RestDonationRepository implements DonationRepository {
       if (e.code == 'DONATION_VERSION_CONFLICT') {
         throw const DonationWriteFailure(DonationWriteProblem.staleVersion);
       }
+      if ([400, 403, 404, 415, 422].contains(e.status)) {
+        throw DonationWriteFailure(DonationWriteProblem.rejected, message: e.message);
+      }
       rethrow;
     }
   }
