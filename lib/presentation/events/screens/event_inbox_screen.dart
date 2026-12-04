@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../app/app_routes.dart';
+import '../widgets/event_preferences.dart';
 import 'package:provider/provider.dart';
 import '../../../application/events/event_inbox_controller.dart';
 import '../../../domain/models/event_reminder.dart';
@@ -8,6 +11,17 @@ import '../../../shared_ui/widgets/paged_list.dart';
 
 class EventInboxScreen extends StatelessWidget {
   const EventInboxScreen({super.key});
+  Future<void> _open(BuildContext context, EventInboxController controller, EventNotice notice) async {
+    final event = await controller.resolve(notice);
+    if (event == null || !context.mounted || !controller.active) return;
+    if (notice.status == 'SENT') {
+      await controller.read(notice.id);
+    }
+    if (context.mounted && controller.active) {
+      await context.push<Object?>(AppRoutes.eventDetail(event.clanId, event.id));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<EventInboxController>();
@@ -17,7 +31,9 @@ class EventInboxScreen extends StatelessWidget {
           Text(controller.error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
         Expanded(child: PagedList<EventNotice>(
           controller: controller.pages, emptyText: AppStrings.noNotices,
+          header: EventPreferences(controller: controller),
           itemBuilder: (context, notice) => Card(child: ListTile(
+            onTap: controller.busy ? null : () => _open(context, controller, notice),
             leading: Icon(notice.status == 'READ' ? Icons.mark_email_read_outlined : Icons.notifications_outlined),
             title: Text(notice.title.trim() == 'Event reminder' ? AppStrings.genericReminder : notice.title),
             subtitle: Text([DateFormatter.eventTime(notice.createdAt), AppStrings.noticeStatus(notice.status)]

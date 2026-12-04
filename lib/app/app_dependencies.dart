@@ -1,4 +1,6 @@
 import '../api_client/api_client.dart';
+import '../domain/repositories/guest_event_repository.dart';
+import '../data/repositories/rest_guest_event_repository.dart';
 import '../application/auth/auth_controller.dart';
 import '../data/rest_repositories.dart';
 import '../data/repositories/rest_event_feature_repository.dart';
@@ -15,6 +17,7 @@ class AppDependencies {
     trees = RestFamilyTreeRepository(api);
     events = RestEventRepository(api);
     eventFeatures = RestEventFeatureRepository(api);
+    guestEvents = RestGuestEventRepository(api);
   }
 
   late final ApiClient api;
@@ -23,6 +26,7 @@ class AppDependencies {
   late final FamilyTreeRepository trees;
   late final EventRepository events;
   late final EventFeatureRepository eventFeatures;
+  late final GuestEventRepository guestEvents;
 
   void dispose() {
     api.onExpired = null;

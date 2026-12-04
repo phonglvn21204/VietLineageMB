@@ -25,4 +25,7 @@ abstract interface class EventFeatureRepository {
       bool enabled, {EventReminder? original});
   Future<PageData<EventNotice>> inbox(int page);
   Future<void> markRead(int id);
+  Future<EventDetail?> resolveNotice(int eventId);
+  Future<List<EventPreference>> preferences();
+  Future<EventPreference> setPreference(String type, bool enabled);
 }

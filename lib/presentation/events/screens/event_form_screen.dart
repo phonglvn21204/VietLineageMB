@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared_ui/widgets/app_dropdown.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../application/events/event_form_controller.dart';
@@ -90,7 +91,7 @@ class _EventFormState extends State<_EventForm> {
       TextField(controller: _name, enabled: !controller.busy, maxLength: 255,
         decoration: const InputDecoration(labelText: AppStrings.eventName),
         onChanged: (value) => controller.edit(nextName: value)),
-      DropdownButtonFormField<String>(value: controller.type, isExpanded: true,
+      AppDropdown<String>(value: controller.type, isExpanded: true,
         decoration: const InputDecoration(labelText: AppStrings.eventTypeLabel),
         items: [for (final type in EventFilters.types)
           DropdownMenuItem(value: type, child: Text(AppStrings.eventType(type)))],
@@ -108,8 +109,15 @@ class _EventFormState extends State<_EventForm> {
         onChanged: (value) => controller.edit(nextDescription: value)),
       if (controller.error != null)
         Text(controller.error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+      if (controller.versionConflict)
+        OutlinedButton(onPressed: controller.busy ? null : () async {
+          await controller.reloadLatest();
+          if (!mounted) return;
+          _name.text = controller.name;
+          _description.text = controller.description;
+        }, child: const Text(AppStrings.reloadVersion)),
       if (controller.busy) const LoadingView(),
-      FilledButton(onPressed: controller.busy ? null : () => _submit(false),
+      FilledButton(onPressed: controller.busy || controller.versionConflict ? null : () => _submit(false),
         child: Text(controller.original?.status == 'PUBLISHED' ? AppStrings.saveEvent : AppStrings.saveDraft)),
       if (controller.original?.status != 'PUBLISHED')
         OutlinedButton(onPressed: controller.busy ? null : () => _submit(true),

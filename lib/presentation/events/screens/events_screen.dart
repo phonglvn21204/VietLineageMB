@@ -56,16 +56,24 @@ class _EventsBody extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: () => _open(context, controller, AppRoutes.eventInbox(controller.clanId)),
                   icon: const Icon(Icons.notifications_outlined), label: const Text(AppStrings.inbox)),
-                TextButton(onPressed: controller.busy ? null : controller.showUnscheduled,
+                TextButton(onPressed: controller.busy ? null : controller.showUpcoming,
+                  child: Text(controller.upcomingOnly ? AppStrings.calendarMode : AppStrings.upcoming)),
+                if (controller.owner == true) TextButton(onPressed: controller.busy ? null : controller.showUnscheduled,
                   child: Text(controller.unscheduledOnly ? AppStrings.calendarMode : AppStrings.unscheduled)),
-                if (!controller.unscheduledOnly) TextButton(onPressed: controller.toggleCalendar,
+                if (!controller.unscheduledOnly && !controller.upcomingOnly) TextButton(onPressed: controller.toggleCalendar,
                   child: Text(controller.calendar ? AppStrings.listMode : AppStrings.calendarMode)),
               ]),
               if (controller.ownerError != null)
                 ErrorRetryView(message: AppStrings.permissionUnknown, onRetry: controller.open),
               const SizedBox(height: AppSizes.small),
+              TextField(onChanged: controller.search, decoration: const InputDecoration(
+                labelText: AppStrings.eventSearch, prefixIcon: Icon(Icons.search))),
+              if (controller.placeError != null)
+                const Text(AppStrings.placeSearchUnavailable),
+              const SizedBox(height: AppSizes.small),
               EventFilters(controller: controller),
-              if (controller.unscheduledOnly) const Text(AppStrings.unscheduled)
+              if (controller.upcomingOnly) const Text(AppStrings.upcomingWindow)
+              else if (controller.unscheduledOnly) const Text(AppStrings.unscheduled)
               else if (controller.calendar) MonthCalendar(controller: controller)
               else Row(children: [
                 IconButton(tooltip: AppStrings.previousMonth,
@@ -88,7 +96,7 @@ class _EventsBody extends StatelessWidget {
           ))),
         SliverPadding(padding: const EdgeInsets.symmetric(horizontal: AppSizes.medium),
           sliver: SliverList.builder(itemCount: visible.length,
-            itemBuilder: (context, index) => EventCard(event: visible[index],
+            itemBuilder: (context, index) => EventCard(event: visible[index], placeName: controller.placeName(visible[index]),
               onTap: () => _open(context, controller,
                 AppRoutes.eventDetail(controller.clanId, visible[index].id))))),
         const SliverToBoxAdapter(child: SizedBox(height: AppSizes.medium)),

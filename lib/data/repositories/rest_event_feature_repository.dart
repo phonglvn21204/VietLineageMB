@@ -10,6 +10,8 @@ import '../../domain/repositories/event_feature_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
 import '../mappers/event_feature_mapper.dart';
 import '../mappers/json_reader.dart';
+import 'rest_clan_repository.dart';
+import 'rest_family_tree_repository.dart';
 
 class RestEventFeatureRepository implements EventFeatureRepository {
   RestEventFeatureRepository(this.api);
@@ -90,14 +92,29 @@ class RestEventFeatureRepository implements EventFeatureRepository {
     }
     final body = encodeEvent(input);
     if (original == null) return _event(await api.post(ApiEndpoints.events(clanId), body), clanId);
-    return _event(await api.patch(ApiEndpoints.event(clanId, original.id),
-      {'expectedVersion': original.version, ...body}), clanId, original.id);
+    try {
+      return _event(await api.patch(ApiEndpoints.event(clanId, original.id),
+        {'expectedVersion': original.version, ...body}), clanId, original.id);
+    } on ApiError catch (error) {
+      if (error.status == 409 && error.code == 'EVENT_VERSION_CONFLICT') {
+        throw const EventVersionConflict(AppStrings.conflict);
+      }
+      rethrow;
+    }
   }
 
   @override
-  Future<EventDetail> publish(EventDetail event) async => _event(
-    await api.post(ApiEndpoints.publishEvent(event.clanId, event.id),
-      {'expectedVersion': event.version}), event.clanId, event.id);
+  Future<EventDetail> publish(EventDetail event) async {
+    try {
+      return _event(await api.post(ApiEndpoints.publishEvent(event.clanId, event.id),
+        {'expectedVersion': event.version}), event.clanId, event.id);
+    } on ApiError catch (error) {
+      if (error.status == 409 && error.code == 'EVENT_VERSION_CONFLICT') {
+        throw const EventVersionConflict(AppStrings.conflict);
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<PageData<EventMember>> members(int clanId, String query, int page) async => decodePage(
@@ -193,5 +210,55 @@ class RestEventFeatureRepository implements EventFeatureRepository {
   @override
   Future<void> markRead(int id) async {
     await api.postEmpty(ApiEndpoints.notificationRead(id));
+  }
+  @override
+  Future<EventDetail?> resolveNotice(int eventId) async {
+    final epoch = api.sessionEpoch;
+    final clans = RestClanRepository(api);
+    final trees = RestFamilyTreeRepository(api);
+    final seen = <int>{};
+    for (var page = 0; page < 100; page++) {
+      api.requireSessionEpoch(epoch);
+      final result = await clans.clans(page);
+      for (final clan in result.items) {
+        api.requireSessionEpoch(epoch);
+        if (!seen.add(clan.id)) continue;
+        try {
+          // Same authority probe as FE web; the event endpoint verifies scope again.
+          await trees.trees(clan.id, 0);
+          api.requireSessionEpoch(epoch);
+          final event = await detail(clan.id, eventId);
+          api.requireSessionEpoch(epoch);
+          return event;
+        } on ApiError catch (error) {
+          if (error.status != 403 && error.status != 404) rethrow;
+        }
+      }
+      if (result.last) return null;
+    }
+    throw const AppFailure(AppStrings.clanLookupIncomplete);
+  }
+
+  EventPreference _preference(Map<String, dynamic> json) {
+    final type = requiredField<String>(json, 'eventType');
+    if (!EventPreference.types.contains(type) || json['channel'] != 'IN_APP') {
+      throw const AppFailure(AppStrings.invalidResponse);
+    }
+    return EventPreference(type, requiredField<bool>(json, 'enabled'));
+  }
+
+  @override
+  Future<List<EventPreference>> preferences() async =>
+      _list(await api.get(ApiEndpoints.notificationPreferences), _preference);
+
+  @override
+  Future<EventPreference> setPreference(String type, bool enabled) async {
+    if (!EventPreference.types.contains(type)) {
+      throw const AppFailure(AppStrings.badRequest);
+    }
+    final result = _preference(jsonObject(await api.put(
+      ApiEndpoints.notificationPreference(type), {'channel': 'IN_APP', 'enabled': enabled})));
+    if (result.type != type) throw const AppFailure(AppStrings.invalidResponse);
+    return result;
   }
 }

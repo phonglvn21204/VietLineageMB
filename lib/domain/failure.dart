@@ -6,3 +6,11 @@ class AppFailure implements Exception {
   String toString() => message;
 }
 
+
+class EventVersionConflict extends AppFailure {
+  const EventVersionConflict(super.message);
+}
+
+class GuestAccessDenied extends AppFailure {
+  const GuestAccessDenied(super.message);
+}

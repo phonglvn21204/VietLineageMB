@@ -22,6 +22,9 @@ class ApiClient {
   int _sessionEpoch = 0;
   void Function()? onExpired;
 
+  int get sessionEpoch => _sessionEpoch;
+  void requireSessionEpoch(int epoch) => _requireCurrent(epoch);
+
   Future<bool> loadSession() async {
     _sessionEpoch++;
     _tokens = await store.read();
@@ -46,6 +49,13 @@ class ApiClient {
 
   Future<dynamic> publicPost(String path, Map<String, dynamic> body) =>
     _send('POST', path, body: body);
+
+  /// Guest reads deliberately send no account Bearer token and never refresh it.
+  Future<dynamic> guestEvents(String slug, {String? accessToken}) =>
+      _send('GET', ApiEndpoints.guestEvents(slug), websiteToken: accessToken);
+
+  Future<dynamic> exchangeGuestCode(String slug, String code) =>
+      _send('POST', ApiEndpoints.guestAccess(slug), body: {'code': code});
 
   /// Mutations are sent only once; never replay writes after 401 or timeout.
   Future<dynamic> post(String path, Map<String, dynamic> body) =>
@@ -175,6 +185,7 @@ class ApiClient {
 
   Future<dynamic> _send(String method, String path, {
     Map<String, dynamic>? body, Map<String, dynamic>? query, String? token,
+    String? websiteToken,
   }) async {
     if (!path.startsWith('/') || path.startsWith('//') || path.contains('://')) {
       throw ArgumentError('Only relative API paths are accepted');
@@ -183,7 +194,8 @@ class ApiClient {
       final response = await _dio.request<dynamic>(path,
         data: body, queryParameters: query,
         options: Options(method: method, followRedirects: false,
-          headers: {if (token != null) 'Authorization': 'Bearer $token'}),
+          headers: {if (token != null) 'Authorization': 'Bearer $token',
+            if (websiteToken != null) 'X-Website-Access-Token': websiteToken}),
       );
       if (response.statusCode == 204) return null;
       final envelope = response.data;

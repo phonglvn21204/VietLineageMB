@@ -1,4 +1,6 @@
 import '../../domain/models/event_detail.dart';
+import '../../domain/models/event_options.dart';
+import '../../domain/models/vietnamese_search.dart';
 import '../../domain/repositories/event_feature_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
 import 'event_calendar.dart';
@@ -12,49 +14,142 @@ class EventsController extends EventState {
   DateTime? selectedDay;
   String? type, status;
   bool? owner;
-  String? ownerError;
+  String? ownerError, placeError;
   bool calendar = true;
   bool unscheduledOnly = false;
-  List<EventDetail> items = const [];
+  bool upcomingOnly = false;
+  String query = '';
+  List<EventDetail> _items = const [];
+  List<EventDetail> _upcoming = const [];
+  Map<int, EventPlace> _places = const {};
+  bool _checkingOwner = false;
+  bool _opening = false;
 
-  List<EventDetail> get visible => selectedDay == null ? items :
-      items.where((event) => EventCalendar.covers(event, selectedDay!)).toList();
+  List<EventDetail> get items => _items.where((event) =>
+    (owner == true || event.status != 'DRAFT') &&
+    (owner == true || event.startTime != null)).toList(growable: false);
+
+  String? placeName(EventDetail event) => _places[event.locationId]?.name;
+
+  bool _matches(EventDetail event) {
+    final needle = VietnameseSearch.fold(query);
+    if (needle.isEmpty) return true;
+    final place = _places[event.locationId];
+    return VietnameseSearch.fold([event.name, place?.name, place?.address]
+      .whereType<String>().join(' ')).contains(needle);
+  }
+
+  List<EventDetail> get visible {
+    final source = upcomingOnly ? _upcoming : items;
+    return source.where((event) => _matches(event) &&
+      (upcomingOnly || selectedDay == null || EventCalendar.covers(event, selectedDay!)))
+      .toList(growable: false);
+  }
+
+  void search(String value) { query = value; changed(); }
+
+  Future<void> _probeOwner() async {
+    if (_checkingOwner || !active) return;
+    _checkingOwner = true;
+    owner = null;
+    ownerError = null;
+    changed();
+    try {
+      final allowed = await repository.isOwner(clanId);
+      if (!active) return;
+      owner = allowed;
+    } catch (cause) {
+      if (active) ownerError = displayError(cause);
+    } finally {
+      if (active) {
+        if (owner != true) {
+          if (status == 'DRAFT') status = null;
+          if (unscheduledOnly) {
+            unscheduledOnly = false;
+            _items = const [];
+          }
+        }
+        _checkingOwner = false;
+        changed();
+      }
+    }
+  }
+
+  Future<void> _loadPlaces() async {
+    _places = const {};
+    placeError = null;
+    final found = <int, EventPlace>{};
+    try {
+      for (var page = 0; page < 100 && active; page++) {
+        final result = await repository.places(clanId, page);
+        if (!active) return;
+        for (final place in result.items) {
+          if (place.clanId == clanId) found[place.id] = place;
+        }
+        if (result.last) break;
+        if (page == 99) placeError = AppStrings.placeSearchUnavailable;
+      }
+      if (active) _places = Map.unmodifiable(found);
+    } catch (cause) {
+      if (active) placeError = displayError(cause);
+    } finally {
+      changed();
+    }
+  }
 
   Future<void> open() async {
-    if (busy) return;
-    await run(() async {
-      ownerError = null;
-      try {
-        owner = await repository.isOwner(clanId);
-      } catch (cause) {
-        owner = null;
-        ownerError = displayError(cause);
-      }
-      await _load();
-    });
+    if (busy || !active || _opening) return;
+    _opening = true;
+    final wasUnscheduled = unscheduledOnly;
+    final wasDraft = status == 'DRAFT';
+    // Reads begin without waiting for the owner probe.
+    final ownership = _probeOwner();
+    final places = _loadPlaces();
+    await run(_load);
+    await Future.wait([ownership, places]);
+    if (active && owner != true && (wasUnscheduled || wasDraft)) {
+      await run(_load);
+    }
+    _opening = false;
   }
 
   Future<void> _load() async {
     if (!active) return;
-    items = const [];
+    final loadUpcoming = upcomingOnly;
+    final loadUnscheduled = unscheduledOnly;
+    _items = const [];
+    _upcoming = const [];
     changed();
     final found = <int, EventDetail>{};
+    final now = EventCalendar.vietnamNow();
+    final until = now.add(const Duration(days: 400));
     for (var page = 0; page < 100; page++) {
-      final result = unscheduledOnly
-        ? await repository.allEvents(clanId, page, type: type, status: status)
-        : await repository.month(clanId, page, EventCalendar.from(month),
-            EventCalendar.to(month), type: type, status: status);
+      final result = loadUpcoming
+        ? await repository.month(clanId, page, EventCalendar.wire(now),
+            EventCalendar.wire(until), type: type, status: 'PUBLISHED')
+        : loadUnscheduled
+          ? await repository.allEvents(clanId, page, type: type, status: status)
+          : await repository.month(clanId, page, EventCalendar.from(month),
+              EventCalendar.to(month), type: type, status: status);
       if (!active) return;
       for (final event in result.items) {
-        if (!unscheduledOnly || event.startTime == null) found[event.id] = event;
+        if (event.clanId != clanId) continue;
+        if (loadUpcoming) {
+          if (EventCalendar.phase(event, now) == 'UPCOMING') found[event.id] = event;
+        } else if (!loadUnscheduled || event.startTime == null) {
+          found[event.id] = event;
+        }
       }
-      if (result.last) {
-        items = List.unmodifiable(found.values);
-        return;
-      }
+      if (result.last) break;
+      if (page == 99) error = AppStrings.monthLimit;
     }
-    items = List.unmodifiable(found.values);
-    error = AppStrings.monthLimit;
+    if (loadUnscheduled && owner != true) return;
+    if (loadUpcoming) {
+      _upcoming = found.values.toList()..sort((a, b) =>
+        (a.startTime ?? '').compareTo(b.startTime ?? ''));
+    } else {
+      _items = List.unmodifiable(found.values);
+    }
   }
 
   Future<void> move(int delta) async {
@@ -76,25 +171,27 @@ class EventsController extends EventState {
   Future<void> filters({String? nextType, String? nextStatus}) async {
     if (busy) return;
     type = nextType;
-    status = nextStatus;
+    status = nextStatus == 'DRAFT' && owner != true ? null : nextStatus;
     selectedDay = null;
     await run(_load);
   }
 
-  void selectDay(DateTime? day) {
-    selectedDay = day;
-    changed();
-  }
+  void selectDay(DateTime? day) { selectedDay = day; changed(); }
 
   Future<void> showUnscheduled() async {
-    if (busy) return;
+    if (busy || owner != true) return;
     unscheduledOnly = !unscheduledOnly;
+    upcomingOnly = false;
     selectedDay = null;
     await run(_load);
   }
 
-  void toggleCalendar() {
-    calendar = !calendar;
-    changed();
+  Future<void> showUpcoming() async {
+    if (busy) return;
+    upcomingOnly = !upcomingOnly;
+    unscheduledOnly = false;
+    await run(_load);
   }
+
+  void toggleCalendar() { calendar = !calendar; changed(); }
 }

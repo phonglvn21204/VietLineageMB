@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../domain/models/event_calendar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_routes.dart';
@@ -31,18 +32,20 @@ class EventDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<EventDetailController>();
-    final event = controller.event;
+    final raw = controller.event;
+    final event = raw != null && (raw.status == 'DRAFT' || raw.startTime == null) &&
+      controller.owner != true ? null : raw;
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.eventDetail)),
       body: SafeArea(child: event == null
         ? controller.busy ? const Center(child: LoadingView()) :
-          Center(child: ErrorRetryView(message: controller.error ?? AppStrings.unknownError,
+          Center(child: ErrorRetryView(message: controller.error ?? (raw != null ? AppStrings.permissionUnknown : AppStrings.unknownError),
             onRetry: controller.open))
         : RefreshIndicator(onRefresh: controller.open,
           child: ListView(physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AppSizes.medium), children: [
               Text(event.name, style: Theme.of(context).textTheme.headlineSmall),
-              Text('${AppStrings.eventType(event.type)} · ${AppStrings.eventStatus(event.status)}'),
+              Text('${AppStrings.eventType(event.type)} · ${AppStrings.eventStatus(EventCalendar.phase(event))}'),
               const SizedBox(height: AppSizes.medium),
               if (controller.ownerError != null)
                 ErrorRetryView(message: AppStrings.permissionUnknown, onRetry: controller.open),

@@ -1,4 +1,5 @@
 import '../../domain/models/event_detail.dart';
+import '../../domain/failure.dart';
 import '../../domain/models/event_options.dart';
 import '../../domain/models/page_data.dart';
 import '../../domain/repositories/event_feature_repository.dart';
@@ -20,6 +21,7 @@ class EventFormController extends EventState {
   AnniversaryPreview? preview;
   bool dirty = false;
   bool publishFailed = false;
+  bool versionConflict = false;
 
   Future<void> open() => run(() async {
     owner = await repository.isOwner(clanId);
@@ -131,18 +133,67 @@ class EventFormController extends EventState {
     return null;
   }
 
+  EventOption? _option(int? id, [String? label]) =>
+    id == null ? null : EventOption(id, label ?? AppStrings.optionId(id));
+
+  /// Keep only fields changed against the original snapshot. Other fields follow the latest BE version.
+  /// Never automatically send another mutation; user reviews merged draft first.
+  Future<void> reloadLatest() => run(() async {
+    final base = original;
+    if (base == null || !versionConflict) return;
+    final latest = await repository.detail(clanId, base.id);
+    if (!active) return;
+    if (latest.status == 'CANCELLED') {
+      error = AppStrings.forbidden;
+      return;
+    }
+    if (name == base.name) name = latest.name;
+    if (description == (base.description ?? '')) description = latest.description ?? '';
+    if (type == base.type) type = latest.type;
+    if (start == EventCalendar.parse(base.startTime)) start = EventCalendar.parse(latest.startTime);
+    if (end == EventCalendar.parse(base.endTime)) end = EventCalendar.parse(latest.endTime);
+    if (member?.id == base.memberId) {
+      member = _option(latest.memberId);
+      if (latest.memberId != null) {
+        try { member = await repository.member(latest); } catch (_) {}
+      }
+    }
+    if (responsible?.id == base.responsibleUserId) {
+      responsible = _option(latest.responsibleUserId, latest.responsibleName);
+    }
+    if (place?.id == base.locationId) {
+      place = _option(latest.locationId);
+      if (latest.locationId != null) {
+        try { place = await repository.place(clanId, latest.locationId!); } catch (_) {}
+      }
+    }
+    if (!active) return;
+    original = latest;
+    versionConflict = false;
+    dirty = true;
+    preview = null;
+    error = AppStrings.reviewRebased;
+  });
+
   Future<EventDetail?> submit({required bool publishing}) async {
     EventDetail? complete;
     await run(() async {
-      if (!owner || !ready) return;
+      if (!owner || !ready || versionConflict) return;
       final invalid = validate(publishing);
       if (invalid != null) { error = invalid; return; }
-      final saved = original != null && !dirty ? original! : await repository.save(clanId, EventInput(name: name,
+      final EventDetail saved;
+      try {
+        saved = original != null && !dirty ? original! : await repository.save(clanId, EventInput(name: name,
         description: description.trim().isEmpty ? null : description.trim(),
         type: type, startTime: start == null ? null : EventCalendar.wire(start!),
         endTime: end == null ? null : EventCalendar.wire(end!),
         memberId: member?.id, responsibleUserId: responsible?.id, locationId: place?.id),
         original: original);
+      } on EventVersionConflict {
+        versionConflict = true;
+        error = AppStrings.conflictReload;
+        return;
+      }
       if (!active) return;
       original = saved;
       dirty = false;
@@ -151,6 +202,7 @@ class EventFormController extends EventState {
         try { original = await repository.publish(saved); }
         catch (cause) {
           publishFailed = true;
+          versionConflict = cause is EventVersionConflict;
           error = '${AppStrings.publishPartial}\n${displayError(cause)}';
           return;
         }

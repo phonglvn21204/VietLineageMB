@@ -25,19 +25,27 @@ class WorkspaceScreen extends StatelessWidget {
           icon: const Icon(AppAssets.backIcon),
           onPressed: () => context.go(AppRoutes.clans)),
       ),
-      body: SafeArea(child: _WorkspaceBody(workspace: workspace)),
+      body: SafeArea(child: _WorkspaceBody(key: ValueKey(workspace.clanId), workspace: workspace)),
       bottomNavigationBar: clan == null || workspace.error != null ? null :
         WorkspaceNavigation(tab: workspace.tab, onSelect: workspace.selectTab),
     );
   }
 }
 
-class _WorkspaceBody extends StatelessWidget {
-  const _WorkspaceBody({required this.workspace});
+class _WorkspaceBody extends StatefulWidget {
+  const _WorkspaceBody({super.key, required this.workspace});
   final WorkspaceController workspace;
 
   @override
+  State<_WorkspaceBody> createState() => _WorkspaceBodyState();
+}
+
+class _WorkspaceBodyState extends State<_WorkspaceBody> {
+  bool _eventsVisited = false;
+  @override
   Widget build(BuildContext context) {
+    final workspace = widget.workspace;
+    if (workspace.tab == WorkspaceTab.events) _eventsVisited = true;
     final clan = workspace.clan;
     if (workspace.loading) return const Center(child: LoadingView());
     if (workspace.error != null || clan == null) {
@@ -47,7 +55,7 @@ class _WorkspaceBody extends StatelessWidget {
     return IndexedStack(index: workspace.tab.index, children: [
       HomeScreen(clan: clan, onSelect: workspace.selectTab),
       FamilyTreesScreen(controller: workspace.trees),
-      if (workspace.tab == WorkspaceTab.events)
+      if (_eventsVisited)
         EventsScreen(clanId: workspace.clanId)
       else const SizedBox.shrink(),
       const ProfileScreen(),

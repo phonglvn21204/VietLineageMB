@@ -12,3 +12,10 @@ class EventNotice {
   final int id, eventId;
   final String title, status, createdAt;
 }
+
+class EventPreference {
+  const EventPreference(this.type, this.enabled);
+  final String type;
+  final bool enabled;
+  static const types = ['MEMORIAL', 'CLAN_MEETING', 'CLAN_ACTIVITY', 'OTHER'];
+}

@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-04 — feature Sự kiện trên feat/mobile-events, dựa trên base rubric chưa merge.
+Cập nhật lần cuối: 2026-12-04 — hoàn thiện Sự kiện từ 481b4ad, nhánh feat/mobile-events-completion.
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -57,3 +57,10 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Sửa lỗi analyzer base login_screen.dart (const ConstrainedBox) phát hiện từ Actions run 47270573467; bổ sung xem bản nháp chưa ấn định ngày và đọc member detail có scope. Chưa xác nhận CI mới.
 
 - CI 47271633631: pub get thành công; analyze không còn lỗi compile nhưng báo 6 lint curly_braces_in_flow_control_structures. Đã sửa sáu vị trí; chờ kết quả CI commit mới. Thêm 4 file test feature, chưa xác nhận pass.
+
+## Bàn giao hoàn thiện Sự kiện
+- Remote main xác minh đúng 481b4ad2c6d31a1e4019067fa36368715f166096; không truy cập được E:\SEP490_FE\VietLineageMB, không kiểm tra local HEAD/working tree hay thay đổi chưa commit. Chỉ tạo branch remote riêng; không tạo PR/merge. Không sửa FE/BE.
+- Code: upcoming, search tên/địa điểm, trạng thái giờ VN, owner probe độc lập, giữ tab, chỉ đường, inbox dùng chung theo account + resolve clan + preferences, guest access riêng, rebase version conflict. Xem docs/mobile-events.md.
+- CI gốc run 47272260782: pub get, analyze, tests, tạo runner pass; Android build fail với Java 25/Gradle 8.10.2. Run 47273193927 ở commit pin JDK 17: pub get/analyze/test/runner/Verify Gradle JVM pass tại lần kiểm tra; build đang chạy, chưa xác nhận APK.
+- Giữ Flutter 3.29.3 CI; AppDropdown thay 3 chỗ DropdownButtonFormField tránh API initialValue mới (deprecation sau 3.33). Chưa chạy SDK 3.41.6 local. Không có Flutter/Android SDK, thiết bị hoặc BE test trong phiên chat; chưa smoke test live.
+- Hiếu cần dùng AppRoutes.notifications và EventInboxController; chưa phối hợp trực tiếp. Chưa cấu hình OS App Links do thiếu domain và assetlinks; không có push OS, không thêm finance/donation/admin cancel-delete.
