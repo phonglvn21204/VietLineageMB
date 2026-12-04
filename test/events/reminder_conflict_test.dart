@@ -17,45 +17,72 @@ import '../api_client_test.dart' show MemoryStore;
 
 const initialEvent = EventDetail(
   summary: ClanEvent(id: 11, clanId: 7, name: 'Giỗ tổ', status: 'PUBLISHED'),
-  version: 3, type: 'OTHER',
+  version: 3,
+  type: 'OTHER',
 );
-const initialRule = EventReminder(id: 1, eventId: 11, name: 'Old',
-  minutes: 1440, enabled: true, version: 2);
+const initialRule = EventReminder(
+    id: 1, eventId: 11, name: 'Old', minutes: 1440, enabled: true, version: 2);
 const latestEvent = EventDetail(
   summary: ClanEvent(id: 11, clanId: 7, name: 'Giỗ tổ', status: 'PUBLISHED'),
-  version: 5, type: 'OTHER',
+  version: 5,
+  type: 'OTHER',
 );
-const latestRule = EventReminder(id: 1, eventId: 11, name: 'Server',
-  minutes: 720, enabled: true, version: 4);
+const latestRule = EventReminder(
+    id: 1,
+    eventId: 11,
+    name: 'Server',
+    minutes: 720,
+    enabled: true,
+    version: 4);
 
 Map<String, dynamic> eventJson(String status) => {
-  'id': 11, 'clanId': 7, 'name': 'Giỗ tổ', 'type': 'OTHER',
-  'status': status, 'version': 5, 'timeZone': 'Asia/Ho_Chi_Minh',
-};
+      'id': 11,
+      'clanId': 7,
+      'name': 'Giỗ tổ',
+      'type': 'OTHER',
+      'status': status,
+      'version': 5,
+      'timeZone': 'Asia/Ho_Chi_Minh',
+    };
 Map<String, dynamic> ruleJson() => {
-  'id': 1, 'eventId': 11, 'name': 'Server',
-  'triggerBeforeMinutes': 720, 'enabled': true, 'version': 4,
-  'channel': 'IN_APP',
-};
+      'id': 1,
+      'eventId': 11,
+      'name': 'Server',
+      'triggerBeforeMinutes': 720,
+      'enabled': true,
+      'version': 4,
+      'channel': 'IN_APP',
+    };
 
 class ReminderFixture implements EventFeatureRepository {
   ReminderFixture(this.conflict);
   final AppFailure conflict;
-  final writes = <({int eventVersion, int? ruleVersion, String name,
-    int minutes, bool enabled})>[];
+  final writes = <({
+    int eventVersion,
+    int? ruleVersion,
+    String name,
+    int minutes,
+    bool enabled
+  })>[];
   @override
   Future<EventReminder> saveReminder(
       EventDetail event, String name, int minutes, bool enabled,
       {EventReminder? original}) async {
-    writes.add((eventVersion: event.version, ruleVersion: original?.version,
-      name: name, minutes: minutes, enabled: enabled));
+    writes.add((
+      eventVersion: event.version,
+      ruleVersion: original?.version,
+      name: name,
+      minutes: minutes,
+      enabled: enabled
+    ));
     if (writes.length == 1) throw conflict;
     return latestRule;
   }
 
   @override
   Future<({EventDetail event, EventReminder? rule})> reloadReminder(
-      int clanId, int eventId, {int? ruleId}) async {
+      int clanId, int eventId,
+      {int? ruleId}) async {
     expect([clanId, eventId, ruleId], [7, 11, 1]);
     return (event: latestEvent, rule: latestRule);
   }
@@ -91,9 +118,11 @@ void main() {
         ..owner = true
         ..reminders = [initialRule];
       addTearDown(detail.dispose);
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body:
-        ListenableBuilder(listenable: detail, builder: (_, __) =>
-            ReminderCard(controller: detail)),
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+        body: ListenableBuilder(
+            listenable: detail,
+            builder: (_, __) => ReminderCard(controller: detail)),
       )));
       await tester.tap(find.byTooltip(AppStrings.editReminder));
       await tester.pumpAndSettle();
@@ -113,7 +142,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<TextField>(name).controller!.text, 'My draft');
       expect(tester.widget<TextField>(minutes).controller!.text, '90');
-      expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isFalse);
+      expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+          isFalse);
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(find.text(AppStrings.reminderConfirm), findsOneWidget);
@@ -125,14 +155,23 @@ void main() {
       await tester.tap(save.last);
       await tester.pumpAndSettle();
       expect(repo.writes.length, 2);
-      expect(repo.writes.last, (eventVersion: 5, ruleVersion: 4,
-        name: 'My draft', minutes: 90, enabled: false));
+      expect(repo.writes.last, (
+        eventVersion: 5,
+        ruleVersion: 4,
+        name: 'My draft',
+        minutes: 90,
+        enabled: false
+      ));
       expect(find.byType(AlertDialog), findsNothing);
     });
   }
 
-  for (final code in ['NOTIFICATION_RULE_VERSION_CONFLICT', 'EVENT_VERSION_CONFLICT']) {
-    test('HTTP $code maps conflict, reloads and requires explicit confirmation', () async {
+  for (final code in [
+    'NOTIFICATION_RULE_VERSION_CONFLICT',
+    'EVENT_VERSION_CONFLICT'
+  ]) {
+    test('HTTP $code maps conflict, reloads and requires explicit confirmation',
+        () async {
       final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid/api/v1'));
       addTearDown(dio.close);
       final writes = <Map<String, dynamic>>[];
@@ -141,8 +180,13 @@ void main() {
         if (request.method == 'PUT') {
           writes.add(Map<String, dynamic>.from(request.data as Map));
           if (writes.length == 1) {
-            handler.reject(DioException(requestOptions: request, type: DioExceptionType.badResponse,
-              response: Response(requestOptions: request, statusCode: 409, data: {'errorCode': code})));
+            handler.reject(DioException(
+                requestOptions: request,
+                type: DioExceptionType.badResponse,
+                response: Response(
+                    requestOptions: request,
+                    statusCode: 409,
+                    data: {'errorCode': code})));
             return;
           }
           data = ruleJson();
@@ -153,19 +197,25 @@ void main() {
         } else {
           data = eventJson('PUBLISHED');
         }
-        handler.resolve(Response(requestOptions: request, statusCode: 200,
-          data: {'status': 200, 'data': data}));
+        handler.resolve(Response(
+            requestOptions: request,
+            statusCode: 200,
+            data: {'status': 200, 'data': data}));
       }));
       final api = ApiClient(MemoryStore(), dio: dio);
       await api.setSession(const TokenPair('access', 'refresh'));
-      final editor = ReminderEditController(RestEventFeatureRepository(api),
-        initialEvent, initialRule);
+      final editor = ReminderEditController(
+          RestEventFeatureRepository(api), initialEvent, initialRule);
       addTearDown(editor.dispose);
       expect(await editor.save('My draft', 90, false), isFalse);
-      expect(editor.error, code == 'EVENT_VERSION_CONFLICT'
-        ? AppStrings.reminderEventConflict : AppStrings.reminderRuleConflict);
+      expect(
+          editor.error,
+          code == 'EVENT_VERSION_CONFLICT'
+              ? AppStrings.reminderEventConflict
+              : AppStrings.reminderRuleConflict);
       expect(editor.canSave, isFalse);
-      expect(await editor.save('My draft', 90, false, confirmed: true), isFalse);
+      expect(
+          await editor.save('My draft', 90, false, confirmed: true), isFalse);
       await editor.reload();
       expect(editor.requiresConfirmation, isTrue);
       expect(await editor.save('My draft', 90, false), isFalse);
@@ -173,9 +223,14 @@ void main() {
       expect(await editor.save('My draft', 90, false, confirmed: true), isTrue);
       expect(writes.first['expectedVersion'], 2);
       expect(writes.first['expectedEventVersion'], 3);
-      expect(writes.last, {'name': 'My draft', 'triggerBeforeMinutes': 90,
-        'enabled': false, 'channel': 'IN_APP', 'expectedEventVersion': 5,
-        'expectedVersion': 4});
+      expect(writes.last, {
+        'name': 'My draft',
+        'triggerBeforeMinutes': 90,
+        'enabled': false,
+        'channel': 'IN_APP',
+        'expectedEventVersion': 5,
+        'expectedVersion': 4
+      });
     });
   }
 
@@ -188,14 +243,20 @@ void main() {
         Object data;
         if (request.method == 'PUT') {
           writes++;
-          handler.reject(DioException(requestOptions: request, type: DioExceptionType.badResponse,
-            response: Response(requestOptions: request, statusCode: 409,
-              data: {'errorCode': 'EVENT_VERSION_CONFLICT'})));
+          handler.reject(DioException(
+              requestOptions: request,
+              type: DioExceptionType.badResponse,
+              response: Response(
+                  requestOptions: request,
+                  statusCode: 409,
+                  data: {'errorCode': 'EVENT_VERSION_CONFLICT'})));
           return;
         } else if (request.path.endsWith('/members')) {
           if (scenario == 'revoked') {
-            handler.reject(DioException(requestOptions: request, type: DioExceptionType.badResponse,
-              response: Response(requestOptions: request, statusCode: 403)));
+            handler.reject(DioException(
+                requestOptions: request,
+                type: DioExceptionType.badResponse,
+                response: Response(requestOptions: request, statusCode: 403)));
             return;
           }
           data = {'content': [], 'last': true};
@@ -204,23 +265,28 @@ void main() {
         } else {
           data = eventJson(scenario == 'cancelled' ? 'CANCELLED' : 'PUBLISHED');
         }
-        handler.resolve(Response(requestOptions: request, statusCode: 200,
-          data: {'status': 200, 'data': data}));
+        handler.resolve(Response(
+            requestOptions: request,
+            statusCode: 200,
+            data: {'status': 200, 'data': data}));
       }));
       final api = ApiClient(MemoryStore(), dio: dio);
       await api.setSession(const TokenPair('access', 'refresh'));
-      final editor = ReminderEditController(RestEventFeatureRepository(api),
-        initialEvent, initialRule);
+      final editor = ReminderEditController(
+          RestEventFeatureRepository(api), initialEvent, initialRule);
       addTearDown(editor.dispose);
       await editor.save('My draft', 90, false);
       await editor.reload();
       expect(editor.blocked, isTrue);
-      expect(editor.error, switch (scenario) {
-        'deleted' => AppStrings.reminderDeleted,
-        'cancelled' => AppStrings.reminderEventCancelled,
-        _ => AppStrings.reminderNoPermission,
-      });
-      expect(await editor.save('My draft', 90, false, confirmed: true), isFalse);
+      expect(
+          editor.error,
+          switch (scenario) {
+            'deleted' => AppStrings.reminderDeleted,
+            'cancelled' => AppStrings.reminderEventCancelled,
+            _ => AppStrings.reminderNoPermission,
+          });
+      expect(
+          await editor.save('My draft', 90, false, confirmed: true), isFalse);
       expect(writes, 1);
     });
   }

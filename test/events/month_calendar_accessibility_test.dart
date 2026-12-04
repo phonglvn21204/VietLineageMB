@@ -18,13 +18,19 @@ class CalendarRepo implements EventFeatureRepository {
       const PageData([], last: true);
 
   @override
-  Future<PageData<EventDetail>> month(int clanId, int page, String from, String to,
-      {String? type, String? status}) async =>
+  Future<PageData<EventDetail>> month(
+          int clanId, int page, String from, String to,
+          {String? type, String? status}) async =>
       const PageData([
         EventDetail(
-          summary: ClanEvent(id: 1, clanId: 7, name: 'Giỗ tổ',
-              status: 'PUBLISHED', startTime: '2026-12-05T08:00:00'),
-          version: 1, type: 'MEMORIAL',
+          summary: ClanEvent(
+              id: 1,
+              clanId: 7,
+              name: 'Giỗ tổ',
+              status: 'PUBLISHED',
+              startTime: '2026-12-05T08:00:00'),
+          version: 1,
+          type: 'MEMORIAL',
         ),
       ], last: true);
 
@@ -39,20 +45,21 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
       final controller = EventsController(7, CalendarRepo());
       addTearDown(controller.dispose);
       controller.month = DateTime.utc(2026, 12);
       await controller.open();
       await tester.pumpWidget(MaterialApp(
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: Scaffold(body: SingleChildScrollView(
-          child: ListenableBuilder(listenable: controller,
-            builder: (_, __) => MonthCalendar(controller: controller)),
+        home: Scaffold(
+            body: SingleChildScrollView(
+          child: ListenableBuilder(
+              listenable: controller,
+              builder: (_, __) => MonthCalendar(controller: controller)),
         )),
       ));
       await tester.pumpAndSettle();
@@ -63,7 +70,7 @@ void main() {
       await tester.tap(day);
       await tester.pumpAndSettle();
       expect(controller.selectedDay, DateTime.utc(2026, 12, 5));
-      expect(find.bySemanticsLabel(RegExp('5/12/2026')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp('5/12/2026.*Có sự kiện')), findsWidgets);
       expect(tester.takeException(), isNull);
       await tester.ensureVisible(find.byTooltip(AppStrings.nextMonth));
       await tester.tap(find.byTooltip(AppStrings.nextMonth));

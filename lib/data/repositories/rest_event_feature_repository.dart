@@ -232,7 +232,8 @@ class RestEventFeatureRepository implements EventFeatureRepository {
     }
     if (error.status == 404) {
       return ReminderWriteBlocked(error.code == 'NOTIFICATION_NOT_FOUND'
-          ? AppStrings.reminderDeleted : AppStrings.reminderUnavailable);
+          ? AppStrings.reminderDeleted
+          : AppStrings.reminderUnavailable);
     }
     if (error.status == 409 && error.code == 'EVENT_STATE_CONFLICT') {
       return const ReminderWriteBlocked(AppStrings.reminderEventCancelled);
@@ -242,7 +243,8 @@ class RestEventFeatureRepository implements EventFeatureRepository {
 
   @override
   Future<({EventDetail event, EventReminder? rule})> reloadReminder(
-      int clanId, int eventId, {int? ruleId}) async {
+      int clanId, int eventId,
+      {int? ruleId}) async {
     try {
       if (!await isOwner(clanId)) {
         throw const ReminderWriteBlocked(AppStrings.reminderNoPermission);
@@ -304,7 +306,8 @@ class RestEventFeatureRepository implements EventFeatureRepository {
     } on ApiError catch (error) {
       if (error.status == 409) {
         if (error.code == 'NOTIFICATION_RULE_VERSION_CONFLICT') {
-          throw const ReminderRuleVersionConflict(AppStrings.reminderRuleConflict);
+          throw const ReminderRuleVersionConflict(
+              AppStrings.reminderRuleConflict);
         }
         if (error.code == 'EVENT_VERSION_CONFLICT') {
           throw const EventVersionConflict(AppStrings.reminderEventConflict);

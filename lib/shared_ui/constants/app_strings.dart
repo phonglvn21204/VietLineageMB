@@ -138,12 +138,16 @@ abstract final class AppStrings {
   static const reminderEventConflict =
       'Sự kiện đã được cập nhật ở nơi khác. Hãy tải phiên bản mới.';
   static const reminderDeleted = 'Lời nhắc không còn tồn tại.';
-  static const reminderUnavailable = 'Sự kiện không còn khả dụng hoặc bạn không còn quyền xem.';
-  static const reminderEventCancelled = 'Sự kiện đã bị hủy. Không thể lưu lời nhắc.';
+  static const reminderUnavailable =
+      'Sự kiện không còn khả dụng hoặc bạn không còn quyền xem.';
+  static const reminderEventCancelled =
+      'Sự kiện đã bị hủy. Không thể lưu lời nhắc.';
   static const reminderNoPermission = 'Bạn không còn quyền quản lý lời nhắc.';
   static const reloadReminderVersion = 'Tải phiên bản mới';
-  static const reminderReview = 'Đã tải phiên bản mới và giữ nội dung bạn nhập. Kiểm tra trước khi lưu.';
-  static const reminderConfirm = 'Lưu nội dung đang nhập vào phiên bản lời nhắc mới nhất?';
+  static const reminderReview =
+      'Đã tải phiên bản mới và giữ nội dung bạn nhập. Kiểm tra trước khi lưu.';
+  static const reminderConfirm =
+      'Lưu nội dung đang nhập vào phiên bản lời nhắc mới nhất?';
   static const calendarHasEvent = 'Có sự kiện';
   static const reminderInvalid = 'Nhập tên hợp lệ và số phút từ 0–43200.';
   static const enabled = 'Đang bật';

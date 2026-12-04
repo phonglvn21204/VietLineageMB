@@ -86,15 +86,23 @@ class _RuleFormState extends State<_RuleForm> {
   late bool _enabled;
   String? _error;
   bool _busy = false;
+  bool _confirming = false;
   bool get _locked => _busy || widget.controller.blocked;
 
   Future<void> _reload() async {
     if (_busy) return;
-    setState(() { _busy = true; _error = null; });
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     await widget.controller.reload();
     if (!mounted) return;
-    setState(() { _busy = false; _error = widget.controller.error; });
+    setState(() {
+      _busy = false;
+      _error = widget.controller.error;
+    });
   }
+
   static const _presets = [0, 60, 180, 720, 1440, 4320, 10080, 43200];
   @override
   void initState() {
@@ -134,26 +142,31 @@ class _RuleFormState extends State<_RuleForm> {
       _error = null;
     });
     if (widget.controller.requiresConfirmation) {
+      setState(() => _confirming = true);
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text(AppStrings.saveReminder),
           content: const Text(AppStrings.reminderConfirm),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false),
+            TextButton(
+                onPressed: () => Navigator.pop(context, false),
                 child: const Text(AppStrings.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(context, true),
+            FilledButton(
+                onPressed: () => Navigator.pop(context, true),
                 child: const Text(AppStrings.saveReminder)),
           ],
         ),
       );
       if (!mounted) return;
+      setState(() => _confirming = false);
       if (confirmed != true) {
         setState(() => _busy = false);
         return;
       }
     }
-    final saved = await widget.controller.save(name, minutes, _enabled, confirmed: true);
+    final saved =
+        await widget.controller.save(name, minutes, _enabled, confirmed: true);
     if (!mounted) return;
     if (saved) {
       Navigator.pop(context, true);
@@ -200,9 +213,10 @@ class _RuleFormState extends State<_RuleForm> {
               value: _enabled,
               onChanged:
                   _locked ? null : (value) => setState(() => _enabled = value)),
-          if (_busy) const LinearProgressIndicator(),
+          if (_busy && !_confirming) const LinearProgressIndicator(),
           if (widget.controller.conflict && !widget.controller.blocked)
-            OutlinedButton(onPressed: _busy ? null : _reload,
+            OutlinedButton(
+                onPressed: _busy ? null : _reload,
                 child: const Text(AppStrings.reloadReminderVersion)),
           if (_error != null)
             Text(_error!,

@@ -28,7 +28,9 @@ class EventDetailController extends EventState {
     reminders = const [];
     changed();
     event = await repository.detail(clanId, eventId);
-    if (!active) { return; }
+    if (!active) {
+      return;
+    }
     ownerError = null;
     try {
       owner = await repository.isOwner(clanId);
@@ -41,7 +43,9 @@ class EventDetailController extends EventState {
 
   Future<void> _extras() async {
     final current = event;
-    if (current == null || !active) { return; }
+    if (current == null || !active) {
+      return;
+    }
     place = null;
     placeError = null;
     member = null;
@@ -71,35 +75,50 @@ class EventDetailController extends EventState {
   }
 
   Future<void> publish() => run(() async {
-    final current = event;
-    if (owner != true || current == null || current.status != 'DRAFT') { return; }
-    if (current.startTime == null) {
-      error = AppStrings.publishStart; return;
-    }
-    if (current.type == 'MEMORIAL' && current.memberId == null) {
-      error = AppStrings.publishMember; return;
-    }
-    if (current.type == 'MEMORIAL' && member?.lifeStatus == 'ALIVE') {
-      error = AppStrings.aliveMember; return;
-    }
-    final start = EventCalendar.parse(current.startTime);
-    if (start == null || EventCalendar.dayKey(start).compareTo(
-        EventCalendar.dayKey(EventCalendar.vietnamNow())) < 0) {
-      error = AppStrings.publishPast; return;
-    }
-    if (member?.archived == true || member?.visibility == 'RESTRICTED') {
-      error = AppStrings.memberPrivate; return;
-    }
-    if (place?.visibility == 'PRIVATE') {
-      error = AppStrings.locationPrivate; return;
-    }
-    event = await repository.publish(current);
-    if (active) { await _extras(); }
-  });
+        final current = event;
+        if (owner != true || current == null || current.status != 'DRAFT') {
+          return;
+        }
+        if (current.startTime == null) {
+          error = AppStrings.publishStart;
+          return;
+        }
+        if (current.type == 'MEMORIAL' && current.memberId == null) {
+          error = AppStrings.publishMember;
+          return;
+        }
+        if (current.type == 'MEMORIAL' && member?.lifeStatus == 'ALIVE') {
+          error = AppStrings.aliveMember;
+          return;
+        }
+        final start = EventCalendar.parse(current.startTime);
+        if (start == null ||
+            EventCalendar.dayKey(start).compareTo(
+                    EventCalendar.dayKey(EventCalendar.vietnamNow())) <
+                0) {
+          error = AppStrings.publishPast;
+          return;
+        }
+        if (member?.archived == true || member?.visibility == 'RESTRICTED') {
+          error = AppStrings.memberPrivate;
+          return;
+        }
+        if (place?.visibility == 'PRIVATE') {
+          error = AppStrings.locationPrivate;
+          return;
+        }
+        event = await repository.publish(current);
+        if (active) {
+          await _extras();
+        }
+      });
 
   ReminderEditController? editReminder(EventReminder? rule) {
     final current = event;
-    if (!active || busy || owner != true || current == null ||
+    if (!active ||
+        busy ||
+        owner != true ||
+        current == null ||
         current.status == 'CANCELLED' ||
         (rule != null && rule.eventId != current.id)) {
       return null;
