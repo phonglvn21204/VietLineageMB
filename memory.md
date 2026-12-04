@@ -79,3 +79,9 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Đã sửa thứ tự quyền/list, conflict confirmation, responsible null/blank, form giữ input, invitation parser theo FE WebsiteSharing.tsx, Back, inbox nonblocking, test response order/guest/notice/mapper. Xem docs/mobile-events.md. Chưa xác nhận CI cuối khi ghi dòng này; chưa chạy Android/BE test vì không có thiết bị, BE test URL hoặc tài khoản thử nghiệm được cấp. Hướng dẫn APK trong README.md. Chưa trao đổi trực tiếp Hiếu; dùng route/controller inbox chung hiện có.
 
 - Run 47276324102 chạy dart format thành công, analyze chỉ còn 2 lint const ở test mới. Đã lấy source format từ CI, xác minh khớp source trước format (bỏ whitespace/trailing comma), sửa 2 lint const, commit định dạng 40 file; bỏ format advisory đối với các file sự kiện sửa từ 481b4ad, gate kiểm tra format không sửa source. Giữ JDK 17, Android debug manifest cho HTTP BE test. CI commit mới chưa xác nhận.
+
+### Kết quả nghiệm thu CI phiên này
+- Code review d86e24f: [Actions run 47276706549](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47276706549). Check committed formatting of event-related Dart files: success; Analyze: success; Unit and widget tests: success; Verify Gradle JVM: chưa kết thúc; Android debug build: chưa kết thúc; Run actions/upload-artifact@v4: chưa kết thúc.
+- Chưa có APK của code review tại lần kiểm tra cuối. APK phiên trước: [run 47274997764](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47274997764/artifacts/15812759944), chỉ dùng để đối chiếu, không phải bản sửa mới.
+- Kiểm thử thiết bị Android + BE test: CHƯA CHẠY cả owner, member và guest; không có thiết bị/BE test/tài khoản được cấp cho phiên chat. Không dùng kết quả unit/widget test thay nghiệm thu thật. Nhánh review không merge tự động; không sửa FE/BE.
+- Commit tài liệu này chỉ cập nhật bằng chứng kiểm tra của d86e24f, không thay đổi code hoặc workflow.
