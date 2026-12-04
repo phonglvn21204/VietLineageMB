@@ -160,125 +160,133 @@ class _EventFormState extends State<_EventForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-          AppSection(
-            title: AppStrings.eventBasics,
-            children: [
-              TextField(
-                key: _fieldKeys[EventFormField.name],
-                controller: _name,
-                focusNode: _nameFocus,
-                enabled: !controller.busy,
-                maxLength: 255,
-                decoration: InputDecoration(
-                  labelText: AppStrings.eventName,
-                  errorText: _errors[EventFormField.name],
-                  errorMaxLines: 8,
-                ),
-                onChanged: (value) => controller.edit(nextName: value),
-              ),
-              AppDropdown<String>(
-                value: controller.type,
-                isExpanded: true,
-                decoration:
-                    const InputDecoration(labelText: AppStrings.eventTypeLabel),
-                items: [
-                  for (final type in EventFilters.types)
-                    DropdownMenuItem(
-                      value: type,
-                      child: Text(AppStrings.eventType(type)),
+              AppSection(
+                title: AppStrings.eventBasics,
+                children: [
+                  TextField(
+                    key: _fieldKeys[EventFormField.name],
+                    controller: _name,
+                    focusNode: _nameFocus,
+                    enabled: !controller.busy,
+                    maxLength: 255,
+                    decoration: InputDecoration(
+                      labelText: AppStrings.eventName,
+                      errorText: _errors[EventFormField.name],
+                      errorMaxLines: 8,
                     ),
+                    onChanged: (value) => controller.edit(nextName: value),
+                  ),
+                  AppDropdown<String>(
+                    value: controller.type,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                        labelText: AppStrings.eventTypeLabel),
+                    items: [
+                      for (final type in EventFilters.types)
+                        DropdownMenuItem(
+                          value: type,
+                          child: Text(AppStrings.eventType(type)),
+                        ),
+                    ],
+                    onChanged: controller.busy
+                        ? null
+                        : (value) => controller.edit(nextType: value),
+                  ),
                 ],
-                onChanged: controller.busy
-                    ? null
-                    : (value) => controller.edit(nextType: value),
               ),
-            ],
-          ),
-          AppSection(
-            title: AppStrings.eventPeople,
-            children: [
-              EventReferenceFields(
-                controller: controller,
-                showPlace: false,
-                memberKey: _fieldKeys[EventFormField.member],
-                memberError: _errors[EventFormField.member],
+              AppSection(
+                title: AppStrings.eventPeople,
+                children: [
+                  EventReferenceFields(
+                    controller: controller,
+                    showPlace: false,
+                    memberKey: _fieldKeys[EventFormField.member],
+                    memberError: _errors[EventFormField.member],
+                  ),
+                ],
               ),
-            ],
-          ),
-          AppSection(
-            title: AppStrings.eventTimePlace,
-            children: [
-              const Text(AppStrings.vietnamTime),
-              EventDateField(
-                  key: _fieldKeys[EventFormField.start],
-                  error: _errors[EventFormField.start],
-                  label: AppStrings.start,
-                  value: controller.start,
-                  enabled: !controller.busy,
-                  onChanged: (date) => controller.setDate(date, isEnd: false)),
-              EventDateField(
-                  key: _fieldKeys[EventFormField.end],
-                  error: _errors[EventFormField.end],
-                  label: AppStrings.end,
-                  value: controller.end,
-                  enabled: !controller.busy,
-                  onChanged: (date) => controller.setDate(date, isEnd: true)),
-              EventReferenceFields(
-                controller: controller,
-                showPeople: false,
-                placeKey: _fieldKeys[EventFormField.place],
-                placeError: _errors[EventFormField.place],
+              AppSection(
+                title: AppStrings.eventTimePlace,
+                children: [
+                  const Text(AppStrings.vietnamTime),
+                  EventDateField(
+                      key: _fieldKeys[EventFormField.start],
+                      error: _errors[EventFormField.start],
+                      label: AppStrings.start,
+                      value: controller.start,
+                      enabled: !controller.busy,
+                      onChanged: (date) =>
+                          controller.setDate(date, isEnd: false)),
+                  EventDateField(
+                      key: _fieldKeys[EventFormField.end],
+                      error: _errors[EventFormField.end],
+                      label: AppStrings.end,
+                      value: controller.end,
+                      enabled: !controller.busy,
+                      onChanged: (date) =>
+                          controller.setDate(date, isEnd: true)),
+                  EventReferenceFields(
+                    controller: controller,
+                    showPeople: false,
+                    placeKey: _fieldKeys[EventFormField.place],
+                    placeError: _errors[EventFormField.place],
+                  ),
+                ],
               ),
-            ],
-          ),
-          AppSection(
-            title: AppStrings.eventNotes,
-            children: [
-              TextField(
-                controller: _description,
-                enabled: !controller.busy,
-                maxLength: 5000,
-                minLines: 3,
-                maxLines: 6,
-                decoration: const InputDecoration(
-                    labelText: AppStrings.eventDescription),
-                onChanged: (value) => controller.edit(nextDescription: value),
+              AppSection(
+                title: AppStrings.eventNotes,
+                children: [
+                  TextField(
+                    controller: _description,
+                    enabled: !controller.busy,
+                    maxLength: 5000,
+                    minLines: 3,
+                    maxLines: 6,
+                    decoration: const InputDecoration(
+                        labelText: AppStrings.eventDescription),
+                    onChanged: (value) =>
+                        controller.edit(nextDescription: value),
+                  ),
+                ],
               ),
-            ],
-          ),
-          if (controller.error != null &&
-              !_errors.containsValue(controller.error))
-            Text(controller.error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          if (controller.versionConflict)
-            OutlinedButton(
-                onPressed: controller.busy
-                    ? null
-                    : () async {
-                        await controller.reloadLatest();
-                        if (!mounted) return;
-                        _name.text = controller.name;
-                        _description.text = controller.description;
-                      },
-                child: const Text(AppStrings.reloadVersion)),
-          if (controller.busy) const LoadingView(),
-          OutlinedButton(
-              onPressed: controller.busy || controller.versionConflict || _confirming
-                  ? null
-                  : () => _submit(false),
-              child: Text(controller.busy
-                  ? AppStrings.loading
-                  : controller.original?.status == 'PUBLISHED'
-                      ? AppStrings.saveEvent
-                      : AppStrings.saveDraft)),
-          if (controller.original?.status != 'PUBLISHED')
-            FilledButton(
-                onPressed: controller.busy || controller.versionConflict || _confirming
-                    ? null
-                    : () => _submit(true),
-                child: Text(controller.busy
-                    ? AppStrings.loading
-                    : AppStrings.publish)),
+              if (controller.error != null &&
+                  !_errors.containsValue(controller.error))
+                Text(controller.error!,
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error)),
+              if (controller.versionConflict)
+                OutlinedButton(
+                    onPressed: controller.busy
+                        ? null
+                        : () async {
+                            await controller.reloadLatest();
+                            if (!mounted) return;
+                            _name.text = controller.name;
+                            _description.text = controller.description;
+                          },
+                    child: const Text(AppStrings.reloadVersion)),
+              if (controller.busy) const LoadingView(),
+              OutlinedButton(
+                  onPressed: controller.busy ||
+                          controller.versionConflict ||
+                          _confirming
+                      ? null
+                      : () => _submit(false),
+                  child: Text(controller.busy
+                      ? AppStrings.loading
+                      : controller.original?.status == 'PUBLISHED'
+                          ? AppStrings.saveEvent
+                          : AppStrings.saveDraft)),
+              if (controller.original?.status != 'PUBLISHED')
+                FilledButton(
+                    onPressed: controller.busy ||
+                            controller.versionConflict ||
+                            _confirming
+                        ? null
+                        : () => _submit(true),
+                    child: Text(controller.busy
+                        ? AppStrings.loading
+                        : AppStrings.publish)),
             ],
           ),
         ),

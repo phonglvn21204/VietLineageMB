@@ -4,8 +4,13 @@ import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/utils/date_formatter.dart';
 
 class EventDateField extends StatelessWidget {
-  const EventDateField({super.key, required this.label, required this.value,
-    required this.onChanged, required this.enabled, this.error});
+  const EventDateField(
+      {super.key,
+      required this.label,
+      required this.value,
+      required this.onChanged,
+      required this.enabled,
+      this.error});
   final String label;
   final String? error;
   final DateTime? value;
@@ -15,36 +20,47 @@ class EventDateField extends StatelessWidget {
   Future<void> _pick(BuildContext context) async {
     final current = value ?? EventCalendar.vietnamNow();
     final initial = DateTime(current.year, current.month, current.day);
-    final date = await showDatePicker(context: context,
-      initialDate: initial, firstDate: DateTime(1900), lastDate: DateTime(2098, 12, 31));
+    final date = await showDatePicker(
+        context: context,
+        initialDate: initial,
+        firstDate: DateTime(1900),
+        lastDate: DateTime(2098, 12, 31));
     if (date == null || !context.mounted) return;
-    final time = await showTimePicker(context: context,
-      initialTime: TimeOfDay(hour: current.hour, minute: current.minute));
+    final time = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay(hour: current.hour, minute: current.minute));
     if (time == null || !context.mounted) return;
-    onChanged(DateTime.utc(date.year, date.month, date.day, time.hour, time.minute));
+    onChanged(
+        DateTime.utc(date.year, date.month, date.day, time.hour, time.minute));
   }
 
   @override
   Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    title: Text(label),
-    subtitle: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(value == null ? AppStrings.notScheduled :
-          DateFormatter.eventTime(EventCalendar.wire(value!)) ?? AppStrings.notScheduled),
-        if (error != null)
-          Semantics(
-            liveRegion: true,
-            child: Text(error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ),
-      ],
-    ),
-    onTap: enabled ? () => _pick(context) : null,
-    leading: const Icon(Icons.calendar_month_outlined),
-    trailing: value == null ? null : IconButton(
-      tooltip: AppStrings.clear, onPressed: enabled ? () => onChanged(null) : null,
-      icon: const Icon(Icons.clear)),
-  );
+        contentPadding: EdgeInsets.zero,
+        title: Text(label),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(value == null
+                ? AppStrings.notScheduled
+                : DateFormatter.eventTime(EventCalendar.wire(value!)) ??
+                    AppStrings.notScheduled),
+            if (error != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(error!,
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+          ],
+        ),
+        onTap: enabled ? () => _pick(context) : null,
+        leading: const Icon(Icons.calendar_month_outlined),
+        trailing: value == null
+            ? null
+            : IconButton(
+                tooltip: AppStrings.clear,
+                onPressed: enabled ? () => onChanged(null) : null,
+                icon: const Icon(Icons.clear)),
+      );
 }

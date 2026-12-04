@@ -9,9 +9,14 @@ Uri? eventMapUri(EventPlace? place, {required bool directions}) {
   if (place == null) return null;
   final lat = place.latitude;
   final lng = place.longitude;
-  final valid = lat != null && lng != null &&
-      lat.isFinite && lng.isFinite &&
-      lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+  final valid = lat != null &&
+      lng != null &&
+      lat.isFinite &&
+      lng.isFinite &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lng >= -180 &&
+      lng <= 180;
   final query = valid ? '$lat,$lng' : place.address?.trim();
   if (query == null || query.isEmpty) return null;
   return Uri.https(

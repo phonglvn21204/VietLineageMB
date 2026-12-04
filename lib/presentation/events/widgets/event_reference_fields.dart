@@ -114,7 +114,9 @@ class EventReferenceFields extends StatelessWidget {
 
 class _ReferenceField extends StatelessWidget {
   const _ReferenceField(
-      {super.key, this.error, required this.label,
+      {super.key,
+      this.error,
+      required this.label,
       required this.value,
       required this.enabled,
       required this.onChoose,
@@ -137,7 +139,8 @@ class _ReferenceField extends StatelessWidget {
               Semantics(
                 liveRegion: true,
                 child: Text(error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error)),
               ),
           ],
         ),

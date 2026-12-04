@@ -49,7 +49,8 @@ class _EventFiltersState extends State<EventFilters> {
             ),
             const SizedBox(height: AppSizes.gap),
             AppDropdown<String>(
-              value: controller.upcomingOnly ? 'PUBLISHED' : allowedStatus ?? '',
+              value:
+                  controller.upcomingOnly ? 'PUBLISHED' : allowedStatus ?? '',
               decoration:
                   const InputDecoration(labelText: AppStrings.eventStatusLabel),
               items: [
@@ -57,7 +58,8 @@ class _EventFiltersState extends State<EventFilters> {
                 for (final status in EventFilters.statuses.where(
                     (value) => value != 'DRAFT' || controller.owner == true))
                   DropdownMenuItem(
-                      value: status, child: Text(AppStrings.eventStatus(status))),
+                      value: status,
+                      child: Text(AppStrings.eventStatus(status))),
               ],
               onChanged: controller.upcomingOnly
                   ? null

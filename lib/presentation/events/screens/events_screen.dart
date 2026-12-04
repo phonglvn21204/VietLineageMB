@@ -193,7 +193,8 @@ class _EventsBodyState extends State<_EventsBody> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const EmptyState(message: AppStrings.noMatchingEvents),
+                            const EmptyState(
+                                message: AppStrings.noMatchingEvents),
                             if (controller.hasSearch)
                               TextButton(
                                 onPressed: () => _clearSearch(controller),

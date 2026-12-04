@@ -178,7 +178,8 @@ class EventFormController extends EventState {
       }
       if (selected is EventMember &&
           (selected.archived || selected.visibility == 'RESTRICTED')) {
-        errors.putIfAbsent(EventFormField.member, () => AppStrings.memberPrivate);
+        errors.putIfAbsent(
+            EventFormField.member, () => AppStrings.memberPrivate);
       }
       if (start == null) {
         errors[EventFormField.start] = AppStrings.publishStart;
@@ -194,7 +195,8 @@ class EventFormController extends EventState {
     }
     if (publishing || original?.status == 'PUBLISHED') {
       final selectedPlace = place;
-      if (selectedPlace is EventPlace && selectedPlace.visibility == 'PRIVATE') {
+      if (selectedPlace is EventPlace &&
+          selectedPlace.visibility == 'PRIVATE') {
         errors[EventFormField.place] = AppStrings.locationPrivate;
       }
     }

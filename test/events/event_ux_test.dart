@@ -45,8 +45,7 @@ class UxRepository implements EventFeatureRepository {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 Widget _app(Widget home, double scale) => MaterialApp(
@@ -119,8 +118,10 @@ void main() {
         expect(repo.requests.length, 1);
         await open();
         expect(
-            tester.widget<DropdownButton<String>>(
-                find.byType(DropdownButton<String>).first).value,
+            tester
+                .widget<DropdownButton<String>>(
+                    find.byType(DropdownButton<String>).first)
+                .value,
             '');
         choose(0, 'OTHER');
         await tester.pumpAndSettle();
@@ -188,13 +189,12 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Không có');
     await tester.pumpAndSettle();
     final clear = find.text(AppStrings.clearSearch);
-    await tester.scrollUntilVisible(clear, 150);
+    await tester.ensureVisible(clear);
     expect(find.text(AppStrings.noMatchingEvents), findsOneWidget);
     await _tap(tester, clear);
     expect(tester.widget<TextField>(find.byType(TextField)).controller?.text,
         isEmpty);
-    await tester.scrollUntilVisible(find.text(AppStrings.eventFiltersTitle),
-        -150);
+    await tester.ensureVisible(find.text(AppStrings.eventFiltersTitle));
     await _tap(tester, find.text(AppStrings.eventFiltersTitle));
     tester
         .widget<DropdownButton<String>>(
@@ -202,7 +202,7 @@ void main() {
         .onChanged!('OTHER');
     await tester.pumpAndSettle();
     await _tap(tester, find.text(AppStrings.applyFilters));
-    await tester.scrollUntilVisible(find.text(AppStrings.clearFilters), 150);
+    await tester.ensureVisible(find.text(AppStrings.clearFilters));
     expect(find.text(AppStrings.noMatchingEvents), findsOneWidget);
     await _tap(tester, find.text(AppStrings.clearFilters));
     expect(repo.requests.last, (type: null, status: null));
@@ -216,8 +216,8 @@ void main() {
     controller.edit(nextName: 'Lễ giỗ');
     controller.setMember(const EventMember(1, 'Member',
         lifeStatus: 'ALIVE', treeId: 1, archived: false));
-    controller.setPlace(const EventPlace(2, 'Place',
-        clanId: 7, visibility: 'PRIVATE'));
+    controller.setPlace(
+        const EventPlace(2, 'Place', clanId: 7, visibility: 'PRIVATE'));
     controller.setDate(DateTime.utc(2027), isEnd: true);
     final errors = controller.validationErrors(true);
     expect(errors[EventFormField.member], AppStrings.aliveMember);

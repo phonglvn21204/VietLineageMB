@@ -191,9 +191,8 @@ class EventsController extends EventState {
 
   Future<void> filters({String? nextType, String? nextStatus}) async {
     if (!active || controlsBusy) return;
-    final allowedStatus = nextStatus == 'DRAFT' && owner != true
-        ? null
-        : nextStatus;
+    final allowedStatus =
+        nextStatus == 'DRAFT' && owner != true ? null : nextStatus;
     final effectiveStatus = upcomingOnly ? status : allowedStatus;
     if (type == nextType && status == effectiveStatus) return;
     type = nextType;
