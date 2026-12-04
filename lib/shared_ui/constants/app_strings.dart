@@ -223,6 +223,15 @@ abstract final class AppStrings {
   static const enabled = 'Đang bật';
   static const disabled = 'Đã tắt';
   static const saveReminder = 'Lưu lời nhắc';
+  static const eventMedia = 'Ảnh sự kiện';
+  static const eventMediaAdd = 'Tải ảnh lên';
+  static const eventMediaEmpty = 'Chưa có ảnh sự kiện';
+  static const eventMediaInvalid = 'Chọn ảnh JPG, PNG hoặc WebP không quá 20 MB.';
+  static const eventMediaDetach = 'Gỡ ảnh khỏi sự kiện';
+  static const eventMediaDetachConfirm = 'Gỡ liên kết ảnh khỏi sự kiện này?';
+  static const eventMediaReattach = 'Gắn lại ảnh vừa gỡ';
+  static const eventMediaExternal = 'Ảnh riêng tư sẽ được mở bằng liên kết có thời hạn. Không chia sẻ liên kết.';
+  static String eventMediaId(int id)=>'Ảnh #$id';
   static String eventOverview(String kind)=>switch(kind){'upcoming'=>'Sắp tới (400 ngày)','memorial'=>'Ngày giỗ (12 tháng)','month'=>'Sự kiện tháng đang xem','draft'=>'Bản nháp','past'=>'Đã kết thúc',_=>kind};
   static String eventCreator(int id)=>'Người tạo: #$id';
   static String eventGeneration(int n)=>'Đời thứ $n';

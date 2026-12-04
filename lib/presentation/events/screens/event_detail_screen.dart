@@ -240,6 +240,7 @@ class EventDetailScreen extends StatelessWidget {
                           label: const Text(AppStrings.financeEvent),
                         ),
                         if(controller.owner==true) OutlinedButton.icon(onPressed:()=>context.push<void>(AppRoutes.eventFinanceManage(event.clanId,event.id)),icon:const Icon(Icons.edit_note),label:const Text(AppStrings.financeManage)),
+                        OutlinedButton.icon(onPressed:()=>context.push<void>(AppRoutes.eventMedia(event.clanId,event.id)),icon:const Icon(Icons.photo_library_outlined),label:const Text(AppStrings.eventMedia)),
                         ReminderCard(controller: controller),
                       ]),
                 )),

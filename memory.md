@@ -248,3 +248,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Finance owner management: added scoped repository, budget models, owner-only navigation and versioned/idempotent commands against EventFinanceController. UI and verification continue below. No transfer is executed by the app.
 
 - Event overview counts 400-day upcoming, 12-calendar-month memorial, current month noncancelled, owner drafts and past published. Cards open exactly counted lists; no partial-page totals. Event creator ID and permitted member generation/birth/death use BE DTOs.
+
+- Event media: scoped owner reserve→signed PUT→finalize, paged read and download, versioned detach and reattach last detached image; no library fallback. JPG/PNG/WebP <=20 MiB per ImageUploadPolicy. Uncertain known ticket retry in screen only. Real storage acceptance requires configured storage origin and integration test.

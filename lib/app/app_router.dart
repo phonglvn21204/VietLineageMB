@@ -5,6 +5,7 @@ import '../presentation/donations/screens/bank_transactions_screen.dart';
 import '../presentation/donations/screens/donation_notice_screen.dart';
 import '../presentation/donations/screens/donation_operations_screen.dart';
 import '../presentation/finance/screens/event_finance_screen.dart';
+import '../presentation/events/screens/event_media_screen.dart';
 import '../presentation/finance/screens/finance_management_screen.dart';
 import '../presentation/donations/screens/donation_list_screen.dart';
 import '../presentation/donations/screens/donation_configuration_screen.dart';
@@ -350,6 +351,7 @@ GoRouter createRouter(AppDependencies dependencies) {
                       ..open(),
                     child: const EventDetailScreen()),
                 routes: [
+                  GoRoute(path:AppRoutes.eventMediaChild,builder:(_,state)=>EventMediaScreen(key:state.pageKey,clanId:_clanId(state),eventId:_eventId(state),events:dependencies.eventFeatures,repository:dependencies.eventMedia(_clanId(state),_eventId(state)))),
                   GoRoute(path:AppRoutes.eventFinanceManageChild,builder:(_,state)=>FinanceManagementScreen(key:state.pageKey,clanId:_clanId(state),eventId:_eventId(state),events:dependencies.eventFeatures,repository:dependencies.financeManagement(_clanId(state),_eventId(state),auth.account!.id))),
                   GoRoute(
                     path: AppRoutes.eventFinanceChild,
