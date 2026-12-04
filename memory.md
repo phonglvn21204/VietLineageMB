@@ -98,3 +98,15 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Commit review b50ccbd91bb7daaecbbac45a8ce6374e066490c6 giữ nguyên source app của f2742b06, chỉ chỉnh định dạng assertion test, tài liệu và khôi phục CI strict không format tạm. [Run 47320922901](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47320922901): Check committed formatting of event-related Dart files: success; Analyze: success; Unit and widget tests: success; Verify Gradle JVM: chưa kết thúc; Android debug build: chưa kết thúc; Run actions/upload-artifact@v4: chưa kết thúc. APK của run này chưa xuất tại lần kiểm tra.
 - Android/BE thật: chưa có SDK/thiết bị hoặc BE test và tài khoản test được cấp; cả ba luồng owner/member/guest theo yêu cầu chưa chạy thực tế. Dùng APK debug và hướng dẫn README để nghiệm thu local. Không đánh đồng 49 test tự động với nghiệm thu thiết bị.
 - Commit bàn giao tài liệu chỉ thêm bằng chứng CI, không sửa app/test/workflow; không push main, không force-push, không tạo/merge PR.
+
+## Đồng bộ UI Web — 2026-12-04
+- Base Mobile 7569003c075bd1418c39e41652be0076463cbc65 (merge PR #5); nhánh fix/events-review-readiness trước thay đổi ở 7464c13, là ancestor của base. Dùng GitHub connector do terminal không truy cập GitHub, không có local Flutter/Dart/Android SDK.
+- Tham khảo Web 848586e2479b999704ec094445fc03029cfad945: tokens.css, LoginPage, ApiDashboardPage, ApiEventsPage, ApiEventDetailPage, ApiEventFormPage, MonthCalendar. Bundle logo và Be Vietnam Pro 400/500/600/700 (SHA blob khớp Web), giấy phép SIL OFL 1.1 trong assets/fonts, nguồn trong assets/README.md.
+- Theme dùng chung, login card/logo, chọn clan, Trang chủ, thông báo trên header, lịch/list và bộ lọc bottom sheet, event card/chi tiết/form chia phần. Giữ nguyên API, route, controller, IndexedStack giữ tab, owner/member/guest và test regression hiện có. Theme áp dụng cây/hồ sơ/inbox/guest. Không thêm thống kê giả, không mở rộng finance/administration.
+- Chưa chạy formatter/analyzer/test/build local, chưa có ảnh trước/sau hoặc smoke test thiết bị/BE thật. Kiểm tra GitHub Actions của commit mới; chưa xác nhận kết quả khi ghi. Cần rà 320/393 dp, chữ lớn, bàn phím, tên dài và toàn bộ luồng quyền trước PR.
+
+- Run 47326855387 cho 2c61966: pub get PASS; strict dart format FAIL (56 file, 6 cần format); analyze/test/build bị skip. Tạm thêm bước xuất source đã format trong CI khi gate fail, không bỏ gate. Sẽ khôi phục workflow ban đầu sau khi lấy formatter output. Bổ sung test theme/logo và card ở 320/393 dp, scale 1.0/2.5; chưa xác nhận pass.
+
+- Run 47327234096: pub get PASS; strict format FAIL (61 file, 11 cần format); bước xuất source format PASS. Đã đối chiếu đủ 11 source sau formatter, giữ nguyên nội dung ngoài whitespace/trailing commas, khôi phục workflow strict gốc tại 7569003. Analyze/test/build của commit format chưa xác nhận.
+
+- Run 47327438489 (fd4d4eb): pub get/strict format/analyze PASS; 52 test pass, 2 test fail ở 320/393 dp scale 2.5 vì tap khi nút ngoài viewport; build skip. Đã chuyển avatar clan lên trên tên ở text scale lớn và thêm pump sau cuộn, kiểm tra hit test thực tế, giữ đủ 4 tổ hợp responsive; chờ CI xác nhận.

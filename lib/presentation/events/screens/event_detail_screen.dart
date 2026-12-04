@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../domain/models/event_calendar.dart';
+import '../../../shared_ui/widgets/app_section.dart';
+import '../widgets/event_card.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_routes.dart';
@@ -68,10 +69,24 @@ class EventDetailScreen extends StatelessWidget {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(AppSizes.medium),
                       children: [
-                        Text(event.name,
-                            style: Theme.of(context).textTheme.headlineSmall),
-                        Text(
-                            '${AppStrings.eventType(event.type)} · ${AppStrings.eventStatus(EventCalendar.phase(event))}'),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSizes.medium),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                EventDateBadge(startTime: event.startTime),
+                                const SizedBox(height: AppSizes.gap),
+                                Text(event.name,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineSmall),
+                                const SizedBox(height: AppSizes.gap),
+                                EventStatusLabels(event: event),
+                              ],
+                            ),
+                          ),
+                        ),
                         const SizedBox(height: AppSizes.medium),
                         if (controller.ownerError != null)
                           ErrorRetryView(
@@ -106,52 +121,58 @@ class EventDetailScreen extends StatelessWidget {
                           ErrorRetryView(
                               message: controller.error!,
                               onRetry: controller.open),
-                        Card(
-                            child: Padding(
-                          padding: const EdgeInsets.all(AppSizes.medium),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                const Text(AppStrings.vietnamTime),
-                                ListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    leading: const Icon(Icons.schedule),
-                                    title: const Text(AppStrings.start),
-                                    subtitle: Text(DateFormatter.eventTime(
-                                            event.startTime) ??
-                                        AppStrings.notScheduled)),
-                                ListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    leading: const Icon(Icons.schedule),
-                                    title: const Text(AppStrings.end),
-                                    subtitle: Text(DateFormatter.eventTime(
-                                            event.endTime) ??
-                                        AppStrings.notScheduled)),
-                                ListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    title: Text(event.type == 'MEMORIAL'
-                                        ? AppStrings.memorialMember
-                                        : AppStrings.memberLabel),
-                                    subtitle: Text(controller.member?.name ??
-                                        (event.memberId == null
-                                            ? AppStrings.noSelection
-                                            : AppStrings.memberUnknown))),
-                                ListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    title:
-                                        const Text(AppStrings.responsibleLabel),
-                                    subtitle: Text(event.responsibleName ??
-                                        (event.responsibleUserId == null
-                                            ? AppStrings.unassigned
-                                            : AppStrings.optionId(
-                                                event.responsibleUserId!)))),
-                                const Text(AppStrings.eventDescription),
-                                Text(event.description ?? AppStrings.none),
-                              ]),
-                        )),
+                        AppSection(
+                          title: AppStrings.eventTimePlace,
+                          children: [
+                            const Text(AppStrings.vietnamTime),
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text(AppStrings.start),
+                              subtitle: Text(
+                                  DateFormatter.eventTime(event.startTime) ??
+                                      AppStrings.notScheduled),
+                            ),
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text(AppStrings.end),
+                              subtitle: Text(
+                                  DateFormatter.eventTime(event.endTime) ??
+                                      AppStrings.notScheduled),
+                            ),
+                          ],
+                        ),
                         EventLocationCard(
                             place: controller.place,
                             error: controller.placeError),
+                        if (event.type == 'MEMORIAL' || event.memberId != null)
+                          AppSection(
+                            title: event.type == 'MEMORIAL'
+                                ? AppStrings.memorialMember
+                                : AppStrings.memberLabel,
+                            children: [
+                              Text(controller.member?.name ??
+                                  (event.memberId == null
+                                      ? AppStrings.noSelection
+                                      : AppStrings.memberUnknown)),
+                            ],
+                          ),
+                        AppSection(
+                          title: AppStrings.eventOrganizer,
+                          children: [
+                            const Text(AppStrings.responsibleLabel),
+                            Text(event.responsibleName ??
+                                (event.responsibleUserId == null
+                                    ? AppStrings.unassigned
+                                    : AppStrings.optionId(
+                                        event.responsibleUserId!))),
+                          ],
+                        ),
+                        AppSection(
+                          title: AppStrings.eventNotes,
+                          children: [
+                            Text(event.description ?? AppStrings.none),
+                          ],
+                        ),
                         ReminderCard(controller: controller),
                       ]),
                 )),

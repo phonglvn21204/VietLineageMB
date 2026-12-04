@@ -66,11 +66,6 @@ class _EventsBody extends StatelessWidget {
                                     AppRoutes.eventCreate(controller.clanId)),
                             icon: const Icon(Icons.add),
                             label: const Text(AppStrings.newEvent)),
-                      OutlinedButton.icon(
-                          onPressed: () => _open(context, controller,
-                              AppRoutes.eventInbox(controller.clanId)),
-                          icon: const Icon(Icons.notifications_outlined),
-                          label: const Text(AppStrings.inbox)),
                       TextButton(
                           onPressed: controller.controlsBusy
                               ? null
@@ -88,11 +83,33 @@ class _EventsBody extends StatelessWidget {
                                 : AppStrings.unscheduled)),
                       if (!controller.unscheduledOnly &&
                           !controller.upcomingOnly)
-                        TextButton(
-                            onPressed: controller.toggleCalendar,
-                            child: Text(controller.calendar
-                                ? AppStrings.listMode
-                                : AppStrings.calendarMode)),
+                        Wrap(
+                          spacing: AppSizes.small,
+                          children: [
+                            ChoiceChip(
+                              label: const Text(AppStrings.calendarMode),
+                              selected: controller.calendar,
+                              onSelected: controller.controlsBusy
+                                  ? null
+                                  : (_) {
+                                      if (!controller.calendar) {
+                                        controller.toggleCalendar();
+                                      }
+                                    },
+                            ),
+                            ChoiceChip(
+                              label: const Text(AppStrings.listMode),
+                              selected: !controller.calendar,
+                              onSelected: controller.controlsBusy
+                                  ? null
+                                  : (_) {
+                                      if (controller.calendar) {
+                                        controller.toggleCalendar();
+                                      }
+                                    },
+                            ),
+                          ],
+                        ),
                     ]),
                     if (controller.ownerError != null)
                       ErrorRetryView(
@@ -107,7 +124,7 @@ class _EventsBody extends StatelessWidget {
                     if (controller.placeError != null)
                       const Text(AppStrings.placeSearchUnavailable),
                     const SizedBox(height: AppSizes.small),
-                    EventFilters(controller: controller),
+                    EventFilterLauncher(controller: controller),
                     if (controller.upcomingOnly)
                       const Text(AppStrings.upcomingWindow)
                     else if (controller.unscheduledOnly)
