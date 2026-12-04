@@ -5,6 +5,7 @@ import '../../domain/repositories/event_feature_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
 import 'event_calendar.dart';
 import 'event_state.dart';
+import 'reminder_edit_controller.dart';
 
 class EventDetailController extends EventState {
   EventDetailController(this.clanId, this.eventId, this.repository);
@@ -96,18 +97,13 @@ class EventDetailController extends EventState {
     if (active) await _extras();
   });
 
-  Future<bool> saveReminder(String name, int minutes, bool enabled, EventReminder? original) async {
-    var saved = false;
-    await run(() async {
-      final current = event;
-      if (owner != true || current == null || current.status == 'CANCELLED') return;
-      if (name.trim().isEmpty || name.length > 255 || minutes < 0 || minutes > 43200) {
-        error = AppStrings.reminderInvalid; return;
-      }
-      await repository.saveReminder(current, name, minutes, enabled, original: original);
-      saved = true;
-      if (active) await _read();
-    });
-    return saved;
+  ReminderEditController? editReminder(EventReminder? rule) {
+    final current = event;
+    if (!active || busy || owner != true || current == null ||
+        current.status == 'CANCELLED' ||
+        (rule != null && rule.eventId != current.id)) {
+      return null;
+    }
+    return ReminderEditController(repository, current, rule);
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../application/events/event_calendar.dart';
 import '../../../application/events/events_controller.dart';
@@ -36,6 +37,32 @@ class MonthCalendar extends StatelessWidget {
                   controller.controlsBusy ? null : () => controller.move(1),
               icon: const Icon(Icons.chevron_right)),
         ]),
+        LayoutBuilder(builder: (context, constraints) {
+          final scaler = MediaQuery.textScalerOf(context);
+          final dayStyle = theme.textTheme.bodyMedium!;
+          final labelStyle = theme.textTheme.labelSmall!;
+          Size measure(String value, TextStyle style) {
+            final painter = TextPainter(
+              text: TextSpan(text: value, style: style),
+              textDirection: Directionality.of(context),
+              textScaler: scaler,
+            )..layout();
+            final size = painter.size;
+            painter.dispose();
+            return size;
+          }
+
+          final daySize = measure('28', dayStyle);
+          final labelWidth = AppStrings.weekdays
+              .map((label) => measure(label, labelStyle).width)
+              .reduce(math.max);
+          final cellWidth = math.max(daySize.width, labelWidth) + AppSizes.small;
+          final width = math.max(constraints.maxWidth, cellWidth * 7);
+          final height = math.max(
+              AppSizes.buttonHeight, daySize.height + AppSizes.small * 2 + 6);
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(width: width, child: Column(children: [
         Row(children: [
           for (final label in AppStrings.weekdays)
             Expanded(
@@ -47,8 +74,8 @@ class MonthCalendar extends StatelessWidget {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7, mainAxisExtent: 48),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7, mainAxisExtent: height),
           itemCount: ((offset + count + 6) ~/ 7) * 7,
           itemBuilder: (context, index) {
             final day = index - offset + 1;
@@ -60,7 +87,10 @@ class MonthCalendar extends StatelessWidget {
             final hasEvent = controller.items
                 .any((event) => EventCalendar.covers(event, date));
             return Semantics(
-              label: AppStrings.dayLabel(day, month.month, month.year),
+              label: AppStrings.calendarDayLabel(day, month.month, month.year, hasEvent),
+              button: true,
+              excludeSemantics: true,
+              onTap: () => controller.selectDay(date),
               selected: isSelected,
               child: InkWell(
                 borderRadius: BorderRadius.circular(AppSizes.radius),
@@ -87,6 +117,9 @@ class MonthCalendar extends StatelessWidget {
             );
           },
         ),
+            ])),
+          );
+        }),
         Wrap(spacing: AppSizes.small, children: [
           TextButton(
               onPressed: controller.controlsBusy ? null : controller.today,

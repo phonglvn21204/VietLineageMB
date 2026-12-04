@@ -225,6 +225,51 @@ class RestEventFeatureRepository implements EventFeatureRepository {
             (item) => requiredField<String>(item, 'solarDate')));
   }
 
+  // 404 can conceal a resource outside the caller's scope.
+  ReminderWriteBlocked? _reminderBlocked(ApiError error) {
+    if (error.status == 401 || error.status == 403) {
+      return const ReminderWriteBlocked(AppStrings.reminderNoPermission);
+    }
+    if (error.status == 404) {
+      return ReminderWriteBlocked(error.code == 'NOTIFICATION_NOT_FOUND'
+          ? AppStrings.reminderDeleted : AppStrings.reminderUnavailable);
+    }
+    if (error.status == 409 && error.code == 'EVENT_STATE_CONFLICT') {
+      return const ReminderWriteBlocked(AppStrings.reminderEventCancelled);
+    }
+    return null;
+  }
+
+  @override
+  Future<({EventDetail event, EventReminder? rule})> reloadReminder(
+      int clanId, int eventId, {int? ruleId}) async {
+    try {
+      if (!await isOwner(clanId)) {
+        throw const ReminderWriteBlocked(AppStrings.reminderNoPermission);
+      }
+      final current = await detail(clanId, eventId);
+      if (current.status == 'CANCELLED') {
+        throw const ReminderWriteBlocked(AppStrings.reminderEventCancelled);
+      }
+      // The owner-only rule list rechecks permission even for a new rule.
+      final rules = await reminders(clanId, eventId);
+      EventReminder? rule;
+      if (ruleId != null) {
+        for (final candidate in rules) {
+          if (candidate.id == ruleId) rule = candidate;
+        }
+        if (rule == null) {
+          throw const ReminderWriteBlocked(AppStrings.reminderDeleted);
+        }
+      }
+      return (event: current, rule: rule);
+    } on ApiError catch (error) {
+      final blocked = _reminderBlocked(error);
+      if (blocked != null) throw blocked;
+      rethrow;
+    }
+  }
+
   @override
   Future<List<EventReminder>> reminders(int clanId, int eventId) async {
     final result = _list(
@@ -251,9 +296,24 @@ class RestEventFeatureRepository implements EventFeatureRepository {
       if (original != null) 'expectedVersion': original.version,
     };
     final path = ApiEndpoints.reminders(event.clanId, event.id);
-    final result = decodeReminder(jsonObject(original == null
-        ? await api.post(path, body)
-        : await api.put('$path/${original.id}', body)));
+    final EventReminder result;
+    try {
+      result = decodeReminder(jsonObject(original == null
+          ? await api.post(path, body)
+          : await api.put('$path/${original.id}', body)));
+    } on ApiError catch (error) {
+      if (error.status == 409) {
+        if (error.code == 'NOTIFICATION_RULE_VERSION_CONFLICT') {
+          throw const ReminderRuleVersionConflict(AppStrings.reminderRuleConflict);
+        }
+        if (error.code == 'EVENT_VERSION_CONFLICT') {
+          throw const EventVersionConflict(AppStrings.reminderEventConflict);
+        }
+      }
+      final blocked = _reminderBlocked(error);
+      if (blocked != null) throw blocked;
+      rethrow;
+    }
     if (result.eventId != event.id ||
         (original != null && result.id != original.id)) {
       throw const AppFailure(AppStrings.scopeMismatch);
