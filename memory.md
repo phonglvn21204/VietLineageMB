@@ -55,3 +55,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Chưa kiểm thử live BE hay trên thiết bị; native runner/lockfile chưa commit. Kiểm tra Actions và manual test trước merge. Không thay đổi FE/BE.
 
 - Sửa lỗi analyzer base login_screen.dart (const ConstrainedBox) phát hiện từ Actions run 47270573467; bổ sung xem bản nháp chưa ấn định ngày và đọc member detail có scope. Chưa xác nhận CI mới.
+
+- CI 47271633631: pub get thành công; analyze không còn lỗi compile nhưng báo 6 lint curly_braces_in_flow_control_structures. Đã sửa sáu vị trí; chờ kết quả CI commit mới. Thêm 4 file test feature, chưa xác nhận pass.

@@ -29,8 +29,10 @@ class EventLocationCard extends StatelessWidget {
     } catch (_) {
       // No bearer token or application data is sent to the map provider.
     }
-    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text(AppStrings.mapError)));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.mapError)));
+    }
   }
 
   @override

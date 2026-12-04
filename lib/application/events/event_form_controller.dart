@@ -38,8 +38,10 @@ class EventFormController extends EventState {
         try { member = await repository.member(event); }
         catch (_) { member = EventOption(event.memberId!, AppStrings.optionId(event.memberId!)); }
       }
-      if (event.responsibleUserId != null) responsible = EventOption(event.responsibleUserId!,
-        event.responsibleName ?? AppStrings.optionId(event.responsibleUserId!));
+      if (event.responsibleUserId != null) {
+        responsible = EventOption(event.responsibleUserId!,
+          event.responsibleName ?? AppStrings.optionId(event.responsibleUserId!));
+      }
       if (event.locationId != null) {
         try { place = await repository.place(clanId, event.locationId!); }
         catch (_) { place = EventOption(event.locationId!, AppStrings.optionId(event.locationId!)); }
@@ -97,13 +99,17 @@ class EventFormController extends EventState {
   void chooseAnniversary(String date) {
     final old = start;
     final value = EventCalendar.parse('${date}T08:00:00');
-    if (value != null) setDate(DateTime.utc(value.year, value.month, value.day,
-      old?.hour ?? 8, old?.minute ?? 0), isEnd: false);
+    if (value != null) {
+      setDate(DateTime.utc(value.year, value.month, value.day,
+        old?.hour ?? 8, old?.minute ?? 0), isEnd: false);
+    }
   }
 
   String? validate(bool publishing) {
     if (name.trim().isEmpty || name.trim().length > 255 ||
-      RegExp(r'[\x00-\x1f\x7f-\x9f]').hasMatch(name)) return AppStrings.invalidEventName;
+      RegExp(r'[\x00-\x1f\x7f-\x9f]').hasMatch(name)) {
+      return AppStrings.invalidEventName;
+    }
     if (end != null && (start == null || !end!.isAfter(start!))) return AppStrings.invalidEnd;
     final selected = member;
     if (type == 'MEMORIAL' && selected is EventMember && selected.lifeStatus == 'ALIVE') {
@@ -113,7 +119,9 @@ class EventFormController extends EventState {
       if (start == null) return AppStrings.publishStart;
       if (type == 'MEMORIAL' && member == null) return AppStrings.publishMember;
       if (publishing && EventCalendar.dayKey(start!).compareTo(
-        EventCalendar.dayKey(EventCalendar.vietnamNow())) < 0) return AppStrings.publishPast;
+        EventCalendar.dayKey(EventCalendar.vietnamNow())) < 0) {
+        return AppStrings.publishPast;
+      }
       if (selected is EventMember && (selected.archived || selected.visibility == 'RESTRICTED')) {
         return AppStrings.memberPrivate;
       }

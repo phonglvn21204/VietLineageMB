@@ -19,7 +19,9 @@ abstract final class EventCalendar {
     final date = DateTime.utc(parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]);
     if (parts[0] < 1 || date.year != parts[0] || date.month != parts[1] ||
       date.day != parts[2] || date.hour != parts[3] || date.minute != parts[4] ||
-      date.second != parts[5]) return null;
+      date.second != parts[5]) {
+      return null;
+    }
     return date;
   }
   static bool covers(EventDetail event, DateTime day) {
