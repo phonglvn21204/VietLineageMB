@@ -79,7 +79,7 @@ class MonthCalendar extends StatelessWidget {
           itemCount: ((offset + count + 6) ~/ 7) * 7,
           itemBuilder: (context, index) {
             final day = index - offset + 1;
-            if (day < 1 || day > count) return const SizedBox.shrink();
+            if (day < 1 || day > count) { return const SizedBox.shrink(); }
             final date = DateTime.utc(month.year, month.month, day);
             final key = EventCalendar.dayKey(date);
             final isSelected =

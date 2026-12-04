@@ -28,7 +28,7 @@ class EventDetailController extends EventState {
     reminders = const [];
     changed();
     event = await repository.detail(clanId, eventId);
-    if (!active) return;
+    if (!active) { return; }
     ownerError = null;
     try {
       owner = await repository.isOwner(clanId);
@@ -41,7 +41,7 @@ class EventDetailController extends EventState {
 
   Future<void> _extras() async {
     final current = event;
-    if (current == null || !active) return;
+    if (current == null || !active) { return; }
     place = null;
     placeError = null;
     member = null;
@@ -72,7 +72,7 @@ class EventDetailController extends EventState {
 
   Future<void> publish() => run(() async {
     final current = event;
-    if (owner != true || current == null || current.status != 'DRAFT') return;
+    if (owner != true || current == null || current.status != 'DRAFT') { return; }
     if (current.startTime == null) {
       error = AppStrings.publishStart; return;
     }
@@ -94,7 +94,7 @@ class EventDetailController extends EventState {
       error = AppStrings.locationPrivate; return;
     }
     event = await repository.publish(current);
-    if (active) await _extras();
+    if (active) { await _extras(); }
   });
 
   ReminderEditController? editReminder(EventReminder? rule) {
