@@ -11,8 +11,9 @@ int _integer(Map<String, dynamic> j, String key, {bool signed = false}) {
 
 String _choice(Map<String, dynamic> j, String key, Set<String> choices) {
   final value = requiredField<String>(j, key);
-  if (!choices.contains(value))
+  if (!choices.contains(value)) {
     throw const AppFailure(AppStrings.invalidResponse);
+  }
   return value;
 }
 

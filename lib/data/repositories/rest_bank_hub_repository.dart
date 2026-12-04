@@ -65,7 +65,8 @@ class RestBankHubRepository implements BankHubRepository {
         ApiEndpoints.bankHubRefresh(clanId, account.id),
         {'expectedVersion': account.version})));
     _require();
-    if (result.id != account.id)
+    if (result.id != account.id) {
       throw const AppFailure(AppStrings.scopeMismatch);
+    }
   }
 }

@@ -26,8 +26,9 @@ class _DonationListScreenState extends State<DonationListScreen> {
   Future<void> _checkOwner() async {
     try {
       final allowed = await widget.repository.isOwner();
-      if (mounted && widget.repository.sessionActive)
+      if (mounted && widget.repository.sessionActive) {
         setState(() => _owner = allowed);
+      }
     } catch (_) {
       if (mounted) setState(() => _owner = false);
     }
