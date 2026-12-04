@@ -27,8 +27,7 @@ void main() {
     final plan = decodeFinancePlan(planFixture());
     expect(plan.version, 2);
     expect(plan.budgetTotal, 1000000);
-    expect(
-        () => decodeFinancePlan({...planFixture(), 'budgetTotal': 1.5}),
+    expect(() => decodeFinancePlan({...planFixture(), 'budgetTotal': 1.5}),
         throwsA(isA<AppFailure>()));
   });
 
