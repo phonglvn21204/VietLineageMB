@@ -1,0 +1,73 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vietlineage_mobile/api_client/api_client.dart';
+import 'package:vietlineage_mobile/application/events/guest_events_controller.dart';
+import 'package:vietlineage_mobile/data/repositories/rest_guest_event_repository.dart';
+import 'package:vietlineage_mobile/domain/failure.dart';
+import 'package:vietlineage_mobile/domain/models/guest_event.dart';
+import 'package:vietlineage_mobile/domain/models/token_pair.dart';
+import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
+import '../api_client_test.dart' show MemoryStore;
+
+void main() {
+  test('guest route parses only valid slug or website path', () {
+    expect(GuestWebsiteSlug.fromLink('https://example.invalid/families/ho-dang'), 'ho-dang');
+    expect(GuestWebsiteSlug.fromLink('ho-dang'), 'ho-dang');
+    expect(GuestWebsiteSlug.fromLink('https://example.invalid/clans/7'), isNull);
+    expect(GuestWebsiteSlug.fromLink('admin'), isNull);
+  });
+  test('guest grant uses separate header, no bearer; revoked detail clears results', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid/api/v1'));
+    addTearDown(dio.close);
+    var revoked = false;
+    var granted = false;
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
+      expect(request.headers['Authorization'], isNull);
+      if (request.path.endsWith('/access')) {
+        expect(request.data, {'code': List.filled(43, 'a').join()});
+        granted = true;
+        handler.resolve(Response(requestOptions: request, statusCode: 200,
+          data: {'status': 200, 'data': {'accessToken': 'guest-token',
+            'expiresAt': DateTime.now().toUtc().add(const Duration(minutes: 5)).toIso8601String()}}));
+        return;
+      }
+      expect(request.path, '/public/clan-websites/ho-dang/events');
+      if (granted) expect(request.headers['X-Website-Access-Token'], 'guest-token');
+      if (!granted || revoked) {
+        handler.reject(DioException(requestOptions: request, type: DioExceptionType.badResponse,
+          response: Response(requestOptions: request, statusCode: 404)));
+      } else {
+        handler.resolve(Response(requestOptions: request, statusCode: 200,
+          data: {'status': 200, 'data': [{'id': 2, 'name': 'Giỗ tổ', 'type': 'MEMORIAL',
+            'timeZone': 'Asia/Ho_Chi_Minh', 'startTime': '2027-01-01T08:00:00'}]}));
+      }
+    }));
+    final api = ApiClient(MemoryStore(), dio: dio);
+    await api.setSession(const TokenPair('account-token', 'refresh'));
+    final controller = GuestEventsController('ho-dang', RestGuestEventRepository(api));
+    addTearDown(controller.dispose);
+    await controller.open();
+    expect(controller.needsCode, isTrue);
+    await controller.unlock(List.filled(43, 'a').join());
+    expect(controller.items.single.name, 'Giỗ tổ');
+    revoked = true;
+    await controller.detail(2);
+    expect(controller.selected, isNull);
+    expect(controller.items, isEmpty);
+    expect(controller.needsCode, isTrue);
+  });
+  test('expired grant fails before network', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid/api/v1'));
+    addTearDown(dio.close);
+    var calls = 0;
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
+      calls++;
+      handler.reject(DioException(requestOptions: request));
+    }));
+    final repository = RestGuestEventRepository(ApiClient(MemoryStore(), dio: dio));
+    final grant = WebsiteGrant('expired', DateTime.now().toUtc().subtract(const Duration(minutes: 1)));
+    await expectLater(repository.events('ho-dang', grant: grant),
+      throwsA(isA<AppFailure>().having((failure) => failure.message, 'message', AppStrings.guestExpired)));
+    expect(calls, 0);
+  });
+}

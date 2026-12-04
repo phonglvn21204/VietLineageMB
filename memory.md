@@ -61,6 +61,8 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 ## Bàn giao hoàn thiện Sự kiện
 - Remote main xác minh đúng 481b4ad2c6d31a1e4019067fa36368715f166096; không truy cập được E:\SEP490_FE\VietLineageMB, không kiểm tra local HEAD/working tree hay thay đổi chưa commit. Chỉ tạo branch remote riêng; không tạo PR/merge. Không sửa FE/BE.
 - Code: upcoming, search tên/địa điểm, trạng thái giờ VN, owner probe độc lập, giữ tab, chỉ đường, inbox dùng chung theo account + resolve clan + preferences, guest access riêng, rebase version conflict. Xem docs/mobile-events.md.
-- CI gốc run 47272260782: pub get, analyze, tests, tạo runner pass; Android build fail với Java 25/Gradle 8.10.2. Run 47273193927 ở commit pin JDK 17: pub get/analyze/test/runner/Verify Gradle JVM pass tại lần kiểm tra; build đang chạy, chưa xác nhận APK.
+- CI gốc run 47272260782: pub get, analyze, tests, tạo runner pass; Android build fail với Java 25/Gradle 8.10.2. Run 47273193927 ở commit pin JDK 17: pub get/analyze/test/runner/Verify Gradle JVM pass tại lần kiểm tra; build Android debug PASS, log VIETLINEAGE_GRADLE_JVM=17 và Built app-debug.apk; artifact đã upload. Kết quả này chỉ áp dụng commit pin JDK 17, chưa phải feature cuối.
 - Giữ Flutter 3.29.3 CI; AppDropdown thay 3 chỗ DropdownButtonFormField tránh API initialValue mới (deprecation sau 3.33). Chưa chạy SDK 3.41.6 local. Không có Flutter/Android SDK, thiết bị hoặc BE test trong phiên chat; chưa smoke test live.
 - Hiếu cần dùng AppRoutes.notifications và EventInboxController; chưa phối hợp trực tiếp. Chưa cấu hình OS App Links do thiếu domain và assetlinks; không có push OS, không thêm finance/donation/admin cancel-delete.
+
+- Bổ sung 5 file regression test: tìm tiếng Việt/địa điểm, lịch độc lập quyền/đổi clan đang tải, phase qua nửa đêm, thông báo hai clan/preferences, guest token/revoke/expiry/màn nhỏ, 409 rebase. Giữ test cũ partial publish. Chưa có kết quả CI cho test mới khi ghi dòng này.
