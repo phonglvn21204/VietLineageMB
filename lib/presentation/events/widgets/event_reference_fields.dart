@@ -12,9 +12,15 @@ class EventReferenceFields extends StatelessWidget {
     required this.controller,
     this.showPeople = true,
     this.showPlace = true,
+    this.memberKey,
+    this.placeKey,
+    this.memberError,
+    this.placeError,
   });
   final EventFormController controller;
   final bool showPeople, showPlace;
+  final Key? memberKey, placeKey;
+  final String? memberError, placeError;
 
   Future<void> _member(BuildContext context) async {
     final option = await chooseEventOption<EventMember>(context,
@@ -50,6 +56,8 @@ class EventReferenceFields extends StatelessWidget {
         children: [
           if (showPeople) ...[
             _ReferenceField(
+                key: memberKey,
+                error: memberError,
                 label: controller.type == 'MEMORIAL'
                     ? AppStrings.memorialMember
                     : AppStrings.memberLabel,
@@ -84,6 +92,8 @@ class EventReferenceFields extends StatelessWidget {
           ],
           if (showPlace) ...[
             _ReferenceField(
+                key: placeKey,
+                error: placeError,
                 label: AppStrings.locationLabel,
                 value: controller.place,
                 enabled: !controller.busy,
@@ -104,12 +114,13 @@ class EventReferenceFields extends StatelessWidget {
 
 class _ReferenceField extends StatelessWidget {
   const _ReferenceField(
-      {required this.label,
+      {super.key, this.error, required this.label,
       required this.value,
       required this.enabled,
       required this.onChoose,
       required this.onClear});
   final String label;
+  final String? error;
   final EventOption? value;
   final bool enabled;
   final VoidCallback onChoose, onClear;
@@ -118,7 +129,18 @@ class _ReferenceField extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(label),
-        subtitle: Text(value?.name ?? AppStrings.noSelection),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(value?.name ?? AppStrings.noSelection),
+            if (error != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(error!,
+                    style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+          ],
+        ),
         onTap: enabled ? onChoose : null,
         trailing: value == null
             ? const Icon(Icons.chevron_right)

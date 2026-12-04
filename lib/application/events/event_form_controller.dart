@@ -7,6 +7,8 @@ import '../../shared_ui/constants/app_strings.dart';
 import 'event_calendar.dart';
 import 'event_state.dart';
 
+enum EventFormField { name, member, start, end, place }
+
 class EventFormController extends EventState {
   EventFormController(this.clanId, this.repository, {this.eventId});
   final int clanId;
@@ -157,39 +159,52 @@ class EventFormController extends EventState {
     }
   }
 
-  String? validate(bool publishing) {
+  Map<EventFormField, String> validationErrors(bool publishing) {
+    final errors = <EventFormField, String>{};
     if (name.trim().isEmpty ||
         name.trim().length > 255 ||
         RegExp(r'[\x00-\x1f\x7f-\x9f]').hasMatch(name)) {
-      return AppStrings.invalidEventName;
-    }
-    if (end != null && (start == null || !end!.isAfter(start!))) {
-      return AppStrings.invalidEnd;
+      errors[EventFormField.name] = AppStrings.invalidEventName;
     }
     final selected = member;
     if (type == 'MEMORIAL' &&
         selected is EventMember &&
         selected.lifeStatus == 'ALIVE') {
-      return AppStrings.aliveMember;
+      errors[EventFormField.member] = AppStrings.aliveMember;
     }
     if (publishing || original?.status == 'PUBLISHED') {
-      if (start == null) return AppStrings.publishStart;
-      if (type == 'MEMORIAL' && member == null) return AppStrings.publishMember;
-      if (publishing &&
-          EventCalendar.dayKey(start!)
-                  .compareTo(EventCalendar.dayKey(EventCalendar.vietnamNow())) <
-              0) {
-        return AppStrings.publishPast;
+      if (type == 'MEMORIAL' && member == null) {
+        errors[EventFormField.member] = AppStrings.publishMember;
       }
       if (selected is EventMember &&
           (selected.archived || selected.visibility == 'RESTRICTED')) {
-        return AppStrings.memberPrivate;
+        errors.putIfAbsent(EventFormField.member, () => AppStrings.memberPrivate);
       }
+      if (start == null) {
+        errors[EventFormField.start] = AppStrings.publishStart;
+      } else if (publishing &&
+          EventCalendar.dayKey(start!)
+                  .compareTo(EventCalendar.dayKey(EventCalendar.vietnamNow())) <
+              0) {
+        errors[EventFormField.start] = AppStrings.publishPast;
+      }
+    }
+    if (end != null && (start == null || !end!.isAfter(start!))) {
+      errors[EventFormField.end] = AppStrings.invalidEnd;
+    }
+    if (publishing || original?.status == 'PUBLISHED') {
       final selectedPlace = place;
-      if (selectedPlace is EventPlace &&
-          selectedPlace.visibility == 'PRIVATE') {
-        return AppStrings.locationPrivate;
+      if (selectedPlace is EventPlace && selectedPlace.visibility == 'PRIVATE') {
+        errors[EventFormField.place] = AppStrings.locationPrivate;
       }
+    }
+    return errors;
+  }
+
+  String? validate(bool publishing) {
+    final errors = validationErrors(publishing);
+    for (final field in EventFormField.values) {
+      if (errors.containsKey(field)) return errors[field];
     }
     return null;
   }

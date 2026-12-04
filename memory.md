@@ -110,3 +110,8 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Run 47327234096: pub get PASS; strict format FAIL (61 file, 11 cần format); bước xuất source format PASS. Đã đối chiếu đủ 11 source sau formatter, giữ nguyên nội dung ngoài whitespace/trailing commas, khôi phục workflow strict gốc tại 7569003. Analyze/test/build của commit format chưa xác nhận.
 
 - Run 47327438489 (fd4d4eb): pub get/strict format/analyze PASS; 52 test pass, 2 test fail ở 320/393 dp scale 2.5 vì tap khi nút ngoài viewport; build skip. Đã chuyển avatar clan lên trên tên ở text scale lớn và thêm pump sau cuộn, kiểm tra hit test thực tế, giữ đủ 4 tổ hợp responsive; chờ CI xác nhận.
+
+## Hoàn thiện UX Sự kiện sau PR #6 — 2026-12-04
+- Base ccbe5cd0c257d16b1a0a128ad1ed45cd8ee360a5, branch cũ 4700792 là ancestor; GitHub connector, không checkout local. Giữ theme/font/logo, API/route/quyền/version và test trước đó. Tham khảo ApiEventsPage/ApiEventFormPage của Web, không sửa Web/BE.
+- Filter sheet giữ draft cục bộ, Apply mới gọi controller, reset/cancel không đổi state; giữ ngày/tháng/search khi lọc. Upcoming giữ status PUBLISHED theo contract, bộ lọc status tháng không bị ghi đè khi lọc upcoming. Thêm mode chips và empty actions. Form validation map typed field dùng cùng quy tắc controller, lỗi cạnh trường + focus/scroll, khóa submit khi busy/confirm. Map URL search/directions kiểm tra tọa độ finite/range và fallback address, giữ consent.
+- Chưa chạy SDK local; CI strict format tạm thêm xuất formatter output khi fail, không bỏ gate; sẽ khôi phục workflow khi commit format. Chưa xác nhận test/build/ảnh thiết bị/BE thật. Không thêm dashboard upcoming.

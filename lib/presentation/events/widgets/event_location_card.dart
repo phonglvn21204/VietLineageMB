@@ -4,19 +4,31 @@ import '../../../domain/models/event_options.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 
+/// Only valid coordinates or a nonempty address are sent to Google Maps.
+Uri? eventMapUri(EventPlace? place, {required bool directions}) {
+  if (place == null) return null;
+  final lat = place.latitude;
+  final lng = place.longitude;
+  final valid = lat != null && lng != null &&
+      lat.isFinite && lng.isFinite &&
+      lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+  final query = valid ? '$lat,$lng' : place.address?.trim();
+  if (query == null || query.isEmpty) return null;
+  return Uri.https(
+      'www.google.com', directions ? '/maps/dir/' : '/maps/search/', {
+    'api': '1',
+    if (directions) 'destination': query else 'query': query,
+  });
+}
+
 class EventLocationCard extends StatelessWidget {
   const EventLocationCard({super.key, required this.place, this.error});
   final EventPlace? place;
   final String? error;
 
   Future<void> _map(BuildContext context, {bool directions = false}) async {
-    final current = place;
-    if (current == null) return;
-    final coordinates = current.latitude != null && current.longitude != null;
-    final query = coordinates
-        ? '${current.latitude},${current.longitude}'
-        : current.address;
-    if (query == null || query.trim().isEmpty) return;
+    final uri = eventMapUri(place, directions: directions);
+    if (uri == null) return;
     final consent = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -35,11 +47,6 @@ class EventLocationCard extends StatelessWidget {
             ));
     if (consent != true || !context.mounted) return;
     try {
-      final uri = Uri.https(
-          'www.google.com', directions ? '/maps/dir/' : '/maps/search/', {
-        'api': '1',
-        if (directions) 'destination': query else 'query': query
-      });
       if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
     } catch (_) {
       // No bearer token or application data is sent to the map provider.
@@ -53,9 +60,7 @@ class EventLocationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = place;
-    final hasMap = current != null &&
-        ((current.latitude != null && current.longitude != null) ||
-            (current.address?.trim().isNotEmpty ?? false));
+    final hasMap = eventMapUri(current, directions: false) != null;
     return Card(
         child: Padding(
       padding: const EdgeInsets.all(AppSizes.medium),

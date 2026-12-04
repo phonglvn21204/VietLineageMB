@@ -11,6 +11,12 @@ abstract final class AppStrings {
   static const quickAccess = 'Truy cập nhanh';
   static const genealogyHint = 'Khám phá cội nguồn và các thế hệ.';
   static const eventsHint = 'Theo dõi lịch giỗ và sinh hoạt dòng họ.';
+  static const applyFilters = 'Áp dụng';
+  static const resetFilters = 'Đặt lại';
+  static const clearFilters = 'Xóa bộ lọc';
+  static const clearSearch = 'Xóa tìm kiếm';
+  static const noMatchingEvents = 'Không có sự kiện phù hợp';
+  static String activeFilters(int count) => 'Bộ lọc ($count)';
   static const eventFiltersTitle = 'Bộ lọc sự kiện';
   static const eventBasics = 'Thông tin cơ bản';
   static const eventPeople = 'Người phụ trách';
@@ -133,7 +139,7 @@ abstract final class AppStrings {
   static const placeNameError = 'Tên địa điểm cần 2–255 ký tự.';
   static const findPlace = 'Tìm địa chỉ trên bản đồ';
   static const searchPlaceHint = 'Nhập ít nhất 2 ký tự';
-  static const openMap = 'Mở bản đồ / chỉ đường';
+  static const openMap = 'Xem trên bản đồ';
   static const mapUnavailable = 'Chưa có tọa độ hoặc địa chỉ để mở bản đồ.';
   static const mapError = 'Không mở được ứng dụng bản đồ.';
   static const mapExternal =

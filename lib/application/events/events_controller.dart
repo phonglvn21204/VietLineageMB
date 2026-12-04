@@ -25,6 +25,9 @@ class EventsController extends EventState {
   bool _checkingOwner = false;
   bool _opening = false;
   bool get controlsBusy => busy || _opening;
+  int get filterCount =>
+      (type == null ? 0 : 1) + (upcomingOnly || status == null ? 0 : 1);
+  bool get hasSearch => query.trim().isNotEmpty;
 
   List<EventDetail> get items => _items
       .where((event) =>
@@ -187,10 +190,14 @@ class EventsController extends EventState {
   }
 
   Future<void> filters({String? nextType, String? nextStatus}) async {
-    if (busy || _opening) return;
+    if (!active || controlsBusy) return;
+    final allowedStatus = nextStatus == 'DRAFT' && owner != true
+        ? null
+        : nextStatus;
+    final effectiveStatus = upcomingOnly ? status : allowedStatus;
+    if (type == nextType && status == effectiveStatus) return;
     type = nextType;
-    status = nextStatus == 'DRAFT' && owner != true ? null : nextStatus;
-    selectedDay = null;
+    status = effectiveStatus;
     await run(_load);
   }
 
@@ -212,6 +219,19 @@ class EventsController extends EventState {
     upcomingOnly = !upcomingOnly;
     unscheduledOnly = false;
     await run(_load);
+  }
+
+  Future<void> showMonth({required bool asCalendar}) async {
+    if (!active || controlsBusy) return;
+    final reload = upcomingOnly || unscheduledOnly;
+    upcomingOnly = false;
+    unscheduledOnly = false;
+    calendar = asCalendar;
+    if (reload) {
+      await run(_load);
+    } else {
+      changed();
+    }
   }
 
   void toggleCalendar() {

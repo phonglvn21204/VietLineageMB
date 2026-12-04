@@ -5,8 +5,9 @@ import '../../../shared_ui/utils/date_formatter.dart';
 
 class EventDateField extends StatelessWidget {
   const EventDateField({super.key, required this.label, required this.value,
-    required this.onChanged, required this.enabled});
+    required this.onChanged, required this.enabled, this.error});
   final String label;
+  final String? error;
   final DateTime? value;
   final ValueChanged<DateTime?> onChanged;
   final bool enabled;
@@ -27,8 +28,19 @@ class EventDateField extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     contentPadding: EdgeInsets.zero,
     title: Text(label),
-    subtitle: Text(value == null ? AppStrings.notScheduled :
-      DateFormatter.eventTime(EventCalendar.wire(value!)) ?? AppStrings.notScheduled),
+    subtitle: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(value == null ? AppStrings.notScheduled :
+          DateFormatter.eventTime(EventCalendar.wire(value!)) ?? AppStrings.notScheduled),
+        if (error != null)
+          Semantics(
+            liveRegion: true,
+            child: Text(error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
+      ],
+    ),
     onTap: enabled ? () => _pick(context) : null,
     leading: const Icon(Icons.calendar_month_outlined),
     trailing: value == null ? null : IconButton(
