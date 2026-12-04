@@ -35,13 +35,10 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid/api/v1'));
     addTearDown(dio.close);
     dio.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
-      handler.resolve(Response(
-          requestOptions: request,
-          statusCode: 200,
-          data: {
-            'status': 200,
-            'data': {...planFixture(), 'clanId': 99},
-          }));
+      handler.resolve(Response(requestOptions: request, statusCode: 200, data: {
+        'status': 200,
+        'data': {...planFixture(), 'clanId': 99},
+      }));
     }));
     final api = ApiClient(MemoryStore(), dio: dio);
     await api.setSession(const TokenPair('access', 'refresh'));
