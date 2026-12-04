@@ -14,8 +14,11 @@ class WorkspaceController extends ChangeNotifier {
     FamilyTreeRepository trees,
     EventRepository events, {
     Future<void> Function(Clan clan)? onVerified,
-  }) : _onVerified = onVerified, trees = PagedController<FamilyTree>((page) => trees.trees(clanId, page)),
-      events = PagedController<ClanEvent>((page) => events.events(clanId, page));
+  })  : _onVerified = onVerified,
+        trees =
+            PagedController<FamilyTree>((page) => trees.trees(clanId, page)),
+        events =
+            PagedController<ClanEvent>((page) => events.events(clanId, page));
 
   final int clanId;
   final ClanRepository _clans;

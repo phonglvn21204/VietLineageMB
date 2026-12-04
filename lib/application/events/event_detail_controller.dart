@@ -119,8 +119,12 @@ class EventDetailController extends EventState {
 
   Future<bool> manage({required bool delete}) async {
     final current = event;
-    if (!active || busy || managementBlocked || owner != true ||
-        current == null || current.status != (delete ? 'DRAFT' : 'PUBLISHED')) {
+    if (!active ||
+        busy ||
+        managementBlocked ||
+        owner != true ||
+        current == null ||
+        current.status != (delete ? 'DRAFT' : 'PUBLISHED')) {
       return false;
     }
     var acknowledged = false;

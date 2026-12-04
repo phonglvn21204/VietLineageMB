@@ -30,11 +30,13 @@ class DonationOverviewController extends ChangeNotifier {
   bool _current(int generation) =>
       !_disposed && repository.sessionActive && generation == _generation;
 
-  Future<List<T>> _all<T>(Future<PageData<T>> Function(int) fetch, int Function(T) id, int generation) async {
+  Future<List<T>> _all<T>(Future<PageData<T>> Function(int) fetch,
+      int Function(T) id, int generation) async {
     final values = <int, T>{};
     for (var page = 0; page < 100; page++) {
       final result = await fetch(page);
-      if (!_current(generation)) throw const AppFailure(AppStrings.sessionChanged);
+      if (!_current(generation))
+        throw const AppFailure(AppStrings.sessionChanged);
       for (final item in result.items) {
         values[id(item)] = item;
       }
@@ -44,17 +46,30 @@ class DonationOverviewController extends ChangeNotifier {
   }
 
   int? get totalRecorded {
-    if (loading || error != null || campaigns.any((item) => item.summary == null)) return null;
-    return campaigns.fold(0, (total, item) => total + item.summary!.netRecordedReceived);
+    if (loading ||
+        error != null ||
+        campaigns.any((item) => item.summary == null)) return null;
+    return campaigns.fold(
+        0, (total, item) => total + item.summary!.netRecordedReceived);
   }
 
   int? get personalRecorded {
-    if (loading || personalError != null || mine.any((d) => d.origin == 'MVP_RECORDED' && d.status == 'SUCCESS' && d.confirmedAmount == null)) return null;
-    return mine.where((d) => d.origin == 'MVP_RECORDED' && d.status == 'SUCCESS').fold(0, (total, d) => total + d.confirmedAmount!);
+    if (loading ||
+        personalError != null ||
+        mine.any((d) =>
+            d.origin == 'MVP_RECORDED' &&
+            d.status == 'SUCCESS' &&
+            d.confirmedAmount == null)) return null;
+    return mine
+        .where((d) => d.origin == 'MVP_RECORDED' && d.status == 'SUCCESS')
+        .fold(0, (total, d) => total + d.confirmedAmount!);
   }
 
   int? get personalPending => loading || personalError != null
-      ? null : mine.where((d) => d.pending).fold(0, (total, d) => total + d.declaredAmount);
+      ? null
+      : mine
+          .where((d) => d.pending)
+          .fold(0, (total, d) => total + d.declaredAmount);
 
   String? campaignName(int? id) {
     for (final item in campaigns) {
@@ -73,8 +88,10 @@ class DonationOverviewController extends ChangeNotifier {
     mine = const [];
     notifyListeners();
     try {
-      final items = await _all(repository.campaigns, (item) => item.id, generation);
-      final selected = items.where((c) => eventId == null || c.eventId == eventId);
+      final items =
+          await _all(repository.campaigns, (item) => item.id, generation);
+      final selected =
+          items.where((c) => eventId == null || c.eventId == eventId);
       final rows = <CampaignOverview>[];
       for (final item in selected) {
         if (!_current(generation)) return;
@@ -97,7 +114,8 @@ class DonationOverviewController extends ChangeNotifier {
         if (eventId != null && error != null) {
           personalError = error;
         } else {
-          mine = List.unmodifiable(all.where((d) => eventId == null || ids.contains(d.campaignId)));
+          mine = List.unmodifiable(
+              all.where((d) => eventId == null || ids.contains(d.campaignId)));
         }
       }
     } catch (cause) {

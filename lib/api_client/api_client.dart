@@ -111,7 +111,8 @@ class ApiClient {
           {String? idempotencyKey}) =>
       _mutate('PATCH', path, body: body, idempotencyKey: idempotencyKey);
 
-  Future<dynamic> delete(String path, {Map<String, dynamic>? body, Map<String, dynamic>? query}) =>
+  Future<dynamic> delete(String path,
+          {Map<String, dynamic>? body, Map<String, dynamic>? query}) =>
       _mutate('DELETE', path, body: body, query: query);
 
   Future<dynamic> _mutate(
@@ -131,7 +132,10 @@ class ApiClient {
       throw const ApiError(AppStrings.sessionExpired, status: 401);
     }
     final result = await _send(method, path,
-        body: body, query: query, token: tokens.accessToken, idempotencyKey: idempotencyKey);
+        body: body,
+        query: query,
+        token: tokens.accessToken,
+        idempotencyKey: idempotencyKey);
     _requireCurrent(epoch);
     return result;
   }

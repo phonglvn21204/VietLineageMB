@@ -20,10 +20,13 @@ class ClanScreen extends StatelessWidget {
     final controller = context.read<PagedController<Clan>>();
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.chooseClan), actions: [
-        IconButton(tooltip: AppStrings.logout, onPressed: auth.busy ? null : auth.logout,
-          icon: const Icon(AppAssets.logoutIcon)),
+        IconButton(
+            tooltip: AppStrings.logout,
+            onPressed: auth.busy ? null : auth.logout,
+            icon: const Icon(AppAssets.logoutIcon)),
       ]),
-      body: SafeArea(child: PagedList<Clan>(
+      body: SafeArea(
+          child: PagedList<Clan>(
         controller: controller,
         emptyText: AppStrings.noClans,
         header: Column(
@@ -36,8 +39,8 @@ class ClanScreen extends StatelessWidget {
               const Text(AppStrings.savedClanRetry),
           ],
         ),
-        itemBuilder: (context, clan) => ClanCard(clan: clan,
-          onTap: () => context.go(AppRoutes.workspace(clan.id))),
+        itemBuilder: (context, clan) => ClanCard(
+            clan: clan, onTap: () => context.go(AppRoutes.workspace(clan.id))),
       )),
     );
   }

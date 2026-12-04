@@ -16,16 +16,16 @@ abstract final class EventCalendar {
   static String to(DateTime date) => wire(shift(date, 1));
   static DateTime? parse(String? value) {
     if (value == null) return null;
-    final match =
-        RegExp(r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?$')
-            .firstMatch(value);
+    final match = RegExp(
+            r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?$')
+        .firstMatch(value);
     if (match == null) return null;
     final parts = [for (var i = 1; i <= 6; i++) int.parse(match[i] ?? '0')];
     // Legacy LocalDateTime reads can contain fractions; wire() uses whole seconds.
     final fraction = (match[7] ?? '').padRight(6, '0').substring(0, 6);
     final microseconds = int.parse(fraction);
-    final date = DateTime.utc(parts[0], parts[1], parts[2], parts[3],
-        parts[4], parts[5], microseconds ~/ 1000, microseconds % 1000);
+    final date = DateTime.utc(parts[0], parts[1], parts[2], parts[3], parts[4],
+        parts[5], microseconds ~/ 1000, microseconds % 1000);
     if (parts[0] < 1 ||
         date.year != parts[0] ||
         date.month != parts[1] ||

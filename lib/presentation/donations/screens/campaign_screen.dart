@@ -116,7 +116,11 @@ class _CampaignScreenState extends State<CampaignScreen> {
                             Text(item.cancellationRules!),
                           ],
                           if (item.eventId case final int eventId)
-                            TextButton(onPressed: () => context.push<void>(AppRoutes.eventDetail(widget.repository.clanId, eventId)), child: const Text(AppStrings.eventDetail)),
+                            TextButton(
+                                onPressed: () => context.push<void>(
+                                    AppRoutes.eventDetail(
+                                        widget.repository.clanId, eventId)),
+                                child: const Text(AppStrings.eventDetail)),
                         ]),
                     if (totals != null)
                       AppSection(title: AppStrings.donationSummary, children: [

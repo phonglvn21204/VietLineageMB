@@ -44,7 +44,8 @@ GoRouter createRouter(AppDependencies dependencies) {
       switch (auth.status) {
         case SessionStatus.loading:
         case SessionStatus.restoreFailed:
-          if (path == AppRoutes.notifications || path.startsWith('${AppRoutes.clans}/')) {
+          if (path == AppRoutes.notifications ||
+              path.startsWith('${AppRoutes.clans}/')) {
             pendingDeepLink = state.uri.toString();
           }
           return path == AppRoutes.splash ? null : AppRoutes.splash;
@@ -59,7 +60,8 @@ GoRouter createRouter(AppDependencies dependencies) {
           final account = auth.account;
           if (account == null) return AppRoutes.login;
           final epoch = dependencies.api.sessionEpoch;
-          bool current() => auth.account?.id == account.id &&
+          bool current() =>
+              auth.account?.id == account.id &&
               auth.status == SessionStatus.signedIn &&
               dependencies.api.sessionEpoch == epoch;
           try {
@@ -127,7 +129,8 @@ GoRouter createRouter(AppDependencies dependencies) {
           create: (_) =>
               PagedController<Clan>(dependencies.clans.clans)..start(),
           child: ClanScreen(
-            selectionNotice: state.uri.queryParameters[AppRoutes.selectionParam],
+            selectionNotice:
+                state.uri.queryParameters[AppRoutes.selectionParam],
           ),
         ),
         routes: [
@@ -146,13 +149,16 @@ GoRouter createRouter(AppDependencies dependencies) {
                 create: (_) {
                   final accountId = auth.account!.id;
                   final epoch = dependencies.api.sessionEpoch;
-                  return WorkspaceController(id, dependencies.clans,
-                    dependencies.trees, dependencies.events,
-                    onVerified: (clan) async {
-                      if (auth.account?.id != accountId ||
-                          dependencies.api.sessionEpoch != epoch) return;
-                      await dependencies.clanSelection.write(accountId, clan.id);
-                    })..open();
+                  return WorkspaceController(
+                      id,
+                      dependencies.clans,
+                      dependencies.trees,
+                      dependencies.events, onVerified: (clan) async {
+                    if (auth.account?.id != accountId ||
+                        dependencies.api.sessionEpoch != epoch) return;
+                    await dependencies.clanSelection.write(accountId, clan.id);
+                  })
+                    ..open();
                 },
                 child: const WorkspaceScreen(),
               );
