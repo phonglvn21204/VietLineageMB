@@ -9,11 +9,26 @@ class BrandHeader extends StatelessWidget {
   final bool showTagline;
 
   @override
-  Widget build(BuildContext context) => Column(children: [
-    const Icon(AppAssets.brandIcon, size: AppSizes.brandIcon, color: AppColors.green),
-    const Text(AppStrings.appName, textAlign: TextAlign.center,
-      style: TextStyle(fontSize: AppSizes.brandText, fontWeight: FontWeight.bold,
-        color: AppColors.green)),
-    if (showTagline) const Text(AppStrings.tagline, textAlign: TextAlign.center),
-  ]);
+  Widget build(BuildContext context) => Column(
+        children: [
+          Image.asset(
+            AppAssets.brandLogo,
+            height: AppSizes.logoHeight,
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
+          ),
+          const SizedBox(height: AppSizes.small),
+          const Text(
+            AppStrings.appName,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppSizes.brandText,
+              fontWeight: FontWeight.bold,
+              color: AppColors.green,
+            ),
+          ),
+          if (showTagline)
+            const Text(AppStrings.tagline, textAlign: TextAlign.center),
+        ],
+      );
 }

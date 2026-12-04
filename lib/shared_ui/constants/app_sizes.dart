@@ -12,5 +12,12 @@ abstract final class AppSizes {
   static const brandIcon = 64.0;
   static const brandText = 30.0;
   static const avatarRadius = 32.0;
+  static const controlRadius = 8.0;
+  static const logoHeight = 96.0;
+  static const dateBadgeWidth = 68.0;
+  static const filterBreakpoint = 600.0;
+  static const titleSize = 24.0;
+  static const bodySize = 16.0;
+  static const labelSize = 12.0;
   static const progressSize = 20.0;
 }

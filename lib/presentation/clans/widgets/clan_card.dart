@@ -1,18 +1,50 @@
 import 'package:flutter/material.dart';
 import '../../../domain/models/clan.dart';
 import '../../../shared_ui/constants/app_assets.dart';
+import '../../../shared_ui/constants/app_colors.dart';
+import '../../../shared_ui/constants/app_sizes.dart';
+import '../../../shared_ui/constants/app_strings.dart';
 
 class ClanCard extends StatelessWidget {
   const ClanCard({super.key, required this.clan, required this.onTap});
   final Clan clan;
   final VoidCallback onTap;
+
   @override
-  Widget build(BuildContext context) => Card(child: ListTile(
-    leading: const CircleAvatar(child: Icon(AppAssets.clanIcon)),
-    title: Text(clan.name),
-    subtitle: clan.description == null ? null :
-      Text(clan.description!, maxLines: 2, overflow: TextOverflow.ellipsis),
-    trailing: const Icon(AppAssets.nextIcon),
-    onTap: onTap,
-  ));
+  Widget build(BuildContext context) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.medium),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const CircleAvatar(
+                    backgroundColor: AppColors.greenSoft,
+                    foregroundColor: AppColors.green,
+                    child: Icon(AppAssets.clanIcon),
+                  ),
+                  const SizedBox(width: AppSizes.gap),
+                  Expanded(
+                    child: Text(
+                      clan.name,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ],
+              ),
+              if (clan.description != null) ...[
+                const SizedBox(height: AppSizes.small),
+                Text(clan.description!),
+              ],
+              const SizedBox(height: AppSizes.gap),
+              FilledButton(
+                onPressed: onTap,
+                child: const Text(AppStrings.openClan),
+              ),
+            ],
+          ),
+        ),
+      );
 }

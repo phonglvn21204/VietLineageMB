@@ -20,7 +20,18 @@ class WorkspaceScreen extends StatelessWidget {
     final clan = workspace.clan;
     return Scaffold(
       appBar: AppBar(
-        title: Text(clan?.name ?? AppStrings.workspace),
+        title: Text(
+          clan?.name ?? AppStrings.workspace,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.inbox,
+            icon: const Icon(AppAssets.notificationsIcon),
+            onPressed: () => context.push<Object?>(AppRoutes.notifications),
+          ),
+        ],
         leading: IconButton(
             tooltip: AppStrings.changeClan,
             icon: const Icon(AppAssets.backIcon),

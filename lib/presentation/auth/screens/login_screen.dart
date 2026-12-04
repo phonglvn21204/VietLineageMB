@@ -19,7 +19,13 @@ class LoginScreen extends StatelessWidget {
                 children: [
                   BrandHeader(),
                   SizedBox(height: AppSizes.section),
-                  LoginForm(),
+                  Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(AppSizes.medium),
+                      child: LoginForm(),
+                    ),
+                  ),
+                  SizedBox(height: AppSizes.small),
                   GuestLinkEntry(),
                 ]),
           ),

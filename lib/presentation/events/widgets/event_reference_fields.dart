@@ -7,8 +7,14 @@ import 'event_option_picker.dart';
 import 'place_form.dart';
 
 class EventReferenceFields extends StatelessWidget {
-  const EventReferenceFields({super.key, required this.controller});
+  const EventReferenceFields({
+    super.key,
+    required this.controller,
+    this.showPeople = true,
+    this.showPlace = true,
+  });
   final EventFormController controller;
+  final bool showPeople, showPlace;
 
   Future<void> _member(BuildContext context) async {
     final option = await chooseEventOption<EventMember>(context,
@@ -42,6 +48,7 @@ class EventReferenceFields extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (showPeople) ...[
           _ReferenceField(
               label: controller.type == 'MEMORIAL'
                   ? AppStrings.memorialMember
@@ -73,6 +80,8 @@ class EventReferenceFields extends StatelessWidget {
               enabled: !controller.busy,
               onChoose: () => _responsible(context),
               onClear: () => controller.setResponsible(null)),
+          ],
+          if (showPlace) ...[
           _ReferenceField(
               label: AppStrings.locationLabel,
               value: controller.place,
@@ -87,6 +96,7 @@ class EventReferenceFields extends StatelessWidget {
                     },
               icon: const Icon(Icons.add_location_alt_outlined),
               label: const Text(AppStrings.newPlace)),
+          ],
         ],
       );
 }

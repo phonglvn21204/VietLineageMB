@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../shared_ui/widgets/app_dropdown.dart';
+import '../../../shared_ui/widgets/app_section.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../application/events/event_form_controller.dart';
@@ -124,49 +125,78 @@ class _EventFormState extends State<_EventForm> {
         },
         child:
             ListView(padding: const EdgeInsets.all(AppSizes.medium), children: [
-          TextField(
-              controller: _name,
-              enabled: !controller.busy,
-              maxLength: 255,
-              decoration:
-                  const InputDecoration(labelText: AppStrings.eventName),
-              onChanged: (value) => controller.edit(nextName: value)),
-          AppDropdown<String>(
-              value: controller.type,
-              isExpanded: true,
-              decoration:
-                  const InputDecoration(labelText: AppStrings.eventTypeLabel),
-              items: [
-                for (final type in EventFilters.types)
-                  DropdownMenuItem(
-                      value: type, child: Text(AppStrings.eventType(type)))
-              ],
-              onChanged: controller.busy
-                  ? null
-                  : (value) => controller.edit(nextType: value)),
-          const SizedBox(height: AppSizes.small),
-          const Text(AppStrings.vietnamTime),
-          EventDateField(
-              label: AppStrings.start,
-              value: controller.start,
-              enabled: !controller.busy,
-              onChanged: (date) => controller.setDate(date, isEnd: false)),
-          EventDateField(
-              label: AppStrings.end,
-              value: controller.end,
-              enabled: !controller.busy,
-              onChanged: (date) => controller.setDate(date, isEnd: true)),
-          EventReferenceFields(controller: controller),
-          const SizedBox(height: AppSizes.medium),
-          TextField(
-              controller: _description,
-              enabled: !controller.busy,
-              maxLength: 5000,
-              minLines: 3,
-              maxLines: 6,
-              decoration:
-                  const InputDecoration(labelText: AppStrings.eventDescription),
-              onChanged: (value) => controller.edit(nextDescription: value)),
+          AppSection(
+            title: AppStrings.eventBasics,
+            children: [
+              TextField(
+                controller: _name,
+                enabled: !controller.busy,
+                maxLength: 255,
+                decoration:
+                    const InputDecoration(labelText: AppStrings.eventName),
+                onChanged: (value) => controller.edit(nextName: value),
+              ),
+              AppDropdown<String>(
+                value: controller.type,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                    labelText: AppStrings.eventTypeLabel),
+                items: [
+                  for (final type in EventFilters.types)
+                    DropdownMenuItem(
+                      value: type,
+                      child: Text(AppStrings.eventType(type)),
+                    ),
+                ],
+                onChanged: controller.busy
+                    ? null
+                    : (value) => controller.edit(nextType: value),
+              ),
+            ],
+          ),
+          AppSection(
+            title: AppStrings.eventPeople,
+            children: [
+              EventReferenceFields(
+                  controller: controller, showPlace: false),
+            ],
+          ),
+          AppSection(
+            title: AppStrings.eventTimePlace,
+            children: [
+              const Text(AppStrings.vietnamTime),
+              EventDateField(
+                  label: AppStrings.start,
+                  value: controller.start,
+                  enabled: !controller.busy,
+                  onChanged: (date) =>
+                      controller.setDate(date, isEnd: false)),
+              EventDateField(
+                  label: AppStrings.end,
+                  value: controller.end,
+                  enabled: !controller.busy,
+                  onChanged: (date) =>
+                      controller.setDate(date, isEnd: true)),
+              EventReferenceFields(
+                  controller: controller, showPeople: false),
+            ],
+          ),
+          AppSection(
+            title: AppStrings.eventNotes,
+            children: [
+              TextField(
+                controller: _description,
+                enabled: !controller.busy,
+                maxLength: 5000,
+                minLines: 3,
+                maxLines: 6,
+                decoration: const InputDecoration(
+                    labelText: AppStrings.eventDescription),
+                onChanged: (value) =>
+                    controller.edit(nextDescription: value),
+              ),
+            ],
+          ),
           if (controller.error != null)
             Text(controller.error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -182,7 +212,7 @@ class _EventFormState extends State<_EventForm> {
                       },
                 child: const Text(AppStrings.reloadVersion)),
           if (controller.busy) const LoadingView(),
-          FilledButton(
+          OutlinedButton(
               onPressed: controller.busy || controller.versionConflict
                   ? null
                   : () => _submit(false),
@@ -190,7 +220,7 @@ class _EventFormState extends State<_EventForm> {
                   ? AppStrings.saveEvent
                   : AppStrings.saveDraft)),
           if (controller.original?.status != 'PUBLISHED')
-            OutlinedButton(
+            FilledButton(
                 onPressed: controller.busy || controller.versionConflict
                     ? null
                     : () => _submit(true),
