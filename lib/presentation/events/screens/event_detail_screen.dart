@@ -66,7 +66,9 @@ class EventDetailScreen extends StatelessWidget {
     if (confirmed != true ||
         !context.mounted ||
         !controller.active ||
-        !identical(current, controller.event)) return;
+        !identical(current, controller.event)) {
+      return;
+    }
     final success = await controller.manage(delete: delete);
     if (!context.mounted || !success) return;
     if (delete) {

@@ -35,8 +35,9 @@ class DonationOverviewController extends ChangeNotifier {
     final values = <int, T>{};
     for (var page = 0; page < 100; page++) {
       final result = await fetch(page);
-      if (!_current(generation))
+      if (!_current(generation)) {
         throw const AppFailure(AppStrings.sessionChanged);
+      }
       for (final item in result.items) {
         values[id(item)] = item;
       }
@@ -48,8 +49,10 @@ class DonationOverviewController extends ChangeNotifier {
   int? get totalRecorded {
     if (loading ||
         error != null ||
-        campaigns.any((item) => item.summary == null)) return null;
-    return campaigns.fold(
+        campaigns.any((item) => item.summary == null)) {
+      return null;
+    }
+    return campaigns.fold<int>(
         0, (total, item) => total + item.summary!.netRecordedReceived);
   }
 
@@ -59,17 +62,19 @@ class DonationOverviewController extends ChangeNotifier {
         mine.any((d) =>
             d.origin == 'MVP_RECORDED' &&
             d.status == 'SUCCESS' &&
-            d.confirmedAmount == null)) return null;
+            d.confirmedAmount == null)) {
+      return null;
+    }
     return mine
         .where((d) => d.origin == 'MVP_RECORDED' && d.status == 'SUCCESS')
-        .fold(0, (total, d) => total + d.confirmedAmount!);
+        .fold<int>(0, (total, d) => total + d.confirmedAmount!);
   }
 
   int? get personalPending => loading || personalError != null
       ? null
       : mine
           .where((d) => d.pending)
-          .fold(0, (total, d) => total + d.declaredAmount);
+          .fold<int>(0, (total, d) => total + d.declaredAmount);
 
   String? campaignName(int? id) {
     for (final item in campaigns) {

@@ -216,3 +216,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - CI 47415609673: pub get PASS; strict format FAIL (22 files, no parser errors), diagnostics export PASS; analyze/test/build skipped. Applied exact formatter output (checked all 22 source equivalents modulo whitespace/trailing commas) in two commits, restored original strict workflow. Next CI pending.
 
 - Location CRUD: BE 21889c2 LocationController, Create/UpdateLocationRequest, LocationResponse, enums, LocationServiceImpl. Owner-only manager with paged list, create/edit/delete and existing Goong autocomplete/detail; all type/visibility/admin divisions/description/coordinates fields; PATCH explicitly supported without version, delete maps LOCATION_IN_USE; no invented version or endpoint. Shared form reused in event creation; no embedded map (client key/SDK not established). CI pending.
+
+- CI 47416012112: strict format passed, analyzer reported nullable fold inference and lint issues; addressed with explicit integer folds, braces and const. Location CRUD and fixes require a fresh CI run; no live BE/device verification yet.

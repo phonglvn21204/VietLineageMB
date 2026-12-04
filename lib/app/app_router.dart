@@ -156,7 +156,9 @@ GoRouter createRouter(AppDependencies dependencies) {
                       dependencies.trees,
                       dependencies.events, onVerified: (clan) async {
                     if (auth.account?.id != accountId ||
-                        dependencies.api.sessionEpoch != epoch) return;
+                        dependencies.api.sessionEpoch != epoch) {
+                      return;
+                    }
                     await dependencies.clanSelection.write(accountId, clan.id);
                   })
                     ..open();
