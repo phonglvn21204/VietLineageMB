@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
+import '../../../shared_ui/widgets/heritage_banner.dart';
 import '../../../shared_ui/widgets/workspace_heading.dart';
 import 'photo_library_screen.dart';
 
@@ -68,6 +69,13 @@ class _PhotoRestorationScreenState extends State<PhotoRestorationScreen> {
               description: AppStrings.restorePhotoSubtitle,
               icon: AppAssets.restorePhotoIcon,
             ),
+            const SizedBox(height: AppSizes.gap),
+            const HeritageBanner(
+              asset: AppAssets.ceremonyPhoto03,
+              sourceAspectRatio: AppSizes.ceremonyPhotoRatio,
+            ),
+            const SizedBox(height: AppSizes.small),
+            const Text(AppStrings.restorationIllustration),
             const SizedBox(height: AppSizes.medium),
             Wrap(
               spacing: AppSizes.small,

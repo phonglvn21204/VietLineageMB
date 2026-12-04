@@ -11,6 +11,7 @@ import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
+import '../../../shared_ui/widgets/heritage_banner.dart';
 import '../../../shared_ui/widgets/workspace_heading.dart';
 
 class MemberLibraryScreen extends StatefulWidget {
@@ -58,6 +59,13 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
                     description: AppStrings.memberLibraryIntro,
                     icon: AppAssets.libraryIcon,
                   ),
+                  const SizedBox(height: AppSizes.gap),
+                  const HeritageBanner(
+                    asset: AppAssets.ceremonyPhoto02,
+                    sourceAspectRatio: AppSizes.ceremonyPhotoRatio,
+                  ),
+                  const SizedBox(height: AppSizes.small),
+                  const Text(AppStrings.heritageIllustration),
                   const SizedBox(height: AppSizes.gap),
                   OutlinedButton.icon(
                     icon: const Icon(AppAssets.restorePhotoIcon),

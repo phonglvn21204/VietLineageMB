@@ -8,6 +8,10 @@ abstract final class AppStrings {
   static const loginIntro = 'Đăng nhập để tiếp nối câu chuyện dòng họ.';
   static const openClan = 'Mở dòng họ';
   static const activeClan = 'Dòng họ đang xem';
+  static const templeIllustration = 'Ảnh từ đường minh họa';
+  static const heritageIllustration = 'Ảnh minh họa di sản, không thuộc album.';
+  static const restorationIllustration =
+      'Ảnh minh họa di sản, không phải ảnh gốc hay kết quả phục hồi.';
   static const quickAccess = 'Truy cập nhanh';
   static const genealogyHint = 'Khám phá cội nguồn và các thế hệ.';
   static const eventsHint = 'Theo dõi lịch giỗ và sinh hoạt dòng họ.';

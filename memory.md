@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-05 — chuẩn bị bộ ảnh/logo Web cho Mobile và prompt tích hợp; 84/84 test, asset bundle và 31 hash đã kiểm tra.
+Cập nhật lần cuối: 2026-12-05 — tích hợp UI và branding Android; kết quả CI mới chưa xác nhận.
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -191,3 +191,9 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Kiểm tra trong bản sao tạm, Flutter 3.41.6: format file đổi PASS; 84/84 unit/widget test PASS; flutter build bundle --debug --no-pub PASS; 31/31 ảnh/font trong bundle giữ đúng hash. flutter analyze có 1 info deprecated_member_use ở member_reports_screen.dart:203, đã có từ nền do SDK local mới hơn CI, không phải lỗi compile hoặc phát sinh từ gói ảnh. Không sửa file ngoài scope để xử lý info này.
 - Chưa thay layout màn, icon launcher/splash native hoặc kiểm thử Android/BE thật. Prompt giao AI gắn ảnh hợp màn, giữ ảnh API/QR/minh chứng và phân quyền, sửa branding native bằng logo gốc, kiểm tra 320/393dp và text scale 1/2.5. CI Flutter 3.29.3/build APK của commit mới cần kiểm tra sau push; không coi kết quả asset bundle là APK.
 - Kiểm tra Git blob sau push phát hiện sáu SVG có hash working copy CRLF khác blob LF. Đã chuẩn hóa SVG theo byte Git blob Web, thêm .gitattributes bắt buộc LF, cập nhật manifest và kiểm tra 31/31 file trong index lẫn Flutter bundle cuối đều khớp. Không thay nội dung hình hoặc layout. CI 47404024074 của commit chuẩn bị 292ac19 đã pass strict format/analyze/test ở Flutter 3.29.3; APK chưa kết thúc tại lúc ghi.
+
+## Tích hợp hình ảnh Web — 2026-12-05
+- Nhánh codex/mobile-web-assets, parent e0ee181f112c5343c600e91547ebfaa3e08ccd3d; đối chiếu Web 9bb65a5101bfa88aac91c7a76ce09d26b3c4bb32 (AuthPanel, HomePage, ApiWebsitePage, ApiGuestWebsitePage, CSS). Giữ asset gốc, font, route/API/controller/quyền, không sửa dependency hoặc lockfile.
+- Login có banner nhà cổ, ẩn khi IME mở hoặc màn thấp; chọn dòng họ có logo ứng dụng riêng, không dùng làm avatar; Home giữ bìa từ đường và ghi rõ minh họa. Thư viện thành viên và màn preview phục hồi (sau kiểm tra quyền) có ảnh nghi lễ riêng có chú thích, decode theo kích thước/DPR; không đổi dữ liệu album, ảnh mẫu đã có, trạng thái 403 hay nút AI đang disable. Bỏ qua website preview có UI và hoa văn vì chưa có màn website/theme thật; không thêm vào guest event/finance.
+- Android: nguồn logo Web thực tế có nền caro opaque. Task Gradle sinh biến thể native riêng, bỏ nền neutral sáng, crop và giữ tỷ lệ mark, giấy kem, launcher thường/tròn mdpi–xxxhdpi và adaptive API 26+, splash legacy và API 31+ cho day/night. Không đổi package, signing, network; không có iOS. PNG sinh trong build/generated/brandRes, không commit build output; manifest trỏ resource mới, xóa icon Flutter cũ.
+- Thêm fixture login 320/393dp x text scale 1/2.5 với inset bàn phím, giữ test cũ và cập nhật thao tác cuộn preview phục hồi. Kiểm tra tĩnh anchor thay thế và phạm vi file; terminal không resolve GitHub, không có Flutter/Dart/Android SDK/thiết bị/BE test. Chưa chạy format/analyze/test/build hoặc xác nhận hình ảnh native trên thiết bị. CI strict sẵn có chạy khi push; không coi fixture là live BE. Cần xác nhận CI chính commit, smoke API <31 và >=31, ảnh màn hình, tên dài, Back, lỗi/empty/permission trước PR.
