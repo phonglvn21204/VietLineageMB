@@ -10,10 +10,11 @@ abstract final class AppRoutes {
   static const eventCreateChild = 'events/new';
   static const eventDetailChild = 'events/:eventId';
   static const eventEditChild = 'edit';
+  static const notifications = '/notifications';
   static const eventInboxChild = 'event-notifications';
   static const eventIdParam = 'eventId';
   static String eventCreate(int clanId) => '${workspace(clanId)}/$eventCreateChild';
   static String eventDetail(int clanId, int eventId) => '${workspace(clanId)}/events/$eventId';
   static String eventEdit(int clanId, int eventId) => '${eventDetail(clanId, eventId)}/$eventEditChild';
-  static String eventInbox(int clanId) => '${workspace(clanId)}/$eventInboxChild';
+  static String eventInbox(int clanId) => notifications;
 }

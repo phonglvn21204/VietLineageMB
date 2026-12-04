@@ -163,6 +163,9 @@ abstract final class AppStrings {
   static const eventSearch = 'Tìm tên sự kiện hoặc địa điểm';
   static const placeSearchUnavailable = 'Chưa tải được địa điểm; vẫn có thể tìm tên sự kiện.';
   static const directions = 'Chỉ đường';
+  static const notificationPreferences = 'Nhắc lịch theo loại sự kiện';
+  static const noticeUnavailable = 'Sự kiện không còn được chia sẻ hoặc bạn không còn quyền xem.';
+  static const clanLookupIncomplete = 'Chưa kiểm tra hết các dòng họ. Vui lòng thử lại.';
   static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   static String monthLabel(int year, int month) => 'Tháng $month/$year';
   static String dayLabel(int day, int month, int year) => '$day/$month/$year';

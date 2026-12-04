@@ -1,15 +1,59 @@
+import '../../domain/models/event_detail.dart';
 import '../../domain/models/event_reminder.dart';
 import '../../domain/repositories/event_feature_repository.dart';
+import '../../shared_ui/constants/app_strings.dart';
 import '../common/paged_controller.dart';
 import 'event_state.dart';
 
+/// Account-wide inbox; never infer a clan from the current workspace.
 class EventInboxController extends EventState {
   EventInboxController(this.repository)
     : pages = PagedController<EventNotice>(repository.inbox);
   final EventFeatureRepository repository;
   final PagedController<EventNotice> pages;
+  List<EventPreference> preferences = const [];
+  bool preferencesLoading = false;
+  String? preferencesError;
 
-  Future<void> open() => pages.start();
+  Future<void> open() async {
+    await Future.wait([pages.start(), loadPreferences()]);
+  }
+
+  Future<void> loadPreferences() async {
+    if (preferencesLoading || !active) return;
+    preferencesLoading = true;
+    preferencesError = null;
+    changed();
+    try {
+      final result = await repository.preferences();
+      if (active) preferences = result;
+    } catch (cause) {
+      if (active) preferencesError = displayError(cause);
+    } finally {
+      if (active) { preferencesLoading = false; changed(); }
+    }
+  }
+
+  Future<void> setPreference(EventPreference preference, bool enabled) => run(() async {
+    final result = await repository.setPreference(preference.type, enabled);
+    if (active) preferences = [
+      for (final item in preferences) item.type == result.type ? result : item,
+    ];
+  });
+
+  Future<EventDetail?> resolve(EventNotice notice) async {
+    EventDetail? found;
+    await run(() async {
+      final result = await repository.resolveNotice(notice.eventId);
+      if (!active) return;
+      if (result == null) {
+        error = AppStrings.noticeUnavailable;
+        return;
+      }
+      found = result;
+    });
+    return active ? found : null;
+  }
 
   Future<void> read(int id) => run(() async {
     await repository.markRead(id);

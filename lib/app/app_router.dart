@@ -39,6 +39,9 @@ GoRouter createRouter(AppDependencies dependencies) {
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashScreen()),
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
+      GoRoute(path: AppRoutes.notifications, builder: (_, __) =>
+        ChangeNotifierProvider(create: (_) => EventInboxController(dependencies.eventFeatures)..open(),
+          child: const EventInboxScreen())),
       GoRoute(path: AppRoutes.clans, builder: (_, state) =>
         ChangeNotifierProvider<PagedController<Clan>>(
           create: (_) => PagedController<Clan>(dependencies.clans.clans)..start(),
@@ -63,9 +66,7 @@ GoRouter createRouter(AppDependencies dependencies) {
               GoRoute(path: AppRoutes.eventCreateChild, builder: (_, state) =>
                 ChangeNotifierProvider(create: (_) => EventFormController(
                   _clanId(state), dependencies.eventFeatures)..open(), child: const EventFormScreen())),
-              GoRoute(path: AppRoutes.eventInboxChild, builder: (_, __) =>
-                ChangeNotifierProvider(create: (_) => EventInboxController(dependencies.eventFeatures)..open(),
-                  child: const EventInboxScreen())),
+              GoRoute(path: AppRoutes.eventInboxChild, redirect: (_, __) => AppRoutes.notifications),
               GoRoute(path: AppRoutes.eventDetailChild,
                 redirect: (_, state) {
                   final id = int.tryParse(state.pathParameters[AppRoutes.eventIdParam] ?? '');
