@@ -7,7 +7,8 @@ import '../../shared_ui/constants/app_strings.dart';
 import '../common/paged_controller.dart';
 
 class BankTransactionsController extends ChangeNotifier {
-  BankTransactionsController(this.repository) : pages = PagedController(repository.bankTransactions);
+  BankTransactionsController(this.repository)
+      : pages = PagedController(repository.bankTransactions);
   final DonationRepository repository;
   final PagedController<BankTransaction> pages;
   bool owner = false, busy = false, _disposed = false, blocked = false;
@@ -41,7 +42,8 @@ class BankTransactionsController extends ChangeNotifier {
   }
 
   Future<List<Donation>> candidates(BankTransaction transaction) async {
-    if (!active || !owner || busy || blocked || !transaction.canMatch) return [];
+    if (!active || !owner || busy || blocked || !transaction.canMatch)
+      return [];
     final found = <int, Donation>{};
     for (var page = 0; page < 100; page++) {
       final result = await repository.ledger(page);
@@ -56,7 +58,8 @@ class BankTransactionsController extends ChangeNotifier {
     throw const AppFailure(AppStrings.donationOverviewLimit);
   }
 
-  Future<void> review(BankTransaction item, String reason, {int? donationId}) async {
+  Future<void> review(BankTransaction item, String reason,
+      {int? donationId}) async {
     if (!active || !owner || busy || blocked || !item.canReview) return;
     busy = true;
     error = null;

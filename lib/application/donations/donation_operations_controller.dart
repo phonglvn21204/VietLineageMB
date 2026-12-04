@@ -56,7 +56,11 @@ class DonationOperationsController extends ChangeNotifier {
   }
 
   bool allows(DonationOperation action, [RefundRequest? child]) =>
-      active && !busy && !uncertain && donation != null && error == null &&
+      active &&
+      !busy &&
+      !uncertain &&
+      donation != null &&
+      error == null &&
       action.allows(donation!, child, donor: donor, owner: owner);
 
   Future<void> send(DonationOperationInput input) async {
@@ -83,8 +87,14 @@ class DonationOperationsController extends ChangeNotifier {
       } else {
         _intent = null;
         error = cause.problem == DonationWriteProblem.staleVersion
-            ? AppStrings.donationReviewVersion : cause.message ?? AppStrings.rejected;
-        try { await _read(); } catch (_) { donation = null; owner = false; }
+            ? AppStrings.donationReviewVersion
+            : cause.message ?? AppStrings.rejected;
+        try {
+          await _read();
+        } catch (_) {
+          donation = null;
+          owner = false;
+        }
       }
     } catch (cause) {
       if (active) error = displayError(cause);

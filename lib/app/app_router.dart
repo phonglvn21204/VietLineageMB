@@ -127,10 +127,15 @@ GoRouter createRouter(AppDependencies dependencies) {
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
       GoRoute(
         path: AppRoutes.donationOperationsRoute,
-        redirect: (_, state) => _validId(state, AppRoutes.clanIdParam) && _validId(state, AppRoutes.donationIdParam) ? null : AppRoutes.clans,
-        builder: (_, state) => DonationOperationsScreen(key: state.pageKey,
-          repository: dependencies.donations(_clanId(state), auth.account!.id),
-          id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!)),
+        redirect: (_, state) => _validId(state, AppRoutes.clanIdParam) &&
+                _validId(state, AppRoutes.donationIdParam)
+            ? null
+            : AppRoutes.clans,
+        builder: (_, state) => DonationOperationsScreen(
+            key: state.pageKey,
+            repository:
+                dependencies.donations(_clanId(state), auth.account!.id),
+            id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!)),
       ),
       GoRoute(
         path: AppRoutes.donationNotices,
@@ -256,8 +261,10 @@ GoRouter createRouter(AppDependencies dependencies) {
                   ),
                   GoRoute(
                     path: AppRoutes.bankTransactionsChild,
-                    builder: (_, state) => BankTransactionsScreen(key: state.pageKey,
-                      repository: dependencies.donations(_clanId(state), auth.account!.id)),
+                    builder: (_, state) => BankTransactionsScreen(
+                        key: state.pageKey,
+                        repository: dependencies.donations(
+                            _clanId(state), auth.account!.id)),
                   ),
                   GoRoute(
                     path: AppRoutes.bankHubChild,

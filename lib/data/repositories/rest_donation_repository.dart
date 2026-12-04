@@ -192,21 +192,33 @@ class RestDonationRepository implements DonationRepository {
     if (amount < 0 || version < 0 || !{'credit', 'debit'}.contains(direction)) {
       throw const AppFailure(AppStrings.invalidResponse);
     }
-    return BankTransaction(id: positiveId(j, 'id'), version: version,
-      status: requiredField<String>(j, 'status'), transactionId: requiredField<String>(j, 'transactionId'),
-      direction: direction, amount: amount, reason: optionalText(j, 'reason'),
-      content: optionalText(j, 'content'), occurredAt: optionalText(j, 'bankOccurredAt'),
-      donationId: j['donationId'] == null ? null : positiveId(j, 'donationId'),
-      reviewReason: optionalText(j, 'reviewReason'));
+    return BankTransaction(
+        id: positiveId(j, 'id'),
+        version: version,
+        status: requiredField<String>(j, 'status'),
+        transactionId: requiredField<String>(j, 'transactionId'),
+        direction: direction,
+        amount: amount,
+        reason: optionalText(j, 'reason'),
+        content: optionalText(j, 'content'),
+        occurredAt: optionalText(j, 'bankOccurredAt'),
+        donationId:
+            j['donationId'] == null ? null : positiveId(j, 'donationId'),
+        reviewReason: optionalText(j, 'reviewReason'));
   }
 
   @override
   Future<PageData<BankTransaction>> bankTransactions(int page) async =>
-      decodePage(await _get(ApiEndpoints.donationBankTransactions(clanId), query: pageQuery(page)), _bankTransaction);
+      decodePage(
+          await _get(ApiEndpoints.donationBankTransactions(clanId),
+              query: pageQuery(page)),
+          _bankTransaction);
 
   @override
-  Future<BankTransaction> reviewBank(BankTransaction transaction, String reason, {int? donationId}) async {
-    if (!transaction.canReview || !validConfigText(reason.trim(), 2000, required: true) ||
+  Future<BankTransaction> reviewBank(BankTransaction transaction, String reason,
+      {int? donationId}) async {
+    if (!transaction.canReview ||
+        !validConfigText(reason.trim(), 2000, required: true) ||
         (donationId != null && !transaction.canMatch)) {
       throw const AppFailure(AppStrings.badRequest);
     }
@@ -216,13 +228,13 @@ class RestDonationRepository implements DonationRepository {
       if (!item.pending) throw const AppFailure(AppStrings.conflict);
     }
     _require();
-    final result = _bankTransaction(jsonObject(await api.post(
-      ApiEndpoints.donationBankReview(clanId, transaction.id), {
-        'expectedVersion': transaction.version,
-        'decision': donationId == null ? 'IGNORE' : 'MATCH',
-        'reason': reason.trim(),
-        if (donationId != null) 'donationId': donationId,
-      })));
+    final result = _bankTransaction(jsonObject(await api
+        .post(ApiEndpoints.donationBankReview(clanId, transaction.id), {
+      'expectedVersion': transaction.version,
+      'decision': donationId == null ? 'IGNORE' : 'MATCH',
+      'reason': reason.trim(),
+      if (donationId != null) 'donationId': donationId,
+    })));
     _require();
     if (result.id != transaction.id || result.version < transaction.version) {
       throw const AppFailure(AppStrings.scopeMismatch);
@@ -251,13 +263,21 @@ class RestDonationRepository implements DonationRepository {
       if (value < 0) throw const AppFailure(AppStrings.invalidResponse);
       return value;
     }
+
     final item = RefundRequest(
-      id: positiveId(j, 'id'), version: number('version'), status: requiredField<String>(j, 'status'),
-      requested: number('requestedAmount'), approved: number('approvedAmount'),
-      completed: number('completedAmount'), released: number('releasedAmount'),
-      outstanding: number('outstandingAmount'), bankCode: optionalText(j, 'destinationBankCode'),
-      accountNumber: optionalText(j, 'destinationAccountNumber'), holderName: optionalText(j, 'destinationHolderName'),
-      requestReason: optionalText(j, 'requestReason'), decisionReason: optionalText(j, 'decisionReason'));
+        id: positiveId(j, 'id'),
+        version: number('version'),
+        status: requiredField<String>(j, 'status'),
+        requested: number('requestedAmount'),
+        approved: number('approvedAmount'),
+        completed: number('completedAmount'),
+        released: number('releasedAmount'),
+        outstanding: number('outstandingAmount'),
+        bankCode: optionalText(j, 'destinationBankCode'),
+        accountNumber: optionalText(j, 'destinationAccountNumber'),
+        holderName: optionalText(j, 'destinationHolderName'),
+        requestReason: optionalText(j, 'requestReason'),
+        decisionReason: optionalText(j, 'decisionReason'));
     if (item.approved > item.requested ||
         item.approved - item.completed - item.released != item.outstanding) {
       throw const AppFailure(AppStrings.invalidResponse);
@@ -268,11 +288,14 @@ class RestDonationRepository implements DonationRepository {
   @override
   Future<PageData<RefundRequest>> refunds(int id, int page) async {
     await detail(id);
-    return decodePage(await _get(ApiEndpoints.refundRequests(id), query: pageQuery(page)), _refund);
+    return decodePage(
+        await _get(ApiEndpoints.refundRequests(id), query: pageQuery(page)),
+        _refund);
   }
 
   @override
-  Future<Donation> financialOperation(Donation donation, DonationOperationInput input) async {
+  Future<Donation> financialOperation(
+      Donation donation, DonationOperationInput input) async {
     if (donation.clanId != clanId || !input.valid(donation)) {
       throw const AppFailure(AppStrings.badRequest);
     }
@@ -283,20 +306,28 @@ class RestDonationRepository implements DonationRepository {
       throw const AppFailure(AppStrings.forbidden);
     }
     final path = switch (action) {
-      DonationOperation.requestRefund => ApiEndpoints.refundRequests(donation.id),
-      DonationOperation.approveRefund || DonationOperation.rejectRefund =>
+      DonationOperation.requestRefund =>
+        ApiEndpoints.refundRequests(donation.id),
+      DonationOperation.approveRefund ||
+      DonationOperation.rejectRefund =>
         ApiEndpoints.refundCommand(donation.id, input.child!.id, 'review'),
-      DonationOperation.withdrawRefund => ApiEndpoints.refundCommand(donation.id, input.child!.id, 'withdraw'),
-      DonationOperation.releaseRefund => ApiEndpoints.refundCommand(donation.id, input.child!.id, 'release'),
-      DonationOperation.rejectClaim || DonationOperation.confirmClaim => ApiEndpoints.donationReviews(donation.id),
-      DonationOperation.recordRefund => ApiEndpoints.refundCommand(donation.id, input.child!.id, 'transfers'),
+      DonationOperation.withdrawRefund =>
+        ApiEndpoints.refundCommand(donation.id, input.child!.id, 'withdraw'),
+      DonationOperation.releaseRefund =>
+        ApiEndpoints.refundCommand(donation.id, input.child!.id, 'release'),
+      DonationOperation.rejectClaim ||
+      DonationOperation.confirmClaim =>
+        ApiEndpoints.donationReviews(donation.id),
+      DonationOperation.recordRefund =>
+        ApiEndpoints.refundCommand(donation.id, input.child!.id, 'transfers'),
       DonationOperation.openIssue => ApiEndpoints.donationIssues(donation.id),
     };
     final body = <String, dynamic>{
       'expectedVersion': donation.version,
       if (action.childRequired) 'expectedRequestVersion': input.child!.version,
       'reason': input.reason.trim(),
-      if (action == DonationOperation.requestRefund || action == DonationOperation.approveRefund)
+      if (action == DonationOperation.requestRefund ||
+          action == DonationOperation.approveRefund)
         'amount': input.amount,
       if (action == DonationOperation.requestRefund) ...{
         'destinationBankCode': input.bankCode,
@@ -306,16 +337,20 @@ class RestDonationRepository implements DonationRepository {
       if (action == DonationOperation.approveRefund) 'decision': 'APPROVE',
       if (action == DonationOperation.rejectRefund) 'decision': 'REJECT',
       if (action == DonationOperation.rejectClaim) 'decision': 'REJECT_CLAIM',
-      if (action == DonationOperation.confirmClaim) 'decision': 'CONFIRM_RECEIPT',
-      if (action == DonationOperation.confirmClaim || action == DonationOperation.recordRefund) ...{
+      if (action == DonationOperation.confirmClaim)
+        'decision': 'CONFIRM_RECEIPT',
+      if (action == DonationOperation.confirmClaim ||
+          action == DonationOperation.recordRefund) ...{
         'amount': input.amount,
         'proofId': input.proofId,
         'bankReference': input.bankReference,
         'bankOccurredAt': input.bankOccurredAt,
-        if (action == DonationOperation.confirmClaim && input.mismatchConsentId != null)
+        if (action == DonationOperation.confirmClaim &&
+            input.mismatchConsentId != null)
           'mismatchConsentId': input.mismatchConsentId,
       },
-      if (action == DonationOperation.releaseRefund) 'noOutstandingTransfer': true,
+      if (action == DonationOperation.releaseRefund)
+        'noOutstandingTransfer': true,
     };
     try {
       return await guard.send(
@@ -323,17 +358,22 @@ class RestDonationRepository implements DonationRepository {
         body: {'path': path, ...body},
         requireSession: _require,
         request: (key) async {
-          final raw = jsonObject(await api.post(path, body, idempotencyKey: key));
+          final raw =
+              jsonObject(await api.post(path, body, idempotencyKey: key));
           _require();
           final result = decodeDonation(jsonObject(raw['donation']));
-          if (result.id != donation.id || result.clanId != clanId ||
-              result.donorId != donation.donorId || result.version < donation.version) {
+          if (result.id != donation.id ||
+              result.clanId != clanId ||
+              result.donorId != donation.donorId ||
+              result.version < donation.version) {
             throw const AppFailure(AppStrings.scopeMismatch);
           }
           return result;
         },
-        definitelyRejected: (e) => e is ApiError &&
-          ([400, 403, 404, 415, 422].contains(e.status) || e.code == 'DONATION_VERSION_CONFLICT'),
+        definitelyRejected: (e) =>
+            e is ApiError &&
+            ([400, 403, 404, 415, 422].contains(e.status) ||
+                e.code == 'DONATION_VERSION_CONFLICT'),
       );
     } on FinancialIntentBlocked {
       throw const DonationWriteFailure(DonationWriteProblem.unresolved);
@@ -342,24 +382,32 @@ class RestDonationRepository implements DonationRepository {
         throw const DonationWriteFailure(DonationWriteProblem.staleVersion);
       }
       if ([400, 403, 404, 415, 422].contains(e.status)) {
-        throw DonationWriteFailure(DonationWriteProblem.rejected, message: e.message);
+        throw DonationWriteFailure(DonationWriteProblem.rejected,
+            message: e.message);
       }
       rethrow;
     }
   }
 
   @override
-  Future<DonationProofTicket> reserveProof(Donation donation, DonationProofPurpose purpose, PrivatePhoto photo, {int? refundId}) async {
-    if (donation.clanId != clanId || donation.origin != 'MVP_RECORDED' ||
-        photo.bytes.length > 5242880 || (purpose == DonationProofPurpose.refund) != (refundId != null) ||
-        ((purpose == DonationProofPurpose.receipt || purpose == DonationProofPurpose.review) && !donation.pending)) {
+  Future<DonationProofTicket> reserveProof(
+      Donation donation, DonationProofPurpose purpose, PrivatePhoto photo,
+      {int? refundId}) async {
+    if (donation.clanId != clanId ||
+        donation.origin != 'MVP_RECORDED' ||
+        photo.bytes.length > 5242880 ||
+        (purpose == DonationProofPurpose.refund) != (refundId != null) ||
+        ((purpose == DonationProofPurpose.receipt ||
+                purpose == DonationProofPurpose.review) &&
+            !donation.pending)) {
       throw const AppFailure(AppStrings.badRequest);
     }
     if (purpose.donor ? donation.donorId != userId : !await isOwner()) {
       throw const AppFailure(AppStrings.forbidden);
     }
     _require();
-    final data = jsonObject(await api.post(ApiEndpoints.donationProofUploads(donation.id, purpose.donor), {
+    final data = jsonObject(await api
+        .post(ApiEndpoints.donationProofUploads(donation.id, purpose.donor), {
       'expectedVersion': donation.version,
       'mime': photo.mime,
       'sizeBytes': photo.bytes.length,
@@ -367,16 +415,23 @@ class RestDonationRepository implements DonationRepository {
       if (refundId != null) 'refundRequestId': refundId,
     }));
     _require();
-    return DonationProofTicket(id: positiveId(data, 'ticketId'), donationId: donation.id,
-      version: donation.version, purpose: purpose, refundId: refundId,
-      file: decodeSignedPrivateFile(data, 'PUT', mime: photo.mime));
+    return DonationProofTicket(
+        id: positiveId(data, 'ticketId'),
+        donationId: donation.id,
+        version: donation.version,
+        purpose: purpose,
+        refundId: refundId,
+        file: decodeSignedPrivateFile(data, 'PUT', mime: photo.mime));
   }
 
   @override
-  Future<void> uploadProof(DonationProofTicket ticket, PrivatePhoto photo) async {
+  Future<void> uploadProof(
+      DonationProofTicket ticket, PrivatePhoto photo) async {
     _require();
-    if (!ticket.file.fresh || ticket.file.method != 'PUT' ||
-        ticket.file.headers['content-type'] != photo.mime || photo.bytes.length > 5242880) {
+    if (!ticket.file.fresh ||
+        ticket.file.method != 'PUT' ||
+        ticket.file.headers['content-type'] != photo.mime ||
+        photo.bytes.length > 5242880) {
       throw const AppFailure(AppStrings.mediaStorageUnavailable);
     }
     await api.putSignedPhoto(ticket.file.url, photo.bytes, ticket.file.headers);
@@ -384,23 +439,31 @@ class RestDonationRepository implements DonationRepository {
   }
 
   @override
-  Future<DonationProof> finalizeProof(DonationProofTicket ticket, PrivatePhoto photo) async {
+  Future<DonationProof> finalizeProof(
+      DonationProofTicket ticket, PrivatePhoto photo) async {
     _require();
     final data = jsonObject(await api.post(
-      ApiEndpoints.donationProofFinalize(ticket.donationId, ticket.purpose.donor, ticket.id),
-      {'expectedVersion': ticket.version}));
+        ApiEndpoints.donationProofFinalize(
+            ticket.donationId, ticket.purpose.donor, ticket.id),
+        {'expectedVersion': ticket.version}));
     _require();
-    if (data['purpose'] != ticket.purpose.wire || data['refundRequestId'] != ticket.refundId ||
-        data['mime'] != photo.mime || data['sizeBytes'] != photo.bytes.length) {
+    if (data['purpose'] != ticket.purpose.wire ||
+        data['refundRequestId'] != ticket.refundId ||
+        data['mime'] != photo.mime ||
+        data['sizeBytes'] != photo.bytes.length) {
       throw const AppFailure(AppStrings.scopeMismatch);
     }
-    return DonationProof(id: positiveId(data, 'id'), donationId: ticket.donationId,
-      purpose: ticket.purpose, refundId: ticket.refundId);
+    return DonationProof(
+        id: positiveId(data, 'id'),
+        donationId: ticket.donationId,
+        purpose: ticket.purpose,
+        refundId: ticket.refundId);
   }
 
   @override
   Future<SignedPrivateFile> downloadProof(DonationProof proof) async {
-    final data = jsonObject(await _get(ApiEndpoints.donationProofDownload(proof.donationId, proof.purpose.donor, proof.id)));
+    final data = jsonObject(await _get(ApiEndpoints.donationProofDownload(
+        proof.donationId, proof.purpose.donor, proof.id)));
     if (positiveId(data, 'ticketId') != proof.id) {
       throw const AppFailure(AppStrings.scopeMismatch);
     }

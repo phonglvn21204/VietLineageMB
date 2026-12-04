@@ -12,7 +12,8 @@ abstract final class AppRoutes {
 
   static const bankHubChild = 'bank-hub';
   static const bankTransactionsChild = 'bank-transactions';
-  static String bankTransactions(int clanId) => '${donations(clanId)}/$bankTransactionsChild';
+  static String bankTransactions(int clanId) =>
+      '${donations(clanId)}/$bankTransactionsChild';
   static String bankHub(int clanId) => '${donations(clanId)}/$bankHubChild';
   static const donationListChild = 'donations';
   static const fundAccountsChild = 'fund-accounts';
@@ -63,7 +64,8 @@ abstract final class AppRoutes {
   static const notifications = '/notifications';
   static const donationNotices = '/donation-notices';
   static const donationOperationsRoute = '/donation-operations/:id/:donationId';
-  static String donationOperations(int clanId, int id) => '/donation-operations/$clanId/$id';
+  static String donationOperations(int clanId, int id) =>
+      '/donation-operations/$clanId/$id';
   static const noticeReceiptChild = ':id/receipt/:donationId';
   static String noticeReceipt(int clanId, int id) =>
       '$donationNotices/$clanId/receipt/$id';

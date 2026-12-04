@@ -8,7 +8,8 @@ import '../../shared_ui/constants/app_strings.dart';
 /// Keep the exact ticket and bytes for explicit retries. Never reserve again
 /// after an unknown reserve outcome in this dialog.
 class DonationProofController extends ChangeNotifier {
-  DonationProofController(this.repository, this.donation, this.purpose, {this.refundId});
+  DonationProofController(this.repository, this.donation, this.purpose,
+      {this.refundId});
   final DonationRepository repository;
   final Donation donation;
   final DonationProofPurpose purpose;
@@ -16,11 +17,18 @@ class DonationProofController extends ChangeNotifier {
   PrivatePhoto? photo;
   DonationProofTicket? ticket;
   DonationProof? proof;
-  bool busy = false, uploaded = false, reserveAttempted = false, _disposed = false;
+  bool busy = false,
+      uploaded = false,
+      reserveAttempted = false,
+      _disposed = false;
   String? error;
   bool get active => !_disposed && repository.sessionActive;
   bool get canChoose => active && !busy && !reserveAttempted;
-  bool get canSend => active && !busy && photo != null && proof == null &&
+  bool get canSend =>
+      active &&
+      !busy &&
+      photo != null &&
+      proof == null &&
       (!reserveAttempted || ticket != null);
 
   void _notify() {
@@ -43,7 +51,8 @@ class DonationProofController extends ChangeNotifier {
     try {
       if (ticket == null) {
         reserveAttempted = true;
-        ticket = await repository.reserveProof(donation, purpose, image, refundId: refundId);
+        ticket = await repository.reserveProof(donation, purpose, image,
+            refundId: refundId);
       }
       if (!active) return;
       if (!uploaded) {

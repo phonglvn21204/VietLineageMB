@@ -23,8 +23,10 @@ abstract final class ApiEndpoints {
   static String createDonation(int clanId, int id) =>
       '${donationCampaign(clanId, id)}/donations';
   static const myDonations = '/donations/me';
-  static String donationBankTransactions(int clanId) => '${clan(clanId)}/donation-bank-transactions';
-  static String donationBankReview(int clanId, int id) => '${donationBankTransactions(clanId)}/$id/review';
+  static String donationBankTransactions(int clanId) =>
+      '${clan(clanId)}/donation-bank-transactions';
+  static String donationBankReview(int clanId, int id) =>
+      '${donationBankTransactions(clanId)}/$id/review';
   static String donationLedger(int clanId) => '${clan(clanId)}/donations';
   static const donationNotices = '/donations/notifications';
   static const donationUnread = '$donationNotices/unread-count';
@@ -34,11 +36,15 @@ abstract final class ApiEndpoints {
       '${donation(id)}/transfer-instructions';
   static String donationHistory(int id) => '${donation(id)}/history';
   static String refundRequests(int id) => '${donation(id)}/refund-requests';
-  static String refundCommand(int id, int child, String action) => '${refundRequests(id)}/$child/$action';
+  static String refundCommand(int id, int child, String action) =>
+      '${refundRequests(id)}/$child/$action';
   static String donationReviews(int id) => '${donation(id)}/reviews';
-  static String donationProofUploads(int id, bool receipt) => '${donation(id)}/${receipt ? 'receipt-uploads' : 'proof-uploads'}';
-  static String donationProofFinalize(int id, bool receipt, int ticket) => '${donationProofUploads(id, receipt)}/$ticket/finalize';
-  static String donationProofDownload(int id, bool receipt, int proof) => '${donation(id)}/${receipt ? 'receipts' : 'proofs'}/$proof/download';
+  static String donationProofUploads(int id, bool receipt) =>
+      '${donation(id)}/${receipt ? 'receipt-uploads' : 'proof-uploads'}';
+  static String donationProofFinalize(int id, bool receipt, int ticket) =>
+      '${donationProofUploads(id, receipt)}/$ticket/finalize';
+  static String donationProofDownload(int id, bool receipt, int proof) =>
+      '${donation(id)}/${receipt ? 'receipts' : 'proofs'}/$proof/download';
   static String donationIssues(int id) => '${donation(id)}/issues';
 
   static String finance(int clanId, int eventId) =>
