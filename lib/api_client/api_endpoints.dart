@@ -13,6 +13,8 @@ abstract final class ApiEndpoints {
       '${clan(clanId)}/donation-campaigns';
   static String donationCampaign(int clanId, int id) =>
       '${donationCampaigns(clanId)}/$id';
+  static String campaignCommand(int clanId, int id, String action) =>
+      '${donationCampaign(clanId, id)}/$action';
   static String donationSummary(int clanId, int id) =>
       '${donationCampaign(clanId, id)}/summary';
   static String createDonation(int clanId, int id) =>

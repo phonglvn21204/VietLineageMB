@@ -12,6 +12,7 @@ import '../../../shared_ui/widgets/app_section.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../widgets/donation_amount.dart';
 import '../widgets/campaign_progress.dart';
+import '../widgets/campaign_actions.dart';
 
 class CampaignScreen extends StatefulWidget {
   const CampaignScreen({super.key, required this.repository, required this.id});
@@ -133,6 +134,10 @@ class _CampaignScreenState extends State<CampaignScreen> {
                         CampaignProgress(campaign: item, summary: totals),
                         const Text(AppStrings.donationNotBankBalance),
                       ]),
+                    if (controller.owner)
+                      CampaignActions(controller: controller),
+                    if (controller.ownerError != null)
+                      const Text(AppStrings.permissionUnknown),
                     if (item.acceptsDonation || controller.uncertain)
                       AppSection(title: AppStrings.donationCreate, children: [
                         TextFormField(

@@ -10,6 +10,7 @@ abstract interface class DonationRepository {
   Future<PageData<DonationCampaign>> campaigns(int page);
   Future<DonationCampaign> campaign(int id);
   Future<DonationSummary> summary(int id);
+  Future<DonationCampaign> command(DonationCampaign current, CampaignAction action, {String? reason});
   Future<Donation> create(int campaignId, DonationInput input);
   Future<PageData<Donation>> mine(int page);
   Future<Donation> detail(int id);

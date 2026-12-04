@@ -27,6 +27,21 @@ class DonationCampaign {
   bool get acceptsDonation => status == 'OPEN' && fundAccountVersion != null;
 }
 
+enum CampaignAction {
+  open('OPEN'),
+  close('CLOSED'),
+  cancel('CANCELLED');
+
+  const CampaignAction(this.target);
+  final String target;
+
+  bool allows(String status) => switch (this) {
+        open => status == 'DRAFT',
+        close => status == 'OPEN',
+        cancel => const {'DRAFT', 'OPEN', 'CLOSED'}.contains(status),
+      };
+}
+
 class Donation {
   const Donation({
     required this.id,

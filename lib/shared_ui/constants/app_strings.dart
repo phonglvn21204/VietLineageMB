@@ -305,6 +305,15 @@ abstract final class AppStrings {
   static const donationFinance = 'Đóng góp & thu chi';
   static const donationFinanceIntro = 'Đợt đóng góp và khoản tiền của bạn';
   static const donationCampaigns = 'Đợt đóng góp';
+  static const campaignManage = 'Quản trị đợt đóng góp';
+  static const campaignOpen = 'Mở đợt';
+  static const campaignClose = 'Đóng đợt';
+  static const campaignCancel = 'Hủy đợt';
+  static const campaignCancelReason = 'Lý do hủy';
+  static const campaignCancelReasonInvalid = 'Nhập lý do hủy hợp lệ, tối đa 2000 ký tự.';
+  static const campaignCancelNotice = 'Hủy đợt không tự hoàn tiền. Các khoản đã ghi nhận cần được xử lý theo quy trình hoàn tiền.';
+  static const campaignConfirmNotice = 'Xác nhận thay đổi trạng thái đợt đóng góp. Máy chủ sẽ kiểm tra các điều kiện hiện tại.';
+  static const campaignOpenMissing = 'Cần mục đích, quy tắc hủy, liên hệ, ngày mở và tài khoản quỹ. Máy chủ kiểm tra tài khoản và kế hoạch tài chính khi mở.';
   static const donationCampaign = 'Chi tiết đợt đóng góp';
   static const donationMine = 'Đóng góp của tôi';
   static const donationEmpty = 'Chưa có khoản đóng góp trong dòng họ này.';
