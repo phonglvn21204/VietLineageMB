@@ -27,6 +27,8 @@ void main() {
 
   testWidgets('selects an image without reporting AI success', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: PhotoRestorationScreen()));
+    await tester.scrollUntilVisible(
+        find.text(AppStrings.chooseSamplePhoto), 100);
     await tester.tap(find.text(AppStrings.chooseSamplePhoto));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.clanTemple));

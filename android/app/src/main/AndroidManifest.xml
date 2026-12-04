@@ -3,7 +3,8 @@
     <application
         android:label="VietLineage"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/brand_launcher"
+        android:roundIcon="@mipmap/brand_launcher_round">
         <activity
             android:name=".MainActivity"
             android:exported="true"

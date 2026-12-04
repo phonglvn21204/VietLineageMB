@@ -14,6 +14,11 @@ abstract final class AppSizes {
   static const avatarRadius = 32.0;
   static const controlRadius = 8.0;
   static const logoHeight = 96.0;
+  static const compactLogoHeight = 48.0;
+  static const loginBannerMinHeight = 640.0;
+  static const heritageBannerRatio = 2.4;
+  static const webHousePhotoRatio = 512 / 279;
+  static const ceremonyPhotoRatio = 16 / 9;
   static const dateBadgeWidth = 68.0;
   static const filterBreakpoint = 600.0;
   static const titleSize = 24.0;

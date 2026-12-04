@@ -24,7 +24,7 @@ class HomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AspectRatio(
-                  aspectRatio: 2.4,
+                  aspectRatio: AppSizes.heritageBannerRatio,
                   child: Image.asset(AppAssets.templePhoto,
                       fit: BoxFit.cover, excludeFromSemantics: true),
                 ),
@@ -33,6 +33,11 @@ class HomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      const Text(
+                        AppStrings.templeIllustration,
+                        style: TextStyle(color: AppColors.goldSoft),
+                      ),
+                      const SizedBox(height: AppSizes.small),
                       const Text(
                         AppStrings.activeClan,
                         style: TextStyle(color: AppColors.goldSoft),
