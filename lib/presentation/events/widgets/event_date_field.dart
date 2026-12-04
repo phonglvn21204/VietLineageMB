@@ -24,7 +24,9 @@ class EventDateField extends StatelessWidget {
     final candidate = DateTime(current.year, current.month, current.day);
     final initial = candidate.isBefore(first)
         ? first
-        : candidate.isAfter(last) ? last : candidate;
+        : candidate.isAfter(last)
+            ? last
+            : candidate;
     final date = await showDatePicker(
         context: context,
         initialDate: initial,

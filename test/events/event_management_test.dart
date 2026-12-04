@@ -12,9 +12,14 @@ class ManagementRepo implements EventFeatureRepository {
   int calls = 0;
 
   EventDetail value() => EventDetail(
-      summary: ClanEvent(id: 3, clanId: 7, name: 'Event', status: status,
+      summary: ClanEvent(
+          id: 3,
+          clanId: 7,
+          name: 'Event',
+          status: status,
           startTime: '2026-12-05T09:00:00'),
-      version: 4, type: 'OTHER');
+      version: 4,
+      type: 'OTHER');
 
   @override
   Future<EventDetail> detail(int clanId, int eventId) async => value();

@@ -107,7 +107,11 @@ class _EventLabel extends StatelessWidget {
 
 class EventCard extends StatelessWidget {
   const EventCard(
-      {super.key, required this.event, required this.onTap, this.placeName, this.onEdit});
+      {super.key,
+      required this.event,
+      required this.onTap,
+      this.placeName,
+      this.onEdit});
   final EventDetail event;
   final VoidCallback onTap;
   final VoidCallback? onEdit;
@@ -132,7 +136,9 @@ class EventCard extends StatelessWidget {
                 Text(DateFormatter.eventTime(event.startTime) ??
                     AppStrings.notScheduled),
                 if (event.endTime != null)
-                  Text(AppStrings.eventEnds(DateFormatter.eventTime(event.endTime) ?? AppStrings.notScheduled)),
+                  Text(AppStrings.eventEnds(
+                      DateFormatter.eventTime(event.endTime) ??
+                          AppStrings.notScheduled)),
                 ...[
                   const SizedBox(height: AppSizes.small),
                   Row(
@@ -140,14 +146,22 @@ class EventCard extends StatelessWidget {
                     children: [
                       const Icon(AppAssets.locationIcon),
                       const SizedBox(width: AppSizes.small),
-                      Expanded(child: Text(placeName ?? (event.locationId == null ? AppStrings.eventNoLocation : AppStrings.eventLocationUnavailable))),
+                      Expanded(
+                          child: Text(placeName ??
+                              (event.locationId == null
+                                  ? AppStrings.eventNoLocation
+                                  : AppStrings.eventLocationUnavailable))),
                     ],
                   ),
                 ],
                 Wrap(spacing: AppSizes.small, children: [
-                  TextButton(onPressed: onTap, child: const Text(AppStrings.eventDetail)),
+                  TextButton(
+                      onPressed: onTap,
+                      child: const Text(AppStrings.eventDetail)),
                   if (onEdit != null)
-                    TextButton(onPressed: onEdit, child: const Text(AppStrings.editEvent)),
+                    TextButton(
+                        onPressed: onEdit,
+                        child: const Text(AppStrings.editEvent)),
                 ]),
               ],
             ),

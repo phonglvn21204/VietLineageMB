@@ -186,7 +186,8 @@ class _EventsBodyState extends State<_EventsBody> {
                     if (!controller.upcomingOnly &&
                         !controller.unscheduledOnly &&
                         controller.selectedDay != null)
-                      Text(AppStrings.eventSelectedDay(EventCalendar.dayKey(controller.selectedDay!))),
+                      Text(AppStrings.eventSelectedDay(
+                          EventCalendar.dayKey(controller.selectedDay!))),
                     if (!controller.controlsBusy && controller.error == null)
                       Text(AppStrings.eventResultCount(visible.length),
                           style: Theme.of(context).textTheme.titleMedium),
@@ -230,8 +231,13 @@ class _EventsBodyState extends State<_EventsBody> {
                     itemBuilder: (context, index) => EventCard(
                         event: visible[index],
                         placeName: controller.placeName(visible[index]),
-                        onEdit: controller.owner == true && visible[index].status != 'CANCELLED'
-                            ? () => _open(context, controller, AppRoutes.eventEdit(controller.clanId, visible[index].id))
+                        onEdit: controller.owner == true &&
+                                visible[index].status != 'CANCELLED'
+                            ? () => _open(
+                                context,
+                                controller,
+                                AppRoutes.eventEdit(
+                                    controller.clanId, visible[index].id))
                             : null,
                         onTap: () => _open(
                             context,

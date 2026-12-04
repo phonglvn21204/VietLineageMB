@@ -7,7 +7,8 @@ import '../../../shared_ui/constants/app_strings.dart';
 import 'donation_amount.dart';
 
 class CampaignProgress extends StatelessWidget {
-  const CampaignProgress({super.key, required this.campaign, required this.summary});
+  const CampaignProgress(
+      {super.key, required this.campaign, required this.summary});
   final DonationCampaign campaign;
   final DonationSummary summary;
 
@@ -18,7 +19,8 @@ class CampaignProgress extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DonationAmount(label: AppStrings.donationPurposeRecorded, amount: amount),
+        DonationAmount(
+            label: AppStrings.donationPurposeRecorded, amount: amount),
         if (target == null || target <= 0)
           const Text(AppStrings.donationNoTarget)
         else ...[
@@ -29,7 +31,8 @@ class CampaignProgress extends StatelessWidget {
             backgroundColor: AppColors.greenSoft,
           ),
           const SizedBox(height: AppSizes.small),
-          Text(AppStrings.donationProgress((amount * 100 ~/ target).toString())),
+          Text(
+              AppStrings.donationProgress((amount * 100 ~/ target).toString())),
         ],
       ],
     );

@@ -9,25 +9,40 @@ class OverviewRepo implements DonationRepository {
   @override
   bool get sessionActive => true;
   @override
-  Future<PageData<DonationCampaign>> campaigns(int page) async =>
-      PageData([DonationCampaign(id: page + 1, clanId: 1, version: 0, status: 'OPEN')], last: page == 1);
+  Future<PageData<DonationCampaign>> campaigns(int page) async => PageData(
+      [DonationCampaign(id: page + 1, clanId: 1, version: 0, status: 'OPEN')],
+      last: page == 1);
   @override
   Future<DonationSummary> summary(int id) async {
     if (id == 2 && failSummary) throw StateError('Read failed');
-    return const DonationSummary(originalReceived: 120, completedRefund: 20,
-      refundReserved: 10, netRecordedReceived: 100, purposeRecordedAmount: 70, basis: 'RECORDED_RECEIPTS_NOT_BANK_BALANCE');
+    return const DonationSummary(
+        originalReceived: 120,
+        completedRefund: 20,
+        refundReserved: 10,
+        netRecordedReceived: 100,
+        purposeRecordedAmount: 70,
+        basis: 'RECORDED_RECEIPTS_NOT_BANK_BALANCE');
   }
+
   @override
   Future<PageData<Donation>> mine(int page) async => PageData([
-    Donation(id: page + 1, clanId: 1, version: 0, origin: 'MVP_RECORDED',
-      status: page == 0 ? 'PENDING' : 'SUCCESS', declaredAmount: 500, confirmedAmount: page == 0 ? null : 400, refundDue: false),
-  ], last: page == 1);
+        Donation(
+            id: page + 1,
+            clanId: 1,
+            version: 0,
+            origin: 'MVP_RECORDED',
+            status: page == 0 ? 'PENDING' : 'SUCCESS',
+            declaredAmount: 500,
+            confirmedAmount: page == 0 ? null : 400,
+            refundDue: false),
+      ], last: page == 1);
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
-  test('aggregates only complete net summaries and confirmed personal payments', () async {
+  test('aggregates only complete net summaries and confirmed personal payments',
+      () async {
     final repo = OverviewRepo();
     final c = DonationOverviewController(repo);
     addTearDown(c.dispose);

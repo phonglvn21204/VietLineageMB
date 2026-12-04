@@ -9,8 +9,10 @@ abstract final class AppStrings {
   static const openClan = 'Mở dòng họ';
   static const activeClan = 'Dòng họ đang xem';
   static const dashboardTitle = 'Bảng điều khiển';
-  static const savedClanUnavailable = 'Dòng họ đã chọn không còn khả dụng. Vui lòng chọn lại.';
-  static const savedClanRetry = 'Chưa thể xác minh dòng họ đã chọn. Kiểm tra kết nối và chọn lại; phiên đăng nhập vẫn được giữ.';
+  static const savedClanUnavailable =
+      'Dòng họ đã chọn không còn khả dụng. Vui lòng chọn lại.';
+  static const savedClanRetry =
+      'Chưa thể xác minh dòng họ đã chọn. Kiểm tra kết nối và chọn lại; phiên đăng nhập vẫn được giữ.';
   static const eventsExceptCancelled = 'Tất cả trừ đã hủy';
   static const calendarActivities = 'Hoạt động khác';
   static String eventResultCount(int count) => '$count sự kiện';
@@ -19,8 +21,10 @@ abstract final class AppStrings {
   static const eventNoLocation = 'Chưa chọn địa điểm';
   static const eventDeleteDraft = 'Xóa bản nháp';
   static const eventCancelPublished = 'Hủy sự kiện';
-  static const eventDeleteDraftConfirm = 'Xóa bản nháp này? Không thể hoàn tác.';
-  static const eventCancelConfirm = 'Hủy sự kiện đã công bố? Thao tác không tự hoàn tiền.';
+  static const eventDeleteDraftConfirm =
+      'Xóa bản nháp này? Không thể hoàn tác.';
+  static const eventCancelConfirm =
+      'Hủy sự kiện đã công bố? Thao tác không tự hoàn tiền.';
   static const eventLocationUnavailable = 'Chưa tải được địa điểm';
   static const templeIllustration = 'Ảnh từ đường minh họa';
   static const heritageIllustration = 'Ảnh minh họa di sản, không thuộc album.';
@@ -287,9 +291,11 @@ abstract final class AppStrings {
   static const donationNoTarget = 'Không đặt mục tiêu';
   static const donationSupport = 'Liên hệ hỗ trợ';
   static const donationCancellationRules = 'Quy tắc khi hủy';
-  static const donationPersonalRecorded = 'Cá nhân đã được xác nhận (trước hoàn tiền)';
+  static const donationPersonalRecorded =
+      'Cá nhân đã được xác nhận (trước hoàn tiền)';
   static const donationPersonalPending = 'Khoản của tôi chờ xác nhận';
-  static const donationOverviewLimit = 'Chưa thể tải hết dữ liệu, không tính tổng từ một phần danh sách.';
+  static const donationOverviewLimit =
+      'Chưa thể tải hết dữ liệu, không tính tổng từ một phần danh sách.';
   static String donationCampaignCount(int count) => '$count đợt đóng góp';
   static String donationRegistrationCount(int count) => '$count lần đăng ký';
   static String donationProgress(String percent) => '$percent% mục tiêu';

@@ -41,21 +41,31 @@ class EventDetailScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _manage(BuildContext context, EventDetailController controller, {required bool delete}) async {
-    final label = delete ? AppStrings.eventDeleteDraft : AppStrings.eventCancelPublished;
+  Future<void> _manage(BuildContext context, EventDetailController controller,
+      {required bool delete}) async {
+    final label =
+        delete ? AppStrings.eventDeleteDraft : AppStrings.eventCancelPublished;
     final current = controller.event;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(label),
-        content: Text(delete ? AppStrings.eventDeleteDraftConfirm : AppStrings.eventCancelConfirm),
+        content: Text(delete
+            ? AppStrings.eventDeleteDraftConfirm
+            : AppStrings.eventCancelConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text(AppStrings.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(label)),
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text(AppStrings.cancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(label)),
         ],
       ),
     );
-    if (confirmed != true || !context.mounted || !controller.active ||
+    if (confirmed != true ||
+        !context.mounted ||
+        !controller.active ||
         !identical(current, controller.event)) return;
     final success = await controller.manage(delete: delete);
     if (!context.mounted || !success) return;
@@ -143,9 +153,14 @@ class EventDetailScreen extends StatelessWidget {
                                       : () => _publish(context, controller),
                                   child: const Text(AppStrings.publish)),
                             OutlinedButton(
-                              onPressed: controller.busy || controller.managementBlocked
-                                  ? null : () => _manage(context, controller, delete: event.status == 'DRAFT'),
-                              child: Text(event.status == 'DRAFT' ? AppStrings.eventDeleteDraft : AppStrings.eventCancelPublished),
+                              onPressed: controller.busy ||
+                                      controller.managementBlocked
+                                  ? null
+                                  : () => _manage(context, controller,
+                                      delete: event.status == 'DRAFT'),
+                              child: Text(event.status == 'DRAFT'
+                                  ? AppStrings.eventDeleteDraft
+                                  : AppStrings.eventCancelPublished),
                             ),
                           ]),
                         if (controller.busy) const LoadingView(),
