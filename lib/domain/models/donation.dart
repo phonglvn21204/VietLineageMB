@@ -52,6 +52,7 @@ class Donation {
     required this.refundDue,
     this.campaignId,
     this.donorId,
+    this.donorName,
     this.status,
     this.confirmedAmount,
     this.refundedAmount,
@@ -69,7 +70,7 @@ class Donation {
       reservedRefundAmount,
       allocatedAmount;
   final String origin;
-  final String? status, refundState, createdAt, paymentMethod;
+  final String? status, refundState, createdAt, paymentMethod, donorName;
   final bool refundDue;
   bool get pending => origin == 'MVP_RECORDED' && status == 'PENDING';
 }

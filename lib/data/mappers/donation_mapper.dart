@@ -48,6 +48,7 @@ Donation decodeDonation(Map<String, dynamic> j) => Donation(
       clanId: positiveId(j, 'clanId'),
       campaignId: _optionalInt(j, 'campaignId', id: true),
       donorId: _optionalInt(j, 'donorId', id: true),
+      donorName: optionalText(j, 'donorName'),
       version: _nonnegative(j, 'version'),
       origin: _enum(j, 'origin', {'LEGACY_UNRECONCILED', 'MVP_RECORDED'})!,
       status: _enum(j, 'status', {'PENDING', 'SUCCESS', 'FAILED', 'REFUNDED'},

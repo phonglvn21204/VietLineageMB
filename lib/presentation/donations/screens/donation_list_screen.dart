@@ -26,29 +26,8 @@ class DonationListScreen extends StatefulWidget {
 class _DonationListScreenState extends State<DonationListScreen> {
   late final DonationOverviewController controller;
   bool _mine = false;
-  bool _owner = false;
-  String? _ownerError;
   String _filter = '';
   int _campaignFilter = 0;
-
-  Future<void> _checkOwner() async {
-    try {
-      final allowed = await widget.repository.isOwner();
-      if (mounted && widget.repository.sessionActive) {
-        setState(() {
-          _owner = allowed;
-          _ownerError = null;
-        });
-      }
-    } catch (cause) {
-      if (mounted && widget.repository.sessionActive) {
-        setState(() {
-          _owner = false;
-          _ownerError = displayError(cause);
-        });
-      }
-    }
-  }
 
   @override
   void initState() {
@@ -56,7 +35,6 @@ class _DonationListScreenState extends State<DonationListScreen> {
     controller =
         DonationOverviewController(widget.repository, eventId: widget.eventId)
           ..open();
-    _checkOwner();
   }
 
   @override
@@ -66,7 +44,7 @@ class _DonationListScreenState extends State<DonationListScreen> {
   }
 
   Future<void> _refresh() async {
-    await Future.wait([controller.open(), _checkOwner()]);
+    await controller.open();
   }
 
   Future<void> _open(String route) async {
@@ -88,6 +66,9 @@ class _DonationListScreenState extends State<DonationListScreen> {
           DonationAmount(
               label: AppStrings.donationNet, amount: controller.totalRecorded),
           const Text(AppStrings.donationNotBankBalance),
+          if (controller.owner)
+            DonationAmount(label: AppStrings.donationOwnerPending, amount: controller.ownerPending),
+          if (controller.ledgerError != null) Text(controller.ledgerError!),
           if (controller.personalError != null)
             Text(controller.personalError!)
           else
@@ -100,7 +81,7 @@ class _DonationListScreenState extends State<DonationListScreen> {
               amount: controller.personalPending),
           if (controller.campaigns.any((item) => item.error != null) ||
               controller.error != null ||
-              controller.personalError != null)
+              controller.personalError != null || controller.ledgerError != null)
             OutlinedButton(
                 onPressed: _refresh, child: const Text(AppStrings.retry)),
         ],
@@ -223,16 +204,22 @@ class _DonationListScreenState extends State<DonationListScreen> {
                             label: const Text(AppStrings.donationMine),
                             selected: _mine,
                             onSelected: (_) => setState(() => _mine = true)),
-                        if (_owner)
+                        if (controller.owner)
                           OutlinedButton.icon(
                             onPressed: () => _open(
                                 AppRoutes.bankHub(widget.repository.clanId)),
                             icon: const Icon(Icons.account_balance_outlined),
                             label: const Text(AppStrings.bankManagement),
                           ),
-                        if (_ownerError != null)
+                        if (controller.owner)
+                          OutlinedButton.icon(
+                            onPressed: () => _open(AppRoutes.donationLedger(widget.repository.clanId)),
+                            icon: const Icon(Icons.receipt_long_outlined),
+                            label: const Text(AppStrings.donationLedger),
+                          ),
+                        if (controller.ownerError != null)
                           TextButton(
-                              onPressed: _checkOwner,
+                              onPressed: _refresh,
                               child: const Text(AppStrings.permissionUnknown)),
                       ]);
                     }

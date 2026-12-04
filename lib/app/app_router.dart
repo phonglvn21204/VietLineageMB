@@ -4,6 +4,7 @@ import '../presentation/donations/screens/bank_hub_screen.dart';
 import '../presentation/donations/screens/donation_notice_screen.dart';
 import '../presentation/finance/screens/event_finance_screen.dart';
 import '../presentation/donations/screens/donation_list_screen.dart';
+import '../presentation/donations/screens/donation_ledger_screen.dart';
 import '../presentation/donations/screens/campaign_screen.dart';
 import '../presentation/donations/screens/donation_detail_screen.dart';
 import '../application/member_tools/member_tools_controller.dart';
@@ -200,6 +201,13 @@ GoRouter createRouter(AppDependencies dependencies) {
                           ''),
                 ),
                 routes: [
+                  GoRoute(
+                    path: AppRoutes.donationLedgerChild,
+                    builder: (_, state) => DonationLedgerScreen(
+                      key: state.pageKey,
+                      repository: dependencies.donations(_clanId(state), auth.account!.id),
+                    ),
+                  ),
                   GoRoute(
                     path: AppRoutes.bankHubChild,
                     builder: (_, state) => BankHubScreen(

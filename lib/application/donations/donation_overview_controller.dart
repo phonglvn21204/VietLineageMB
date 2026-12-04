@@ -24,6 +24,9 @@ class DonationOverviewController extends ChangeNotifier {
   bool loading = false;
   String? error;
   String? personalError;
+  bool owner = false;
+  String? ownerError, ledgerError;
+  int? ownerPending;
   List<CampaignOverview> campaigns = const [];
   List<Donation> mine = const [];
 
@@ -89,6 +92,10 @@ class DonationOverviewController extends ChangeNotifier {
     loading = true;
     error = null;
     personalError = null;
+    owner = false;
+    ownerError = null;
+    ledgerError = null;
+    ownerPending = null;
     campaigns = const [];
     mine = const [];
     notifyListeners();
@@ -125,6 +132,26 @@ class DonationOverviewController extends ChangeNotifier {
       }
     } catch (cause) {
       if (_current(generation)) personalError = displayError(cause);
+    }
+    try {
+      if (!_current(generation)) return;
+      final allowed = await repository.isOwner();
+      if (!_current(generation)) return;
+      owner = allowed;
+      if (allowed && (eventId == null || error == null)) {
+        try {
+          final ledger = await _all(repository.ledger, (item) => item.id, generation);
+          if (!_current(generation)) return;
+          final ids = campaigns.map((item) => item.campaign.id).toSet();
+          ownerPending = ledger.where((item) =>
+              item.pending && (eventId == null || ids.contains(item.campaignId)))
+              .fold<int>(0, (sum, item) => sum + item.declaredAmount);
+        } catch (cause) {
+          if (_current(generation)) ledgerError = displayError(cause);
+        }
+      }
+    } catch (cause) {
+      if (_current(generation)) ownerError = displayError(cause);
     } finally {
       if (_current(generation)) {
         loading = false;

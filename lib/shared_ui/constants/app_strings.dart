@@ -328,6 +328,10 @@ abstract final class AppStrings {
   static const donationRefundDue = 'Có khoản cần xử lý hoàn tiền.';
   static const donationSummary = 'Tổng ghi nhận';
   static const donationNotices = 'Thông báo đóng góp';
+  static const donationLedger = 'Sổ đóng góp dòng họ';
+  static const donationOwnerPending = 'Toàn dòng họ chờ xác nhận (số đăng ký)';
+  static const donationDonorUnknown = 'Chưa có tên người đóng góp';
+  static const donationLedgerEmpty = 'Không có khoản đóng góp phù hợp trong sổ.';
   static const donationNoticeIntro =
       'Cập nhật đóng góp và hoàn tiền của tài khoản';
   static const donationNoticeEmpty = 'Không có thông báo đóng góp phù hợp.';

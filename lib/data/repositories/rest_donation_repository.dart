@@ -165,6 +165,17 @@ class RestDonationRepository implements DonationRepository {
   }
 
   @override
+  Future<PageData<Donation>> ledger(int page) async => decodePage(
+      await _get(ApiEndpoints.donationLedger(clanId), query: pageQuery(page)),
+      (json) {
+        final item = decodeDonation(json);
+        if (item.clanId != clanId) {
+          throw const AppFailure(AppStrings.scopeMismatch);
+        }
+        return item;
+      });
+
+  @override
   Future<Donation> detail(int id) async {
     final item =
         decodeDonation(jsonObject(await _get(ApiEndpoints.donation(id))));

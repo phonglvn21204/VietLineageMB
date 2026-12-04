@@ -13,6 +13,7 @@ abstract interface class DonationRepository {
   Future<DonationCampaign> command(DonationCampaign current, CampaignAction action, {String? reason});
   Future<Donation> create(int campaignId, DonationInput input);
   Future<PageData<Donation>> mine(int page);
+  Future<PageData<Donation>> ledger(int page);
   Future<Donation> detail(int id);
   Future<DonationInstructions> instructions(int id);
   Future<PageData<DonationEntry>> history(int id, int page);

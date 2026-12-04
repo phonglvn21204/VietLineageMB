@@ -44,7 +44,7 @@ jobs:
       - name: Export formatting diagnostics
         if: failure()
         run: |
-          for f in lib/domain/models/donation.dart lib/domain/repositories/donation_repository.dart lib/data/repositories/rest_donation_repository.dart lib/api_client/api_endpoints.dart lib/application/donations/campaign_controller.dart lib/presentation/donations/screens/campaign_screen.dart lib/presentation/donations/widgets/campaign_actions.dart lib/shared_ui/constants/app_strings.dart test/donations/campaign_action_test.dart; do
+          for f in lib/domain/models/donation.dart lib/domain/repositories/donation_repository.dart lib/data/repositories/rest_donation_repository.dart lib/api_client/api_endpoints.dart lib/application/donations/campaign_controller.dart lib/presentation/donations/screens/campaign_screen.dart lib/presentation/donations/widgets/campaign_actions.dart lib/shared_ui/constants/app_strings.dart test/donations/campaign_action_test.dart lib/data/mappers/donation_mapper.dart lib/application/donations/donation_overview_controller.dart lib/presentation/donations/screens/donation_list_screen.dart lib/app/app_routes.dart lib/app/app_router.dart lib/application/donations/donation_ledger_controller.dart lib/presentation/donations/screens/donation_ledger_screen.dart; do
             dart format "$f"
             echo "FORMAT_BEGIN:$f"
             base64 -w0 "$f"
