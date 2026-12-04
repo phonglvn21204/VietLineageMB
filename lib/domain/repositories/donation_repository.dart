@@ -1,4 +1,5 @@
 import '../models/donation.dart';
+import '../models/bank_transaction.dart';
 import '../models/page_data.dart';
 
 /// A repository instance is bound to a single authenticated account and clan.
@@ -16,6 +17,8 @@ abstract interface class DonationRepository {
   Future<Donation> create(int campaignId, DonationInput input);
   Future<PageData<Donation>> mine(int page);
   Future<PageData<Donation>> ledger(int page);
+  Future<PageData<BankTransaction>> bankTransactions(int page);
+  Future<BankTransaction> reviewBank(BankTransaction transaction, String reason, {int? donationId});
   Future<Donation> detail(int id);
   Future<DonationInstructions> instructions(int id);
   Future<PageData<DonationEntry>> history(int id, int page);

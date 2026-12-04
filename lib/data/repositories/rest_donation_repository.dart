@@ -3,6 +3,8 @@ import '../../api_client/api_endpoints.dart';
 import '../../api_client/api_error.dart';
 import '../../domain/failure.dart';
 import '../../domain/models/donation.dart';
+import '../../domain/models/bank_transaction.dart';
+import '../../domain/models/donation_configuration.dart';
 import '../../domain/models/page_data.dart';
 import '../../domain/repositories/donation_repository.dart';
 import '../../session_store/financial_intent_store.dart';
@@ -178,6 +180,51 @@ class RestDonationRepository implements DonationRepository {
         }
         return item;
       });
+
+  BankTransaction _bankTransaction(Map<String, dynamic> j) {
+    final amount = requiredField<int>(j, 'amount');
+    final version = requiredField<int>(j, 'version');
+    final direction = requiredField<String>(j, 'direction');
+    if (amount < 0 || version < 0 || !{'credit', 'debit'}.contains(direction)) {
+      throw const AppFailure(AppStrings.invalidResponse);
+    }
+    return BankTransaction(id: positiveId(j, 'id'), version: version,
+      status: requiredField<String>(j, 'status'), transactionId: requiredField<String>(j, 'transactionId'),
+      direction: direction, amount: amount, reason: optionalText(j, 'reason'),
+      content: optionalText(j, 'content'), occurredAt: optionalText(j, 'bankOccurredAt'),
+      donationId: j['donationId'] == null ? null : positiveId(j, 'donationId'),
+      reviewReason: optionalText(j, 'reviewReason'));
+  }
+
+  @override
+  Future<PageData<BankTransaction>> bankTransactions(int page) async =>
+      decodePage(await _get(ApiEndpoints.donationBankTransactions(clanId), query: pageQuery(page)), _bankTransaction);
+
+  @override
+  Future<BankTransaction> reviewBank(BankTransaction transaction, String reason, {int? donationId}) async {
+    if (!transaction.canReview || !validConfigText(reason.trim(), 2000, required: true) ||
+        (donationId != null && !transaction.canMatch)) {
+      throw const AppFailure(AppStrings.badRequest);
+    }
+    if (!await isOwner()) throw const AppFailure(AppStrings.forbidden);
+    if (donationId != null) {
+      final item = await detail(donationId);
+      if (!item.pending) throw const AppFailure(AppStrings.conflict);
+    }
+    _require();
+    final result = _bankTransaction(jsonObject(await api.post(
+      ApiEndpoints.donationBankReview(clanId, transaction.id), {
+        'expectedVersion': transaction.version,
+        'decision': donationId == null ? 'IGNORE' : 'MATCH',
+        'reason': reason.trim(),
+        if (donationId != null) 'donationId': donationId,
+      })));
+    _require();
+    if (result.id != transaction.id || result.version < transaction.version) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return result;
+  }
 
   @override
   Future<Donation> detail(int id) async {

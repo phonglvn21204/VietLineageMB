@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../api_client/api_error.dart';
 import '../presentation/donations/screens/bank_hub_screen.dart';
+import '../presentation/donations/screens/bank_transactions_screen.dart';
 import '../presentation/donations/screens/donation_notice_screen.dart';
 import '../presentation/finance/screens/event_finance_screen.dart';
 import '../presentation/donations/screens/donation_list_screen.dart';
@@ -243,6 +244,11 @@ GoRouter createRouter(AppDependencies dependencies) {
                       repository: dependencies.donations(
                           _clanId(state), auth.account!.id),
                     ),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.bankTransactionsChild,
+                    builder: (_, state) => BankTransactionsScreen(key: state.pageKey,
+                      repository: dependencies.donations(_clanId(state), auth.account!.id)),
                   ),
                   GoRoute(
                     path: AppRoutes.bankHubChild,

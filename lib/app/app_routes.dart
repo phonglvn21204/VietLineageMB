@@ -11,6 +11,8 @@ abstract final class AppRoutes {
   static String workspace(int clanId) => '$clans/$clanId';
 
   static const bankHubChild = 'bank-hub';
+  static const bankTransactionsChild = 'bank-transactions';
+  static String bankTransactions(int clanId) => '${donations(clanId)}/$bankTransactionsChild';
   static String bankHub(int clanId) => '${donations(clanId)}/$bankHubChild';
   static const donationListChild = 'donations';
   static const fundAccountsChild = 'fund-accounts';

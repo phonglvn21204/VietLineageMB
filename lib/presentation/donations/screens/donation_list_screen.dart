@@ -222,6 +222,9 @@ class _DonationListScreenState extends State<DonationListScreen> {
                                   Icons.account_balance_wallet_outlined),
                               label: const Text(AppStrings.fundManage)),
                         if (controller.owner)
+                          OutlinedButton.icon(onPressed: () => _open(AppRoutes.bankTransactions(widget.repository.clanId)),
+                            icon: const Icon(Icons.swap_vert), label: const Text(AppStrings.bankTransactions)),
+                        if (controller.owner)
                           OutlinedButton.icon(
                             onPressed: () => _open(
                                 AppRoutes.bankHub(widget.repository.clanId)),

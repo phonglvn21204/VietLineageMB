@@ -274,6 +274,33 @@ abstract final class AppStrings {
       };
 
   static const bankManagement = 'Ngân hàng SePay';
+  static const bankTransactions = 'Giao dịch ngân hàng';
+  static const bankTransactionsEmpty = 'Không có giao dịch phù hợp.';
+  static const bankReviewRequired = 'Cần đối soát';
+  static const bankReviewNotice = 'Đối soát không chuyển tiền. Máy chủ xác minh tài khoản, giao dịch và khoản đóng góp; chỉ trạng thái do máy chủ trả về là kết quả.';
+  static const bankMatch = 'Ghép giao dịch';
+  static const bankIgnore = 'Bỏ qua giao dịch';
+  static const bankNoMatch = 'Không có khoản chờ xác nhận cùng số tiền.';
+  static const bankReviewReason = 'Lý do đối soát';
+  static String bankMatchedDonation(int id) => 'Khoản đóng góp #$id';
+  static String bankDirection(String direction) => direction == 'credit' ? 'Tiền vào' : 'Tiền ra';
+  static String bankTransactionState(String status) => switch (status) {
+    'REVIEW_REQUIRED' => bankReviewRequired,
+    'MATCHED' => 'Đã ghép',
+    'CONFIRMED' => 'Đã xác nhận',
+    'IGNORED' => 'Đã bỏ qua',
+    'PENDING' => 'Đang xử lý',
+    _ => status,
+  };
+  static String bankTransactionReason(String reason) => switch (reason) {
+    'MISSING_PAYMENT_CODE' => 'Thiếu mã thanh toán',
+    'AMBIGUOUS_PAYMENT_CODE' => 'Có nhiều mã thanh toán',
+    'UNKNOWN_PAYMENT_CODE' => 'Mã thanh toán không khớp',
+    'ACCOUNT_MISMATCH' => 'Không khớp tài khoản',
+    'OWNER_DISMISSED' => 'Chủ dòng họ bỏ qua',
+    'NOT_A_RECEIPT' => 'Không phải khoản thu',
+    _ => reason,
+  };
   static const bankNoAccounts = 'Chưa có tài khoản ngân hàng liên kết.';
   static const bankDisabled = 'Backend chưa bật kết nối ngân hàng.';
   static const bankAuthorization = 'Cần xác thực bởi chủ dòng họ hiện tại.';
