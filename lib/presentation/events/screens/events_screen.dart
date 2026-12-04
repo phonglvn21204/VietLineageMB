@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../app/app_routes.dart';
 import '../../../application/events/events_controller.dart';
 import '../../../domain/repositories/event_feature_repository.dart';
-import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
@@ -125,54 +124,7 @@ class _EventsBody extends StatelessWidget {
                     if (controller.placeError != null)
                       const Text(AppStrings.placeSearchUnavailable),
                     const SizedBox(height: AppSizes.small),
-                    LayoutBuilder(
-                      builder: (context, constraints) =>
-                          constraints.maxWidth >= AppSizes.filterBreakpoint
-                              ? EventFilters(controller: controller)
-                              : OutlinedButton.icon(
-                                  onPressed: controller.controlsBusy
-                                      ? null
-                                      : () => showModalBottomSheet<void>(
-                                            context: context,
-                                            useSafeArea: true,
-                                            isScrollControlled: true,
-                                            builder: (context) => SafeArea(
-                                              child: SingleChildScrollView(
-                                                padding: const EdgeInsets.all(
-                                                    AppSizes.medium),
-                                                child: ListenableBuilder(
-                                                  listenable: controller,
-                                                  builder: (context, _) =>
-                                                      Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .stretch,
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    children: [
-                                                      Text(
-                                                        AppStrings
-                                                            .eventFiltersTitle,
-                                                        style: Theme.of(context)
-                                                            .textTheme
-                                                            .titleLarge,
-                                                      ),
-                                                      const SizedBox(
-                                                          height: AppSizes.gap),
-                                                      EventFilters(
-                                                          controller:
-                                                              controller),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                  icon: const Icon(AppAssets.filterIcon),
-                                  label: const Text(
-                                      AppStrings.eventFiltersTitle),
-                                ),
-                    ),
+                    EventFilterLauncher(controller: controller),
                     if (controller.upcomingOnly)
                       const Text(AppStrings.upcomingWindow)
                     else if (controller.unscheduledOnly)

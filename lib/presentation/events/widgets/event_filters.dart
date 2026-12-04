@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../shared_ui/widgets/app_dropdown.dart';
 import '../../../application/events/events_controller.dart';
+import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 
@@ -53,4 +54,80 @@ class EventFilters extends StatelessWidget {
                   nextStatus: value == '' ? null : value),
         ),
       ]);
+}
+
+/// On narrow screens, keep the calendar and search visible above the fold.
+class EventFilterLauncher extends StatelessWidget {
+  const EventFilterLauncher({super.key, required this.controller});
+
+  final EventsController controller;
+
+  Future<void> _open(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSizes.medium),
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  AppStrings.eventFiltersTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppSizes.gap),
+                EventFilters(controller: controller),
+                const SizedBox(height: AppSizes.medium),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text(AppStrings.confirm),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth >= AppSizes.filterBreakpoint) {
+            return EventFilters(controller: controller);
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OutlinedButton.icon(
+                onPressed: controller.controlsBusy
+                    ? null
+                    : () => _open(context),
+                icon: const Icon(AppAssets.filterIcon),
+                label: const Text(AppStrings.eventFiltersTitle),
+              ),
+              if (controller.type != null || controller.status != null)
+                Wrap(
+                  spacing: AppSizes.small,
+                  runSpacing: AppSizes.small,
+                  children: [
+                    if (controller.type != null)
+                      Chip(
+                        label: Text(AppStrings.eventType(controller.type!)),
+                      ),
+                    if (controller.status != null)
+                      Chip(
+                        label: Text(AppStrings.eventStatus(controller.status!)),
+                      ),
+                  ],
+                ),
+            ],
+          );
+        },
+      );
 }

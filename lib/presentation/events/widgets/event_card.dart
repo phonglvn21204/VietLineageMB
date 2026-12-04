@@ -15,6 +15,7 @@ class EventDateBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final date = DateFormatter.eventTime(startTime);
     final day = date?.split(' · ').first;
+    final parts = day?.split('/');
     return Container(
       constraints: const BoxConstraints(minWidth: AppSizes.dateBadgeWidth),
       padding: const EdgeInsets.all(AppSizes.small),
@@ -22,11 +23,26 @@ class EventDateBadge extends StatelessWidget {
         color: AppColors.goldSoft,
         borderRadius: BorderRadius.circular(AppSizes.controlRadius),
       ),
-      child: Text(
-        day ?? AppStrings.notScheduled,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: AppColors.goldText,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (parts != null && parts.length == 3) ...[
+            Text(
+              parts[0],
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: AppColors.goldText,
+                  ),
             ),
+            Text(
+              '${parts[1]}/${parts[2]}',
+              style: const TextStyle(color: AppColors.goldText),
+            ),
+          ] else
+            const Text(
+              AppStrings.notScheduled,
+              style: TextStyle(color: AppColors.goldText),
+            ),
+        ],
       ),
     );
   }

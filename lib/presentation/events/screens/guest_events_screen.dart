@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../application/events/guest_events_controller.dart';
 import '../widgets/guest_link_entry.dart';
+import '../widgets/event_card.dart';
+import '../../../shared_ui/widgets/app_section.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/utils/date_formatter.dart';
@@ -75,11 +77,17 @@ class _GuestEventsScreenState extends State<GuestEventsScreen>
                         return Card(
                             child: ListTile(
                                 title: Text(event.name),
-                                subtitle: Text([
-                                  AppStrings.eventType(event.type),
-                                  DateFormatter.eventTime(event.startTime) ??
-                                      AppStrings.notScheduled
-                                ].join(' · ')),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: AppSizes.small),
+                                    EventDateBadge(startTime: event.startTime),
+                                    const SizedBox(height: AppSizes.small),
+                                    Text(AppStrings.eventType(event.type)),
+                                    Text(DateFormatter.eventTime(event.startTime) ??
+                                        AppStrings.notScheduled),
+                                  ],
+                                ),
                                 onTap: controller.busy
                                     ? null
                                     : () => controller.detail(event.id)));
@@ -117,22 +125,46 @@ class _GuestEventsScreenState extends State<GuestEventsScreen>
                               TextButton(
                                   onPressed: controller.closeDetail,
                                   child: const Text(AppStrings.events)),
-                              Text(selected.name,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineSmall),
-                              Text(AppStrings.eventType(selected.type)),
-                              ListTile(
-                                  title: const Text(AppStrings.start),
-                                  subtitle: Text(DateFormatter.eventTime(
-                                          selected.startTime) ??
-                                      AppStrings.notScheduled)),
-                              ListTile(
-                                  title: const Text(AppStrings.end),
-                                  subtitle: Text(DateFormatter.eventTime(
-                                          selected.endTime) ??
-                                      AppStrings.notScheduled)),
-                              Text(selected.description ?? AppStrings.none),
+                              Card(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(AppSizes.medium),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      EventDateBadge(startTime: selected.startTime),
+                                      const SizedBox(height: AppSizes.gap),
+                                      Text(selected.name,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .headlineSmall),
+                                      Text(AppStrings.eventType(selected.type)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              AppSection(
+                                title: AppStrings.eventTimePlace,
+                                children: [
+                                  ListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      title: const Text(AppStrings.start),
+                                      subtitle: Text(DateFormatter.eventTime(
+                                              selected.startTime) ??
+                                          AppStrings.notScheduled)),
+                                  ListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      title: const Text(AppStrings.end),
+                                      subtitle: Text(DateFormatter.eventTime(
+                                              selected.endTime) ??
+                                          AppStrings.notScheduled)),
+                                ],
+                              ),
+                              AppSection(
+                                title: AppStrings.eventNotes,
+                                children: [
+                                  Text(selected.description ?? AppStrings.none),
+                                ],
+                              ),
                             ] else if (!controller.busy &&
                                 controller.error == null &&
                                 controller.items.isEmpty)

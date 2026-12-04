@@ -36,7 +36,10 @@ class _LoginFormState extends State<LoginForm> {
     final auth = context.watch<AuthController>();
     return AutofillGroup(child: Form(key: _form, child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(AppStrings.login, style: Theme.of(context).textTheme.headlineSmall),
+        Text(AppStrings.welcomeBack,
+            style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: AppSizes.small),
+        const Text(AppStrings.loginIntro),
         const SizedBox(height: AppSizes.medium),
         TextFormField(controller: _email, enabled: !auth.busy,
           keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email],

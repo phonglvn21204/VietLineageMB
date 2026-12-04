@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../application/events/event_inbox_controller.dart';
 import '../../../domain/models/event_reminder.dart';
 import '../../../shared_ui/constants/app_strings.dart';
+import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 
@@ -40,6 +41,7 @@ class EventInboxScreen extends StatelessWidget {
           emptyText: AppStrings.noNotices,
           header: EventPreferences(controller: controller),
           itemBuilder: (context, notice) => Card(
+              color: notice.status == 'SENT' ? AppColors.greenSoft : null,
               child: ListTile(
             onTap: controller.busy
                 ? null
@@ -47,9 +49,14 @@ class EventInboxScreen extends StatelessWidget {
             leading: Icon(notice.status == 'READ'
                 ? Icons.mark_email_read_outlined
                 : Icons.notifications_outlined),
-            title: Text(notice.title.trim() == 'Event reminder'
-                ? AppStrings.genericReminder
-                : notice.title),
+            title: Text(
+              notice.title.trim() == 'Event reminder'
+                  ? AppStrings.genericReminder
+                  : notice.title,
+              style: notice.status == 'SENT'
+                  ? const TextStyle(fontWeight: FontWeight.w700)
+                  : null,
+            ),
             subtitle: Text([
               DateFormatter.eventTime(notice.createdAt),
               AppStrings.noticeStatus(notice.status)
