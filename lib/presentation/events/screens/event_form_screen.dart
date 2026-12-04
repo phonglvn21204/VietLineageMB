@@ -139,8 +139,8 @@ class _EventFormState extends State<_EventForm> {
               AppDropdown<String>(
                 value: controller.type,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                    labelText: AppStrings.eventTypeLabel),
+                decoration:
+                    const InputDecoration(labelText: AppStrings.eventTypeLabel),
                 items: [
                   for (final type in EventFilters.types)
                     DropdownMenuItem(
@@ -157,8 +157,7 @@ class _EventFormState extends State<_EventForm> {
           AppSection(
             title: AppStrings.eventPeople,
             children: [
-              EventReferenceFields(
-                  controller: controller, showPlace: false),
+              EventReferenceFields(controller: controller, showPlace: false),
             ],
           ),
           AppSection(
@@ -169,16 +168,13 @@ class _EventFormState extends State<_EventForm> {
                   label: AppStrings.start,
                   value: controller.start,
                   enabled: !controller.busy,
-                  onChanged: (date) =>
-                      controller.setDate(date, isEnd: false)),
+                  onChanged: (date) => controller.setDate(date, isEnd: false)),
               EventDateField(
                   label: AppStrings.end,
                   value: controller.end,
                   enabled: !controller.busy,
-                  onChanged: (date) =>
-                      controller.setDate(date, isEnd: true)),
-              EventReferenceFields(
-                  controller: controller, showPeople: false),
+                  onChanged: (date) => controller.setDate(date, isEnd: true)),
+              EventReferenceFields(controller: controller, showPeople: false),
             ],
           ),
           AppSection(
@@ -192,8 +188,7 @@ class _EventFormState extends State<_EventForm> {
                 maxLines: 6,
                 decoration: const InputDecoration(
                     labelText: AppStrings.eventDescription),
-                onChanged: (value) =>
-                    controller.edit(nextDescription: value),
+                onChanged: (value) => controller.edit(nextDescription: value),
               ),
             ],
           ),

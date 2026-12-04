@@ -43,33 +43,34 @@ class EventInboxScreen extends StatelessWidget {
           itemBuilder: (context, notice) => Card(
               color: notice.status == 'SENT' ? AppColors.greenSoft : null,
               child: ListTile(
-            onTap: controller.busy
-                ? null
-                : () => _open(context, controller, notice),
-            leading: Icon(notice.status == 'READ'
-                ? Icons.mark_email_read_outlined
-                : Icons.notifications_outlined),
-            title: Text(
-              notice.title.trim() == 'Event reminder'
-                  ? AppStrings.genericReminder
-                  : notice.title,
-              style: notice.status == 'SENT'
-                  ? const TextStyle(fontWeight: FontWeight.w700)
-                  : null,
-            ),
-            subtitle: Text([
-              DateFormatter.eventTime(notice.createdAt),
-              AppStrings.noticeStatus(notice.status)
-            ].whereType<String>().join(' · ')),
-            trailing: notice.status == 'SENT'
-                ? IconButton(
-                    tooltip: AppStrings.read,
-                    onPressed: controller.busy || controller.marking(notice.id)
-                        ? null
-                        : () => controller.read(notice.id),
-                    icon: const Icon(Icons.done))
-                : null,
-          )),
+                onTap: controller.busy
+                    ? null
+                    : () => _open(context, controller, notice),
+                leading: Icon(notice.status == 'READ'
+                    ? Icons.mark_email_read_outlined
+                    : Icons.notifications_outlined),
+                title: Text(
+                  notice.title.trim() == 'Event reminder'
+                      ? AppStrings.genericReminder
+                      : notice.title,
+                  style: notice.status == 'SENT'
+                      ? const TextStyle(fontWeight: FontWeight.w700)
+                      : null,
+                ),
+                subtitle: Text([
+                  DateFormatter.eventTime(notice.createdAt),
+                  AppStrings.noticeStatus(notice.status)
+                ].whereType<String>().join(' · ')),
+                trailing: notice.status == 'SENT'
+                    ? IconButton(
+                        tooltip: AppStrings.read,
+                        onPressed:
+                            controller.busy || controller.marking(notice.id)
+                                ? null
+                                : () => controller.read(notice.id),
+                        icon: const Icon(Icons.done))
+                    : null,
+              )),
         )),
       ])),
     );

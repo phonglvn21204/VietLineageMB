@@ -34,28 +34,42 @@ class _LoginFormState extends State<LoginForm> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
-    return AutofillGroup(child: Form(key: _form, child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(AppStrings.welcomeBack,
-            style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: AppSizes.small),
-        const Text(AppStrings.loginIntro),
-        const SizedBox(height: AppSizes.medium),
-        TextFormField(controller: _email, enabled: !auth.busy,
-          keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email],
-          decoration: const InputDecoration(labelText: AppStrings.email,
-            prefixIcon: Icon(AppAssets.emailIcon)),
-          validator: ValidationUtils.email),
-        const SizedBox(height: AppSizes.gap),
-        _PasswordField(controller: _password, enabled: !auth.busy),
-        if (auth.error != null) Padding(
-          padding: const EdgeInsets.only(top: AppSizes.gap),
-          child: Text(auth.error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
-        if (auth.logoutWarning != null) Text(auth.logoutWarning!),
-        const SizedBox(height: AppSizes.page),
-        AppButton(label: AppStrings.login, busy: auth.busy, onPressed: _submit),
-      ],
-    )));
+    return AutofillGroup(
+        child: Form(
+            key: _form,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(AppStrings.welcomeBack,
+                    style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: AppSizes.small),
+                const Text(AppStrings.loginIntro),
+                const SizedBox(height: AppSizes.medium),
+                TextFormField(
+                    controller: _email,
+                    enabled: !auth.busy,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    decoration: const InputDecoration(
+                        labelText: AppStrings.email,
+                        prefixIcon: Icon(AppAssets.emailIcon)),
+                    validator: ValidationUtils.email),
+                const SizedBox(height: AppSizes.gap),
+                _PasswordField(controller: _password, enabled: !auth.busy),
+                if (auth.error != null)
+                  Padding(
+                      padding: const EdgeInsets.only(top: AppSizes.gap),
+                      child: Text(auth.error!,
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.error))),
+                if (auth.logoutWarning != null) Text(auth.logoutWarning!),
+                const SizedBox(height: AppSizes.page),
+                AppButton(
+                    label: AppStrings.login,
+                    busy: auth.busy,
+                    onPressed: _submit),
+              ],
+            )));
   }
 }
 
@@ -71,13 +85,19 @@ class _PasswordFieldState extends State<_PasswordField> {
   bool _obscure = true;
   @override
   Widget build(BuildContext context) => TextFormField(
-    controller: widget.controller, enabled: widget.enabled, obscureText: _obscure,
-    autofillHints: const [AutofillHints.password],
-    decoration: InputDecoration(labelText: AppStrings.password,
-      prefixIcon: const Icon(AppAssets.passwordIcon),
-      suffixIcon: IconButton(tooltip: AppStrings.togglePassword,
-        onPressed: () => setState(() => _obscure = !_obscure),
-        icon: Icon(_obscure ? AppAssets.showPasswordIcon : AppAssets.hidePasswordIcon))),
-    validator: ValidationUtils.password,
-  );
+        controller: widget.controller,
+        enabled: widget.enabled,
+        obscureText: _obscure,
+        autofillHints: const [AutofillHints.password],
+        decoration: InputDecoration(
+            labelText: AppStrings.password,
+            prefixIcon: const Icon(AppAssets.passwordIcon),
+            suffixIcon: IconButton(
+                tooltip: AppStrings.togglePassword,
+                onPressed: () => setState(() => _obscure = !_obscure),
+                icon: Icon(_obscure
+                    ? AppAssets.showPasswordIcon
+                    : AppAssets.hidePasswordIcon))),
+        validator: ValidationUtils.password,
+      );
 }

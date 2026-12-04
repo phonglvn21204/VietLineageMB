@@ -66,9 +66,8 @@ class EventStatusLabels extends StatelessWidget {
         ),
         _EventLabel(
           text: AppStrings.eventStatus(phase),
-          foreground: event.status == 'CANCELLED'
-              ? AppColors.danger
-              : AppColors.green,
+          foreground:
+              event.status == 'CANCELLED' ? AppColors.danger : AppColors.green,
           background: event.status == 'CANCELLED'
               ? AppColors.dangerSoft
               : AppColors.greenSoft,
@@ -125,8 +124,7 @@ class EventCard extends StatelessWidget {
               children: [
                 EventDateBadge(startTime: event.startTime),
                 const SizedBox(height: AppSizes.small),
-                Text(event.name,
-                    style: Theme.of(context).textTheme.titleLarge),
+                Text(event.name, style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: AppSizes.small),
                 EventStatusLabels(event: event),
                 const SizedBox(height: AppSizes.gap),

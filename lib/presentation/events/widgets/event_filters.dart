@@ -105,9 +105,8 @@ class EventFilterLauncher extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               OutlinedButton.icon(
-                onPressed: controller.controlsBusy
-                    ? null
-                    : () => _open(context),
+                onPressed:
+                    controller.controlsBusy ? null : () => _open(context),
                 icon: const Icon(AppAssets.filterIcon),
                 label: const Text(AppStrings.eventFiltersTitle),
               ),

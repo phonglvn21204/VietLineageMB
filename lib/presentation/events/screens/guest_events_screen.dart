@@ -84,7 +84,8 @@ class _GuestEventsScreenState extends State<GuestEventsScreen>
                                     EventDateBadge(startTime: event.startTime),
                                     const SizedBox(height: AppSizes.small),
                                     Text(AppStrings.eventType(event.type)),
-                                    Text(DateFormatter.eventTime(event.startTime) ??
+                                    Text(DateFormatter.eventTime(
+                                            event.startTime) ??
                                         AppStrings.notScheduled),
                                   ],
                                 ),
@@ -127,11 +128,14 @@ class _GuestEventsScreenState extends State<GuestEventsScreen>
                                   child: const Text(AppStrings.events)),
                               Card(
                                 child: Padding(
-                                  padding: const EdgeInsets.all(AppSizes.medium),
+                                  padding:
+                                      const EdgeInsets.all(AppSizes.medium),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      EventDateBadge(startTime: selected.startTime),
+                                      EventDateBadge(
+                                          startTime: selected.startTime),
                                       const SizedBox(height: AppSizes.gap),
                                       Text(selected.name,
                                           style: Theme.of(context)

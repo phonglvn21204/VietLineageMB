@@ -106,3 +106,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Chưa chạy formatter/analyzer/test/build local, chưa có ảnh trước/sau hoặc smoke test thiết bị/BE thật. Kiểm tra GitHub Actions của commit mới; chưa xác nhận kết quả khi ghi. Cần rà 320/393 dp, chữ lớn, bàn phím, tên dài và toàn bộ luồng quyền trước PR.
 
 - Run 47326855387 cho 2c61966: pub get PASS; strict dart format FAIL (56 file, 6 cần format); analyze/test/build bị skip. Tạm thêm bước xuất source đã format trong CI khi gate fail, không bỏ gate. Sẽ khôi phục workflow ban đầu sau khi lấy formatter output. Bổ sung test theme/logo và card ở 320/393 dp, scale 1.0/2.5; chưa xác nhận pass.
+
+- Run 47327234096: pub get PASS; strict format FAIL (61 file, 11 cần format); bước xuất source format PASS. Đã đối chiếu đủ 11 source sau formatter, giữ nguyên nội dung ngoài whitespace/trailing commas, khôi phục workflow strict gốc tại 7569003. Analyze/test/build của commit format chưa xác nhận.

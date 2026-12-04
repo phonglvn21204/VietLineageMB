@@ -49,53 +49,54 @@ class EventReferenceFields extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (showPeople) ...[
-          _ReferenceField(
-              label: controller.type == 'MEMORIAL'
-                  ? AppStrings.memorialMember
-                  : AppStrings.memberLabel,
-              value: controller.member,
-              enabled: !controller.busy,
-              onChoose: () => _member(context),
-              onClear: () => controller.setMember(null)),
-          if (controller.type == 'MEMORIAL' && controller.member != null) ...[
-            TextButton(
-                onPressed: controller.busy ? null : controller.loadAnniversary,
-                child: const Text(AppStrings.anniversaryPreview)),
-            if (controller.preview != null)
-              if (controller.preview!.dates.isEmpty)
-                const Text(AppStrings.anniversaryUnavailable)
-              else
-                Wrap(spacing: AppSizes.small, children: [
-                  for (final date in controller.preview!.dates)
-                    ActionChip(
-                        label: Text(date),
-                        onPressed: controller.busy
-                            ? null
-                            : () => controller.chooseAnniversary(date)),
-                ]),
-          ],
-          _ReferenceField(
-              label: AppStrings.responsibleLabel,
-              value: controller.responsible,
-              enabled: !controller.busy,
-              onChoose: () => _responsible(context),
-              onClear: () => controller.setResponsible(null)),
+            _ReferenceField(
+                label: controller.type == 'MEMORIAL'
+                    ? AppStrings.memorialMember
+                    : AppStrings.memberLabel,
+                value: controller.member,
+                enabled: !controller.busy,
+                onChoose: () => _member(context),
+                onClear: () => controller.setMember(null)),
+            if (controller.type == 'MEMORIAL' && controller.member != null) ...[
+              TextButton(
+                  onPressed:
+                      controller.busy ? null : controller.loadAnniversary,
+                  child: const Text(AppStrings.anniversaryPreview)),
+              if (controller.preview != null)
+                if (controller.preview!.dates.isEmpty)
+                  const Text(AppStrings.anniversaryUnavailable)
+                else
+                  Wrap(spacing: AppSizes.small, children: [
+                    for (final date in controller.preview!.dates)
+                      ActionChip(
+                          label: Text(date),
+                          onPressed: controller.busy
+                              ? null
+                              : () => controller.chooseAnniversary(date)),
+                  ]),
+            ],
+            _ReferenceField(
+                label: AppStrings.responsibleLabel,
+                value: controller.responsible,
+                enabled: !controller.busy,
+                onChoose: () => _responsible(context),
+                onClear: () => controller.setResponsible(null)),
           ],
           if (showPlace) ...[
-          _ReferenceField(
-              label: AppStrings.locationLabel,
-              value: controller.place,
-              enabled: !controller.busy,
-              onChoose: () => _place(context),
-              onClear: () => controller.setPlace(null)),
-          OutlinedButton.icon(
-              onPressed: controller.busy
-                  ? null
-                  : () async {
-                      await showPlaceForm(context, controller);
-                    },
-              icon: const Icon(Icons.add_location_alt_outlined),
-              label: const Text(AppStrings.newPlace)),
+            _ReferenceField(
+                label: AppStrings.locationLabel,
+                value: controller.place,
+                enabled: !controller.busy,
+                onChoose: () => _place(context),
+                onClear: () => controller.setPlace(null)),
+            OutlinedButton.icon(
+                onPressed: controller.busy
+                    ? null
+                    : () async {
+                        await showPlaceForm(context, controller);
+                      },
+                icon: const Icon(Icons.add_location_alt_outlined),
+                label: const Text(AppStrings.newPlace)),
           ],
         ],
       );

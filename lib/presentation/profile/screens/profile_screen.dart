@@ -27,7 +27,8 @@ class ProfileScreen extends StatelessWidget {
                   radius: AppSizes.avatarRadius,
                   backgroundColor: AppColors.greenSoft,
                   foregroundColor: AppColors.green,
-                  child: Icon(AppAssets.profileIcon, size: AppSizes.avatarRadius),
+                  child:
+                      Icon(AppAssets.profileIcon, size: AppSizes.avatarRadius),
                 ),
                 const SizedBox(height: AppSizes.medium),
                 Text(

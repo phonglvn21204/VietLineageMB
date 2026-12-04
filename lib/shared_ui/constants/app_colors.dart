@@ -17,4 +17,3 @@ abstract final class AppColors {
   static const controlBorder = Color(0xFF7F8B7B);
   static const danger = Color(0xFF9A3025);
 }
-

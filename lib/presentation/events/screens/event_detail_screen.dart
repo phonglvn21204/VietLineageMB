@@ -128,24 +128,23 @@ class EventDetailScreen extends StatelessWidget {
                             ListTile(
                               contentPadding: EdgeInsets.zero,
                               title: const Text(AppStrings.start),
-                              subtitle: Text(DateFormatter.eventTime(
-                                      event.startTime) ??
-                                  AppStrings.notScheduled),
+                              subtitle: Text(
+                                  DateFormatter.eventTime(event.startTime) ??
+                                      AppStrings.notScheduled),
                             ),
                             ListTile(
                               contentPadding: EdgeInsets.zero,
                               title: const Text(AppStrings.end),
-                              subtitle: Text(DateFormatter.eventTime(
-                                      event.endTime) ??
-                                  AppStrings.notScheduled),
+                              subtitle: Text(
+                                  DateFormatter.eventTime(event.endTime) ??
+                                      AppStrings.notScheduled),
                             ),
                           ],
                         ),
                         EventLocationCard(
                             place: controller.place,
                             error: controller.placeError),
-                        if (event.type == 'MEMORIAL' ||
-                            event.memberId != null)
+                        if (event.type == 'MEMORIAL' || event.memberId != null)
                           AppSection(
                             title: event.type == 'MEMORIAL'
                                 ? AppStrings.memorialMember
