@@ -7,6 +7,19 @@ abstract final class AppRoutes {
 
   static String workspace(int clanId) => '$clans/$clanId';
 
+  static const donationListChild = 'donations';
+  static const donationCampaignChild = 'campaign/:campaignId';
+  static const donationDetailChild = 'receipt/:donationId';
+  static const campaignIdParam = 'campaignId';
+  static const donationIdParam = 'donationId';
+  static const donationEventParam = 'eventId';
+  static String donations(int clanId, {int? eventId}) =>
+      '${workspace(clanId)}/$donationListChild${eventId == null ? '' : '?$donationEventParam=$eventId'}';
+  static String donationCampaign(int clanId, int id) =>
+      '${donations(clanId)}/campaign/$id';
+  static String donationDetail(int clanId, int id) =>
+      '${donations(clanId)}/receipt/$id';
+
   static const photoLibraryChild = 'photos';
   static const restorationChild = 'photo-restoration';
   static const feedbackChild = 'feedback';

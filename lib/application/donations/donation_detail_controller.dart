@@ -1,0 +1,83 @@
+import 'package:flutter/foundation.dart';
+import '../../domain/models/donation.dart';
+import '../../domain/repositories/donation_repository.dart';
+import '../../shared_ui/constants/app_strings.dart';
+import '../common/paged_controller.dart';
+
+class DonationDetailController extends ChangeNotifier {
+  DonationDetailController(this.repository, this.id, {DateTime Function()? now})
+      : _now = now ?? DateTime.now,
+        history = PagedController((page) => repository.history(id, page)) {
+    _startedAt = _now();
+  }
+
+  final DonationRepository repository;
+  final int id;
+  final DateTime Function() _now;
+  late final DateTime _startedAt;
+  final PagedController<DonationEntry> history;
+  Donation? donation;
+  DonationInstructions? instructions;
+  bool busy = false;
+  bool _disposed = false;
+  String? error;
+  int _polls = 0;
+  bool get active => !_disposed && repository.sessionActive;
+  bool get expired => instructions?.expiredAt(_now()) ?? false;
+  bool get canPoll => active && !busy && error == null &&
+      donation?.pending == true && instructions != null && !expired &&
+      _polls < 525 &&
+      _now().isBefore(_startedAt.add(const Duration(minutes: 35)));
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> open() async {
+    await refresh();
+    if (active && donation != null) await history.start();
+  }
+
+  Future<void> refresh({bool automatic = false}) async {
+    if (!active || busy || (automatic && !canPoll)) return;
+    if (automatic) _polls++;
+    busy = true;
+    error = null;
+    _notify();
+    try {
+      final next = await repository.detail(id);
+      if (!active) return;
+      final previous = donation;
+      donation = next;
+      if (!next.pending) {
+        instructions = null;
+      } else if (instructions == null) {
+        final result = await repository.instructions(id);
+        if (!active) return;
+        if (result.amount != next.declaredAmount) {
+          error = AppStrings.invalidResponse;
+        } else {
+          instructions = result;
+        }
+      } else if (instructions!.amount != next.declaredAmount) {
+        instructions = null;
+        error = AppStrings.invalidResponse;
+      }
+      if (previous != null && previous.version != next.version) {
+        await history.refresh();
+      }
+    } catch (e) {
+      if (active) error = displayError(e);
+    } finally {
+      busy = false;
+      _notify();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    history.dispose();
+    super.dispose();
+  }
+}

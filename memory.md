@@ -164,3 +164,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 
 ## Donation & event finance — phase 1 foundation
 - Base 2d6d368211735a07d2b3bcf13cf5b81980de7b5f; BE 44effb825d810b9de4e583f7a28c64be4db0b352; Web 9bb65a5101bfa88aac91c7a76ce09d26b3c4bb32. Read controllers, DTO, service access and Web repository/model/payment/idempotency/bank/refund/proof. Contract inventory docs/mobile-donation-finance.md. Implemented scoped member repository, money/QR mapper, secure opaque idempotency guard, transport headers (no auto replay). No live BE; UI and other phases not yet in this foundation commit.
+
+- Member UI phase: home and event entry, campaign list/detail/totals, VND form, idempotent create, detail/history, validated QR + copy, bounded 4s poll while foreground/current route, resume read, expiry/partial/full refund labels. Actual owner/finance/refund/proof/notification writes not implemented. CI unverified; no BE account/emulator.

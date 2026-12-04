@@ -173,6 +173,12 @@ class EventDetailScreen extends StatelessWidget {
                             Text(event.description ?? AppStrings.none),
                           ],
                         ),
+                        OutlinedButton.icon(
+                          onPressed: () => context.push<void>(
+                              AppRoutes.donations(event.clanId, eventId: event.id)),
+                          icon: const Icon(Icons.volunteer_activism_outlined),
+                          label: const Text(AppStrings.donationCampaigns),
+                        ),
                         ReminderCard(controller: controller),
                       ]),
                 )),

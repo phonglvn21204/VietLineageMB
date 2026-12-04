@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../presentation/donations/screens/donation_list_screen.dart';
+import '../presentation/donations/screens/campaign_screen.dart';
+import '../presentation/donations/screens/donation_detail_screen.dart';
 import '../application/member_tools/member_tools_controller.dart';
 import '../presentation/feedback/screens/member_reports_screen.dart';
 import '../presentation/heritage/screens/member_library_screen.dart';
@@ -110,6 +113,36 @@ GoRouter createRouter(AppDependencies dependencies) {
             },
             routes: [
               GoRoute(
+                path: AppRoutes.donationListChild,
+                builder: (_, state) => DonationListScreen(
+                  key: state.pageKey,
+                  repository: dependencies.donations(_clanId(state), auth.account!.id),
+                  eventId: int.tryParse(state.uri.queryParameters[AppRoutes.donationEventParam] ?? ''),
+                ),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.donationCampaignChild,
+                    redirect: (_, state) => _validId(state, AppRoutes.campaignIdParam)
+                        ? null : AppRoutes.donations(_clanId(state)),
+                    builder: (_, state) => CampaignScreen(
+                      key: state.pageKey,
+                      repository: dependencies.donations(_clanId(state), auth.account!.id),
+                      id: int.parse(state.pathParameters[AppRoutes.campaignIdParam]!),
+                    ),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.donationDetailChild,
+                    redirect: (_, state) => _validId(state, AppRoutes.donationIdParam)
+                        ? null : AppRoutes.donations(_clanId(state)),
+                    builder: (_, state) => DonationDetailScreen(
+                      key: state.pageKey,
+                      repository: dependencies.donations(_clanId(state), auth.account!.id),
+                      id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!),
+                    ),
+                  ),
+                ],
+              ),
+              GoRoute(
                   path: AppRoutes.photoLibraryChild,
                   builder: (_, state) => MemberLibraryScreen(
                       tools: MemberToolsController(
@@ -178,3 +211,6 @@ int _clanId(GoRouterState state) =>
     int.parse(state.pathParameters[AppRoutes.clanIdParam]!);
 int _eventId(GoRouterState state) =>
     int.parse(state.pathParameters[AppRoutes.eventIdParam]!);
+
+bool _validId(GoRouterState state, String key) =>
+    (int.tryParse(state.pathParameters[key] ?? '') ?? 0) > 0;
