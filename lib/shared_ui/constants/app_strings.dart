@@ -223,6 +223,9 @@ abstract final class AppStrings {
   static const enabled = 'Đang bật';
   static const disabled = 'Đã tắt';
   static const saveReminder = 'Lưu lời nhắc';
+  static const goongPreview = 'Xem bản đồ Goong';
+  static const goongUnavailable = 'Bản đồ Goong chưa được cấu hình trên thiết bị này. Bạn vẫn có thể mở Google Maps.';
+  static const goongConsent = 'Chỉ tọa độ đã lưu của địa điểm này được gửi đến Goong để hiển thị bản đồ. Không gửi dữ liệu gia phả hoặc token đăng nhập.';
   static const eventMedia = 'Ảnh sự kiện';
   static const eventMediaAdd = 'Tải ảnh lên';
   static const eventMediaEmpty = 'Chưa có ảnh sự kiện';

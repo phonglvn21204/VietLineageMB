@@ -250,3 +250,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Event overview counts 400-day upcoming, 12-calendar-month memorial, current month noncancelled, owner drafts and past published. Cards open exactly counted lists; no partial-page totals. Event creator ID and permitted member generation/birth/death use BE DTOs.
 
 - Event media: scoped owner reserve→signed PUT→finalize, paged read and download, versioned detach and reattach last detached image; no library fallback. JPG/PNG/WebP <=20 MiB per ImageUploadPolicy. Uncertain known ticket retry in screen only. Real storage acceptance requires configured storage origin and integration test.
+
+- Goong preview uses pinned official Goong JS 1.0.9 in Android/iOS WebView with separate runtime client Maptiles configuration and consent, no REST key, no auth bridge or arbitrary navigation. Maptiles access/WebGL must be verified with the project's key; Google Maps retained. Official docs https://document.goong.io/tutorial-API-key.html and https://document.goong.io/tutorial-Javascript-Api.html.
