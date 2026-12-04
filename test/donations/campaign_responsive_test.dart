@@ -47,6 +47,9 @@ class CampaignFixture implements DonationRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+bool _verticalScroll(Widget widget) =>
+    widget is Scrollable && widget.axisDirection == AxisDirection.down;
+
 void main() {
   for (final width in [320.0, 393.0]) {
     for (final scale in [1.0, 2.5]) {
@@ -68,9 +71,7 @@ void main() {
         ));
         await tester.pumpAndSettle();
         final input = find.byKey(const ValueKey('donation-amount'));
-        final scrollable = find.byWidgetPredicate(
-            (widget) => widget is Scrollable &&
-                widget.axisDirection == AxisDirection.down);
+        final scrollable = find.byWidgetPredicate(_verticalScroll);
         await tester.scrollUntilVisible(input, 120, scrollable: scrollable);
         await tester.ensureVisible(input);
         await tester.pumpAndSettle();
