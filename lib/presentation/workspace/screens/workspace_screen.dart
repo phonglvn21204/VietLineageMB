@@ -18,32 +18,52 @@ class WorkspaceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final workspace = context.watch<WorkspaceController>();
     final clan = workspace.clan;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          clan?.name ?? AppStrings.workspace,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          IconButton(
-            tooltip: AppStrings.inbox,
-            icon: const Icon(AppAssets.notificationsIcon),
-            onPressed: () => context.push<Object?>(AppRoutes.notifications),
+    final returnsHome = workspace.tab == WorkspaceTab.genealogy ||
+        workspace.tab == WorkspaceTab.events;
+    return PopScope<Object?>(
+      canPop: !returnsHome,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && returnsHome) workspace.selectTab(WorkspaceTab.home);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            clan?.name ?? AppStrings.workspace,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
-        leading: IconButton(
-            tooltip: AppStrings.changeClan,
+          actions: [
+            IconButton(
+              tooltip: AppStrings.inbox,
+              icon: const Icon(AppAssets.notificationsIcon),
+              onPressed: () => context.push<Object?>(AppRoutes.notifications),
+            ),
+          ],
+          leading: IconButton(
+            tooltip: returnsHome ? AppStrings.home : AppStrings.changeClan,
             icon: const Icon(AppAssets.backIcon),
-            onPressed: () => context.go(AppRoutes.clans)),
-      ),
-      body: SafeArea(
+            onPressed: () {
+              if (returnsHome) {
+                workspace.selectTab(WorkspaceTab.home);
+              } else {
+                context.go(AppRoutes.clans);
+              }
+            },
+          ),
+        ),
+        body: SafeArea(
           child: _WorkspaceBody(
-              key: ValueKey(workspace.clanId), workspace: workspace)),
-      bottomNavigationBar: clan == null || workspace.error != null
-          ? null
-          : WorkspaceNavigation(
-              tab: workspace.tab, onSelect: workspace.selectTab),
+            key: ValueKey(workspace.clanId),
+            workspace: workspace,
+          ),
+        ),
+        bottomNavigationBar: clan == null || workspace.error != null
+            ? null
+            : WorkspaceNavigation(
+                tab: workspace.tab,
+                onSelect: workspace.selectTab,
+              ),
+      ),
     );
   }
 }

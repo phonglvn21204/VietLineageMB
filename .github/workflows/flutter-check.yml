@@ -1,7 +1,7 @@
 name: Flutter checks
 on:
   push:
-    branches: [main, 'codex/**', 'feat/**', 'fix/**', 'refactor/**']
+    branches: [main, 'codex/**', 'feat/**', 'feature/**', 'fix/**', 'refactor/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -47,7 +47,7 @@ jobs:
         run: flutter test
       - name: Generate missing native runners for debug build
         run: |
-          if [ ! -d android ]; then
+          if [ ! -x android/gradlew ] || [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
             flutter create --no-pub --platforms=android,ios --org com.vietlineage --project-name vietlineage_mobile .
             flutter pub get
           fi

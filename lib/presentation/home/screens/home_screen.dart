@@ -18,40 +18,52 @@ class HomeScreen extends StatelessWidget {
         padding: const EdgeInsets.all(AppSizes.page),
         children: [
           Card(
+            clipBehavior: Clip.antiAlias,
             color: AppColors.green,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSizes.large),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    AppStrings.activeClan,
-                    style: TextStyle(color: AppColors.goldSoft),
-                  ),
-                  const SizedBox(height: AppSizes.small),
-                  Text(
-                    clan.name,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: Colors.white,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AspectRatio(
+                  aspectRatio: 2.4,
+                  child: Image.asset(AppAssets.templePhoto,
+                      fit: BoxFit.cover, excludeFromSemantics: true),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(AppSizes.large),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        AppStrings.activeClan,
+                        style: TextStyle(color: AppColors.goldSoft),
+                      ),
+                      const SizedBox(height: AppSizes.small),
+                      Text(
+                        clan.name,
+                        style:
+                            Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                  color: Colors.white,
+                                ),
+                      ),
+                      const SizedBox(height: AppSizes.small),
+                      Text(
+                        clan.description ?? AppStrings.workspaceDescription,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      const SizedBox(height: AppSizes.medium),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: AppColors.gold),
                         ),
+                        onPressed: () => context.go(AppRoutes.clans),
+                        icon: const Icon(AppAssets.clanIcon),
+                        label: const Text(AppStrings.changeClan),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSizes.small),
-                  Text(
-                    clan.description ?? AppStrings.workspaceDescription,
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: AppSizes.medium),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: AppColors.gold),
-                    ),
-                    onPressed: () => context.go(AppRoutes.clans),
-                    icon: const Icon(AppAssets.clanIcon),
-                    label: const Text(AppStrings.changeClan),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: AppSizes.large),
@@ -72,6 +84,42 @@ class HomeScreen extends StatelessWidget {
             description: AppStrings.eventsHint,
             onTap: () => onSelect(WorkspaceTab.events),
           ),
+          const SizedBox(height: AppSizes.large),
+          Text(AppStrings.workspaceTools,
+              style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: AppSizes.small),
+          for (final (icon, title, subtitle, route) in [
+            (
+              AppAssets.libraryIcon,
+              AppStrings.photoLibrary,
+              AppStrings.memberLibraryIntro,
+              AppRoutes.photoLibrary(clan.id)
+            ),
+            (
+              AppAssets.restorePhotoIcon,
+              AppStrings.restorePhoto,
+              AppStrings.restorePhotoSubtitle,
+              AppRoutes.restoration(clan.id)
+            ),
+            (
+              AppAssets.noticesIcon,
+              AppStrings.noticesTitle,
+              AppStrings.noticesSubtitle,
+              AppRoutes.notifications
+            ),
+            (
+              AppAssets.feedbackIcon,
+              AppStrings.feedbackTitle,
+              AppStrings.feedbackSubtitle,
+              AppRoutes.feedback(clan.id)
+            ),
+          ])
+            _QuickAccess(
+              icon: icon,
+              title: title,
+              description: subtitle,
+              onTap: () => context.push<void>(route),
+            ),
         ],
       );
 }

@@ -7,6 +7,15 @@ abstract final class AppRoutes {
 
   static String workspace(int clanId) => '$clans/$clanId';
 
+  static const photoLibraryChild = 'photos';
+  static const restorationChild = 'photo-restoration';
+  static const feedbackChild = 'feedback';
+  static String photoLibrary(int clanId) =>
+      '${workspace(clanId)}/$photoLibraryChild';
+  static String restoration(int clanId) =>
+      '${workspace(clanId)}/$restorationChild';
+  static String feedback(int clanId) => '${workspace(clanId)}/$feedbackChild';
+
   static const eventCreateChild = 'events/new';
   static const eventDetailChild = 'events/:eventId';
   static const eventEditChild = 'edit';

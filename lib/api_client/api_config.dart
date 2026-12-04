@@ -1,12 +1,31 @@
 class ApiConfig {
   static const origin = String.fromEnvironment(
-    'API_BASE_URL', defaultValue: 'http://127.0.0.1:18080',
+    'API_BASE_URL',
+    defaultValue: 'http://127.0.0.1:18080',
   );
+
+  static bool allowsStorageUpload(Uri uri) {
+    const configured = String.fromEnvironment('STORAGE_ALLOWED_ORIGINS');
+    final apiOrigin = Uri.parse(baseUrl).origin;
+    if (uri.host.isEmpty || uri.userInfo.isNotEmpty || uri.hasFragment) {
+      return false;
+    }
+    if (uri.scheme == 'http') {
+      return uri.origin == apiOrigin &&
+          ['127.0.0.1', 'localhost', '10.0.2.2', '::1'].contains(uri.host);
+    }
+    return uri.scheme == 'https' &&
+        (uri.origin == apiOrigin ||
+            configured.split(',').any((entry) => entry.trim() == uri.origin));
+  }
 
   static String get baseUrl {
     final uri = Uri.parse(origin);
-    if (!uri.hasAuthority || !['http', 'https'].contains(uri.scheme) ||
-        uri.userInfo.isNotEmpty || uri.hasQuery || uri.hasFragment ||
+    if (!uri.hasAuthority ||
+        !['http', 'https'].contains(uri.scheme) ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
         (uri.path.isNotEmpty && uri.path != '/')) {
       throw ArgumentError('API_BASE_URL must be an HTTP(S) origin');
     }

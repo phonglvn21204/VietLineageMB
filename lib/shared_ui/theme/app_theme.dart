@@ -17,6 +17,7 @@ ThemeData appTheme() {
     primaryContainer: AppColors.greenSoft,
     onPrimaryContainer: AppColors.green,
     surface: AppColors.surface,
+    surfaceTint: Colors.transparent,
     onSurface: AppColors.ink,
     onSurfaceVariant: AppColors.secondaryText,
     error: AppColors.danger,
@@ -47,6 +48,7 @@ ThemeData appTheme() {
       foregroundColor: Colors.white,
       centerTitle: false,
       elevation: 0,
+      scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
     ),
     cardTheme: CardThemeData(

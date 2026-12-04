@@ -10,6 +10,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   url_launcher: ^6.3.1
+  image_picker: ^1.1.2
   provider: ^6.1.2
   dio: ^5.7.0
   go_router: ^14.8.1
@@ -22,6 +23,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/stitch-logo.png
+    - assets/heritage/ceremony-01.jpg
+    - assets/heritage/stitch-hero-temple.jpg
+    - assets/heritage/stitch-login-house.jpg
     - assets/fonts/OFL-BeVietnamPro.txt
   fonts:
     - family: Be Vietnam Pro

@@ -1,4 +1,6 @@
 import '../api_client/api_client.dart';
+import '../data/repositories/rest_member_tools_repository.dart';
+import '../domain/repositories/member_tools_repository.dart';
 import '../domain/repositories/guest_event_repository.dart';
 import '../data/repositories/rest_guest_event_repository.dart';
 import '../application/auth/auth_controller.dart';
@@ -17,10 +19,12 @@ class AppDependencies {
     trees = RestFamilyTreeRepository(api);
     events = RestEventRepository(api);
     eventFeatures = RestEventFeatureRepository(api);
+    memberTools = RestMemberToolsRepository(api);
     guestEvents = RestGuestEventRepository(api);
   }
 
   late final ApiClient api;
+  late final MemberToolsRepository memberTools;
   late final AuthController auth;
   late final ClanRepository clans;
   late final FamilyTreeRepository trees;

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import '../domain/models.dart';
 import '../session_store/session_store.dart';
@@ -26,6 +28,38 @@ class ApiClient {
   bool _ending = false;
   int _sessionEpoch = 0;
   void Function()? onExpired;
+
+  Future<void> putSignedPhoto(
+      Uri uri, Uint8List bytes, Map<String, String> headers) async {
+    const blocked = {
+      'authorization',
+      'cookie',
+      'proxy-authorization',
+      'host',
+      'origin',
+      'referer',
+      'set-cookie',
+    };
+    if (!ApiConfig.allowsStorageUpload(uri) ||
+        [...headers.keys, ..._dio.options.headers.keys]
+            .any((key) => blocked.contains(key.toLowerCase()))) {
+      throw const ApiError(AppStrings.mediaStorageUnavailable);
+    }
+    try {
+      await _dio.putUri<void>(uri,
+          data: bytes,
+          options: Options(
+            headers: headers,
+            followRedirects: false,
+            sendTimeout: const Duration(seconds: 60),
+            receiveTimeout: const Duration(seconds: 30),
+            validateStatus: (status) =>
+                status != null && status >= 200 && status < 300,
+          ));
+    } on DioException {
+      throw const ApiError(AppStrings.mediaUploadFailed);
+    }
+  }
 
   int get sessionEpoch => _sessionEpoch;
   void requireSessionEpoch(int epoch) => _requireCurrent(epoch);

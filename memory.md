@@ -125,3 +125,39 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 ### Kết quả nghiệm thu UX Sự kiện
 - Code 29657d4bec8f23db55243be81d4d05a7f578631e; [CI 47330930670](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47330930670): pub get, strict format, analyze, toàn bộ unit/widget tests và sinh Android runner PASS (67 ca theo bộ test không đổi so với run trước). Verify Gradle JVM: chưa xác nhận; APK build: chưa xác nhận; upload artifact: chưa xác nhận. Chưa có artifact APK tại lần kiểm tra.
 - Regression fixture 320/393 dp x 1/2.5 cho filter/form, focus và scroll lỗi, URL/consent, empty actions pass. Chưa kiểm tra IME thực, mọi trạng thái UI hoặc tên dài trên thiết bị; không có Flutter/Android SDK, emulator, BE test hoặc tài khoản test trong phiên chat, terminal không resolve github.com. Không chụp ảnh giao diện thật. Kiểm thử tay owner/member/guest, keyboard, tên dài, lọc với BE thật và mở Google Maps trước merge. Commit bàn giao chỉ cập nhật memory, giữ nguyên code/test/workflow; không tạo PR, không sửa main/FE/BE.
+
+## Android runner local — 2026-12-04
+- Working tree main tại 13d8126. Tạo runner Android bằng Flutter 3.29.3, thêm quyền Internet ở manifest chính và HTTP ở manifest debug. AGP dùng NDK 27.0.12077973 theo các plugin hiện tại. Không sửa hợp đồng BE/FE.
+- Cấu hình Flutter local dùng Microsoft JDK 17 do Gradle 8.10.2 lỗi khi dùng Java 25 của Android Studio. Chạy pub get sau khi tạo runner để sinh GeneratedPluginRegistrant.
+- Flutter analyze không lỗi, flutter test 40/40. Build APK debug thành công và xác nhận màn hình Đăng nhập mở trên emulator-5554 với API_BASE_URL=http://10.0.2.2:18080.
+- Backend cổng 18080 chưa mở khi kiểm tra. Chưa thử đăng nhập với BE thật, chưa tạo runner iOS. Các thay đổi runner chưa commit.
+
+## Tài khoản preview local — 2026-12-04
+- Thêm máy chủ fixture Node trong test/preview/local-api.mjs, chỉ bind loopback 18080, biệt lập khỏi BE thật. Hướng dẫn khởi động và tài khoản hư cấu trong README.
+- node --check và smoke HTTP đăng nhập, account, clan, cây, danh sách/chi tiết sự kiện, tạo nháp và công bố đều đạt. Dữ liệu giữ trong bộ nhớ. Không đổi mã Flutter hoặc contract BE.
+- Máy ảo emulator-5554: đã xác nhận đăng nhập và mở không gian Họ Nguyễn qua adb reverse tcp:18080 tcp:18080 và API_BASE_URL=http://127.0.0.1:18080.
+
+## Tiện ích dòng họ — 2026-12-04
+- Nhánh feat/mobile-heritage-feedback-ui. Thêm lối vào Thư viện ảnh, Phục hồi ảnh AI, Thông báo và Yêu cầu phản ánh từ Trang chủ. Thông báo tái sử dụng EventInboxController và AppRoutes.notifications.
+- Thư viện có hai album mẫu, ba ảnh minh họa lấy từ tài nguyên hiện có của VietLineage Web và trình xem thu phóng. Phục hồi ảnh hỗ trợ chọn ảnh mẫu và mục tiêu. Phản ánh có chủ đề, tiêu đề, nội dung. Chưa nối API lưu ảnh, xử lý AI hoặc gửi phản ánh.
+- Flutter 3.29.3: format, analyze sạch, 43/43 test đạt. APK debug build/cài thành công; đã mở cả bốn mục trên emulator-5554 với máy chủ preview local. Chưa kiểm thử thông báo với dữ liệu backend thật.
+
+## Đồng bộ UI web/mobile — 2026-12-04
+- Nhánh feat/mobile-heritage-feedback-ui. Đối chiếu token web và các trang Heritage, Restoration, Notifications, Requests. Thêm Be Vietnam Pro kèm OFL, đồng bộ theme chung, ảnh bìa Trang chủ, tìm album, các bước phục hồi, lọc thông báo và tab phản ánh.
+- Flutter 3.29.3: analyze sạch, 43/43 test đạt. Build và cài debug trên emulator-5554; đã mở cả bốn mục trong preview local. Luồng ghi album, xử lý AI và gửi phản ánh vẫn chưa nối dịch vụ. Lọc thông báo áp dụng trên các trang đã tải.
+
+## Quay lại trong không gian dòng họ
+- Từ tab Gia phả hoặc Sự kiện, nút trên thanh tiêu đề và Back Android chọn lại tab Trang chủ của dòng họ đang mở. Từ Trang chủ, nút Đổi dòng họ tiếp tục về danh sách dòng họ. Điều hướng màn con giữ nguyên.
+- Flutter 3.29.3: analyze sạch, 44/44 test đạt. Build debug và xác nhận hai thao tác trên emulator-5554 với Họ Nguyễn mẫu.
+
+## Tiện ích dành cho thành viên dòng họ
+- Đối chiếu FE Web backend-heritage/backend-reports/backend-restoration và BE ref 44effb825d810b9de4e583f7a28c64be4db0b352 (ClanMediaAlbumController, ClanMediaAssetController, ReportController, RestorationController, tài liệu storage). Thư viện đọc album có phân trang và tìm kiếm, thêm ảnh qua ticket PUT có allowlist, không chuyển Bearer sang kho; phản ánh trang dòng họ có UUID ổn định khi thử lại và xem biên nhận. Thông báo tiếp tục dùng repository hiện có.
+- Quyền AI dựa trên phản hồi API restoration-usage. Thành viên nhận 403 và thấy giải thích. Xử lý AI của chủ dòng họ, phản ánh theo đối tượng hồ sơ/quan hệ/bài viết và sửa/xóa ảnh chưa nối.
+- Flutter 3.29.3: analyze sạch, 48/48 test, APK debug build tốt. Smoke HTTP trên fixture cô lập: đăng nhập thành viên, album, phản ánh, từ chối AI, PUT ảnh và đọc lại bytes đều đạt. Chưa nghiệm thu với Spring Boot staging/kho lưu trữ thật.
+- Máy ảo emulator-5554 dùng preview riêng cổng 18084: đăng nhập member, mở Thư viện, Thông báo, thấy giới hạn quyền AI và gửi phản ánh mẫu thấy Chờ xem xét. Chưa thử chọn ảnh Android và tải bằng UI; PUT/đăng ký/đọc ảnh đã thử qua HTTP preview.
+
+## Hợp nhất feature/uionly với main — 2026-12-05
+- Hai parent: feature bf449b0005c497542f08fb99e6d5df3420a11f11 và main 6d413b1d58d7c4c5a6c5ff3c30716a87a8911dba. Giữ lịch sử, không force-push hoặc sửa main. Tạo merge tree từ main, áp dụng 48 file chỉ feature thay đổi bằng blob gốc; 9 file chung rà thủ công. Font và OFL trùng SHA giữ nguyên.
+- Giữ design system và event UX main; ghép cover ảnh, bốn tiện ích Trang chủ, back về home, notification search/unread + styling unread, header inbox, hợp nhất assets/strings/dependency image_picker. Không thay đổi API của đồng đội hay controller Sự kiện. Android runner feature giữ nguyên; CI tạo wrapper thiếu và giữ strict format. Không có SDK/BE thật trong phiên chat, chưa chạy test/build ở thời điểm merge commit.
+
+- CI push 47389125661 và PR 47389132863 của b357cf3: pub get PASS; strict format FAIL (79 file, 2 cần format), formatter export PASS; analyze/test/build skip. Đã đối chiếu nội dung 2 file Dart sau formatter (whitespace/trailing commas), commit chuẩn hóa và gỡ bước export tạm. Giữ strict gate và khắc phục wrapper thiếu, chưa xác nhận CI tiếp theo.
