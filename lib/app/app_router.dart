@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../api_client/api_error.dart';
 import '../presentation/donations/screens/bank_hub_screen.dart';
 import '../presentation/finance/screens/event_finance_screen.dart';
 import '../presentation/donations/screens/donation_list_screen.dart';
@@ -33,22 +34,55 @@ import 'app_routes.dart';
 
 GoRouter createRouter(AppDependencies dependencies) {
   final auth = dependencies.auth;
+  String? pendingDeepLink;
   return GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: auth,
-    redirect: (_, state) {
+    redirect: (_, state) async {
       final path = state.matchedLocation;
       if (path.startsWith('/families/')) return null;
       switch (auth.status) {
         case SessionStatus.loading:
         case SessionStatus.restoreFailed:
+          if (path == AppRoutes.notifications || path.startsWith('${AppRoutes.clans}/')) {
+            pendingDeepLink = state.uri.toString();
+          }
           return path == AppRoutes.splash ? null : AppRoutes.splash;
         case SessionStatus.signedOut:
+          pendingDeepLink = null;
           return path == AppRoutes.login ? null : AppRoutes.login;
         case SessionStatus.signedIn:
-          return path == AppRoutes.login || path == AppRoutes.splash
-              ? AppRoutes.clans
-              : null;
+          if (path != AppRoutes.login && path != AppRoutes.splash) return null;
+          final deepLink = pendingDeepLink;
+          pendingDeepLink = null;
+          if (deepLink != null) return deepLink;
+          final account = auth.account;
+          if (account == null) return AppRoutes.login;
+          final epoch = dependencies.api.sessionEpoch;
+          bool current() => auth.account?.id == account.id &&
+              auth.status == SessionStatus.signedIn &&
+              dependencies.api.sessionEpoch == epoch;
+          try {
+            final id = await dependencies.clanSelection.read(account.id);
+            if (!current()) return null;
+            if (id == null) return AppRoutes.clans;
+            await dependencies.clans.clan(id);
+            if (!current()) return null;
+            return AppRoutes.workspace(id);
+          } on ApiError catch (error) {
+            if (!current()) return null;
+            if (error.status == 403 || error.status == 404) {
+              try {
+                await dependencies.clanSelection.clear(account.id);
+              } catch (_) {
+                // Storage failure is not an authentication failure.
+              }
+              return current() ? AppRoutes.clansUnavailable : null;
+            }
+            return AppRoutes.clansRetry;
+          } catch (_) {
+            return current() ? AppRoutes.clansRetry : null;
+          }
       }
     },
     routes: [
@@ -92,7 +126,9 @@ GoRouter createRouter(AppDependencies dependencies) {
         builder: (_, state) => ChangeNotifierProvider<PagedController<Clan>>(
           create: (_) =>
               PagedController<Clan>(dependencies.clans.clans)..start(),
-          child: const ClanScreen(),
+          child: ClanScreen(
+            selectionNotice: state.uri.queryParameters[AppRoutes.selectionParam],
+          ),
         ),
         routes: [
           GoRoute(
@@ -107,9 +143,17 @@ GoRouter createRouter(AppDependencies dependencies) {
                   int.parse(state.pathParameters[AppRoutes.clanIdParam]!);
               return ChangeNotifierProvider(
                 key: ValueKey(id),
-                create: (_) => WorkspaceController(id, dependencies.clans,
-                    dependencies.trees, dependencies.events)
-                  ..open(),
+                create: (_) {
+                  final accountId = auth.account!.id;
+                  final epoch = dependencies.api.sessionEpoch;
+                  return WorkspaceController(id, dependencies.clans,
+                    dependencies.trees, dependencies.events,
+                    onVerified: (clan) async {
+                      if (auth.account?.id != accountId ||
+                          dependencies.api.sessionEpoch != epoch) return;
+                      await dependencies.clanSelection.write(accountId, clan.id);
+                    })..open();
+                },
                 child: const WorkspaceScreen(),
               );
             },

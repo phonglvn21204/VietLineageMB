@@ -8,6 +8,9 @@ abstract final class AppStrings {
   static const loginIntro = 'Đăng nhập để tiếp nối câu chuyện dòng họ.';
   static const openClan = 'Mở dòng họ';
   static const activeClan = 'Dòng họ đang xem';
+  static const dashboardTitle = 'Bảng điều khiển';
+  static const savedClanUnavailable = 'Dòng họ đã chọn không còn khả dụng. Vui lòng chọn lại.';
+  static const savedClanRetry = 'Chưa thể xác minh dòng họ đã chọn. Kiểm tra kết nối và chọn lại; phiên đăng nhập vẫn được giữ.';
   static const eventsExceptCancelled = 'Tất cả trừ đã hủy';
   static const calendarActivities = 'Hoạt động khác';
   static String eventResultCount(int count) => '$count sự kiện';

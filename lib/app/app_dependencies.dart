@@ -16,9 +16,11 @@ import '../data/repositories/rest_event_feature_repository.dart';
 import '../domain/repositories/event_feature_repository.dart';
 import '../domain/repositories.dart';
 import '../session_store/session_store.dart';
+import '../session_store/clan_selection_store.dart';
 
 class AppDependencies {
-  AppDependencies({SessionStore? store}) {
+  AppDependencies({SessionStore? store, ClanSelectionStore? selectionStore})
+      : clanSelection = selectionStore ?? const SecureClanSelectionStore() {
     api = ApiClient(store ?? SecureSessionStore());
     auth = AuthController(RestAuthRepository(api));
     api.onExpired = auth.expired;
@@ -29,6 +31,8 @@ class AppDependencies {
     memberTools = RestMemberToolsRepository(api);
     guestEvents = RestGuestEventRepository(api);
   }
+
+  final ClanSelectionStore clanSelection;
 
   final _financialGuard =
       FinancialIntentGuard(const SecureFinancialIntentStore());

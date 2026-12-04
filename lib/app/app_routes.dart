@@ -2,6 +2,9 @@ abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
   static const clans = '/clans';
+  static const selectionParam = 'selection';
+  static const clansUnavailable = '$clans?$selectionParam=unavailable';
+  static const clansRetry = '$clans?$selectionParam=retry';
   static const clanChild = ':id';
   static const clanIdParam = 'id';
 
