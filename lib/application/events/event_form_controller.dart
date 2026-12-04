@@ -1,0 +1,148 @@
+import '../../domain/models/event_detail.dart';
+import '../../domain/models/event_options.dart';
+import '../../domain/models/page_data.dart';
+import '../../domain/repositories/event_feature_repository.dart';
+import '../../shared_ui/constants/app_strings.dart';
+import 'event_calendar.dart';
+import 'event_state.dart';
+
+class EventFormController extends EventState {
+  EventFormController(this.clanId, this.repository, {this.eventId});
+  final int clanId;
+  final int? eventId;
+  final EventFeatureRepository repository;
+  EventDetail? original;
+  bool ready = false;
+  bool owner = false;
+  String name = '', description = '', type = 'MEMORIAL';
+  DateTime? start, end;
+  EventOption? member, responsible, place;
+  AnniversaryPreview? preview;
+  bool dirty = false;
+  bool publishFailed = false;
+
+  Future<void> open() => run(() async {
+    owner = await repository.isOwner(clanId);
+    if (!owner) { error = AppStrings.forbidden; return; }
+    if (eventId != null) {
+      final event = await repository.detail(clanId, eventId!);
+      if (!active) return;
+      if (event.status == 'CANCELLED') { error = AppStrings.forbidden; return; }
+      original = event;
+      name = event.name;
+      description = event.description ?? '';
+      type = event.type;
+      start = EventCalendar.parse(event.startTime);
+      end = EventCalendar.parse(event.endTime);
+      if (event.memberId != null) member = EventOption(event.memberId!, AppStrings.optionId(event.memberId!));
+      if (event.responsibleUserId != null) responsible = EventOption(event.responsibleUserId!,
+        event.responsibleName ?? AppStrings.optionId(event.responsibleUserId!));
+      if (event.locationId != null) {
+        try { place = await repository.place(clanId, event.locationId!); }
+        catch (_) { place = EventOption(event.locationId!, AppStrings.optionId(event.locationId!)); }
+      }
+    }
+    if (active) ready = true;
+  });
+
+  void edit({String? nextName, String? nextDescription, String? nextType}) {
+    if (nextName != null) name = nextName;
+    if (nextDescription != null) description = nextDescription;
+    if (nextType != null) type = nextType;
+    dirty = true;
+    changed();
+  }
+
+  void setDate(DateTime? value, {required bool isEnd}) {
+    if (isEnd) { end = value; } else { start = value; preview = null; }
+    dirty = true;
+    changed();
+  }
+
+  void setMember(EventOption? value) { member = value; preview = null; dirty = true; changed(); }
+  void setResponsible(EventOption? value) { responsible = value; dirty = true; changed(); }
+  void setPlace(EventOption? value) { place = value; dirty = true; changed(); }
+
+  Future<PageData<EventMember>> members(String query, int page) async {
+    final result = await repository.members(clanId, query, page);
+    return PageData(result.items.where((m) => !m.archived &&
+      (type != 'MEMORIAL' || m.lifeStatus != 'ALIVE')).toList(), last: result.last);
+  }
+  Future<PageData<EventOption>> responsibles(int page) => repository.responsible(clanId, page);
+  Future<PageData<EventPlace>> places(int page) => repository.places(clanId, page);
+  Future<List<PlaceSuggestion>> suggestions(String query) => repository.suggestions(query);
+  Future<PlaceDraft> resolvePlace(String id) => repository.placeSuggestion(id);
+
+  Future<EventPlace?> createPlace(PlaceDraft draft) async {
+    EventPlace? saved;
+    await run(() async {
+      if (!owner) return;
+      saved = await repository.createPlace(clanId, draft);
+      if (active) setPlace(saved);
+    });
+    return saved;
+  }
+
+  Future<void> loadAnniversary() => run(() async {
+    final selected = member;
+    if (selected == null) return;
+    final year = start?.year ?? EventCalendar.vietnamNow().year;
+    if (year < 1900 || year > 2098) { error = AppStrings.anniversaryUnavailable; return; }
+    preview = await repository.anniversary(clanId, selected.id, year);
+  });
+
+  void chooseAnniversary(String date) {
+    final old = start;
+    final value = EventCalendar.parse('${date}T08:00:00');
+    if (value != null) setDate(DateTime.utc(value.year, value.month, value.day,
+      old?.hour ?? 8, old?.minute ?? 0), isEnd: false);
+  }
+
+  String? validate(bool publishing) {
+    if (name.trim().isEmpty || name.trim().length > 255 ||
+      RegExp(r'[\x00-\x1f\x7f-\x9f]').hasMatch(name)) return AppStrings.invalidEventName;
+    if (end != null && (start == null || !end!.isAfter(start!))) return AppStrings.invalidEnd;
+    final selected = member;
+    if (type == 'MEMORIAL' && selected is EventMember && selected.lifeStatus == 'ALIVE') {
+      return AppStrings.aliveMember;
+    }
+    if (publishing || original?.status == 'PUBLISHED') {
+      if (start == null) return AppStrings.publishStart;
+      if (type == 'MEMORIAL' && member == null) return AppStrings.publishMember;
+      if (publishing && EventCalendar.dayKey(start!).compareTo(
+        EventCalendar.dayKey(EventCalendar.vietnamNow())) < 0) return AppStrings.publishPast;
+      final selectedPlace = place;
+      if (selectedPlace is EventPlace && selectedPlace.visibility == 'PRIVATE') return AppStrings.locationPrivate;
+    }
+    return null;
+  }
+
+  Future<EventDetail?> submit({required bool publishing}) async {
+    EventDetail? complete;
+    await run(() async {
+      if (!owner || !ready) return;
+      final invalid = validate(publishing);
+      if (invalid != null) { error = invalid; return; }
+      final saved = await repository.save(clanId, EventInput(name: name,
+        description: description.trim().isEmpty ? null : description.trim(),
+        type: type, startTime: start == null ? null : EventCalendar.wire(start!),
+        endTime: end == null ? null : EventCalendar.wire(end!),
+        memberId: member?.id, responsibleUserId: responsible?.id, locationId: place?.id),
+        original: original);
+      if (!active) return;
+      original = saved;
+      dirty = false;
+      publishFailed = false;
+      if (publishing && saved.status == 'DRAFT') {
+        try { original = await repository.publish(saved); }
+        catch (cause) {
+          publishFailed = true;
+          error = '${AppStrings.publishPartial}\n${displayError(cause)}';
+          return;
+        }
+      }
+      complete = original;
+    });
+    return complete;
+  }
+}
