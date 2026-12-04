@@ -21,6 +21,7 @@ void main() {
     addTearDown(dio.close);
     var revoked = false;
     var granted = false;
+    var networkDown = false;
     dio.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
       expect(request.headers['Authorization'], isNull);
       if (request.path.endsWith('/access')) {
@@ -34,6 +35,10 @@ void main() {
       expect(request.path, '/public/clan-websites/ho-dang/events');
       if (granted) {
         expect(request.headers['X-Website-Access-Token'], 'guest-token');
+      }
+      if (networkDown) {
+        handler.reject(DioException(requestOptions: request, type: DioExceptionType.connectionError));
+        return;
       }
       if (!granted || revoked) {
         handler.reject(DioException(requestOptions: request, type: DioExceptionType.badResponse,
@@ -52,6 +57,14 @@ void main() {
     expect(controller.needsCode, isTrue);
     await controller.unlock(List.filled(43, 'a').join());
     expect(controller.items.single.name, 'Giỗ tổ');
+    networkDown = true;
+    await controller.detail(2);
+    expect(controller.items, isEmpty);
+    expect(controller.error, AppStrings.networkError);
+    expect(controller.needsCode, isFalse);
+    networkDown = false;
+    await controller.detail(2);
+    expect(controller.selected?.id, 2);
     revoked = true;
     await controller.detail(2);
     expect(controller.selected, isNull);

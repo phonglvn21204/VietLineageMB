@@ -68,3 +68,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Bổ sung 5 file regression test: tìm tiếng Việt/địa điểm, lịch độc lập quyền/đổi clan đang tải, phase qua nửa đêm, thông báo hai clan/preferences, guest token/revoke/expiry/màn nhỏ, 409 rebase. Giữ test cũ partial publish. Chưa có kết quả CI cho test mới khi ghi dòng này.
 
 - CI run 47273872642 (trước regression tests mới) analyze và test PASS; CI 47274198313 đã format file sửa và phát hiện 14 lint do format làm if thành nhiều dòng. Đã sửa tất cả 14 vị trí và thêm dấu ngoặc ở test guest theo run 47274396896. Chạy formatter trong CI working copy, patch tải ở Actions, chưa commit toàn bộ kết quả formatter. Kiểm tra workflow cuối trước merge.
+
+- Remote main cập nhật trong phiên: c85f1f5151c29e116ff970356c4c19c7ad582b27 là merge PR #3 với parent 6a93823; các commit test/lint sau đó vẫn chỉ ở feat/mobile-events-completion. Không sửa main, không tự tạo PR. Test guest bổ sung mất mạng rồi retry với grant cũ; chưa xác nhận pass. Run 47274686085 cho commit 51af1eb đang chạy tại thời điểm rà soát.
