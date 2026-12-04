@@ -25,8 +25,26 @@ class EventsScreen extends StatelessWidget {
       );
 }
 
-class _EventsBody extends StatelessWidget {
+class _EventsBody extends StatefulWidget {
   const _EventsBody();
+
+  @override
+  State<_EventsBody> createState() => _EventsBodyState();
+}
+
+class _EventsBodyState extends State<_EventsBody> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _clearSearch(EventsController controller) {
+    _search.clear();
+    controller.search('');
+  }
 
   Future<void> _open(
       BuildContext context, EventsController controller, String path) async {
@@ -56,58 +74,82 @@ class _EventsBody extends StatelessWidget {
                   children: [
                     Text(AppStrings.eventCalendar,
                         style: Theme.of(context).textTheme.headlineSmall),
-                    const Text(AppStrings.vietnamTime),
-                    Wrap(spacing: AppSizes.small, children: [
-                      if (controller.owner == true)
-                        FilledButton.icon(
-                            onPressed: controller.controlsBusy
-                                ? null
-                                : () => _open(context, controller,
-                                    AppRoutes.eventCreate(controller.clanId)),
-                            icon: const Icon(Icons.add),
-                            label: const Text(AppStrings.newEvent)),
-                      OutlinedButton.icon(
-                          onPressed: () => _open(context, controller,
-                              AppRoutes.eventInbox(controller.clanId)),
-                          icon: const Icon(Icons.notifications_outlined),
-                          label: const Text(AppStrings.inbox)),
-                      TextButton(
-                          onPressed: controller.controlsBusy
+                    if (controller.owner == true)
+                      FilledButton.icon(
+                        onPressed: controller.controlsBusy
+                            ? null
+                            : () => _open(context, controller,
+                                AppRoutes.eventCreate(controller.clanId)),
+                        icon: const Icon(Icons.add),
+                        label: const Text(AppStrings.newEvent),
+                      ),
+                    Wrap(
+                      spacing: AppSizes.small,
+                      children: [
+                        ChoiceChip(
+                          label: const Text(AppStrings.calendarMode),
+                          selected: !controller.upcomingOnly &&
+                              !controller.unscheduledOnly &&
+                              controller.calendar,
+                          onSelected: controller.controlsBusy
                               ? null
-                              : controller.showUpcoming,
-                          child: Text(controller.upcomingOnly
-                              ? AppStrings.calendarMode
-                              : AppStrings.upcoming)),
-                      if (controller.owner == true)
-                        TextButton(
-                            onPressed: controller.controlsBusy
+                              : (_) => controller.showMonth(asCalendar: true),
+                        ),
+                        ChoiceChip(
+                          label: const Text(AppStrings.listMode),
+                          selected: !controller.upcomingOnly &&
+                              !controller.unscheduledOnly &&
+                              !controller.calendar,
+                          onSelected: controller.controlsBusy
+                              ? null
+                              : (_) => controller.showMonth(asCalendar: false),
+                        ),
+                        ChoiceChip(
+                          label: const Text(AppStrings.upcoming),
+                          selected: controller.upcomingOnly,
+                          onSelected: controller.controlsBusy
+                              ? null
+                              : (selected) {
+                                  if (selected) controller.showUpcoming();
+                                },
+                        ),
+                        if (controller.owner == true)
+                          ChoiceChip(
+                            label: const Text(AppStrings.unscheduled),
+                            selected: controller.unscheduledOnly,
+                            onSelected: controller.controlsBusy
                                 ? null
-                                : controller.showUnscheduled,
-                            child: Text(controller.unscheduledOnly
-                                ? AppStrings.calendarMode
-                                : AppStrings.unscheduled)),
-                      if (!controller.unscheduledOnly &&
-                          !controller.upcomingOnly)
-                        TextButton(
-                            onPressed: controller.toggleCalendar,
-                            child: Text(controller.calendar
-                                ? AppStrings.listMode
-                                : AppStrings.calendarMode)),
-                    ]),
+                                : (selected) {
+                                    if (selected) controller.showUnscheduled();
+                                  },
+                          ),
+                      ],
+                    ),
                     if (controller.ownerError != null)
                       ErrorRetryView(
                           message: AppStrings.permissionUnknown,
                           onRetry: controller.open),
                     const SizedBox(height: AppSizes.small),
                     TextField(
-                        onChanged: controller.search,
-                        decoration: const InputDecoration(
-                            labelText: AppStrings.eventSearch,
-                            prefixIcon: Icon(Icons.search))),
+                      controller: _search,
+                      onChanged: controller.search,
+                      decoration: InputDecoration(
+                        labelText: AppStrings.eventSearch,
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: controller.hasSearch
+                            ? IconButton(
+                                tooltip: AppStrings.clearSearch,
+                                onPressed: () => _clearSearch(controller),
+                                icon: const Icon(Icons.clear),
+                              )
+                            : null,
+                      ),
+                    ),
                     if (controller.placeError != null)
                       const Text(AppStrings.placeSearchUnavailable),
                     const SizedBox(height: AppSizes.small),
-                    EventFilters(controller: controller),
+                    EventFilterLauncher(controller: controller),
+                    const Text(AppStrings.vietnamTime),
                     if (controller.upcomingOnly)
                       const Text(AppStrings.upcomingWindow)
                     else if (controller.unscheduledOnly)
@@ -133,10 +175,13 @@ class _EventsBody extends StatelessWidget {
                                 ? null
                                 : () => controller.move(1),
                             icon: const Icon(Icons.chevron_right)),
-                        TextButton(
-                            onPressed: () => controller.selectDay(null),
-                            child: const Text(AppStrings.allDays)),
                       ]),
+                    if (!controller.calendar &&
+                        !controller.upcomingOnly &&
+                        !controller.unscheduledOnly)
+                      TextButton(
+                          onPressed: () => controller.selectDay(null),
+                          child: const Text(AppStrings.allDays)),
                     if (controller.controlsBusy) const LoadingView(),
                     if (controller.error != null)
                       ErrorRetryView(
@@ -144,10 +189,29 @@ class _EventsBody extends StatelessWidget {
                     if (!controller.controlsBusy &&
                         controller.error == null &&
                         visible.isEmpty)
-                      EmptyState(
-                          message: controller.selectedDay == null
-                              ? AppStrings.noEvents
-                              : AppStrings.noDayEvents),
+                      if (controller.hasSearch || controller.filterCount > 0)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const EmptyState(
+                                message: AppStrings.noMatchingEvents),
+                            if (controller.hasSearch)
+                              TextButton(
+                                onPressed: () => _clearSearch(controller),
+                                child: const Text(AppStrings.clearSearch),
+                              ),
+                            if (controller.filterCount > 0)
+                              OutlinedButton(
+                                onPressed: () => controller.filters(),
+                                child: const Text(AppStrings.clearFilters),
+                              ),
+                          ],
+                        )
+                      else
+                        EmptyState(
+                            message: controller.selectedDay == null
+                                ? AppStrings.noEvents
+                                : AppStrings.noDayEvents),
                   ],
                 ))),
             SliverPadding(

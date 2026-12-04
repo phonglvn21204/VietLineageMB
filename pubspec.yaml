@@ -22,6 +22,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/brand/stitch-logo.png
     - assets/heritage/ceremony-01.jpg
     - assets/heritage/stitch-hero-temple.jpg
     - assets/heritage/stitch-login-house.jpg

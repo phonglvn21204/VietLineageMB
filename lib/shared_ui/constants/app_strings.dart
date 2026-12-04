@@ -4,6 +4,25 @@ import '../../domain/failure.dart';
 abstract final class AppStrings {
   static const appName = 'VietLineage';
   static const tagline = 'Gìn giữ cội nguồn, kết nối thế hệ';
+  static const welcomeBack = 'Chào mừng trở về';
+  static const loginIntro = 'Đăng nhập để tiếp nối câu chuyện dòng họ.';
+  static const openClan = 'Mở dòng họ';
+  static const activeClan = 'Dòng họ đang xem';
+  static const quickAccess = 'Truy cập nhanh';
+  static const genealogyHint = 'Khám phá cội nguồn và các thế hệ.';
+  static const eventsHint = 'Theo dõi lịch giỗ và sinh hoạt dòng họ.';
+  static const applyFilters = 'Áp dụng';
+  static const resetFilters = 'Đặt lại';
+  static const clearFilters = 'Xóa bộ lọc';
+  static const clearSearch = 'Xóa tìm kiếm';
+  static const noMatchingEvents = 'Không có sự kiện phù hợp';
+  static String activeFilters(int count) => 'Bộ lọc ($count)';
+  static const eventFiltersTitle = 'Bộ lọc sự kiện';
+  static const eventBasics = 'Thông tin cơ bản';
+  static const eventPeople = 'Người phụ trách';
+  static const eventTimePlace = 'Thời gian & địa điểm';
+  static const eventOrganizer = 'Ban tổ chức';
+  static const eventNotes = 'Mô tả';
   static const login = 'Đăng nhập';
   static const loginAgain = 'Đăng nhập lại';
   static const email = 'Email';
@@ -120,7 +139,7 @@ abstract final class AppStrings {
   static const placeNameError = 'Tên địa điểm cần 2–255 ký tự.';
   static const findPlace = 'Tìm địa chỉ trên bản đồ';
   static const searchPlaceHint = 'Nhập ít nhất 2 ký tự';
-  static const openMap = 'Mở bản đồ / chỉ đường';
+  static const openMap = 'Xem trên bản đồ';
   static const mapUnavailable = 'Chưa có tọa độ hoặc địa chỉ để mở bản đồ.';
   static const mapError = 'Không mở được ứng dụng bản đồ.';
   static const mapExternal =
@@ -133,6 +152,22 @@ abstract final class AppStrings {
   static const editReminder = 'Sửa lời nhắc';
   static const reminderName = 'Nội dung lời nhắc';
   static const reminderMinutes = 'Nhắc trước (phút)';
+  static const reminderRuleConflict =
+      'Lời nhắc đã được cập nhật ở nơi khác. Hãy tải phiên bản mới.';
+  static const reminderEventConflict =
+      'Sự kiện đã được cập nhật ở nơi khác. Hãy tải phiên bản mới.';
+  static const reminderDeleted = 'Lời nhắc không còn tồn tại.';
+  static const reminderUnavailable =
+      'Sự kiện không còn khả dụng hoặc bạn không còn quyền xem.';
+  static const reminderEventCancelled =
+      'Sự kiện đã bị hủy. Không thể lưu lời nhắc.';
+  static const reminderNoPermission = 'Bạn không còn quyền quản lý lời nhắc.';
+  static const reloadReminderVersion = 'Tải phiên bản mới';
+  static const reminderReview =
+      'Đã tải phiên bản mới và giữ nội dung bạn nhập. Kiểm tra trước khi lưu.';
+  static const reminderConfirm =
+      'Lưu nội dung đang nhập vào phiên bản lời nhắc mới nhất?';
+  static const calendarHasEvent = 'Có sự kiện';
   static const reminderInvalid = 'Nhập tên hợp lệ và số phút từ 0–43200.';
   static const enabled = 'Đang bật';
   static const disabled = 'Đã tắt';
@@ -304,6 +339,8 @@ abstract final class AppStrings {
       'Đã tải phiên bản mới và giữ các trường bạn đã sửa. Hãy kiểm tra lại trước khi lưu.';
   static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   static String monthLabel(int year, int month) => 'Tháng $month/$year';
+  static String calendarDayLabel(int day, int month, int year, bool hasEvent) =>
+      '${dayLabel(day, month, year)}${hasEvent ? ', $calendarHasEvent' : ''}';
   static String dayLabel(int day, int month, int year) => '$day/$month/$year';
   static String eventType(String value) => switch (value) {
         'MEMORIAL' => memorial,

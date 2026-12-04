@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-04 — rà soát sau PR #3, fix/events-review-readiness.
+Cập nhật lần cuối: 2026-12-04 — rà soát sau PR #4, fix/events-review-readiness.
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -86,6 +86,46 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Kiểm thử thiết bị Android + BE test: CHƯA CHẠY cả owner, member và guest; không có thiết bị/BE test/tài khoản được cấp cho phiên chat. Không dùng kết quả unit/widget test thay nghiệm thu thật. Nhánh review không merge tự động; không sửa FE/BE.
 - Commit tài liệu này chỉ cập nhật bằng chứng kiểm tra của d86e24f, không thay đổi code hoặc workflow.
 
+## Rà soát sau PR #4
+- Remote main 13d8126e4710bf697c9cdd51da2238b2ef3ba78a; branch 2b0453d có cùng tree, fast-forward lên 13d8126, giữ toàn bộ commit; không sửa main. Không có Flutter/Android SDK/BE test được cấp trong phiên chat; thao tác bằng GitHub connector, không checkout local.
+- Sửa lịch phóng chữ và xử lý conflict lời nhắc, hai mã BE riêng, giữ input và xác nhận, khóa ghi khi mất quyền/hủy/xóa. Regression widget calendar và reminder, API fixture version/permission. Xem docs/mobile-events.md. Chưa có kết quả cuối CI tại thời điểm ghi.
+- Smoke test Android với BE test chưa chạy: owner tạo nháp → phụ trách → công bố → sửa lời nhắc; member tìm tên/địa điểm → chỉ đường → thông báo hai clan; guest lời mời → Back → mã sai/hết hạn/thu hồi. Không thay đổi cancel/delete/finance, OS push, Goong, Donation.
+
+- CI 47319479589 tái hiện RenderFlex overflow 52 px ở lịch chữ 2,5×. CI 47320002029: analyze pass, 45 test pass/4 fail (2 test chưa dispose semantics, 2 test spinner chạy khi chờ xác nhận). Đã sửa và CI 47320414713 trên f2742b06: dart format, analyze, toàn bộ unit/widget test pass; build chưa hoàn tất tại lần kiểm tra. Đã commit formatter và khôi phục workflow format gate nguyên bản, không tắt lint. CI commit review sẽ xác minh lại source đã commit.
+
+### Kết quả kiểm tra sau PR #4
+- [Run 47320414713](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47320414713) trên f2742b06eab773188684641bece4e49e84b52791: dart format (48 file kiểm tra, 0 changed sau format), flutter analyze No issues found, 49/49 test pass (9 ca mới), Gradle JVM=17, APK debug build và upload PASS. [Tải APK](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47320414713/artifacts/15833521414) (93.909.900 bytes ZIP).
+- Commit review b50ccbd91bb7daaecbbac45a8ce6374e066490c6 giữ nguyên source app của f2742b06, chỉ chỉnh định dạng assertion test, tài liệu và khôi phục CI strict không format tạm. [Run 47320922901](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47320922901): Check committed formatting of event-related Dart files: success; Analyze: success; Unit and widget tests: success; Verify Gradle JVM: chưa kết thúc; Android debug build: chưa kết thúc; Run actions/upload-artifact@v4: chưa kết thúc. APK của run này chưa xuất tại lần kiểm tra.
+- Android/BE thật: chưa có SDK/thiết bị hoặc BE test và tài khoản test được cấp; cả ba luồng owner/member/guest theo yêu cầu chưa chạy thực tế. Dùng APK debug và hướng dẫn README để nghiệm thu local. Không đánh đồng 49 test tự động với nghiệm thu thiết bị.
+- Commit bàn giao tài liệu chỉ thêm bằng chứng CI, không sửa app/test/workflow; không push main, không force-push, không tạo/merge PR.
+
+## Đồng bộ UI Web — 2026-12-04
+- Base Mobile 7569003c075bd1418c39e41652be0076463cbc65 (merge PR #5); nhánh fix/events-review-readiness trước thay đổi ở 7464c13, là ancestor của base. Dùng GitHub connector do terminal không truy cập GitHub, không có local Flutter/Dart/Android SDK.
+- Tham khảo Web 848586e2479b999704ec094445fc03029cfad945: tokens.css, LoginPage, ApiDashboardPage, ApiEventsPage, ApiEventDetailPage, ApiEventFormPage, MonthCalendar. Bundle logo và Be Vietnam Pro 400/500/600/700 (SHA blob khớp Web), giấy phép SIL OFL 1.1 trong assets/fonts, nguồn trong assets/README.md.
+- Theme dùng chung, login card/logo, chọn clan, Trang chủ, thông báo trên header, lịch/list và bộ lọc bottom sheet, event card/chi tiết/form chia phần. Giữ nguyên API, route, controller, IndexedStack giữ tab, owner/member/guest và test regression hiện có. Theme áp dụng cây/hồ sơ/inbox/guest. Không thêm thống kê giả, không mở rộng finance/administration.
+- Chưa chạy formatter/analyzer/test/build local, chưa có ảnh trước/sau hoặc smoke test thiết bị/BE thật. Kiểm tra GitHub Actions của commit mới; chưa xác nhận kết quả khi ghi. Cần rà 320/393 dp, chữ lớn, bàn phím, tên dài và toàn bộ luồng quyền trước PR.
+
+- Run 47326855387 cho 2c61966: pub get PASS; strict dart format FAIL (56 file, 6 cần format); analyze/test/build bị skip. Tạm thêm bước xuất source đã format trong CI khi gate fail, không bỏ gate. Sẽ khôi phục workflow ban đầu sau khi lấy formatter output. Bổ sung test theme/logo và card ở 320/393 dp, scale 1.0/2.5; chưa xác nhận pass.
+
+- Run 47327234096: pub get PASS; strict format FAIL (61 file, 11 cần format); bước xuất source format PASS. Đã đối chiếu đủ 11 source sau formatter, giữ nguyên nội dung ngoài whitespace/trailing commas, khôi phục workflow strict gốc tại 7569003. Analyze/test/build của commit format chưa xác nhận.
+
+- Run 47327438489 (fd4d4eb): pub get/strict format/analyze PASS; 52 test pass, 2 test fail ở 320/393 dp scale 2.5 vì tap khi nút ngoài viewport; build skip. Đã chuyển avatar clan lên trên tên ở text scale lớn và thêm pump sau cuộn, kiểm tra hit test thực tế, giữ đủ 4 tổ hợp responsive; chờ CI xác nhận.
+
+## Hoàn thiện UX Sự kiện sau PR #6 — 2026-12-04
+- Base ccbe5cd0c257d16b1a0a128ad1ed45cd8ee360a5, branch cũ 4700792 là ancestor; GitHub connector, không checkout local. Giữ theme/font/logo, API/route/quyền/version và test trước đó. Tham khảo ApiEventsPage/ApiEventFormPage của Web, không sửa Web/BE.
+- Filter sheet giữ draft cục bộ, Apply mới gọi controller, reset/cancel không đổi state; giữ ngày/tháng/search khi lọc. Upcoming giữ status PUBLISHED theo contract, bộ lọc status tháng không bị ghi đè khi lọc upcoming. Thêm mode chips và empty actions. Form validation map typed field dùng cùng quy tắc controller, lỗi cạnh trường + focus/scroll, khóa submit khi busy/confirm. Map URL search/directions kiểm tra tọa độ finite/range và fallback address, giữ consent.
+- Chưa chạy SDK local; CI strict format tạm thêm xuất formatter output khi fail, không bỏ gate; sẽ khôi phục workflow khi commit format. Chưa xác nhận test/build/ảnh thiết bị/BE thật. Không thêm dashboard upcoming.
+
+- Bổ sung regression filter draft/cancel/apply/reset, empty search/filter, inline validation + focus trên 320/393 dp với text scale 1/2.5, URL map + consent. Các fixture test không kết nối BE thật. Chưa xác nhận CI tại thời điểm ghi.
+
+- Run 47330211730 và 47330412592: pub get PASS, strict format FAIL, formatter export PASS; analyze/test/build skip. Đã lấy và đối chiếu 10 file Dart format (whitespace/trailing comma), khôi phục workflow gốc strict, điều chỉnh finder cuộn test không chọn nhầm scrollable trong TextField. CI commit tiếp theo chưa có kết quả.
+
+- Run 47330585501 (4c0ff0d): pub get/strict format/analyze PASS; 63/67 test pass (4 form responsive, empty search/filter, URL map, toàn bộ test cũ đạt). 4 test filter fail do find.byType(OutlinedButton) không match subtype OutlinedButton.icon; sửa tìm bằng label thực tế, giữ nguyên assertion và 4 tổ hợp. Build skip. Thêm đóng keyboard trước mở sheet, không xóa query. CI bản sửa chưa xác nhận.
+
+### Kết quả nghiệm thu UX Sự kiện
+- Code 29657d4bec8f23db55243be81d4d05a7f578631e; [CI 47330930670](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47330930670): pub get, strict format, analyze, toàn bộ unit/widget tests và sinh Android runner PASS (67 ca theo bộ test không đổi so với run trước). Verify Gradle JVM: chưa xác nhận; APK build: chưa xác nhận; upload artifact: chưa xác nhận. Chưa có artifact APK tại lần kiểm tra.
+- Regression fixture 320/393 dp x 1/2.5 cho filter/form, focus và scroll lỗi, URL/consent, empty actions pass. Chưa kiểm tra IME thực, mọi trạng thái UI hoặc tên dài trên thiết bị; không có Flutter/Android SDK, emulator, BE test hoặc tài khoản test trong phiên chat, terminal không resolve github.com. Không chụp ảnh giao diện thật. Kiểm thử tay owner/member/guest, keyboard, tên dài, lọc với BE thật và mở Google Maps trước merge. Commit bàn giao chỉ cập nhật memory, giữ nguyên code/test/workflow; không tạo PR, không sửa main/FE/BE.
+
 ## Android runner local — 2026-12-04
 - Working tree main tại 13d8126. Tạo runner Android bằng Flutter 3.29.3, thêm quyền Internet ở manifest chính và HTTP ở manifest debug. AGP dùng NDK 27.0.12077973 theo các plugin hiện tại. Không sửa hợp đồng BE/FE.
 - Cấu hình Flutter local dùng Microsoft JDK 17 do Gradle 8.10.2 lỗi khi dùng Java 25 của Android Studio. Chạy pub get sau khi tạo runner để sinh GeneratedPluginRegistrant.
@@ -115,3 +155,7 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Quyền AI dựa trên phản hồi API restoration-usage. Thành viên nhận 403 và thấy giải thích. Xử lý AI của chủ dòng họ, phản ánh theo đối tượng hồ sơ/quan hệ/bài viết và sửa/xóa ảnh chưa nối.
 - Flutter 3.29.3: analyze sạch, 48/48 test, APK debug build tốt. Smoke HTTP trên fixture cô lập: đăng nhập thành viên, album, phản ánh, từ chối AI, PUT ảnh và đọc lại bytes đều đạt. Chưa nghiệm thu với Spring Boot staging/kho lưu trữ thật.
 - Máy ảo emulator-5554 dùng preview riêng cổng 18084: đăng nhập member, mở Thư viện, Thông báo, thấy giới hạn quyền AI và gửi phản ánh mẫu thấy Chờ xem xét. Chưa thử chọn ảnh Android và tải bằng UI; PUT/đăng ký/đọc ảnh đã thử qua HTTP preview.
+
+## Hợp nhất feature/uionly với main — 2026-12-05
+- Hai parent: feature bf449b0005c497542f08fb99e6d5df3420a11f11 và main 6d413b1d58d7c4c5a6c5ff3c30716a87a8911dba. Giữ lịch sử, không force-push hoặc sửa main. Tạo merge tree từ main, áp dụng 48 file chỉ feature thay đổi bằng blob gốc; 9 file chung rà thủ công. Font và OFL trùng SHA giữ nguyên.
+- Giữ design system và event UX main; ghép cover ảnh, bốn tiện ích Trang chủ, back về home, notification search/unread + styling unread, header inbox, hợp nhất assets/strings/dependency image_picker. Không thay đổi API của đồng đội hay controller Sự kiện. Android runner feature giữ nguyên; CI tạo wrapper thiếu và giữ strict format. Không có SDK/BE thật trong phiên chat, chưa chạy test/build ở thời điểm merge commit.

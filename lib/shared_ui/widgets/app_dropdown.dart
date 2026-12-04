@@ -21,6 +21,7 @@ class AppDropdown<T> extends StatelessWidget {
             child: DropdownButton<T>(
                 value: value,
                 isExpanded: isExpanded,
+                itemHeight: null,
                 items: items,
                 onChanged: onChanged)),
       );

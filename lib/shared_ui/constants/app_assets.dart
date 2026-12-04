@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Use central references for icons and future verified asset paths.
+/// Central references for icons and bundled assets.
 abstract final class AppAssets {
+  static const brandLogo = 'assets/brand/stitch-logo.png';
+  static const fontFamily = 'Be Vietnam Pro';
+  static const notificationsIcon = Icons.notifications_outlined;
+  static const filterIcon = Icons.tune;
+  static const clockIcon = Icons.schedule;
+  static const locationIcon = Icons.location_on_outlined;
   static const brandIcon = Icons.account_tree_outlined;
   static const clanIcon = Icons.groups_outlined;
   static const homeIcon = Icons.home_outlined;
