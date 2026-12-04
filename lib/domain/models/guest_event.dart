@@ -23,9 +23,13 @@ abstract final class GuestWebsiteSlug {
     final raw = value.trim();
     if (valid(raw)) return raw;
     final uri = Uri.tryParse(raw);
-    if (uri == null || (uri.hasScheme && !['http', 'https'].contains(uri.scheme))) return null;
+    if (uri == null || (uri.hasScheme && !['http', 'https'].contains(uri.scheme))) {
+      return null;
+    }
     final parts = uri.pathSegments;
-    if (parts.length == 2 && parts.first == 'families' && valid(parts[1])) return parts[1];
+    if (parts.length == 2 && parts.first == 'families' && valid(parts[1])) {
+      return parts[1];
+    }
     return null;
   }
 }

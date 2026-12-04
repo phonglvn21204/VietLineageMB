@@ -96,7 +96,9 @@ class ApiClient {
       _requireCurrent(epoch);
       return result;
     } on ApiError catch (error) {
-      if (error.status != 401 || _ending || _tokens == null || epoch != _sessionEpoch) rethrow;
+      if (error.status != 401 || _ending || _tokens == null || epoch != _sessionEpoch) {
+        rethrow;
+      }
       final tokens = identical(original, _tokens) ? await _refresh() : _tokens!;
       if (_ending || epoch != _sessionEpoch || !identical(tokens, _tokens)) {
         throw const ApiError(AppStrings.sessionChanged, status: 401);

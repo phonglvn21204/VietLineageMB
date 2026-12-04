@@ -12,7 +12,9 @@ class RestGuestEventRepository implements GuestEventRepository {
   final ApiClient api;
 
   void _validate(String slug) {
-    if (!GuestWebsiteSlug.valid(slug)) throw const AppFailure(AppStrings.invalidGuestLink);
+    if (!GuestWebsiteSlug.valid(slug)) {
+      throw const AppFailure(AppStrings.invalidGuestLink);
+    }
   }
 
   @override

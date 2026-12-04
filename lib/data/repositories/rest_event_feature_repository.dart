@@ -91,7 +91,9 @@ class RestEventFeatureRepository implements EventFeatureRepository {
       throw const AppFailure(AppStrings.scopeMismatch);
     }
     final body = encodeEvent(input);
-    if (original == null) return _event(await api.post(ApiEndpoints.events(clanId), body), clanId);
+    if (original == null) {
+      return _event(await api.post(ApiEndpoints.events(clanId), body), clanId);
+    }
     try {
       return _event(await api.patch(ApiEndpoints.event(clanId, original.id),
         {'expectedVersion': original.version, ...body}), clanId, original.id);

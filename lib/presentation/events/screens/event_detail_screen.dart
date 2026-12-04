@@ -53,7 +53,9 @@ class EventDetailScreen extends StatelessWidget {
                 Wrap(spacing: AppSizes.small, children: [
                   OutlinedButton.icon(onPressed: controller.busy ? null : () async {
                     await context.push<Object?>(AppRoutes.eventEdit(event.clanId, event.id));
-                    if (context.mounted && controller.active) await controller.open();
+                    if (context.mounted && controller.active) {
+                      await controller.open();
+                    }
                   }, icon: const Icon(Icons.edit_outlined), label: const Text(AppStrings.editEvent)),
                   if (event.status == 'DRAFT')
                     FilledButton(onPressed: controller.busy ? null : () => _publish(context, controller),

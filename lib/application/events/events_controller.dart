@@ -135,7 +135,9 @@ class EventsController extends EventState {
       for (final event in result.items) {
         if (event.clanId != clanId) continue;
         if (loadUpcoming) {
-          if (EventCalendar.phase(event, now) == 'UPCOMING') found[event.id] = event;
+          if (EventCalendar.phase(event, now) == 'UPCOMING') {
+            found[event.id] = event;
+          }
         } else if (!loadUnscheduled || event.startTime == null) {
           found[event.id] = event;
         }

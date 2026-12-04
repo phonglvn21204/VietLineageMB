@@ -25,7 +25,9 @@ abstract final class EventCalendar {
     return date;
   }
   static String phase(EventDetail event, [DateTime? now]) {
-    if (event.status == 'CANCELLED' || event.status == 'DRAFT') return event.status;
+    if (event.status == 'CANCELLED' || event.status == 'DRAFT') {
+      return event.status;
+    }
     final start = parse(event.startTime);
     if (start == null) return 'UNSCHEDULED';
     final clock = now ?? vietnamNow();

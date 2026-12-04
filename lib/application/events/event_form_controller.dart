@@ -112,7 +112,9 @@ class EventFormController extends EventState {
       RegExp(r'[\x00-\x1f\x7f-\x9f]').hasMatch(name)) {
       return AppStrings.invalidEventName;
     }
-    if (end != null && (start == null || !end!.isAfter(start!))) return AppStrings.invalidEnd;
+    if (end != null && (start == null || !end!.isAfter(start!))) {
+      return AppStrings.invalidEnd;
+    }
     final selected = member;
     if (type == 'MEMORIAL' && selected is EventMember && selected.lifeStatus == 'ALIVE') {
       return AppStrings.aliveMember;
@@ -128,7 +130,9 @@ class EventFormController extends EventState {
         return AppStrings.memberPrivate;
       }
       final selectedPlace = place;
-      if (selectedPlace is EventPlace && selectedPlace.visibility == 'PRIVATE') return AppStrings.locationPrivate;
+      if (selectedPlace is EventPlace && selectedPlace.visibility == 'PRIVATE') {
+        return AppStrings.locationPrivate;
+      }
     }
     return null;
   }
@@ -148,10 +152,16 @@ class EventFormController extends EventState {
       return;
     }
     if (name == base.name) name = latest.name;
-    if (description == (base.description ?? '')) description = latest.description ?? '';
+    if (description == (base.description ?? '')) {
+      description = latest.description ?? '';
+    }
     if (type == base.type) type = latest.type;
-    if (start == EventCalendar.parse(base.startTime)) start = EventCalendar.parse(latest.startTime);
-    if (end == EventCalendar.parse(base.endTime)) end = EventCalendar.parse(latest.endTime);
+    if (start == EventCalendar.parse(base.startTime)) {
+      start = EventCalendar.parse(latest.startTime);
+    }
+    if (end == EventCalendar.parse(base.endTime)) {
+      end = EventCalendar.parse(latest.endTime);
+    }
     if (member?.id == base.memberId) {
       member = _option(latest.memberId);
       if (latest.memberId != null) {

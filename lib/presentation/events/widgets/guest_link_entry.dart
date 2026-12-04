@@ -10,7 +10,9 @@ class GuestLinkEntry extends StatelessWidget {
   Widget build(BuildContext context) => TextButton(
     onPressed: () async {
       final slug = await showDialog<String>(context: context, builder: (_) => const _LinkDialog());
-      if (slug != null && context.mounted) context.push(AppRoutes.guestEvents(slug));
+      if (slug != null && context.mounted) {
+        context.push(AppRoutes.guestEvents(slug));
+      }
     }, child: const Text(AppStrings.openGuestLink),
   );
 }
