@@ -10,6 +10,9 @@ abstract final class AppRoutes {
   static const eventCreateChild = 'events/new';
   static const eventDetailChild = 'events/:eventId';
   static const eventEditChild = 'edit';
+  static const guestRoute = '/families/:slug';
+  static const guestSlugParam = 'slug';
+  static String guestEvents(String slug) => '/families/${Uri.encodeComponent(slug)}';
   static const notifications = '/notifications';
   static const eventInboxChild = 'event-notifications';
   static const eventIdParam = 'eventId';

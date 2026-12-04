@@ -25,4 +25,6 @@ abstract final class ApiEndpoints {
   static String notificationRead(int id) => '$notifications/$id/read';
   static const notificationPreferences = '$notifications/preferences';
   static String notificationPreference(String type) => '$notificationPreferences/$type';
+  static String guestEvents(String slug) => '/public/clan-websites/${Uri.encodeComponent(slug)}/events';
+  static String guestAccess(String slug) => '/public/clan-websites/${Uri.encodeComponent(slug)}/access';
 }

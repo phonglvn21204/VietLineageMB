@@ -166,6 +166,16 @@ abstract final class AppStrings {
   static const notificationPreferences = 'Nhắc lịch theo loại sự kiện';
   static const noticeUnavailable = 'Sự kiện không còn được chia sẻ hoặc bạn không còn quyền xem.';
   static const clanLookupIncomplete = 'Chưa kiểm tra hết các dòng họ. Vui lòng thử lại.';
+  static const guestEvents = 'Sự kiện chia sẻ công khai';
+  static const guestNotice = 'Chỉ hiển thị sự kiện được dòng họ chọn chia sẻ.';
+  static const guestLink = 'Link website dòng họ hoặc slug';
+  static const openGuestLink = 'Xem sự kiện bằng link dòng họ';
+  static const invalidGuestLink = 'Link website dòng họ không hợp lệ.';
+  static const guestAccessCode = 'Mã truy cập do dòng họ cấp';
+  static const invalidGuestCode = 'Mã truy cập cần đúng 43 ký tự.';
+  static const guestUnlock = 'Mở bằng mã truy cập';
+  static const guestDenied = 'Không thể xem website: có thể cần mã, mã đã hết hạn, bị thu hồi hoặc website không còn chia sẻ.';
+  static const guestExpired = 'Phiên xem khách đã hết hạn. Nhập mã mới để tiếp tục.';
   static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   static String monthLabel(int year, int month) => 'Tháng $month/$year';
   static String dayLabel(int day, int month, int year) => '$day/$month/$year';

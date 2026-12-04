@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../application/events/guest_events_controller.dart';
+import '../domain/models/guest_event.dart';
+import '../presentation/events/screens/guest_events_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../application/auth/auth_controller.dart';
@@ -26,6 +29,7 @@ GoRouter createRouter(AppDependencies dependencies) {
     refreshListenable: auth,
     redirect: (_, state) {
       final path = state.matchedLocation;
+      if (path.startsWith('/families/')) return null;
       switch (auth.status) {
         case SessionStatus.loading:
         case SessionStatus.restoreFailed:
@@ -37,6 +41,15 @@ GoRouter createRouter(AppDependencies dependencies) {
       }
     },
     routes: [
+      GoRoute(path: AppRoutes.guestRoute,
+        redirect: (_, state) => GuestWebsiteSlug.valid(state.pathParameters[AppRoutes.guestSlugParam] ?? '')
+          ? null : AppRoutes.login,
+        builder: (_, state) {
+          final slug = state.pathParameters[AppRoutes.guestSlugParam]!;
+          return ChangeNotifierProvider(key: ValueKey(slug),
+            create: (_) => GuestEventsController(slug, dependencies.guestEvents)..open(),
+            child: const GuestEventsScreen());
+        }),
       GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashScreen()),
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
       GoRoute(path: AppRoutes.notifications, builder: (_, __) =>

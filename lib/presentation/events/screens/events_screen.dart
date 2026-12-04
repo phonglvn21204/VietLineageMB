@@ -69,7 +69,7 @@ class _EventsBody extends StatelessWidget {
               TextField(onChanged: controller.search, decoration: const InputDecoration(
                 labelText: AppStrings.eventSearch, prefixIcon: Icon(Icons.search))),
               if (controller.placeError != null)
-                Text(AppStrings.placeSearchUnavailable),
+                const Text(AppStrings.placeSearchUnavailable),
               const SizedBox(height: AppSizes.small),
               EventFilters(controller: controller),
               if (controller.upcomingOnly) const Text(AppStrings.upcomingWindow)

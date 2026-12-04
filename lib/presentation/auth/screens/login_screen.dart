@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../events/widgets/guest_link_entry.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../widgets/brand_header.dart';
 import '../widgets/login_form.dart';
@@ -14,6 +15,7 @@ class LoginScreen extends StatelessWidget {
           BrandHeader(),
           SizedBox(height: AppSizes.section),
           LoginForm(),
+          GuestLinkEntry(),
         ]),
       ),
     ))),
