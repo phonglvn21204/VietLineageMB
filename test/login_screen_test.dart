@@ -13,7 +13,7 @@ class TestAuthRepository implements AuthRepository {
   Future<Account?> restore() async => null;
   @override
   Future<Account> login(String email, String password) async =>
-    throw StateError('Invalid test input must not be submitted');
+      throw StateError('Invalid test input must not be submitted');
   @override
   Future<void> logout() async {}
 }
@@ -62,7 +62,8 @@ void main() {
     }
   }
 
-  testWidgets('small screen can scroll and validates empty login', (tester) async {
+  testWidgets('small screen can scroll and validates empty login',
+      (tester) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -71,7 +72,7 @@ void main() {
     addTearDown(auth.dispose);
     await auth.restore();
     await tester.pumpWidget(ChangeNotifierProvider.value(
-      value: auth, child: const MaterialApp(home: LoginScreen())));
+        value: auth, child: const MaterialApp(home: LoginScreen())));
     final button = find.widgetWithText(FilledButton, AppStrings.login);
     await tester.ensureVisible(button);
     await tester.tap(button);

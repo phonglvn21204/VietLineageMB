@@ -20,7 +20,8 @@ class LoginScreen extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSizes.large),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+              constraints:
+                  const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
