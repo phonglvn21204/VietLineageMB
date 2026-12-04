@@ -6,8 +6,10 @@ clan website decorations. Asset preparation does not change screen layouts.
 - Web source: `dbao3175/VietLineage---FrontEnd`, commit
   `9bb65a5101bfa88aac91c7a76ce09d26b3c4bb32`, `public/assets/`.
 - Mobile base before this pack: `576052704bc428122e73c71d8b83234e0c991961`.
-- Copies preserve source bytes, aspect ratio and transparency. The catalogue is
-  a thumbnail overview only; use original files in the application.
+- Copies match the committed Web source bytes, aspect ratio and transparency.
+  SVG uses LF line endings on every platform through .gitattributes so inventory
+  hashes also remain valid on Windows. The catalogue is a thumbnail overview
+  only; use original files in the application.
 - [Inventory and screen mapping](../docs/mobile-visual-assets.md).
 - [Copy/paste implementation prompt](../docs/ai-prompts/mobile-web-assets.md).
 - [Machine-readable inventory](web-assets-manifest.json) records source paths,

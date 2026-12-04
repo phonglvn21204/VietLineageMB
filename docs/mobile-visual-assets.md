@@ -44,6 +44,8 @@ Không sao chép trùng những file Mobile đã có.
 Ảnh xem nhanh nằm ở [catalogue](assets/mobile-web-asset-catalog.jpg).
 Các bản raster gốc giữ byte và alpha như Web; ảnh 3840×2160 cần đặt kích thước
 decode theo vùng hiển thị khi tích hợp để tiết kiệm bộ nhớ.
+Manifest đối chiếu byte của Git blob Web tại commit nguồn; SVG luôn dùng LF
+theo .gitattributes để hash không thay đổi giữa Windows và Linux.
 
 ## Ưu tiên gắn giao diện
 

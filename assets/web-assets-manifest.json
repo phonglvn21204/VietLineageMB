@@ -7,8 +7,8 @@
     {
       "path": "assets/brand/logo.svg",
       "source": "public/assets/logo.svg",
-      "sha256": "f63628f993384407cd936d0f32aee249d6c81316ca6f742c60bcd6dec877771a",
-      "bytes": 1131,
+      "sha256": "2e7ca5caaa26dc24d4b9eca88b0ea9a679bc19d0fb7a9a74328133e1c6fd8a23",
+      "bytes": 1108,
       "present_before_pack": false,
       "usage": "Secondary Web vector reference only; not the primary logo; requires SVG renderer.",
       "app_assets_constant": "brandLogoVectorReference",
@@ -162,8 +162,8 @@
     {
       "path": "assets/website-themes/co-trang/gam.svg",
       "source": "public/assets/website-themes/co-trang/gam.svg",
-      "sha256": "db6a885a8bf4267e6cb1fbdc538db936fbffb319a33baf99e5d62e705e27e6d7",
-      "bytes": 2214,
+      "sha256": "405ab85d5372eb4349a6b412d01f023f166bd4228abf34b7c26d83e9eedd427d",
+      "bytes": 2181,
       "present_before_pack": false,
       "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
       "app_assets_constant": "lacquerBrocade",
@@ -185,8 +185,8 @@
     {
       "path": "assets/website-themes/co-trang/hoa-roi.svg",
       "source": "public/assets/website-themes/co-trang/hoa-roi.svg",
-      "sha256": "434c5f81f7d96d854d30e6f0a54070eaeec4ab19dd9beb6f6af0bffa764335b2",
-      "bytes": 1946,
+      "sha256": "4fae5a4046cf29a13f8c0c66db77d99061ec64e1a10fdc184359e5755e1aca8d",
+      "bytes": 1918,
       "present_before_pack": false,
       "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
       "app_assets_constant": "lacquerPetals",
@@ -265,8 +265,8 @@
     {
       "path": "assets/website-themes/rong-may/cuon-thu-do.svg",
       "source": "public/assets/website-themes/rong-may/cuon-thu-do.svg",
-      "sha256": "124f95bc30bf3225895e4e87b367b0819850998a6fe9ac189bbc54aa215a394c",
-      "bytes": 2595,
+      "sha256": "3d29b74d61655de7788f1cb2f673e0a2e8dc9b7a3e666903870ed8e8d7510256",
+      "bytes": 2553,
       "present_before_pack": false,
       "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
       "app_assets_constant": "redScroll",
@@ -312,8 +312,8 @@
     {
       "path": "assets/website-themes/rong-phuong/cuon-thu.svg",
       "source": "public/assets/website-themes/rong-phuong/cuon-thu.svg",
-      "sha256": "e283552b741aeb3cc0512861d8e9bce707dce142d62265296867b4ddff36b196",
-      "bytes": 2567,
+      "sha256": "1a1d25a4f9eba1b56f217772d46504d38d91f84ea15d95e0f3b45728bee6e33d",
+      "bytes": 2525,
       "present_before_pack": false,
       "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
       "app_assets_constant": "dragonPhoenixScroll",
@@ -323,8 +323,8 @@
     {
       "path": "assets/website-themes/rong-phuong/hoi-van.svg",
       "source": "public/assets/website-themes/rong-phuong/hoi-van.svg",
-      "sha256": "23afb5231ff0301d611d162c652fc93f7a85049a8b06e42f5f8a38d9334f773b",
-      "bytes": 300,
+      "sha256": "f152f60ee558ac9d6cb8b256165ccb4e10989230489286713ce99f12a1d23313",
+      "bytes": 296,
       "present_before_pack": false,
       "usage": "Optional clan website theme decoration; preserve source attribution and alpha.",
       "app_assets_constant": "fretBorder",
@@ -383,5 +383,6 @@
     "Photos are project illustrations, not account-specific API data.",
     "SVG files are references; do not pass them to Image.asset.",
     "UI integration and Android launcher/splash replacement are a separate handoff."
-  ]
+  ],
+  "source_representation": "Committed Git blob bytes; SVG line endings are LF on every platform."
 }
