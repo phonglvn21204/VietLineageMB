@@ -21,6 +21,15 @@ jobs:
         with:
           flutter-version: '3.29.3'
           channel: stable
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Pin Flutter JDK
+        run: |
+          flutter config --jdk-dir="$JAVA_HOME"
+          java -version
+          flutter doctor -v
       - name: Resolve dependencies
         run: flutter pub get
       - name: Format check (advisory until initial formatting is committed)
@@ -36,5 +45,15 @@ jobs:
             flutter create --no-pub --platforms=android,ios --org com.vietlineage --project-name vietlineage_mobile .
             flutter pub get
           fi
+      - name: Verify Gradle JVM
+        working-directory: android
+        run: |
+          ./gradlew --version
+          printf "println('VIETLINEAGE_GRADLE_JVM=' + System.getProperty('java.specification.version'))\nassert System.getProperty('java.specification.version') == '17'\n" > "$RUNNER_TEMP/verify-jvm.gradle"
+          ./gradlew --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" -I "$RUNNER_TEMP/verify-jvm.gradle" help
       - name: Android debug build
         run: flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:18080
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vietlineage-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
