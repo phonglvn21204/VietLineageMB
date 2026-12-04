@@ -58,7 +58,7 @@ EventDetail decodeEventDetail(Map<String, dynamic> json) {
       memberId: optionalId(json, 'relatedMemberId'),
       treeId: optionalId(json, 'relatedTreeId'),
       locationId: optionalId(json, 'locationId'),
-      organizerId: optionalId(json,'organizerId'),
+      organizerId: optionalId(json, 'organizerId'),
       responsibleUserId: optionalId(json, 'responsibleUserId'),
       responsibleName: optionalText(json, 'responsibleName'));
 }

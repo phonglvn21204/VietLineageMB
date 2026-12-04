@@ -224,21 +224,33 @@ abstract final class AppStrings {
   static const disabled = 'Đã tắt';
   static const saveReminder = 'Lưu lời nhắc';
   static const goongPreview = 'Xem bản đồ Goong';
-  static const goongUnavailable = 'Bản đồ Goong chưa được cấu hình trên thiết bị này. Bạn vẫn có thể mở Google Maps.';
-  static const goongConsent = 'Chỉ tọa độ đã lưu của địa điểm này được gửi đến Goong để hiển thị bản đồ. Không gửi dữ liệu gia phả hoặc token đăng nhập.';
+  static const goongUnavailable =
+      'Bản đồ Goong chưa được cấu hình trên thiết bị này. Bạn vẫn có thể mở Google Maps.';
+  static const goongConsent =
+      'Chỉ tọa độ đã lưu của địa điểm này được gửi đến Goong để hiển thị bản đồ. Không gửi dữ liệu gia phả hoặc token đăng nhập.';
   static const eventMedia = 'Ảnh sự kiện';
   static const eventMediaAdd = 'Tải ảnh lên';
   static const eventMediaEmpty = 'Chưa có ảnh sự kiện';
-  static const eventMediaInvalid = 'Chọn ảnh JPG, PNG hoặc WebP không quá 20 MB.';
+  static const eventMediaInvalid =
+      'Chọn ảnh JPG, PNG hoặc WebP không quá 20 MB.';
   static const eventMediaDetach = 'Gỡ ảnh khỏi sự kiện';
   static const eventMediaDetachConfirm = 'Gỡ liên kết ảnh khỏi sự kiện này?';
   static const eventMediaReattach = 'Gắn lại ảnh vừa gỡ';
-  static const eventMediaExternal = 'Ảnh riêng tư sẽ được mở bằng liên kết có thời hạn. Không chia sẻ liên kết.';
-  static String eventMediaId(int id)=>'Ảnh #$id';
-  static String eventOverview(String kind)=>switch(kind){'upcoming'=>'Sắp tới (400 ngày)','memorial'=>'Ngày giỗ (12 tháng)','month'=>'Sự kiện tháng đang xem','draft'=>'Bản nháp','past'=>'Đã kết thúc',_=>kind};
-  static String eventCreator(int id)=>'Người tạo: #$id';
-  static String eventGeneration(int n)=>'Đời thứ $n';
-  static String eventLifeDates(String? birth,String? death)=>'${birth??'—'} – ${death??'—'}';
+  static const eventMediaExternal =
+      'Ảnh riêng tư sẽ được mở bằng liên kết có thời hạn. Không chia sẻ liên kết.';
+  static String eventMediaId(int id) => 'Ảnh #$id';
+  static String eventOverview(String kind) => switch (kind) {
+        'upcoming' => 'Sắp tới (400 ngày)',
+        'memorial' => 'Ngày giỗ (12 tháng)',
+        'month' => 'Sự kiện tháng đang xem',
+        'draft' => 'Bản nháp',
+        'past' => 'Đã kết thúc',
+        _ => kind
+      };
+  static String eventCreator(int id) => 'Người tạo: #$id';
+  static String eventGeneration(int n) => 'Đời thứ $n';
+  static String eventLifeDates(String? birth, String? death) =>
+      '${birth ?? '—'} – ${death ?? '—'}';
   static const financeEnvironmentLabel = 'Môi trường';
   static const financeManage = 'Quản lý thu chi';
   static const financeCreatePlan = 'Lập dự toán';
@@ -259,12 +271,27 @@ abstract final class AppStrings {
   static const financePayee = 'Người nhận';
   static const financeDescription = 'Nội dung';
   static const financeAddItem = 'Thêm hạng mục';
-  static const financeInvalid = 'Vui lòng kiểm tra nội dung, số tiền và thời gian.';
-  static const financeRecordedOnly = 'Chỉ ghi nhận giao dịch có thật; không thực hiện chuyển tiền.';
+  static const financeInvalid =
+      'Vui lòng kiểm tra nội dung, số tiền và thời gian.';
+  static const financeRecordedOnly =
+      'Chỉ ghi nhận giao dịch có thật; không thực hiện chuyển tiền.';
   static const financeTime = 'Giờ Việt Nam (yyyy-MM-ddTHH:mm:ss)';
   static const financeConfirm = 'Xác nhận ghi nhận';
   static const financeRetryIntent = 'Gửi lại đúng yêu cầu trước';
-  static String financeAction(String value)=>switch(value){'APPROVE'=>'Duyệt','OPEN'=>'Mở gây quỹ','CLOSE'=>'Đóng gây quỹ','SETTLE'=>'Quyết toán','CONFIRM'=>'Xác nhận thu','REJECT'=>'Từ chối','REFUND'=>'Ghi nhận hoàn','SUBMIT'=>'Trình duyệt','CANCEL'=>'Hủy','RECORD_PAYMENT'=>'Ghi nhận đã chi','RECORD_RETURN'=>'Ghi nhận thu hồi',_=>value};
+  static String financeAction(String value) => switch (value) {
+        'APPROVE' => 'Duyệt',
+        'OPEN' => 'Mở gây quỹ',
+        'CLOSE' => 'Đóng gây quỹ',
+        'SETTLE' => 'Quyết toán',
+        'CONFIRM' => 'Xác nhận thu',
+        'REJECT' => 'Từ chối',
+        'REFUND' => 'Ghi nhận hoàn',
+        'SUBMIT' => 'Trình duyệt',
+        'CANCEL' => 'Hủy',
+        'RECORD_PAYMENT' => 'Ghi nhận đã chi',
+        'RECORD_RETURN' => 'Ghi nhận thu hồi',
+        _ => value
+      };
   static const financeEvent = 'Tài chính sự kiện';
   static const financePlan = 'Kế hoạch & dự toán';
   static const financeMyCash = 'Phiếu tiền mặt của tôi';

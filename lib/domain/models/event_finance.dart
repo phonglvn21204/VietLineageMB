@@ -7,7 +7,9 @@ class FinanceBudgetItem {
       required this.unitCost,
       required this.plannedAmount,
       required this.workState,
-      this.assigneeName, this.assigneeId, this.description});
+      this.assigneeName,
+      this.assigneeId,
+      this.description});
   final int id, version, quantity, unitCost, plannedAmount;
   final String name, workState;
   final String? assigneeName, description;

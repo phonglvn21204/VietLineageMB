@@ -351,8 +351,26 @@ GoRouter createRouter(AppDependencies dependencies) {
                       ..open(),
                     child: const EventDetailScreen()),
                 routes: [
-                  GoRoute(path:AppRoutes.eventMediaChild,builder:(_,state)=>EventMediaScreen(key:state.pageKey,clanId:_clanId(state),eventId:_eventId(state),events:dependencies.eventFeatures,repository:dependencies.eventMedia(_clanId(state),_eventId(state)))),
-                  GoRoute(path:AppRoutes.eventFinanceManageChild,builder:(_,state)=>FinanceManagementScreen(key:state.pageKey,clanId:_clanId(state),eventId:_eventId(state),events:dependencies.eventFeatures,repository:dependencies.financeManagement(_clanId(state),_eventId(state),auth.account!.id))),
+                  GoRoute(
+                      path: AppRoutes.eventMediaChild,
+                      builder: (_, state) => EventMediaScreen(
+                          key: state.pageKey,
+                          clanId: _clanId(state),
+                          eventId: _eventId(state),
+                          events: dependencies.eventFeatures,
+                          repository: dependencies.eventMedia(
+                              _clanId(state), _eventId(state)))),
+                  GoRoute(
+                      path: AppRoutes.eventFinanceManageChild,
+                      builder: (_, state) => FinanceManagementScreen(
+                          key: state.pageKey,
+                          clanId: _clanId(state),
+                          eventId: _eventId(state),
+                          events: dependencies.eventFeatures,
+                          repository: dependencies.financeManagement(
+                              _clanId(state),
+                              _eventId(state),
+                              auth.account!.id))),
                   GoRoute(
                     path: AppRoutes.eventFinanceChild,
                     builder: (_, state) => EventFinanceScreen(

@@ -57,8 +57,8 @@ enum DonationOperation {
         (donorOnly && !donor) ||
         (ownerOnly && !owner) ||
         (this == openIssue && !owner && !donor)) {
-          return false;
-        }
+      return false;
+    }
     return switch (this) {
       requestRefund => availableRefund(donation) > 0,
       approveRefund || rejectRefund || withdrawRefund => child?.waiting == true,
@@ -78,8 +78,8 @@ int availableRefund(Donation value) {
       refunded == null ||
       reserved == null ||
       allocated == null) {
-        return 0;
-      }
+    return 0;
+  }
   final amount = received - refunded - reserved - allocated;
   return amount > 0 ? amount : 0;
 }
@@ -110,8 +110,8 @@ class DonationOperationInput {
   bool valid(Donation donation) {
     if (!validConfigText(reason.trim(), 2000, required: true) ||
         (action.childRequired && child == null)) {
-          return false;
-        }
+      return false;
+    }
     if (action == DonationOperation.requestRefund ||
         action == DonationOperation.approveRefund) {
       final limit = action == DonationOperation.requestRefund
@@ -123,8 +123,8 @@ class DonationOperationInput {
           amount! <= 0 ||
           amount! > limit ||
           amount! > DonationInput.maxAmount) {
-            return false;
-          }
+        return false;
+      }
     }
     if (action == DonationOperation.requestRefund) {
       if (!RegExp(r'^[A-Z0-9]{2,20}$').hasMatch(bankCode ?? '') ||
@@ -132,8 +132,8 @@ class DonationOperationInput {
           !validConfigText(holderName, 120, required: true) ||
           holderName!.trim().length < 3 ||
           holderName != holderName!.trim()) {
-            return false;
-          }
+        return false;
+      }
     }
     if (action == DonationOperation.confirmClaim ||
         action == DonationOperation.recordRefund) {
@@ -147,17 +147,17 @@ class DonationOperationInput {
           bankReference != bankReference!.trim() ||
           time == null ||
           EventCalendar.wire(time) != bankOccurredAt) {
-            return false;
-          }
+        return false;
+      }
       if (action == DonationOperation.recordRefund &&
           amount! > child!.outstanding) {
-            return false;
-          }
+        return false;
+      }
       if (action == DonationOperation.confirmClaim &&
           amount != donation.declaredAmount &&
           (mismatchConsentId == null || mismatchConsentId! < 1)) {
-            return false;
-          }
+        return false;
+      }
     }
     return action != DonationOperation.releaseRefund || noOutstandingTransfer;
   }

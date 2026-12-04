@@ -77,7 +77,16 @@ class _EventsBodyState extends State<_EventsBody> {
                     Text(AppStrings.eventCalendar,
                         style: Theme.of(context).textTheme.headlineSmall),
                     if (!controller.controlsBusy && controller.owner != null)
-                      EventOverviewCards(key:ValueKey((controller.clanId,controller.overviewRevision,controller.month)),repository:controller.repository,clanId:controller.clanId,month:controller.month,owner:controller.owner==true),
+                      EventOverviewCards(
+                          key: ValueKey((
+                            controller.clanId,
+                            controller.overviewRevision,
+                            controller.month
+                          )),
+                          repository: controller.repository,
+                          clanId: controller.clanId,
+                          month: controller.month,
+                          owner: controller.owner == true),
                     if (controller.owner == true)
                       FilledButton.icon(
                         onPressed: controller.controlsBusy

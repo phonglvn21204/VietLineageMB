@@ -53,9 +53,13 @@ class AppDependencies {
   EventFinanceRepository eventFinance(int clanId, int eventId, int userId) =>
       RestEventFinanceRepository(api, clanId, eventId, userId);
 
-  FinanceManagementRepository financeManagement(int clanId,int eventId,int userId) => RestFinanceManagementRepository(api,_financialGuard,clanId,eventId,userId);
+  FinanceManagementRepository financeManagement(
+          int clanId, int eventId, int userId) =>
+      RestFinanceManagementRepository(
+          api, _financialGuard, clanId, eventId, userId);
 
-  EventMediaRepository eventMedia(int clanId,int eventId)=>RestEventMediaRepository(api,clanId,eventId);
+  EventMediaRepository eventMedia(int clanId, int eventId) =>
+      RestEventMediaRepository(api, clanId, eventId);
   DonationNoticeRepository donationNotices() =>
       RestDonationNoticeRepository(api);
 

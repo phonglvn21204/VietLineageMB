@@ -94,8 +94,11 @@ class RestEventFeatureRepository implements EventFeatureRepository {
         lifeStatus: requiredField<String>(json, 'lifeStatus'),
         archived: requiredField<bool>(json, 'archived'),
         visibility: requiredField<String>(json, 'visibility'),
-        generationLevel:json['generationLevel']==null?null:nonnegative(json,'generationLevel'),
-        dateOfBirth:optionalText(json,'dateOfBirth'),dateOfDeath:optionalText(json,'dateOfDeath'));
+        generationLevel: json['generationLevel'] == null
+            ? null
+            : nonnegative(json, 'generationLevel'),
+        dateOfBirth: optionalText(json, 'dateOfBirth'),
+        dateOfDeath: optionalText(json, 'dateOfDeath'));
   }
 
   @override

@@ -41,7 +41,9 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
             donation: donation,
             child: child,
             repository: widget.repository));
-    if (!mounted || !identical(controller.donation, donation) || input == null) {
+    if (!mounted ||
+        !identical(controller.donation, donation) ||
+        input == null) {
       return;
     }
     await controller.send(input);

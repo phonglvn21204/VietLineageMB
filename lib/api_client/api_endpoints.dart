@@ -72,7 +72,8 @@ abstract final class ApiEndpoints {
   static const trees = '/family-trees';
 
   static String clan(int id) => '$clans/$id';
-  static String eventMedia(int clanId,int eventId)=>'${event(clanId,eventId)}/media';
+  static String eventMedia(int clanId, int eventId) =>
+      '${event(clanId, eventId)}/media';
   static String events(int clanId) => '${clan(clanId)}/events';
 
   static String event(int clanId, int id) => '${events(clanId)}/$id';

@@ -78,7 +78,8 @@ class EventLocationCard extends StatelessWidget {
         if (current?.address?.isNotEmpty ?? false) Text(current!.address!),
         if (error != null) Text(error!),
         if (hasMap) ...[
-          GoongMapPreview(latitude:current?.latitude,longitude:current?.longitude),
+          GoongMapPreview(
+              latitude: current?.latitude, longitude: current?.longitude),
           OutlinedButton.icon(
               onPressed: () => _map(context),
               icon: const Icon(Icons.map_outlined),

@@ -1,9 +1,18 @@
 import 'clan_event.dart';
 
 class EventDetail {
-  const EventDetail({required this.summary, required this.version, required this.type,
-    this.endTime, this.description, this.memberId, this.treeId, this.locationId,
-    this.responsibleUserId, this.responsibleName,this.organizerId});
+  const EventDetail(
+      {required this.summary,
+      required this.version,
+      required this.type,
+      this.endTime,
+      this.description,
+      this.memberId,
+      this.treeId,
+      this.locationId,
+      this.responsibleUserId,
+      this.responsibleName,
+      this.organizerId});
   final ClanEvent summary;
   final int version;
   final String type;
@@ -17,8 +26,15 @@ class EventDetail {
 }
 
 class EventInput {
-  const EventInput({required this.name, required this.type, this.description,
-    this.startTime, this.endTime, this.memberId, this.locationId, this.responsibleUserId});
+  const EventInput(
+      {required this.name,
+      required this.type,
+      this.description,
+      this.startTime,
+      this.endTime,
+      this.memberId,
+      this.locationId,
+      this.responsibleUserId});
   final String name, type;
   final String? description, startTime, endTime;
   final int? memberId, locationId, responsibleUserId;

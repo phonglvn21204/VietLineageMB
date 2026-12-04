@@ -203,14 +203,21 @@ class EventDetailScreen extends StatelessWidget {
                                   (event.memberId == null
                                       ? AppStrings.noSelection
                                       : AppStrings.memberUnknown)),
-                              if(controller.member?.generationLevel!=null)Text(AppStrings.eventGeneration(controller.member!.generationLevel!)),
-                              if(controller.member?.dateOfBirth!=null||controller.member?.dateOfDeath!=null)Text(AppStrings.eventLifeDates(controller.member?.dateOfBirth,controller.member?.dateOfDeath)),
+                              if (controller.member?.generationLevel != null)
+                                Text(AppStrings.eventGeneration(
+                                    controller.member!.generationLevel!)),
+                              if (controller.member?.dateOfBirth != null ||
+                                  controller.member?.dateOfDeath != null)
+                                Text(AppStrings.eventLifeDates(
+                                    controller.member?.dateOfBirth,
+                                    controller.member?.dateOfDeath)),
                             ],
                           ),
                         AppSection(
                           title: AppStrings.eventOrganizer,
                           children: [
-                            if(event.organizerId!=null)Text(AppStrings.eventCreator(event.organizerId!)),
+                            if (event.organizerId != null)
+                              Text(AppStrings.eventCreator(event.organizerId!)),
                             const Text(AppStrings.responsibleLabel),
                             Text(event.responsibleName ??
                                 (event.responsibleUserId == null
@@ -239,8 +246,18 @@ class EventDetailScreen extends StatelessWidget {
                               const Icon(Icons.account_balance_wallet_outlined),
                           label: const Text(AppStrings.financeEvent),
                         ),
-                        if(controller.owner==true) OutlinedButton.icon(onPressed:()=>context.push<void>(AppRoutes.eventFinanceManage(event.clanId,event.id)),icon:const Icon(Icons.edit_note),label:const Text(AppStrings.financeManage)),
-                        OutlinedButton.icon(onPressed:()=>context.push<void>(AppRoutes.eventMedia(event.clanId,event.id)),icon:const Icon(Icons.photo_library_outlined),label:const Text(AppStrings.eventMedia)),
+                        if (controller.owner == true)
+                          OutlinedButton.icon(
+                              onPressed: () => context.push<void>(
+                                  AppRoutes.eventFinanceManage(
+                                      event.clanId, event.id)),
+                              icon: const Icon(Icons.edit_note),
+                              label: const Text(AppStrings.financeManage)),
+                        OutlinedButton.icon(
+                            onPressed: () => context.push<void>(
+                                AppRoutes.eventMedia(event.clanId, event.id)),
+                            icon: const Icon(Icons.photo_library_outlined),
+                            label: const Text(AppStrings.eventMedia)),
                         ReminderCard(controller: controller),
                       ]),
                 )),

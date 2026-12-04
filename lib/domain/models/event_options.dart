@@ -10,12 +10,15 @@ class EventMember extends EventOption {
       {required this.lifeStatus,
       required this.treeId,
       required this.archived,
-      this.visibility,this.generationLevel,this.dateOfBirth,this.dateOfDeath,
+      this.visibility,
+      this.generationLevel,
+      this.dateOfBirth,
+      this.dateOfDeath,
       super.subtitle});
   final String lifeStatus;
   final int treeId;
   final bool archived;
-  final String? visibility,dateOfBirth,dateOfDeath;
+  final String? visibility, dateOfBirth, dateOfDeath;
   final int? generationLevel;
 }
 
