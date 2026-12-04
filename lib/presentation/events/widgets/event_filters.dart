@@ -21,7 +21,7 @@ class EventFilters extends StatelessWidget {
         for (final type in types)
           DropdownMenuItem(value: type, child: Text(AppStrings.eventType(type))),
       ],
-      onChanged: controller.busy ? null : (value) => controller.filters(
+      onChanged: controller.controlsBusy ? null : (value) => controller.filters(
         nextType: value == '' ? null : value, nextStatus: controller.status),
     ),
     const SizedBox(height: AppSizes.small),
@@ -35,7 +35,7 @@ class EventFilters extends StatelessWidget {
         for (final status in statuses.where((value) => value != 'DRAFT' || controller.owner == true))
           DropdownMenuItem(value: status, child: Text(AppStrings.eventStatus(status))),
       ],
-      onChanged: controller.busy || controller.upcomingOnly ? null : (value) => controller.filters(
+      onChanged: controller.controlsBusy || controller.upcomingOnly ? null : (value) => controller.filters(
         nextType: controller.type, nextStatus: value == '' ? null : value),
     ),
   ]);

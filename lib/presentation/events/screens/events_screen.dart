@@ -50,15 +50,15 @@ class _EventsBody extends StatelessWidget {
               Wrap(spacing: AppSizes.small, children: [
                 if (controller.owner == true)
                   FilledButton.icon(
-                    onPressed: controller.busy ? null : () => _open(context, controller,
+                    onPressed: controller.controlsBusy ? null : () => _open(context, controller,
                       AppRoutes.eventCreate(controller.clanId)),
                     icon: const Icon(Icons.add), label: const Text(AppStrings.newEvent)),
                 OutlinedButton.icon(
                   onPressed: () => _open(context, controller, AppRoutes.eventInbox(controller.clanId)),
                   icon: const Icon(Icons.notifications_outlined), label: const Text(AppStrings.inbox)),
-                TextButton(onPressed: controller.busy ? null : controller.showUpcoming,
+                TextButton(onPressed: controller.controlsBusy ? null : controller.showUpcoming,
                   child: Text(controller.upcomingOnly ? AppStrings.calendarMode : AppStrings.upcoming)),
-                if (controller.owner == true) TextButton(onPressed: controller.busy ? null : controller.showUnscheduled,
+                if (controller.owner == true) TextButton(onPressed: controller.controlsBusy ? null : controller.showUnscheduled,
                   child: Text(controller.unscheduledOnly ? AppStrings.calendarMode : AppStrings.unscheduled)),
                 if (!controller.unscheduledOnly && !controller.upcomingOnly) TextButton(onPressed: controller.toggleCalendar,
                   child: Text(controller.calendar ? AppStrings.listMode : AppStrings.calendarMode)),
@@ -77,20 +77,20 @@ class _EventsBody extends StatelessWidget {
               else if (controller.calendar) MonthCalendar(controller: controller)
               else Row(children: [
                 IconButton(tooltip: AppStrings.previousMonth,
-                  onPressed: controller.busy ? null : () => controller.move(-1),
+                  onPressed: controller.controlsBusy ? null : () => controller.move(-1),
                   icon: const Icon(Icons.chevron_left)),
                 Expanded(child: Text(AppStrings.monthLabel(controller.month.year, controller.month.month),
                   textAlign: TextAlign.center)),
                 IconButton(tooltip: AppStrings.nextMonth,
-                  onPressed: controller.busy ? null : () => controller.move(1),
+                  onPressed: controller.controlsBusy ? null : () => controller.move(1),
                   icon: const Icon(Icons.chevron_right)),
                 TextButton(onPressed: () => controller.selectDay(null),
                   child: const Text(AppStrings.allDays)),
               ]),
-              if (controller.busy) const LoadingView(),
+              if (controller.controlsBusy) const LoadingView(),
               if (controller.error != null)
                 ErrorRetryView(message: controller.error!, onRetry: controller.open),
-              if (!controller.busy && controller.error == null && visible.isEmpty)
+              if (!controller.controlsBusy && controller.error == null && visible.isEmpty)
                 EmptyState(message: controller.selectedDay == null ? AppStrings.noEvents : AppStrings.noDayEvents),
             ],
           ))),

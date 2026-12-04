@@ -21,12 +21,12 @@ class MonthCalendar extends StatelessWidget {
       child: Column(children: [
         Row(children: [
           IconButton(tooltip: AppStrings.previousMonth,
-            onPressed: controller.busy ? null : () => controller.move(-1),
+            onPressed: controller.controlsBusy ? null : () => controller.move(-1),
             icon: const Icon(Icons.chevron_left)),
           Expanded(child: Text(AppStrings.monthLabel(month.year, month.month),
             textAlign: TextAlign.center, style: theme.textTheme.titleMedium)),
           IconButton(tooltip: AppStrings.nextMonth,
-            onPressed: controller.busy ? null : () => controller.move(1),
+            onPressed: controller.controlsBusy ? null : () => controller.move(1),
             icon: const Icon(Icons.chevron_right)),
         ]),
         Row(children: [
@@ -68,7 +68,7 @@ class MonthCalendar extends StatelessWidget {
           },
         ),
         Wrap(spacing: AppSizes.small, children: [
-          TextButton(onPressed: controller.busy ? null : controller.today,
+          TextButton(onPressed: controller.controlsBusy ? null : controller.today,
             child: const Text(AppStrings.today)),
           TextButton(onPressed: () => controller.selectDay(null),
             child: const Text(AppStrings.allDays)),

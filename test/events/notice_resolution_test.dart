@@ -10,11 +10,17 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid/api/v1'));
     addTearDown(dio.close);
     final detailPaths = <String>[];
+    var revoked = false;
     dio.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
       Object data;
       if (request.path == '/clans') {
         data = {'last': true, 'content': [{'id': 7, 'name': 'Clan A'}, {'id': 8, 'name': 'Clan B'}]};
       } else if (request.path == '/family-trees') {
+        if (revoked && request.queryParameters['clanId'] == 8) {
+          handler.reject(DioException(requestOptions: request, type: DioExceptionType.badResponse,
+            response: Response(requestOptions: request, statusCode: 403)));
+          return;
+        }
         data = {'last': true, 'content': []};
       } else {
         detailPaths.add(request.path);
@@ -39,6 +45,8 @@ void main() {
     expect((await repository.resolveNotice(11))?.clanId, 7);
     expect((await repository.resolveNotice(12))?.clanId, 8);
     expect(await repository.resolveNotice(99), isNull);
+    revoked = true;
+    expect(await repository.resolveNotice(12), isNull);
     expect(detailPaths, containsAll(['/clans/7/events/12', '/clans/8/events/12']));
   });
   test('preference write uses IN_APP only and verifies response type', () async {

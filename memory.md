@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-04 — hoàn thiện Sự kiện từ 481b4ad, nhánh feat/mobile-events-completion.
+Cập nhật lần cuối: 2026-12-04 — rà soát sau PR #3, fix/events-review-readiness.
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -72,3 +72,8 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Remote main cập nhật trong phiên: c85f1f5151c29e116ff970356c4c19c7ad582b27 là merge PR #3 với parent 6a93823; các commit test/lint sau đó vẫn chỉ ở feat/mobile-events-completion. Không sửa main, không tự tạo PR. Test guest bổ sung mất mạng rồi retry với grant cũ; chưa xác nhận pass. Run 47274686085 cho commit 51af1eb đang chạy tại thời điểm rà soát.
 
 - Xác minh cuối: Actions run 47274686085 (51af1eb) Format changed Dart files PASS, Analyze PASS, Unit and widget tests PASS; Android build chưa kết thúc. Commit 0a2bb1d bổ sung case mạng guest, run 47274878054 chưa có kết quả khi bàn giao. Không đánh đồng CI test fixture với smoke test Android/BE thật. Không merge cho tới khi run cuối pass.
+
+## Rà soát sau PR #3
+- Remote main c85f1f5151c29e116ff970356c4c19c7ad582b27; nhánh mới từ cb63126 (kế thừa fix/test chưa merge). Không truy cập được ổ E: hay working tree local. Không sửa BE/FE, không tạo PR.
+- Run 47274328187 tái hiện 14 lint; run 47274997764 trên cb63126 đã pass format step/analyze/test/JVM17/build APK, artifact vietlineage-debug-apk. Đây là bản trước thay đổi mới, không coi là CI commit review.
+- Đã sửa thứ tự quyền/list, conflict confirmation, responsible null/blank, form giữ input, invitation parser theo FE WebsiteSharing.tsx, Back, inbox nonblocking, test response order/guest/notice/mapper. Xem docs/mobile-events.md. Chưa xác nhận CI cuối khi ghi dòng này; chưa chạy Android/BE test vì không có thiết bị, BE test URL hoặc tài khoản thử nghiệm được cấp. Hướng dẫn APK trong README.md. Chưa trao đổi trực tiếp Hiếu; dùng route/controller inbox chung hiện có.

@@ -79,3 +79,7 @@ Workflow Flutter checks dùng Flutter 3.29.3 làm mốc SDK kiểm thử, chạy
 ## Mobile events
 
 See [docs/mobile-events.md](docs/mobile-events.md). Monthly calendar, draft/edit/publish, member and responsible selection, saved/new locations with BE place lookup, external map, reminder rules and in-app inbox are implemented in the feature branch; verify CI and BE integration before release. No Goong embedded tiles or native push notification SDK is configured.
+
+## APK debug với BE test
+
+APK từ CI dùng http://10.0.2.2:18080 (Android Emulator). Khởi động BE test trên máy host cổng 18080, không dùng dữ liệu production. Tải artifact vietlineage-debug-apk trong Actions của commit review, giải nén và chạy adb install -r app-debug.apk. Kiểm tra adb devices trước. Với điện thoại thật, build riêng bằng Flutter và adb reverse tcp:18080 tcp:18080, API_BASE_URL=http://127.0.0.1:18080; hoặc HTTPS staging. Chỉ origin, không thêm /api/v1. Dùng JDK 17. Nếu HTTP debug bị chặn, cấu hình cleartext riêng manifest debug; không thay đổi release. Smoke test owner, member, guest theo docs/mobile-events.md.

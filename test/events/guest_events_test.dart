@@ -16,16 +16,32 @@ void main() {
     expect(GuestWebsiteSlug.fromLink('https://example.invalid/clans/7'), isNull);
     expect(GuestWebsiteSlug.fromLink('admin'), isNull);
   });
+  test('parses exact Web invitation and separate code, rejects ambiguity', () {
+    final code = List.filled(43, 'a').join();
+    final link = 'https://example.invalid/families/ho-dang';
+    final invitation = GuestInvitation.parse('Mời bạn xem trang dòng họ “Họ Đặng”: $link\nMã truy cập: $code\nMã dùng được 2 lần, đến 04/12/2026.');
+    expect(invitation?.slug, 'ho-dang');
+    expect(invitation?.code, code);
+    expect(GuestInvitation.parse(link, separateCode: code)?.code, code);
+    expect(GuestInvitation.parse(link, separateCode: 'wrong'), isNull);
+    expect(GuestInvitation.parse('$link https://example.invalid/families/ho-nguyen'), isNull);
+  });
   test('guest grant uses separate header, no bearer; revoked detail clears results', () async {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid/api/v1'));
     addTearDown(dio.close);
     var revoked = false;
     var granted = false;
     var networkDown = false;
+    var wrong = true;
     dio.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
       expect(request.headers['Authorization'], isNull);
       if (request.path.endsWith('/access')) {
         expect(request.data, {'code': List.filled(43, 'a').join()});
+        if (wrong) {
+          handler.reject(DioException(requestOptions: request, type: DioExceptionType.badResponse,
+            response: Response(requestOptions: request, statusCode: 404)));
+          return;
+        }
         granted = true;
         handler.resolve(Response(requestOptions: request, statusCode: 200,
           data: {'status': 200, 'data': {'accessToken': 'guest-token',
@@ -55,6 +71,10 @@ void main() {
     addTearDown(controller.dispose);
     await controller.open();
     expect(controller.needsCode, isTrue);
+    await controller.unlock(List.filled(43, 'a').join());
+    expect(controller.needsCode, isTrue);
+    expect(controller.items, isEmpty);
+    wrong = false;
     await controller.unlock(List.filled(43, 'a').join());
     expect(controller.items.single.name, 'Giỗ tổ');
     networkDown = true;
