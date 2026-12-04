@@ -7,6 +7,21 @@ abstract final class AppRoutes {
 
   static String workspace(int clanId) => '$clans/$clanId';
 
+  static const bankHubChild = 'bank-hub';
+  static String bankHub(int clanId) => '${donations(clanId)}/$bankHubChild';
+  static const donationListChild = 'donations';
+  static const donationCampaignChild = 'campaign/:campaignId';
+  static const donationDetailChild = 'receipt/:donationId';
+  static const campaignIdParam = 'campaignId';
+  static const donationIdParam = 'donationId';
+  static const donationEventParam = 'eventId';
+  static String donations(int clanId, {int? eventId}) =>
+      '${workspace(clanId)}/$donationListChild${eventId == null ? '' : '?$donationEventParam=$eventId'}';
+  static String donationCampaign(int clanId, int id) =>
+      '${donations(clanId)}/campaign/$id';
+  static String donationDetail(int clanId, int id) =>
+      '${donations(clanId)}/receipt/$id';
+
   static const photoLibraryChild = 'photos';
   static const restorationChild = 'photo-restoration';
   static const feedbackChild = 'feedback';
@@ -19,6 +34,9 @@ abstract final class AppRoutes {
   static const eventCreateChild = 'events/new';
   static const eventDetailChild = 'events/:eventId';
   static const eventEditChild = 'edit';
+  static const eventFinanceChild = 'finance';
+  static String eventFinance(int clanId, int eventId) =>
+      '${eventDetail(clanId, eventId)}/$eventFinanceChild';
   static const guestRoute = '/families/:slug';
   static const guestSlugParam = 'slug';
   static String guestEvents(String slug) =>

@@ -97,16 +97,19 @@ class ApiClient {
       _send('POST', ApiEndpoints.guestAccess(slug), body: {'code': code});
 
   /// Mutations are sent only once; never replay writes after 401 or timeout.
-  Future<dynamic> post(String path, Map<String, dynamic> body) =>
-      _mutate('POST', path, body: body);
+  Future<dynamic> post(String path, Map<String, dynamic> body,
+          {String? idempotencyKey}) =>
+      _mutate('POST', path, body: body, idempotencyKey: idempotencyKey);
 
   Future<dynamic> postEmpty(String path) => _mutate('POST', path);
 
-  Future<dynamic> put(String path, Map<String, dynamic> body) =>
-      _mutate('PUT', path, body: body);
+  Future<dynamic> put(String path, Map<String, dynamic> body,
+          {String? idempotencyKey}) =>
+      _mutate('PUT', path, body: body, idempotencyKey: idempotencyKey);
 
-  Future<dynamic> patch(String path, Map<String, dynamic> body) =>
-      _mutate('PATCH', path, body: body);
+  Future<dynamic> patch(String path, Map<String, dynamic> body,
+          {String? idempotencyKey}) =>
+      _mutate('PATCH', path, body: body, idempotencyKey: idempotencyKey);
 
   Future<dynamic> delete(String path, {Map<String, dynamic>? body}) =>
       _mutate('DELETE', path, body: body);
@@ -115,14 +118,19 @@ class ApiClient {
     String method,
     String path, {
     Map<String, dynamic>? body,
+    String? idempotencyKey,
   }) async {
+    if (idempotencyKey != null &&
+        !RegExp(r'^[A-Za-z0-9._:-]{1,128}$').hasMatch(idempotencyKey)) {
+      throw const ApiError(AppStrings.badRequest);
+    }
     final tokens = _tokens;
     final epoch = _sessionEpoch;
     if (tokens == null || _ending) {
       throw const ApiError(AppStrings.sessionExpired, status: 401);
     }
-    final result =
-        await _send(method, path, body: body, token: tokens.accessToken);
+    final result = await _send(method, path,
+        body: body, token: tokens.accessToken, idempotencyKey: idempotencyKey);
     _requireCurrent(epoch);
     return result;
   }
@@ -245,6 +253,7 @@ class ApiClient {
     Map<String, dynamic>? query,
     String? token,
     String? websiteToken,
+    String? idempotencyKey,
   }) async {
     if (!path.startsWith('/') ||
         path.startsWith('//') ||
@@ -258,6 +267,7 @@ class ApiClient {
         queryParameters: query,
         options: Options(method: method, followRedirects: false, headers: {
           if (token != null) 'Authorization': 'Bearer $token',
+          if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey,
           if (websiteToken != null) 'X-Website-Access-Token': websiteToken
         }),
       );

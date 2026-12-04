@@ -90,6 +90,12 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: AppSizes.small),
           for (final (icon, title, subtitle, route) in [
             (
+              Icons.volunteer_activism_outlined,
+              AppStrings.donationFinance,
+              AppStrings.donationFinanceIntro,
+              AppRoutes.donations(clan.id)
+            ),
+            (
               AppAssets.libraryIcon,
               AppStrings.photoLibrary,
               AppStrings.memberLibraryIntro,

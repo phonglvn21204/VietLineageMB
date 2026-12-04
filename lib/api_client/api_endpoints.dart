@@ -9,6 +9,37 @@ abstract final class ApiEndpoints {
   static String restorationUsage(int clanId) =>
       '${clan(clanId)}/restoration-usage';
 
+  static String donationCampaigns(int clanId) =>
+      '${clan(clanId)}/donation-campaigns';
+  static String donationCampaign(int clanId, int id) =>
+      '${donationCampaigns(clanId)}/$id';
+  static String donationSummary(int clanId, int id) =>
+      '${donationCampaign(clanId, id)}/summary';
+  static String createDonation(int clanId, int id) =>
+      '${donationCampaign(clanId, id)}/donations';
+  static const myDonations = '/donations/me';
+  static String donation(int id) => '/donations/$id';
+  static String donationInstructions(int id) =>
+      '${donation(id)}/transfer-instructions';
+  static String donationHistory(int id) => '${donation(id)}/history';
+
+  static String finance(int clanId, int eventId) =>
+      '${event(clanId, eventId)}/finance';
+  static String financePlan(int clanId, int eventId) =>
+      '${finance(clanId, eventId)}/plan';
+  static String financeReport(int clanId, int eventId) =>
+      '${finance(clanId, eventId)}/report';
+  static String financeMyCash(int clanId, int eventId) =>
+      '${finance(clanId, eventId)}/cash-contributions/me';
+  static String financeExpenses(int clanId, int eventId) =>
+      '${finance(clanId, eventId)}/expenses';
+
+  static String bankHub(int clanId) => '${clan(clanId)}/bank-hub';
+  static String bankHubAccounts(int clanId) => '${bankHub(clanId)}/accounts';
+  static String bankHubLink(int clanId) => '${bankHub(clanId)}/link-tokens';
+  static String bankHubRefresh(int clanId, int id) =>
+      '${bankHubAccounts(clanId)}/$id/refresh';
+
   static const login = '/auth/login';
   static const refresh = '/auth/refresh';
   static const logout = '/auth/logout';

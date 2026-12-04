@@ -1,4 +1,11 @@
 import '../api_client/api_client.dart';
+import '../domain/repositories/bank_hub_repository.dart';
+import '../data/repositories/rest_bank_hub_repository.dart';
+import '../domain/repositories/event_finance_repository.dart';
+import '../data/repositories/rest_event_finance_repository.dart';
+import '../session_store/financial_intent_store.dart';
+import '../data/repositories/rest_donation_repository.dart';
+import '../domain/repositories/donation_repository.dart';
 import '../data/repositories/rest_member_tools_repository.dart';
 import '../domain/repositories/member_tools_repository.dart';
 import '../domain/repositories/guest_event_repository.dart';
@@ -22,6 +29,16 @@ class AppDependencies {
     memberTools = RestMemberToolsRepository(api);
     guestEvents = RestGuestEventRepository(api);
   }
+
+  final _financialGuard =
+      FinancialIntentGuard(const SecureFinancialIntentStore());
+  DonationRepository donations(int clanId, int userId) =>
+      RestDonationRepository(api, _financialGuard, clanId, userId);
+
+  EventFinanceRepository eventFinance(int clanId, int eventId, int userId) =>
+      RestEventFinanceRepository(api, clanId, eventId, userId);
+
+  BankHubRepository bankHub(int clanId) => RestBankHubRepository(api, clanId);
 
   late final ApiClient api;
   late final MemberToolsRepository memberTools;
