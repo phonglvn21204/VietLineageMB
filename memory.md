@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-04 — rà soát sau PR #3, fix/events-review-readiness.
+Cập nhật lần cuối: 2026-12-04 — rà soát sau PR #4, fix/events-review-readiness.
 
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
@@ -85,3 +85,16 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Chưa có APK của code review tại lần kiểm tra cuối. APK phiên trước: [run 47274997764](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47274997764/artifacts/15812759944), chỉ dùng để đối chiếu, không phải bản sửa mới.
 - Kiểm thử thiết bị Android + BE test: CHƯA CHẠY cả owner, member và guest; không có thiết bị/BE test/tài khoản được cấp cho phiên chat. Không dùng kết quả unit/widget test thay nghiệm thu thật. Nhánh review không merge tự động; không sửa FE/BE.
 - Commit tài liệu này chỉ cập nhật bằng chứng kiểm tra của d86e24f, không thay đổi code hoặc workflow.
+
+## Rà soát sau PR #4
+- Remote main 13d8126e4710bf697c9cdd51da2238b2ef3ba78a; branch 2b0453d có cùng tree, fast-forward lên 13d8126, giữ toàn bộ commit; không sửa main. Không có Flutter/Android SDK/BE test được cấp trong phiên chat; thao tác bằng GitHub connector, không checkout local.
+- Sửa lịch phóng chữ và xử lý conflict lời nhắc, hai mã BE riêng, giữ input và xác nhận, khóa ghi khi mất quyền/hủy/xóa. Regression widget calendar và reminder, API fixture version/permission. Xem docs/mobile-events.md. Chưa có kết quả cuối CI tại thời điểm ghi.
+- Smoke test Android với BE test chưa chạy: owner tạo nháp → phụ trách → công bố → sửa lời nhắc; member tìm tên/địa điểm → chỉ đường → thông báo hai clan; guest lời mời → Back → mã sai/hết hạn/thu hồi. Không thay đổi cancel/delete/finance, OS push, Goong, Donation.
+
+- CI 47319479589 tái hiện RenderFlex overflow 52 px ở lịch chữ 2,5×. CI 47320002029: analyze pass, 45 test pass/4 fail (2 test chưa dispose semantics, 2 test spinner chạy khi chờ xác nhận). Đã sửa và CI 47320414713 trên f2742b06: dart format, analyze, toàn bộ unit/widget test pass; build chưa hoàn tất tại lần kiểm tra. Đã commit formatter và khôi phục workflow format gate nguyên bản, không tắt lint. CI commit review sẽ xác minh lại source đã commit.
+
+### Kết quả kiểm tra sau PR #4
+- [Run 47320414713](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47320414713) trên f2742b06eab773188684641bece4e49e84b52791: dart format (48 file kiểm tra, 0 changed sau format), flutter analyze No issues found, 49/49 test pass (9 ca mới), Gradle JVM=17, APK debug build và upload PASS. [Tải APK](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47320414713/artifacts/15833521414) (93.909.900 bytes ZIP).
+- Commit review b50ccbd91bb7daaecbbac45a8ce6374e066490c6 giữ nguyên source app của f2742b06, chỉ chỉnh định dạng assertion test, tài liệu và khôi phục CI strict không format tạm. [Run 47320922901](https://github.com/phonglvn21204/VietLineageMB/actions/runs/47320922901): Check committed formatting of event-related Dart files: success; Analyze: success; Unit and widget tests: success; Verify Gradle JVM: chưa kết thúc; Android debug build: chưa kết thúc; Run actions/upload-artifact@v4: chưa kết thúc. APK của run này chưa xuất tại lần kiểm tra.
+- Android/BE thật: chưa có SDK/thiết bị hoặc BE test và tài khoản test được cấp; cả ba luồng owner/member/guest theo yêu cầu chưa chạy thực tế. Dùng APK debug và hướng dẫn README để nghiệm thu local. Không đánh đồng 49 test tự động với nghiệm thu thiết bị.
+- Commit bàn giao tài liệu chỉ thêm bằng chứng CI, không sửa app/test/workflow; không push main, không force-push, không tạo/merge PR.

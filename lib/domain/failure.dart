@@ -13,3 +13,11 @@ class EventVersionConflict extends AppFailure {
 class GuestAccessDenied extends AppFailure {
   const GuestAccessDenied(super.message);
 }
+
+class ReminderRuleVersionConflict extends AppFailure {
+  const ReminderRuleVersionConflict(super.message);
+}
+
+class ReminderWriteBlocked extends AppFailure {
+  const ReminderWriteBlocked(super.message);
+}

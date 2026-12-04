@@ -23,6 +23,9 @@ abstract interface class EventFeatureRepository {
   Future<List<PlaceSuggestion>> suggestions(String query);
   Future<PlaceDraft> placeSuggestion(String id);
   Future<AnniversaryPreview> anniversary(int clanId, int memberId, int year);
+  Future<({EventDetail event, EventReminder? rule})> reloadReminder(
+      int clanId, int eventId,
+      {int? ruleId});
   Future<List<EventReminder>> reminders(int clanId, int eventId);
   Future<EventReminder> saveReminder(
       EventDetail event, String name, int minutes, bool enabled,

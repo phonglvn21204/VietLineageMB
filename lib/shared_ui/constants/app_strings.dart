@@ -133,6 +133,22 @@ abstract final class AppStrings {
   static const editReminder = 'Sửa lời nhắc';
   static const reminderName = 'Nội dung lời nhắc';
   static const reminderMinutes = 'Nhắc trước (phút)';
+  static const reminderRuleConflict =
+      'Lời nhắc đã được cập nhật ở nơi khác. Hãy tải phiên bản mới.';
+  static const reminderEventConflict =
+      'Sự kiện đã được cập nhật ở nơi khác. Hãy tải phiên bản mới.';
+  static const reminderDeleted = 'Lời nhắc không còn tồn tại.';
+  static const reminderUnavailable =
+      'Sự kiện không còn khả dụng hoặc bạn không còn quyền xem.';
+  static const reminderEventCancelled =
+      'Sự kiện đã bị hủy. Không thể lưu lời nhắc.';
+  static const reminderNoPermission = 'Bạn không còn quyền quản lý lời nhắc.';
+  static const reloadReminderVersion = 'Tải phiên bản mới';
+  static const reminderReview =
+      'Đã tải phiên bản mới và giữ nội dung bạn nhập. Kiểm tra trước khi lưu.';
+  static const reminderConfirm =
+      'Lưu nội dung đang nhập vào phiên bản lời nhắc mới nhất?';
+  static const calendarHasEvent = 'Có sự kiện';
   static const reminderInvalid = 'Nhập tên hợp lệ và số phút từ 0–43200.';
   static const enabled = 'Đang bật';
   static const disabled = 'Đã tắt';
@@ -211,6 +227,8 @@ abstract final class AppStrings {
       'Đã tải phiên bản mới và giữ các trường bạn đã sửa. Hãy kiểm tra lại trước khi lưu.';
   static const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   static String monthLabel(int year, int month) => 'Tháng $month/$year';
+  static String calendarDayLabel(int day, int month, int year, bool hasEvent) =>
+      '${dayLabel(day, month, year)}${hasEvent ? ', $calendarHasEvent' : ''}';
   static String dayLabel(int day, int month, int year) => '$day/$month/$year';
   static String eventType(String value) => switch (value) {
         'MEMORIAL' => memorial,
