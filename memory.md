@@ -2,6 +2,10 @@
 
 Cập nhật lần cuối: 2026-12-05 — tích hợp UI/branding; pub get, format, analyze và unit/widget test CI đạt; xem trạng thái APK cuối file.
 
+## Sửa kiểm tra định dạng CI (2026-12-05)
+
+- Trên `feat/mobile-heritage-review`, run của commit `6e7d819` dừng ở định dạng `lib/app/app.dart`. Đã định dạng lại bằng Dart đi kèm Flutter 3.29.3. Lệnh format của workflow kiểm tra 202 file, 0 thay đổi. Dart analyze sạch, 137/137 test đạt và APK debug build thành công. Bản sửa đang ở local, chưa chạy trên GitHub Actions.
+
 ## Ghép thay đổi sau khi cập nhật main (2026-12-05)
 
 - Nhánh `feat/mobile-heritage-completion` đã cập nhật tới `45a8f4a`. Giải quyết năm xung đột khi áp stash. Giữ query và kiểm tra khóa idempotency của API tài chính, các thao tác phục hồi ảnh thật, ảnh minh họa từ main, cùng tài liệu tích hợp của cả hai phía. Bản stash vẫn còn. Hai file cấu hình tooling được giữ ở working tree ngoài commit tính năng.
