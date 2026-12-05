@@ -142,7 +142,10 @@ class HeritageBentoTile extends StatelessWidget {
                       const SizedBox(height: AppSizes.gap),
                       Text(
                         title,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: featured ? Colors.white : AppColors.green,
                             ),
