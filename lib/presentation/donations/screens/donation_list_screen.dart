@@ -68,6 +68,7 @@ class _DonationListScreenState extends State<DonationListScreen> {
             Text(AppStrings.donationCampaignCount(controller.campaigns.length)),
           DonationAmount(
               label: AppStrings.donationNet,
+              direction: MoneyDirection.net,
               amount: controller.totalRecorded,
               prominent: true,
               dark: true),
@@ -83,6 +84,7 @@ class _DonationListScreenState extends State<DonationListScreen> {
             Text(AppStrings.donationRegistrationCount(controller.mine.length)),
           DonationAmount(
               label: AppStrings.donationPersonalRecorded,
+              direction: MoneyDirection.income,
               amount: controller.personalRecorded),
           DonationAmount(
               label: AppStrings.donationPersonalPending,
@@ -170,10 +172,12 @@ class _DonationListScreenState extends State<DonationListScreen> {
                   amount: item.declaredAmount),
               DonationAmount(
                   label: AppStrings.donationReceived,
+                  direction: MoneyDirection.income,
                   amount: item.confirmedAmount),
               if (item.refundedAmount != null)
                 DonationAmount(
                     label: AppStrings.donationRefund,
+                    direction: MoneyDirection.expense,
                     amount: item.refundedAmount),
               OutlinedButton(
                 onPressed: () => _open(AppRoutes.donationDetail(
