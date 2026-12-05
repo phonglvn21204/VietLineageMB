@@ -184,6 +184,9 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
                     Text(AppStrings.financeState(item.state)),
                     DonationAmount(
                         label: AppStrings.donationDeclared,
+                        direction: item.state == 'CONFIRMED'
+                            ? MoneyDirection.income
+                            : MoneyDirection.neutral,
                         amount: item.amount),
                     DonationAmount(
                         label: AppStrings.donationRefund,
@@ -214,6 +217,9 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
                         : AppStrings.financeBank),
                     DonationAmount(
                         label: AppStrings.donationAmountVnd,
+                        direction: item.state == 'PAID'
+                            ? MoneyDirection.expense
+                            : MoneyDirection.neutral,
                         amount: item.amount),
                     DonationAmount(
                         label: AppStrings.financeReturned,
