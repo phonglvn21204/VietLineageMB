@@ -16,13 +16,22 @@ class ClanCard extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(AppSizes.labelSize) >
             AppSizes.bodySize;
     const avatar = CircleAvatar(
-      backgroundColor: AppColors.greenSoft,
-      foregroundColor: AppColors.green,
-      child: Icon(AppAssets.clanIcon),
+      backgroundColor: AppColors.goldSoft,
+      foregroundColor: AppColors.goldText,
+      child: Padding(
+        padding: EdgeInsets.all(AppSizes.small),
+        child: Image(
+          image: AssetImage(AppAssets.banyanIllustration),
+          excludeFromSemantics: true,
+          fit: BoxFit.contain,
+        ),
+      ),
     );
     final name = Text(
       clan.name,
-      style: Theme.of(context).textTheme.titleLarge,
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: AppColors.green,
+          ),
     );
     return Card(
       child: Padding(
