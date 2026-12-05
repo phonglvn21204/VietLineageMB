@@ -25,10 +25,14 @@ class CampaignProgress extends StatelessWidget {
           const Text(AppStrings.donationNoTarget)
         else ...[
           DonationAmount(label: AppStrings.donationTarget, amount: target),
-          LinearProgressIndicator(
-            value: (amount / target).clamp(0.0, 1.0).toDouble(),
-            color: AppColors.green,
-            backgroundColor: AppColors.greenSoft,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppSizes.small),
+            child: LinearProgressIndicator(
+              minHeight: AppSizes.small,
+              value: (amount / target).clamp(0.0, 1.0).toDouble(),
+              color: AppColors.goldText,
+              backgroundColor: AppColors.goldSoft,
+            ),
           ),
           const SizedBox(height: AppSizes.small),
           Text(
