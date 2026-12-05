@@ -110,9 +110,11 @@ class _DonationDetailScreenState extends State<DonationDetailScreen>
                           amount: donation.declaredAmount),
                       DonationAmount(
                           label: AppStrings.donationReceived,
+                          direction: MoneyDirection.income,
                           amount: donation.confirmedAmount),
                       DonationAmount(
                           label: AppStrings.donationRefund,
+                          direction: MoneyDirection.expense,
                           amount: donation.refundedAmount),
                       DonationAmount(
                           label: AppStrings.donationReserved,
