@@ -17,12 +17,20 @@ class DonationOperationsController extends ChangeNotifier {
   Donation? donation;
   bool owner = false, busy = false, _disposed = false;
   bool sandboxEnabled = false;
-  ({Donation donation, RefundRequest? request, int? amount, String? sender})? _sandboxPending;
+  ({
+    Donation donation,
+    RefundRequest? request,
+    int? amount,
+    String? sender
+  })? _sandboxPending;
   bool get sandboxUncertain => _sandboxPending != null;
   DonationSandboxRepository? get _sandbox {
     final source = repository;
-    return source is DonationSandboxRepository ? source as DonationSandboxRepository : null;
+    return source is DonationSandboxRepository
+        ? source as DonationSandboxRepository
+        : null;
   }
+
   String? error, ownerError;
   ({Donation donation, DonationOperationInput input})? _intent;
   bool get uncertain => _intent != null;
@@ -96,7 +104,11 @@ class DonationOperationsController extends ChangeNotifier {
   Future<SandboxState> sandboxState([RefundRequest? request]) async {
     final source = _sandbox;
     final current = donation;
-    if (!active || !owner || !sandboxEnabled || source == null || current == null) {
+    if (!active ||
+        !owner ||
+        !sandboxEnabled ||
+        source == null ||
+        current == null) {
       throw const AppFailure(AppStrings.sandboxUnavailable);
     }
     final result = request == null
@@ -117,24 +129,36 @@ class DonationOperationsController extends ChangeNotifier {
   Future<void> simulateSandbox(String input, [RefundRequest? request]) async {
     final source = _sandbox;
     final current = donation;
-    if (!active || busy || uncertain || !owner || !sandboxEnabled ||
-        source == null || current == null) {
+    if (!active ||
+        busy ||
+        uncertain ||
+        !owner ||
+        !sandboxEnabled ||
+        source == null ||
+        current == null) {
       throw const AppFailure(AppStrings.sandboxUnavailable);
     }
     final amount = request == null ? null : DonationInput.parseAmount(input);
     if ((request == null && !RegExp(r'^[0-9]{6,32}$').hasMatch(input)) ||
-        (request != null && (amount == null || amount > request.outstanding) &&
+        (request != null &&
+            (amount == null || amount > request.outstanding) &&
             !sandboxRetryFor(request))) {
       throw const AppFailure(AppStrings.badRequest);
     }
     final previous = _sandboxPending;
-    if (previous != null && (previous.request?.id != request?.id ||
-        previous.amount != amount ||
-        previous.sender != (request == null ? input : null))) {
+    if (previous != null &&
+        (previous.request?.id != request?.id ||
+            previous.amount != amount ||
+            previous.sender != (request == null ? input : null))) {
       throw const AppFailure(AppStrings.donationUncertain);
     }
-    final intent = previous ?? (donation: current, request: request,
-        amount: amount, sender: request == null ? input : null);
+    final intent = previous ??
+        (
+          donation: current,
+          request: request,
+          amount: amount,
+          sender: request == null ? input : null
+        );
     _sandboxPending = intent;
     busy = true;
     _notify();
@@ -142,7 +166,8 @@ class DonationOperationsController extends ChangeNotifier {
       if (intent.request == null) {
         await source.simulatePayment(intent.donation, intent.sender!);
       } else {
-        await source.simulateRefund(intent.donation, intent.request!, intent.amount!);
+        await source.simulateRefund(
+            intent.donation, intent.request!, intent.amount!);
       }
       if (!active) return;
       _sandboxPending = null;

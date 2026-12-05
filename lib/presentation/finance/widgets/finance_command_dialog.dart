@@ -50,15 +50,29 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
     try {
       if (_selected == null) {
         final picked = await openFile(acceptedTypeGroups: [
-          const XTypeGroup(
-              label: AppStrings.financeEvidenceFile,
-              extensions: ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
-              mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
-              uniformTypeIdentifiers: ['public.jpeg', 'public.png', 'org.webmproject.webp', 'com.adobe.pdf'])
+          const XTypeGroup(label: AppStrings.financeEvidenceFile, extensions: [
+            'jpg',
+            'jpeg',
+            'png',
+            'webp',
+            'pdf'
+          ], mimeTypes: [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'application/pdf'
+          ], uniformTypeIdentifiers: [
+            'public.jpeg',
+            'public.png',
+            'org.webmproject.webp',
+            'com.adobe.pdf'
+          ])
         ]);
         if (!mounted || picked == null) return;
         if (await picked.length() > 5242880) {
-          if (mounted) setState(() => _error = AppStrings.financeEvidenceInvalid);
+          if (mounted) {
+            setState(() => _error = AppStrings.financeEvidenceInvalid);
+          }
           return;
         }
         final file = PrivatePhoto.parse(await picked.readAsBytes(),
@@ -171,7 +185,9 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
                           onPressed: _busy || _proof != null ? null : _pick,
                           icon: const Icon(Icons.attach_file),
                           label: Text(_proof == null
-                              ? (_selected == null ? AppStrings.financeEvidenceFile : AppStrings.retry)
+                              ? (_selected == null
+                                  ? AppStrings.financeEvidenceFile
+                                  : AppStrings.retry)
                               : AppStrings.proofVerified(_proof!))),
                     if (_busy) const CircularProgressIndicator(),
                     if (_error != null) Text(_error!),

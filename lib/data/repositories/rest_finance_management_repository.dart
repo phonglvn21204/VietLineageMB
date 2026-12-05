@@ -58,9 +58,14 @@ class RestFinanceManagementRepository
         .expenses(planId, page);
   }
 
-  bool _rejected(Object error) => error is ApiError &&
+  bool _rejected(Object error) =>
+      error is ApiError &&
       (const {400, 403, 404, 415, 422}.contains(error.status) ||
-          const {'EVENT_FINANCE_VERSION_CONFLICT', 'EVENT_FINANCE_STATE_CONFLICT', 'EVENT_FINANCE_INSUFFICIENT_FUNDS'}.contains(error.code));
+          const {
+            'EVENT_FINANCE_VERSION_CONFLICT',
+            'EVENT_FINANCE_STATE_CONFLICT',
+            'EVENT_FINANCE_INSUFFICIENT_FUNDS'
+          }.contains(error.code));
 
   @override
   Future<void> execute(FinanceCommand command) async {
@@ -100,7 +105,8 @@ class RestFinanceManagementRepository
             command.body['action'] == 'SETTLE';
         throw FinanceCommandRejected(
             settling && e.code == 'EVENT_FINANCE_STATE_CONFLICT'
-                ? AppStrings.financeSettlementRejected : e.message);
+                ? AppStrings.financeSettlementRejected
+                : e.message);
       }
       rethrow;
     }
@@ -112,8 +118,8 @@ class RestFinanceManagementRepository
     _require();
     final slot = '$planId:$id:$version:$purpose';
     final fingerprint = sha256.convert(photo.bytes).toString();
-    final intent = _proofIntents.putIfAbsent(
-        slot, () => _FinanceProofIntent(fingerprint));
+    final intent =
+        _proofIntents.putIfAbsent(slot, () => _FinanceProofIntent(fingerprint));
     if (intent.fingerprint != fingerprint || intent.busy) {
       throw const AppFailure(AppStrings.proofUncertain);
     }
@@ -129,6 +135,7 @@ class RestFinanceManagementRepository
         throw const AppFailure(AppStrings.scopeMismatch);
       }
     }
+
     intent.busy = true;
     try {
       if (intent.ticketId == null) {
@@ -150,7 +157,8 @@ class RestFinanceManagementRepository
           validate(ticket, ticketId);
           intent.ticketId = ticketId;
           intent.upload = decodeSignedPrivateFile(
-              jsonObject(raw['upload']), 'PUT', mime: photo.mime);
+              jsonObject(raw['upload']), 'PUT',
+              mime: photo.mime);
         } catch (cause) {
           if (_rejected(cause) && intent.ticketId == null) {
             _proofIntents.remove(slot);
@@ -169,7 +177,8 @@ class RestFinanceManagementRepository
       }
       final ticketId = intent.ticketId!;
       final result = jsonObject(await api.post(
-          '$_base/proof-uploads/$ticketId/finalize', {'expectedVersion': version}));
+          '$_base/proof-uploads/$ticketId/finalize',
+          {'expectedVersion': version}));
       _require();
       validate(result, ticketId);
       if (result['state'] != 'READY') {

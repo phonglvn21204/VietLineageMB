@@ -20,8 +20,14 @@ class FinanceRecordDetail {
       : assert((cash == null) != (expense == null));
   final FinanceCashReceipt? cash;
   final FinanceExpense? expense;
-  final String? collector, recorder, note, reason, confirmedAt, approvedAt,
-      paidAt, reference;
+  final String? collector,
+      recorder,
+      note,
+      reason,
+      confirmedAt,
+      approvedAt,
+      paidAt,
+      reference;
   final int? confirmedBy, createdBy, approvedBy, paidBy;
   final List<int> proofIds;
   int get id => cash?.id ?? expense!.id;
@@ -80,6 +86,13 @@ class FinanceBookRow {
   final int id;
   final String kind;
   final String? state, method, actor, reason, reference, time;
-  final int? amount, confirmed, refunded, cashId, expenseId, donationId,
-      proofId, resourceId, resultVersion;
+  final int? amount,
+      confirmed,
+      refunded,
+      cashId,
+      expenseId,
+      donationId,
+      proofId,
+      resourceId,
+      resultVersion;
 }

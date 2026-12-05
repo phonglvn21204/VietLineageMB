@@ -7,8 +7,8 @@ import '../../shared_ui/constants/app_strings.dart';
 import '../common/paged_controller.dart';
 
 class FinanceReadController {
-  const FinanceReadController(
-      this.repository, this.planId, this.current, {required this.ownCash});
+  const FinanceReadController(this.repository, this.planId, this.current,
+      {required this.ownCash});
   final FinanceReadRepository repository;
   final int planId;
   final bool Function() current;

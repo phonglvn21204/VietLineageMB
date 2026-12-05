@@ -18,8 +18,13 @@ Future<void> showDonationSandbox(BuildContext context,
         context: context,
         barrierDismissible: false,
         builder: (_) => Dialog.fullscreen(
-            child: _SandboxPanel(payment: payment, maxAmount: maxAmount,
-                load: load, send: send, retry: retry, initial: initial)));
+            child: _SandboxPanel(
+                payment: payment,
+                maxAmount: maxAmount,
+                load: load,
+                send: send,
+                retry: retry,
+                initial: initial)));
 
 class _SandboxPanel extends StatefulWidget {
   const _SandboxPanel(
@@ -84,47 +89,51 @@ class _SandboxPanelState extends State<_SandboxPanel> {
   Widget _content(SandboxState state) {
     final canSend = state.enabled &&
         (widget.retry() ||
-            (widget.payment ? state.paymentReady :
-                state.refundReady && (widget.maxAmount ?? 0) > 0));
-    return ListView(
-        padding: const EdgeInsets.all(AppSizes.medium),
-        children: [
-          const Text(AppStrings.sandboxNotice),
-          if (!state.enabled) const Text(AppStrings.sandboxUnavailable),
-          for (final attempt in state.attempts)
-            Card(
-                child: Padding(
-                    padding: const EdgeInsets.all(AppSizes.medium),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(AppStrings.optionId(attempt.id)),
-                          Text(AppStrings.sandboxStatus(attempt.status)),
-                          DonationAmount(label: AppStrings.donationAmountVnd,
-                              amount: attempt.amount),
-                          if (attempt.reference != null) Text(attempt.reference!),
-                          if (DateFormatter.eventTime(attempt.issuedAt) != null)
-                            Text(DateFormatter.eventTime(attempt.issuedAt)!),
-                        ]))),
-          if (canSend) ...[
-            TextField(
-                controller: _input,
-                enabled: !_busy && !widget.retry(),
-                keyboardType: TextInputType.number,
-                maxLength: widget.payment ? 32 : 12,
-                decoration: InputDecoration(labelText: widget.payment
-                    ? AppStrings.sandboxSender : AppStrings.donationAmountVnd)),
-            FilledButton(
-                onPressed: _busy ? null : _send,
-                child: Text(widget.retry()
-                    ? AppStrings.donationReplay : AppStrings.sandboxConfirm)),
-          ],
-          if (_busy) const LoadingView(),
-          if (_error != null) Text(_error!),
-          OutlinedButton(
-              onPressed: _busy ? null : () => setState(() => _future = widget.load()),
-              child: const Text(AppStrings.donationCheck))
-        ]);
+            (widget.payment
+                ? state.paymentReady
+                : state.refundReady && (widget.maxAmount ?? 0) > 0));
+    return ListView(padding: const EdgeInsets.all(AppSizes.medium), children: [
+      const Text(AppStrings.sandboxNotice),
+      if (!state.enabled) const Text(AppStrings.sandboxUnavailable),
+      for (final attempt in state.attempts)
+        Card(
+            child: Padding(
+                padding: const EdgeInsets.all(AppSizes.medium),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(AppStrings.optionId(attempt.id)),
+                      Text(AppStrings.sandboxStatus(attempt.status)),
+                      DonationAmount(
+                          label: AppStrings.donationAmountVnd,
+                          amount: attempt.amount),
+                      if (attempt.reference != null) Text(attempt.reference!),
+                      if (DateFormatter.eventTime(attempt.issuedAt) != null)
+                        Text(DateFormatter.eventTime(attempt.issuedAt)!),
+                    ]))),
+      if (canSend) ...[
+        TextField(
+            controller: _input,
+            enabled: !_busy && !widget.retry(),
+            keyboardType: TextInputType.number,
+            maxLength: widget.payment ? 32 : 12,
+            decoration: InputDecoration(
+                labelText: widget.payment
+                    ? AppStrings.sandboxSender
+                    : AppStrings.donationAmountVnd)),
+        FilledButton(
+            onPressed: _busy ? null : _send,
+            child: Text(widget.retry()
+                ? AppStrings.donationReplay
+                : AppStrings.sandboxConfirm)),
+      ],
+      if (_busy) const LoadingView(),
+      if (_error != null) Text(_error!),
+      OutlinedButton(
+          onPressed:
+              _busy ? null : () => setState(() => _future = widget.load()),
+          child: const Text(AppStrings.donationCheck))
+    ]);
   }
 
   @override
@@ -133,7 +142,8 @@ class _SandboxPanelState extends State<_SandboxPanel> {
       child: Scaffold(
           appBar: AppBar(
               title: Text(widget.payment
-                  ? AppStrings.sandboxPayment : AppStrings.sandboxRefund),
+                  ? AppStrings.sandboxPayment
+                  : AppStrings.sandboxRefund),
               leading: IconButton(
                   tooltip: AppStrings.cancel,
                   onPressed: _busy ? null : () => Navigator.pop(context),
@@ -148,7 +158,8 @@ class _SandboxPanelState extends State<_SandboxPanel> {
                     if (snapshot.hasError) {
                       return ErrorRetryView(
                           message: displayError(snapshot.error!),
-                          onRetry: () => setState(() => _future = widget.load()));
+                          onRetry: () =>
+                              setState(() => _future = widget.load()));
                     }
                     return _content(snapshot.data!);
                   }))));

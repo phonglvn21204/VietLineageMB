@@ -7,12 +7,11 @@ import '../../donations/widgets/donation_amount.dart';
 
 typedef SettlementChoice = ({String action, int? id});
 
-Future<SettlementChoice?> showFinanceSettlement(BuildContext context,
-        Future<FinanceSettlementCheck> Function() load) =>
+Future<SettlementChoice?> showFinanceSettlement(
+        BuildContext context, Future<FinanceSettlementCheck> Function() load) =>
     showDialog<SettlementChoice>(
         context: context,
-        builder: (_) =>
-            Dialog.fullscreen(child: _SettlementPanel(load: load)));
+        builder: (_) => Dialog.fullscreen(child: _SettlementPanel(load: load)));
 
 class _SettlementPanel extends StatefulWidget {
   const _SettlementPanel({required this.load});
@@ -35,9 +34,8 @@ class _SettlementPanelState extends State<_SettlementPanel> {
       onTap: open,
       trailing: open == null ? null : const Icon(Icons.chevron_right));
 
-  Widget _content(FinanceSettlementCheck value) => ListView(
-      padding: const EdgeInsets.all(AppSizes.medium),
-      children: [
+  Widget _content(FinanceSettlementCheck value) =>
+      ListView(padding: const EdgeInsets.all(AppSizes.medium), children: [
         Text(AppStrings.financeState(value.plan.state)),
         const Text(AppStrings.financeSettlementNotice),
         _section(AppStrings.financeOpenCampaigns, value.openCampaigns.length),
@@ -47,9 +45,11 @@ class _SettlementPanelState extends State<_SettlementPanel> {
               child: Text(campaign.name ?? AppStrings.optionId(campaign.id))),
         _section(AppStrings.financePendingCashLabel, value.pendingCash.length,
             open: () => _choose('CASH')),
-        _section(AppStrings.financePendingExpenses, value.pendingExpenses.length,
+        _section(
+            AppStrings.financePendingExpenses, value.pendingExpenses.length,
             open: () => _choose('EXPENSE')),
-        _section(AppStrings.financePendingDonations, value.pendingDonations.length),
+        _section(
+            AppStrings.financePendingDonations, value.pendingDonations.length),
         for (final item in value.pendingDonations)
           OutlinedButton(
               onPressed: () => _choose('DONATION', item.id),
@@ -60,7 +60,8 @@ class _SettlementPanelState extends State<_SettlementPanel> {
               onPressed: () => _choose('DONATION', item.donationId),
               child: Text(AppStrings.optionId(item.request.id))),
         DonationAmount(
-            label: AppStrings.donationReserved, amount: value.bankRefundReserved),
+            label: AppStrings.donationReserved,
+            amount: value.bankRefundReserved),
         Text(value.eventEndReached
             ? AppStrings.financeEventEndReached
             : AppStrings.financeEventEndPending),

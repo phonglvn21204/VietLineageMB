@@ -13,13 +13,17 @@ import 'donation_contract_test.dart' show MemoryIntentStore;
 
 void main() {
   test('sandbox requires an explicit enabled SANDBOX environment', () {
-    expect(sandboxHubEnabled({'enabled': true, 'environment': 'LIVE'}), isFalse);
-    expect(sandboxHubEnabled({'enabled': false, 'environment': 'SANDBOX'}), isFalse);
-    expect(sandboxHubEnabled({'enabled': true, 'environment': 'SANDBOX'}), isTrue);
+    expect(
+        sandboxHubEnabled({'enabled': true, 'environment': 'LIVE'}), isFalse);
+    expect(sandboxHubEnabled({'enabled': false, 'environment': 'SANDBOX'}),
+        isFalse);
+    expect(
+        sandboxHubEnabled({'enabled': true, 'environment': 'SANDBOX'}), isTrue);
     expect(sandboxHubEnabled({}), isFalse);
   });
 
-  test('LIVE rejects refund reads and writes before any sandbox endpoint', () async {
+  test('LIVE rejects refund reads and writes before any sandbox endpoint',
+      () async {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.invalid/api/v1'));
     addTearDown(dio.close);
     final paths = <String>[];
@@ -35,11 +39,23 @@ void main() {
     final guard = FinancialIntentGuard(MemoryIntentStore());
     final repo = RestDonationRepository(api, guard, 7, 5);
     const donation = Donation(
-        id: 8, clanId: 7, version: 3, origin: 'MVP_RECORDED',
-        declaredAmount: 100, refundDue: false, campaignId: 2, donorId: 9);
+        id: 8,
+        clanId: 7,
+        version: 3,
+        origin: 'MVP_RECORDED',
+        declaredAmount: 100,
+        refundDue: false,
+        campaignId: 2,
+        donorId: 9);
     const request = RefundRequest(
-        id: 4, version: 1, status: 'APPROVED', requested: 100,
-        approved: 100, completed: 0, released: 0, outstanding: 100);
+        id: 4,
+        version: 1,
+        status: 'APPROVED',
+        requested: 100,
+        approved: 100,
+        completed: 0,
+        released: 0,
+        outstanding: 100);
     expect(await repo.sandboxAvailable(donation), isFalse);
     await expectLater(repo.sandboxRefunds(donation, request),
         throwsA(isA<DonationWriteFailure>()));

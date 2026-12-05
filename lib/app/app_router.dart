@@ -346,8 +346,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                 },
                 builder: (_, state) => ChangeNotifierProvider(
                     key: ValueKey(state.matchedLocation),
-                    create: (_) => EventDetailController(
-                        _clanId(state), _eventId(state), dependencies.eventFeatures,
+                    create: (_) => EventDetailController(_clanId(state),
+                        _eventId(state), dependencies.eventFeatures,
                         financeRepository: dependencies.eventFinance(
                             _clanId(state), _eventId(state), auth.account!.id))
                       ..open(),

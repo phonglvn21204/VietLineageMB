@@ -52,8 +52,8 @@ FinanceRecordDetail decodeFinanceRecord(Map<String, dynamic> j,
       proofIds: _proofs(j));
 }
 
-FinanceBookRow decodeFinanceBook(Map<String, dynamic> j,
-    FinanceBookKind kind, int planId) {
+FinanceBookRow decodeFinanceBook(
+    Map<String, dynamic> j, FinanceBookKind kind, int planId) {
   final id = positiveId(j, 'id');
   switch (kind) {
     case FinanceBookKind.contributions:

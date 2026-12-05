@@ -84,8 +84,12 @@ class FinanceManagementController extends ChangeNotifier {
     final source = repository;
     final current = plan;
     if (source is! FinanceReadRepository || current == null) return null;
-    return FinanceReadController(source, current.id,
-        () => active && !busy && owner && plan?.id == current.id, ownCash: false);
+    return FinanceReadController(
+      source as FinanceReadRepository,
+      current.id,
+      () => active && !busy && owner && plan?.id == current.id,
+      ownCash: false,
+    );
   }
 
   Future<FinanceSettlementCheck> settlement() async {
@@ -93,19 +97,25 @@ class FinanceManagementController extends ChangeNotifier {
     final currentEvent = event;
     final source = donations;
     final reads = reader;
-    if (!canWrite || current == null || currentEvent == null ||
-        source == null || reads == null ||
+    if (!canWrite ||
+        current == null ||
+        currentEvent == null ||
+        source == null ||
+        reads == null ||
         !const {'FUNDRAISING', 'CLOSED'}.contains(current.state)) {
       throw const AppFailure(AppStrings.forbidden);
     }
     void requireCurrent() {
-      if (!active || !owner || !source.sessionActive ||
+      if (!active ||
+          !owner ||
+          !source.sessionActive ||
           !identical(plan, current)) {
         throw const AppFailure(AppStrings.sessionExpired);
       }
     }
-    Future<List<T>> all<T>(
-        Future<PageData<T>> Function(int page) load, int Function(T) key) async {
+
+    Future<List<T>> all<T>(Future<PageData<T>> Function(int page) load,
+        int Function(T) key) async {
       final rows = <int, T>{};
       for (var page = 0; page < 100; page++) {
         requireCurrent();
@@ -118,8 +128,10 @@ class FinanceManagementController extends ChangeNotifier {
       }
       throw const AppFailure(AppStrings.invalidResponse);
     }
+
     final campaigns = (await all(source.campaigns, (item) => item.id))
-        .where((item) => item.eventId == eventId).toList();
+        .where((item) => item.eventId == eventId)
+        .toList();
     final ids = campaigns.map((item) => item.id).toSet();
     final receipts = await all(
         (page) => repository.cash(current.id, page), (item) => item.id);
@@ -128,11 +140,14 @@ class FinanceManagementController extends ChangeNotifier {
     final related = ids.isEmpty
         ? const <Donation>[]
         : (await all(source.ledger, (item) => item.id))
-            .where((item) => ids.contains(item.campaignId)).toList();
+            .where((item) => ids.contains(item.campaignId))
+            .toList();
     final refunds = <({int donationId, RefundRequest request})>[];
     for (final donation in related) {
       if (donation.origin != 'MVP_RECORDED' ||
-          (donation.confirmedAmount ?? 0) == 0) continue;
+          (donation.confirmedAmount ?? 0) == 0) {
+        continue;
+      }
       final children = await all(
           (page) => source.refunds(donation.id, page), (item) => item.id);
       for (final child in children) {
@@ -151,12 +166,17 @@ class FinanceManagementController extends ChangeNotifier {
         EventCalendar.parse(currentEvent.startTime);
     return FinanceSettlementCheck(
         plan: current,
-        eventEndReached: end != null && !end.isAfter(EventCalendar.vietnamNow()),
-        openCampaigns: campaigns.where((item) => item.status == 'OPEN').toList(),
+        eventEndReached:
+            end != null && !end.isAfter(EventCalendar.vietnamNow()),
+        openCampaigns:
+            campaigns.where((item) => item.status == 'OPEN').toList(),
         pendingCash: receipts.where((item) => item.state == 'PENDING').toList(),
-        pendingExpenses: expenses.where((item) =>
-            const {'DRAFT', 'SUBMITTED', 'APPROVED'}.contains(item.state)).toList(),
-        pendingDonations: related.where((item) => item.status == 'PENDING').toList(),
+        pendingExpenses: expenses
+            .where((item) =>
+                const {'DRAFT', 'SUBMITTED', 'APPROVED'}.contains(item.state))
+            .toList(),
+        pendingDonations:
+            related.where((item) => item.status == 'PENDING').toList(),
         pendingRefunds: List.unmodifiable(refunds),
         bankRefundReserved: report.bank.refundReserved);
   }

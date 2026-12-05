@@ -114,21 +114,27 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
               const Text(AppStrings.financeBookEmpty)
             else
               for (final item in report.budgetItems!)
-                Card(child: Padding(
-                    padding: const EdgeInsets.all(AppSizes.medium),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(item.name),
-                          Text(AppStrings.financeWorkState(item.workState)),
-                          DonationAmount(label: AppStrings.financeBudget,
-                              amount: item.plannedAmount),
-                          DonationAmount(label: AppStrings.financeSpent,
-                              amount: item.actualExpense),
-                          DonationAmount(label: AppStrings.financeExpenseReserved,
-                              amount: item.reservedExpense),
-                          DonationAmount(label: AppStrings.financeRemainingBudget,
-                              amount: item.remainingBudget),
-                        ])))
+                Card(
+                    child: Padding(
+                        padding: const EdgeInsets.all(AppSizes.medium),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(item.name),
+                              Text(AppStrings.financeWorkState(item.workState)),
+                              DonationAmount(
+                                  label: AppStrings.financeBudget,
+                                  amount: item.plannedAmount),
+                              DonationAmount(
+                                  label: AppStrings.financeSpent,
+                                  amount: item.actualExpense),
+                              DonationAmount(
+                                  label: AppStrings.financeExpenseReserved,
+                                  amount: item.reservedExpense),
+                              DonationAmount(
+                                  label: AppStrings.financeRemainingBudget,
+                                  amount: item.remainingBudget),
+                            ])))
           ]),
           OutlinedButton(
               onPressed: controller.open,

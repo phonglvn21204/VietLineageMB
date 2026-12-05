@@ -58,7 +58,8 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
         !controller.donor ||
         !donation.pending ||
         controller.busy ||
-        controller.uncertain || controller.sandboxUncertain) {
+        controller.uncertain ||
+        controller.sandboxUncertain) {
       return;
     }
     final proof = DonationProofController(
@@ -145,11 +146,15 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
                               amount: donation.reservedRefundAmount),
                           if (controller.sandboxUncertain)
                             const Text(AppStrings.donationUncertain),
-                          if (controller.sandboxEnabled && controller.donor &&
-                              (donation.pending || controller.sandboxRetryFor(null)))
+                          if (controller.sandboxEnabled &&
+                              controller.donor &&
+                              (donation.pending ||
+                                  controller.sandboxRetryFor(null)))
                             OutlinedButton(
-                                onPressed: controller.busy || controller.uncertain
-                                    ? null : () => _sandbox(),
+                                onPressed:
+                                    controller.busy || controller.uncertain
+                                        ? null
+                                        : () => _sandbox(),
                                 child: const Text(AppStrings.sandboxPayment)),
                           if (controller.ownerError != null)
                             const Text(AppStrings.permissionUnknown),
@@ -157,11 +162,11 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
                             _action(DonationOperation.requestRefund),
                           if (controller.donor && donation.pending)
                             OutlinedButton(
-                                onPressed:
-                                    controller.busy || controller.uncertain ||
+                                onPressed: controller.busy ||
+                                        controller.uncertain ||
                                         controller.sandboxUncertain
-                                        ? null
-                                        : _receipt,
+                                    ? null
+                                    : _receipt,
                                 child: const Text(AppStrings.proofReceipt)),
                           if (controller.owner && donation.pending) ...[
                             _action(DonationOperation.confirmClaim),
@@ -220,8 +225,10 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
                                 child: const Text(AppStrings.refundTransfers)),
                             if (controller.sandboxEnabled && controller.owner)
                               OutlinedButton(
-                                  onPressed: controller.busy || controller.uncertain
-                                      ? null : () => _sandbox(item),
+                                  onPressed:
+                                      controller.busy || controller.uncertain
+                                          ? null
+                                          : () => _sandbox(item),
                                   child: const Text(AppStrings.sandboxRefund)),
                             if (item.waiting && controller.donor)
                               _action(DonationOperation.withdrawRefund, item),
@@ -253,49 +260,55 @@ class _RefundTransfersDialogState extends State<_RefundTransfersDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-      title: const Text(AppStrings.refundTransfers),
-      content: SizedBox(
-          width: double.maxFinite,
-          child: FutureBuilder<List<DonationEntry>>(
-              future: _future,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const LoadingView();
-                }
-                if (snapshot.hasError) {
-                  return ErrorRetryView(
-                      message: displayError(snapshot.error!),
-                      onRetry: () => setState(() => _future = widget.load()));
-                }
-                final rows = snapshot.data!;
-                return ListView(shrinkWrap: true, children: [
-                  if (rows.isEmpty)
-                    const EmptyState(message: AppStrings.refundNoTransfers),
-                  for (final row in rows)
-                    Card(
-                        child: Padding(
-                            padding: const EdgeInsets.all(AppSizes.medium),
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(AppStrings.optionId(row.id)),
-                                  Text(AppStrings.refundRecordedTransfer),
-                                  DonationAmount(
-                                      label: AppStrings.donationRefund,
-                                      amount: row.amount),
-                                  if (DateFormatter.eventTime(row.recordedAt) !=
-                                      null)
-                                    Text(DateFormatter.eventTime(row.recordedAt)!),
-                                  if (row.actorName != null) Text(row.actorName!),
-                                  if (row.reason != null) Text(row.reason!),
-                                  if (row.kind == 'SANDBOX_REFUND')
-                                    const Text(AppStrings.financeSandboxLabel)
-                                ])))
-                ]);
-              })),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(AppStrings.cancel))
-      ]);
+          title: const Text(AppStrings.refundTransfers),
+          content: SizedBox(
+              width: double.maxFinite,
+              child: FutureBuilder<List<DonationEntry>>(
+                  future: _future,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const LoadingView();
+                    }
+                    if (snapshot.hasError) {
+                      return ErrorRetryView(
+                          message: displayError(snapshot.error!),
+                          onRetry: () =>
+                              setState(() => _future = widget.load()));
+                    }
+                    final rows = snapshot.data!;
+                    return ListView(shrinkWrap: true, children: [
+                      if (rows.isEmpty)
+                        const EmptyState(message: AppStrings.refundNoTransfers),
+                      for (final row in rows)
+                        Card(
+                            child: Padding(
+                                padding: const EdgeInsets.all(AppSizes.medium),
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(AppStrings.optionId(row.id)),
+                                      const Text(AppStrings.refundRecordedTransfer),
+                                      DonationAmount(
+                                          label: AppStrings.donationRefund,
+                                          amount: row.amount),
+                                      if (DateFormatter.eventTime(
+                                              row.recordedAt) !=
+                                          null)
+                                        Text(DateFormatter.eventTime(
+                                            row.recordedAt)!),
+                                      if (row.actorName != null)
+                                        Text(row.actorName!),
+                                      if (row.reason != null) Text(row.reason!),
+                                      if (row.kind == 'SANDBOX_REFUND')
+                                        const Text(
+                                            AppStrings.financeSandboxLabel)
+                                    ])))
+                    ]);
+                  })),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text(AppStrings.cancel))
+          ]);
 }

@@ -83,8 +83,7 @@ class RestEventFinanceRepository
     final path = cash
         ? ApiEndpoints.financeCashDetail(clanId, eventId, id)
         : ApiEndpoints.financeExpenseDetail(clanId, eventId, id);
-    final value =
-        decodeFinanceRecord(jsonObject(await _get(path)), cash: cash);
+    final value = decodeFinanceRecord(jsonObject(await _get(path)), cash: cash);
     if (value.planId != planId ||
         value.id != id ||
         (cash && ownCash && value.cash!.donorId != userId)) {

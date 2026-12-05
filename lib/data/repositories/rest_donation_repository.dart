@@ -20,7 +20,8 @@ import 'rest_event_finance_repository.dart';
 import '../mappers/private_photo_mapper.dart';
 import '../mappers/json_reader.dart';
 
-class RestDonationRepository implements DonationRepository, DonationSandboxRepository {
+class RestDonationRepository
+    implements DonationRepository, DonationSandboxRepository {
   RestDonationRepository(this.api, this.guard, this.clanId, this.userId)
       : _epoch = api.sessionEpoch;
   final ApiClient api;
@@ -512,7 +513,8 @@ class RestDonationRepository implements DonationRepository, DonationSandboxRepos
       if (campaign.financePlanId != null) {
         if (campaign.eventId == null) return false;
         final plan = await RestEventFinanceRepository(
-            api, clanId, campaign.eventId!, userId).plan();
+                api, clanId, campaign.eventId!, userId)
+            .plan();
         if (plan.id != campaign.financePlanId ||
             plan.environment != 'SANDBOX') {
           return false;
@@ -555,20 +557,23 @@ class RestDonationRepository implements DonationRepository, DonationSandboxRepos
   Future<SandboxState> sandboxRefunds(
       Donation donation, RefundRequest request) async {
     await _sandboxRequired(donation);
-    final raw = await _get(
-        ApiEndpoints.donationSandboxRefund(donation.id, request.id));
+    final raw =
+        await _get(ApiEndpoints.donationSandboxRefund(donation.id, request.id));
     if (raw is! List) throw const AppFailure(AppStrings.invalidResponse);
     return SandboxState(
         enabled: true,
-        attempts: List.unmodifiable(raw.map((item) =>
-            decodeSandboxRefund(jsonObject(item), request.id))));
+        attempts: List.unmodifiable(raw
+            .map((item) => decodeSandboxRefund(jsonObject(item), request.id))));
   }
 
   String _sandboxSlot(Donation donation) =>
       'operation.$userId.$clanId.${donation.id}';
 
-  Future<void> _sandboxSend(Donation donation, String path,
-      Map<String, dynamic> body, SandboxAttempt Function(Map<String, dynamic>) decode,
+  Future<void> _sandboxSend(
+      Donation donation,
+      String path,
+      Map<String, dynamic> body,
+      SandboxAttempt Function(Map<String, dynamic>) decode,
       int expectedAmount) async {
     await _sandboxRequired(donation);
     try {
@@ -577,14 +582,15 @@ class RestDonationRepository implements DonationRepository, DonationSandboxRepos
           body: {'path': path, ...body},
           requireSession: _require,
           request: (key) async {
-            final result = decode(jsonObject(await api.post(path, body,
-                idempotencyKey: key)));
+            final result = decode(
+                jsonObject(await api.post(path, body, idempotencyKey: key)));
             _require();
             if (result.amount != expectedAmount) {
               throw const AppFailure(AppStrings.invalidResponse);
             }
           },
-          definitelyRejected: (cause) => cause is ApiError &&
+          definitelyRejected: (cause) =>
+              cause is ApiError &&
               (const {400, 403, 404, 415, 422}.contains(cause.status) ||
                   cause.code == 'DONATION_VERSION_CONFLICT' ||
                   cause.code == 'DONATION_STATE_CONFLICT'));
@@ -605,7 +611,8 @@ class RestDonationRepository implements DonationRepository, DonationSandboxRepos
 
   @override
   Future<void> simulatePayment(Donation donation, String sender) async {
-    if (donation.donorId != userId || !donation.pending ||
+    if (donation.donorId != userId ||
+        !donation.pending ||
         !RegExp(r'^[0-9]{6,32}$').hasMatch(sender)) {
       throw const DonationWriteFailure(DonationWriteProblem.rejected,
           message: AppStrings.badRequest);
@@ -617,16 +624,21 @@ class RestDonationRepository implements DonationRepository, DonationSandboxRepos
       throw const DonationWriteFailure(DonationWriteProblem.rejected,
           message: AppStrings.conflict);
     }
-    await _sandboxSend(donation, ApiEndpoints.donationSandboxPayment(donation.id),
+    await _sandboxSend(
+        donation,
+        ApiEndpoints.donationSandboxPayment(donation.id),
         {'expectedVersion': donation.version, 'senderAccountNumber': sender},
-        decodeSandboxPayment, donation.declaredAmount);
+        decodeSandboxPayment,
+        donation.declaredAmount);
   }
 
   @override
   Future<void> simulateRefund(
       Donation donation, RefundRequest request, int amount) async {
-    if (!request.reserved || amount < 1 ||
-        amount > request.outstanding || amount > DonationInput.maxAmount) {
+    if (!request.reserved ||
+        amount < 1 ||
+        amount > request.outstanding ||
+        amount > DonationInput.maxAmount) {
       throw const DonationWriteFailure(DonationWriteProblem.rejected,
           message: AppStrings.badRequest);
     }
@@ -637,11 +649,15 @@ class RestDonationRepository implements DonationRepository, DonationSandboxRepos
       throw const DonationWriteFailure(DonationWriteProblem.rejected,
           message: AppStrings.conflict);
     }
-    await _sandboxSend(donation,
-        ApiEndpoints.donationSandboxRefund(donation.id, request.id), {
+    await _sandboxSend(
+        donation,
+        ApiEndpoints.donationSandboxRefund(donation.id, request.id),
+        {
           'expectedVersion': donation.version,
           'expectedRequestVersion': request.version,
           'amount': amount
-        }, (j) => decodeSandboxRefund(j, request.id), amount);
+        },
+        (j) => decodeSandboxRefund(j, request.id),
+        amount);
   }
 }

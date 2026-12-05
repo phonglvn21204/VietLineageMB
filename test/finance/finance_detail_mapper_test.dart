@@ -23,7 +23,8 @@ void main() {
     expect(record.actions('SETTLED'), isEmpty);
   });
 
-  test('budget results are authoritative and remaining budget may be signed', () {
+  test('budget results are authoritative and remaining budget may be signed',
+      () {
     final row = decodeFinanceBudgetResult({
       'id': 1,
       'name': 'Food',
@@ -38,7 +39,9 @@ void main() {
   });
 
   test('ledger entries cannot belong to another plan', () {
-    expect(() => decodeFinanceBook({'id': 4, 'planId': 9},
-        FinanceBookKind.entries, 7), throwsException);
+    expect(
+        () => decodeFinanceBook(
+            {'id': 4, 'planId': 9}, FinanceBookKind.entries, 7),
+        throwsException);
   });
 }

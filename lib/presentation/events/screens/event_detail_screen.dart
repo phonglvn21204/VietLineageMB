@@ -261,8 +261,9 @@ class EventDetailScreen extends StatelessWidget {
                         if (controller.owner == true)
                           OutlinedButton.icon(
                               onPressed: () async {
-                                await context.push<void>(AppRoutes.eventFinanceManage(
-                                    event.clanId, event.id));
+                                await context.push<void>(
+                                    AppRoutes.eventFinanceManage(
+                                        event.clanId, event.id));
                                 if (context.mounted && controller.active) {
                                   await controller.open();
                                 }

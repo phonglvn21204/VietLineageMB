@@ -19,7 +19,8 @@ SandboxState decodeSandboxPaymentState(Map<String, dynamic> j) {
   final raw = j['attempt'];
   return SandboxState(
       enabled: true,
-      attempts: raw == null ? const [] : [decodeSandboxPayment(jsonObject(raw))]);
+      attempts:
+          raw == null ? const [] : [decodeSandboxPayment(jsonObject(raw))]);
 }
 
 SandboxAttempt decodeSandboxRefund(Map<String, dynamic> j, int requestId) {

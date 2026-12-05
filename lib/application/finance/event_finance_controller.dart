@@ -27,8 +27,12 @@ class EventFinanceController extends ChangeNotifier {
     final source = repository;
     final current = plan;
     if (source is! FinanceReadRepository || current == null) return null;
-    return FinanceReadController(source, current.id,
-        () => active && !busy && plan?.id == current.id, ownCash: true);
+    return FinanceReadController(
+      source as FinanceReadRepository,
+      current.id,
+      () => active && !busy && plan?.id == current.id,
+      ownCash: true,
+    );
   }
 
   Future<void> open() async {

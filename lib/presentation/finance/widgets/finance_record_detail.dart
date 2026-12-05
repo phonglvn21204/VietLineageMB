@@ -18,7 +18,11 @@ Future<FinanceDetailAction?> showFinanceRecord(BuildContext context,
         context: context,
         builder: (_) => Dialog.fullscreen(
             child: _RecordView(
-                reader: reader, plan: plan, id: id, cash: cash, manage: manage)));
+                reader: reader,
+                plan: plan,
+                id: id,
+                cash: cash,
+                manage: manage)));
 
 class _RecordView extends StatefulWidget {
   const _RecordView(
@@ -51,7 +55,9 @@ class _RecordViewState extends State<_RecordView> {
       final file = await widget.reader.download(id);
       if (!mounted || !widget.reader.active || !file.fresh) return;
       if (!await launchUrl(file.url, mode: LaunchMode.externalApplication)) {
-        if (mounted) setState(() => _error = AppStrings.mediaStorageUnavailable);
+        if (mounted) {
+          setState(() => _error = AppStrings.mediaStorageUnavailable);
+        }
       }
     } catch (cause) {
       if (mounted) setState(() => _error = displayError(cause));
@@ -61,7 +67,9 @@ class _RecordViewState extends State<_RecordView> {
   }
 
   Widget _field(String title, String value) => ListTile(
-      contentPadding: EdgeInsets.zero, title: Text(title), subtitle: Text(value));
+      contentPadding: EdgeInsets.zero,
+      title: Text(title),
+      subtitle: Text(value));
 
   Widget _time(String label, String? value) =>
       _field(label, DateFormatter.eventTime(value) ?? AppStrings.unknownStatus);
@@ -75,85 +83,89 @@ class _RecordViewState extends State<_RecordView> {
         if (item.id == expense.budgetItemId) budgetName = item.name;
       }
     }
-    return ListView(
-        padding: const EdgeInsets.all(AppSizes.medium),
-        children: [
-          Text(AppStrings.optionId(record.id)),
-          Text(AppStrings.financeState(record.state),
-              style: Theme.of(context).textTheme.titleLarge),
-          DonationAmount(
-              label: AppStrings.donationAmountVnd,
-              amount: cash?.amount ?? expense?.amount),
-          DonationAmount(
-              label: cash != null
-                  ? AppStrings.donationRefund
-                  : AppStrings.financeReturned,
-              amount: cash?.refundedAmount ?? expense?.returnedAmount),
-          if (cash != null) ...[
-            _field(AppStrings.financeReceiptNumber, cash.receiptNumber),
-            _field(AppStrings.financeMethod, AppStrings.financeCash),
-            _field(AppStrings.financeDonor,
-                cash.donorName ?? AppStrings.optionId(cash.donorId)),
-            if (record.collector != null)
-              _field(AppStrings.financeCollector, record.collector!),
-            if (record.recorder != null)
-              _field(AppStrings.financeRecorder, record.recorder!),
-            if (record.confirmedBy != null)
-              _field(AppStrings.financeConfirmedBy,
-                  AppStrings.optionId(record.confirmedBy!)),
-            _time(AppStrings.financeReceivedAt, cash.receivedAt),
-            if (record.confirmedAt != null)
-              _time(AppStrings.financeConfirmedAt, record.confirmedAt),
-            if (record.note != null)
-              _field(AppStrings.financeDescription, record.note!),
-          ],
-          if (expense != null) ...[
-            _field(AppStrings.financeDescription, expense.description),
-            _field(AppStrings.financeItemName,
-                budgetName ?? AppStrings.optionId(expense.budgetItemId)),
-            _field(AppStrings.financeMethod, expense.method == 'CASH'
-                ? AppStrings.financeCash : AppStrings.financeBank),
-            if (expense.payee != null)
-              _field(AppStrings.financePayee, expense.payee!),
-            if (record.approvedAt != null)
-              _time(AppStrings.financeApprovedAt, record.approvedAt),
-            if (record.paidAt != null)
-              _time(AppStrings.financePaidAt, record.paidAt),
-            if (widget.manage && record.createdBy != null)
-              _field(AppStrings.financeRecorder,
-                  AppStrings.optionId(record.createdBy!)),
-            if (widget.manage && record.approvedBy != null)
-              _field(AppStrings.financeApprovedBy,
-                  AppStrings.optionId(record.approvedBy!)),
-            if (widget.manage && record.paidBy != null)
-              _field(AppStrings.financePaidBy, AppStrings.optionId(record.paidBy!)),
-            if (record.reference != null)
-              _field(AppStrings.proofBankReference, record.reference!),
-          ],
-          if (record.reason != null)
-            _field(AppStrings.bankReviewReason, record.reason!),
-          if (_error != null) Text(_error!),
-          if (_downloading) const LoadingView(),
-          for (final proofId in record.proofIds)
-            OutlinedButton(
-                onPressed: _downloading ? null : () => _proof(proofId),
-                child: Text(AppStrings.financeProofNumber(proofId))),
-          if (widget.manage)
-            for (final action in record.actions(widget.plan.state))
-              OutlinedButton(
-                  onPressed: _downloading ? null : () => Navigator.pop(context,
-                      (action: action, record: record)),
-                  child: Text(action == 'EDIT'
-                      ? AppStrings.financeEditExpense
-                      : AppStrings.financeAction(action))),
-        ]);
+    return ListView(padding: const EdgeInsets.all(AppSizes.medium), children: [
+      Text(AppStrings.optionId(record.id)),
+      Text(AppStrings.financeState(record.state),
+          style: Theme.of(context).textTheme.titleLarge),
+      DonationAmount(
+          label: AppStrings.donationAmountVnd,
+          amount: cash?.amount ?? expense?.amount),
+      DonationAmount(
+          label: cash != null
+              ? AppStrings.donationRefund
+              : AppStrings.financeReturned,
+          amount: cash?.refundedAmount ?? expense?.returnedAmount),
+      if (cash != null) ...[
+        _field(AppStrings.financeReceiptNumber, cash.receiptNumber),
+        _field(AppStrings.financeMethod, AppStrings.financeCash),
+        _field(AppStrings.financeDonor,
+            cash.donorName ?? AppStrings.optionId(cash.donorId)),
+        if (record.collector != null)
+          _field(AppStrings.financeCollector, record.collector!),
+        if (record.recorder != null)
+          _field(AppStrings.financeRecorder, record.recorder!),
+        if (record.confirmedBy != null)
+          _field(AppStrings.financeConfirmedBy,
+              AppStrings.optionId(record.confirmedBy!)),
+        _time(AppStrings.financeReceivedAt, cash.receivedAt),
+        if (record.confirmedAt != null)
+          _time(AppStrings.financeConfirmedAt, record.confirmedAt),
+        if (record.note != null)
+          _field(AppStrings.financeDescription, record.note!),
+      ],
+      if (expense != null) ...[
+        _field(AppStrings.financeDescription, expense.description),
+        _field(AppStrings.financeItemName,
+            budgetName ?? AppStrings.optionId(expense.budgetItemId)),
+        _field(
+            AppStrings.financeMethod,
+            expense.method == 'CASH'
+                ? AppStrings.financeCash
+                : AppStrings.financeBank),
+        if (expense.payee != null)
+          _field(AppStrings.financePayee, expense.payee!),
+        if (record.approvedAt != null)
+          _time(AppStrings.financeApprovedAt, record.approvedAt),
+        if (record.paidAt != null)
+          _time(AppStrings.financePaidAt, record.paidAt),
+        if (widget.manage && record.createdBy != null)
+          _field(AppStrings.financeRecorder,
+              AppStrings.optionId(record.createdBy!)),
+        if (widget.manage && record.approvedBy != null)
+          _field(AppStrings.financeApprovedBy,
+              AppStrings.optionId(record.approvedBy!)),
+        if (widget.manage && record.paidBy != null)
+          _field(AppStrings.financePaidBy, AppStrings.optionId(record.paidBy!)),
+        if (record.reference != null)
+          _field(AppStrings.proofBankReference, record.reference!),
+      ],
+      if (record.reason != null)
+        _field(AppStrings.bankReviewReason, record.reason!),
+      if (_error != null) Text(_error!),
+      if (_downloading) const LoadingView(),
+      for (final proofId in record.proofIds)
+        OutlinedButton(
+            onPressed: _downloading ? null : () => _proof(proofId),
+            child: Text(AppStrings.financeProofNumber(proofId))),
+      if (widget.manage)
+        for (final action in record.actions(widget.plan.state))
+          OutlinedButton(
+              onPressed: _downloading
+                  ? null
+                  : () =>
+                      Navigator.pop(context, (action: action, record: record)),
+              child: Text(action == 'EDIT'
+                  ? AppStrings.financeEditExpense
+                  : AppStrings.financeAction(action))),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
           title: Text(widget.cash
-              ? AppStrings.financeCashDetail : AppStrings.financeExpenseDetail),
+              ? AppStrings.financeCashDetail
+              : AppStrings.financeExpenseDetail),
           leading: IconButton(
               tooltip: AppStrings.cancel,
               onPressed: () => Navigator.pop(context),

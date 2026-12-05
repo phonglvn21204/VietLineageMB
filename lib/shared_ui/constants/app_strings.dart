@@ -266,8 +266,10 @@ abstract final class AppStrings {
   static const financePendingExpenses = 'Khoản chi chưa xử lý xong';
   static const financePendingDonations = 'Đóng góp đang chờ';
   static const financePendingRefunds = 'Yêu cầu hoàn tiền chưa kết thúc';
-  static const financeEventEndReached = 'Đã đến mốc kết thúc sự kiện theo lịch.';
-  static const financeEventEndPending = 'Chưa đến mốc kết thúc hoặc chưa có lịch.';
+  static const financeEventEndReached =
+      'Đã đến mốc kết thúc sự kiện theo lịch.';
+  static const financeEventEndPending =
+      'Chưa đến mốc kết thúc hoặc chưa có lịch.';
   static String financePendingCount(int count) => '$count khoản cần xử lý';
   static const financeCashDetail = 'Chi tiết phiếu thu';
   static const financeExpenseDetail = 'Chi tiết khoản chi';
