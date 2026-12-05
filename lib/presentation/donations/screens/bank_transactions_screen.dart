@@ -94,6 +94,11 @@ class _BankTransactionsScreenState extends State<BankTransactionsScreen> {
                                 AppStrings.donationUnknown),
                             DonationAmount(
                                 label: AppStrings.donationAmountVnd,
+                                direction: item.direction == 'credit'
+                                    ? MoneyDirection.income
+                                    : item.direction == 'debit'
+                                        ? MoneyDirection.expense
+                                        : MoneyDirection.neutral,
                                 amount: item.amount),
                             if (item.content != null) Text(item.content!),
                             if (item.donationId != null)

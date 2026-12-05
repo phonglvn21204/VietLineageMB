@@ -16,43 +16,61 @@ class ClanCard extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(AppSizes.labelSize) >
             AppSizes.bodySize;
     const avatar = CircleAvatar(
-      backgroundColor: AppColors.greenSoft,
-      foregroundColor: AppColors.green,
-      child: Icon(AppAssets.clanIcon),
+      radius: AppSizes.avatarRadius,
+      backgroundColor: AppColors.goldSoft,
+      foregroundColor: AppColors.goldText,
+      child: Padding(
+        padding: EdgeInsets.all(AppSizes.small),
+        child: Image(
+          image: AssetImage(AppAssets.banyanIllustration),
+          excludeFromSemantics: true,
+          fit: BoxFit.contain,
+        ),
+      ),
     );
     final name = Text(
       clan.name,
-      style: Theme.of(context).textTheme.titleLarge,
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: AppColors.green,
+          ),
     );
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.medium),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (largeText) ...[
-              const Align(alignment: Alignment.centerLeft, child: avatar),
-              const SizedBox(height: AppSizes.small),
-              name,
-            ] else
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  avatar,
-                  const SizedBox(width: AppSizes.gap),
-                  Expanded(child: name),
-                ],
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [AppColors.surface, AppColors.warmSurface],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.medium),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (largeText) ...[
+                const Align(alignment: Alignment.centerLeft, child: avatar),
+                const SizedBox(height: AppSizes.small),
+                name,
+              ] else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    avatar,
+                    const SizedBox(width: AppSizes.gap),
+                    Expanded(child: name),
+                  ],
+                ),
+              if (clan.description != null) ...[
+                const SizedBox(height: AppSizes.small),
+                Text(clan.description!),
+              ],
+              const SizedBox(height: AppSizes.gap),
+              FilledButton(
+                onPressed: onTap,
+                child: const Text(AppStrings.openClan),
               ),
-            if (clan.description != null) ...[
-              const SizedBox(height: AppSizes.small),
-              Text(clan.description!),
             ],
-            const SizedBox(height: AppSizes.gap),
-            FilledButton(
-              onPressed: onTap,
-              child: const Text(AppStrings.openClan),
-            ),
-          ],
+          ),
         ),
       ),
     );

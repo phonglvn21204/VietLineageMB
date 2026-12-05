@@ -11,8 +11,11 @@ import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/app_dropdown.dart';
 import '../../../shared_ui/widgets/app_section.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
+import '../../../shared_ui/widgets/heritage_hero.dart';
 import '../widgets/campaign_overview_card.dart';
 import '../widgets/donation_amount.dart';
+import '../widgets/donation_management_panel.dart';
+import '../../../shared_ui/widgets/heritage_section_title.dart';
 
 class DonationListScreen extends StatefulWidget {
   const DonationListScreen({super.key, required this.repository, this.eventId});
@@ -64,7 +67,11 @@ class _DonationListScreenState extends State<DonationListScreen> {
           else
             Text(AppStrings.donationCampaignCount(controller.campaigns.length)),
           DonationAmount(
-              label: AppStrings.donationNet, amount: controller.totalRecorded),
+              label: AppStrings.donationNet,
+              direction: MoneyDirection.net,
+              amount: controller.totalRecorded,
+              prominent: true,
+              dark: true),
           const Text(AppStrings.donationNotBankBalance),
           if (controller.owner)
             DonationAmount(
@@ -77,6 +84,7 @@ class _DonationListScreenState extends State<DonationListScreen> {
             Text(AppStrings.donationRegistrationCount(controller.mine.length)),
           DonationAmount(
               label: AppStrings.donationPersonalRecorded,
+              direction: MoneyDirection.income,
               amount: controller.personalRecorded),
           DonationAmount(
               label: AppStrings.donationPersonalPending,
@@ -164,10 +172,12 @@ class _DonationListScreenState extends State<DonationListScreen> {
                   amount: item.declaredAmount),
               DonationAmount(
                   label: AppStrings.donationReceived,
+                  direction: MoneyDirection.income,
                   amount: item.confirmedAmount),
               if (item.refundedAmount != null)
                 DonationAmount(
                     label: AppStrings.donationRefund,
+                    direction: MoneyDirection.expense,
                     amount: item.refundedAmount),
               OutlinedButton(
                 onPressed: () => _open(AppRoutes.donationDetail(
@@ -195,66 +205,82 @@ class _DonationListScreenState extends State<DonationListScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(AppSizes.medium),
                   itemCount:
-                      controller.loading ? 2 : 2 + (count == 0 ? 1 : count),
+                      controller.loading ? 3 : 3 + (count == 0 ? 1 : count),
                   itemBuilder: (context, index) {
                     if (index == 0) {
-                      return Wrap(spacing: AppSizes.small, children: [
-                        ChoiceChip(
-                            label: const Text(AppStrings.donationCampaigns),
-                            selected: !_mine,
-                            onSelected: (_) => setState(() => _mine = false)),
-                        ChoiceChip(
-                            label: const Text(AppStrings.donationMine),
-                            selected: _mine,
-                            onSelected: (_) => setState(() => _mine = true)),
-                        if (controller.owner)
-                          OutlinedButton.icon(
-                              onPressed: () => _open(AppRoutes.campaignCreate(
-                                  widget.repository.clanId,
-                                  eventId: widget.eventId)),
-                              icon: const Icon(Icons.add),
-                              label: const Text(AppStrings.campaignCreate)),
-                        if (controller.owner)
-                          OutlinedButton.icon(
-                              onPressed: () => _open(AppRoutes.fundAccounts(
-                                  widget.repository.clanId)),
-                              icon: const Icon(
-                                  Icons.account_balance_wallet_outlined),
-                              label: const Text(AppStrings.fundManage)),
-                        if (controller.owner)
-                          OutlinedButton.icon(
-                              onPressed: () => _open(AppRoutes.bankTransactions(
-                                  widget.repository.clanId)),
-                              icon: const Icon(Icons.swap_vert),
-                              label: const Text(AppStrings.bankTransactions)),
-                        if (controller.owner)
-                          OutlinedButton.icon(
-                            onPressed: () => _open(
-                                AppRoutes.bankHub(widget.repository.clanId)),
-                            icon: const Icon(Icons.account_balance_outlined),
-                            label: const Text(AppStrings.bankManagement),
-                          ),
-                        if (controller.owner)
-                          OutlinedButton.icon(
-                            onPressed: () => _open(AppRoutes.donationLedger(
-                                widget.repository.clanId)),
-                            icon: const Icon(Icons.receipt_long_outlined),
-                            label: const Text(AppStrings.donationLedger),
-                          ),
-                        if (controller.ownerError != null)
-                          TextButton(
-                              onPressed: _refresh,
-                              child: const Text(AppStrings.permissionUnknown)),
-                      ]);
+                      return const Padding(
+                        padding: EdgeInsets.only(bottom: AppSizes.medium),
+                        child: HeritageHero(
+                          title: AppStrings.donationFinance,
+                          description: AppStrings.donationFinanceIntro,
+                          illustrationLabel: AppStrings.templeIllustration,
+                          minHeight: AppSizes.compactHeroHeight,
+                        ),
+                      );
                     }
-                    if (controller.loading) return const LoadingView();
                     if (index == 1) {
                       return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _overview(),
-                            if (_mine) _filters(),
-                          ]);
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!controller.loading) _overview(),
+                          const SizedBox(height: AppSizes.gap),
+                          if (controller.owner)
+                            DonationManagementPanel(
+                              onCreate: () => _open(
+                                AppRoutes.campaignCreate(
+                                  widget.repository.clanId,
+                                  eventId: widget.eventId,
+                                ),
+                              ),
+                              onFunds: () => _open(AppRoutes.fundAccounts(
+                                  widget.repository.clanId)),
+                              onTransactions: () => _open(
+                                  AppRoutes.bankTransactions(
+                                      widget.repository.clanId)),
+                              onBank: () => _open(
+                                  AppRoutes.bankHub(widget.repository.clanId)),
+                              onLedger: () => _open(AppRoutes.donationLedger(
+                                  widget.repository.clanId)),
+                            ),
+                          if (controller.ownerError != null)
+                            TextButton(
+                              onPressed: _refresh,
+                              child: const Text(AppStrings.permissionUnknown),
+                            ),
+                        ],
+                      );
+                    }
+                    if (controller.loading) return const LoadingView();
+                    if (index == 2) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: AppSizes.medium),
+                          HeritageSectionTitle(_mine
+                              ? AppStrings.donationMine
+                              : AppStrings.donationCampaigns),
+                          const SizedBox(height: AppSizes.small),
+                          Wrap(
+                            spacing: AppSizes.small,
+                            runSpacing: AppSizes.small,
+                            children: [
+                              ChoiceChip(
+                                label: const Text(AppStrings.donationCampaigns),
+                                selected: !_mine,
+                                onSelected: (_) =>
+                                    setState(() => _mine = false),
+                              ),
+                              ChoiceChip(
+                                label: const Text(AppStrings.donationMine),
+                                selected: _mine,
+                                onSelected: (_) => setState(() => _mine = true),
+                              ),
+                            ],
+                          ),
+                          if (_mine) _filters(),
+                          const SizedBox(height: AppSizes.gap),
+                        ],
+                      );
                     }
                     if (count == 0) {
                       final error =
@@ -266,8 +292,8 @@ class _DonationListScreenState extends State<DonationListScreen> {
                                   : AppStrings.campaignEmpty)
                           : ErrorRetryView(message: error, onRetry: _refresh);
                     }
-                    if (_mine) return _receipt(receipts[index - 2]);
-                    final item = controller.campaigns[index - 2];
+                    if (_mine) return _receipt(receipts[index - 3]);
+                    final item = controller.campaigns[index - 3];
                     return CampaignOverviewCard(
                       item: item,
                       onOpen: () => _open(AppRoutes.donationCampaign(
