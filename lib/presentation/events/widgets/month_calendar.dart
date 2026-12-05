@@ -127,9 +127,7 @@ class MonthCalendar extends StatelessWidget {
                                 children: [
                                   Text('$day',
                                       style: dayStyle.copyWith(
-                                        color: isSelected
-                                            ? Colors.white
-                                            : null,
+                                        color: isSelected ? Colors.white : null,
                                       )),
                                   if (hasEvent)
                                     Row(
@@ -156,9 +154,8 @@ class MonthCalendar extends StatelessWidget {
                                             ? '99+'
                                             : '${events.length}',
                                         style: labelStyle.copyWith(
-                                          color: isSelected
-                                              ? Colors.white
-                                              : null,
+                                          color:
+                                              isSelected ? Colors.white : null,
                                         )),
                                 ]),
                           ),
