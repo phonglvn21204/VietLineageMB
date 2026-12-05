@@ -288,7 +288,8 @@ class _RefundTransfersDialogState extends State<_RefundTransfersDialog> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(AppStrings.optionId(row.id)),
-                                      const Text(AppStrings.refundRecordedTransfer),
+                                      const Text(
+                                          AppStrings.refundRecordedTransfer),
                                       DonationAmount(
                                           label: AppStrings.donationRefund,
                                           amount: row.amount),

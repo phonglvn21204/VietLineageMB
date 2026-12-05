@@ -273,3 +273,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Code/test fixture mới chưa xác nhận chạy ở thời điểm ghi này. Không có Flutter local, thiết bị hoặc BE test credentials. CI strict gate giữ nguyên; thêm tạm diagnostic sau failure để thu chính xác output formatter/lockfile/analyzer/test, sẽ bỏ khi sửa xong. Không sửa BE/Web/main/PR.
 
 - CI 47471933486: pub get thành công; strict format thất bại; diagnostic analyzer báo 2 lỗi kiểu interface và 6 lint, diagnostic test có lỗi compile. Commit sửa dùng output dart format và pubspec.lock thực tế từ runner, bổ sung ép kiểu sau kiểm tra interface và 6 lint, bỏ diagnostic tạm, phục hồi workflow gốc. CI commit sửa cần chạy lại đầy đủ trước nghiệm thu.
+
+- CI 47472227359: pub get thành công, strict format còn đúng 1 file ở dòng const Text của lịch sử hoàn tiền; analyzer/test/build chưa chạy. Sửa dòng này và bổ sung fixture kiểm điều kiện CLOSE/SETTLE trong cùng commit. Không thay workflow; cần xác nhận CI tiếp theo.
