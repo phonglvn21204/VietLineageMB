@@ -49,6 +49,7 @@ class _SandboxPanelState extends State<_SandboxPanel> {
       _future = widget.load();
     });
   }
+
   late final _input = TextEditingController(text: widget.initial ?? '');
   bool _busy = false;
   String? _error;

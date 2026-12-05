@@ -48,6 +48,7 @@ class _RecordViewState extends State<_RecordView> {
       _future = widget.reader.record(widget.id, cash: widget.cash);
     });
   }
+
   bool _downloading = false;
   String? _error;
 
@@ -188,8 +189,7 @@ class _RecordViewState extends State<_RecordView> {
                 }
                 if (snapshot.hasError) {
                   return ErrorRetryView(
-                      message: displayError(snapshot.error!),
-                      onRetry: _reload);
+                      message: displayError(snapshot.error!), onRetry: _reload);
                 }
                 return _details(snapshot.data!);
               })));

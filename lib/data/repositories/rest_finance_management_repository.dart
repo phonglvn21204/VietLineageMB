@@ -113,8 +113,9 @@ class RestFinanceManagementRepository
   }
 
   @override
-  Future<int> proof(int planId, int id, int version, String purpose,
-      PrivatePhoto photo, {bool restart = false}) async {
+  Future<int> proof(
+      int planId, int id, int version, String purpose, PrivatePhoto photo,
+      {bool restart = false}) async {
     _require();
     final slot = '$planId:$id:$version:$purpose';
     final fingerprint = sha256.convert(photo.bytes).toString();

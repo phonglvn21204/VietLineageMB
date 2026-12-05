@@ -24,8 +24,10 @@ class ProofApi extends ApiClient {
     if (path.endsWith('/proof-uploads')) {
       reserves++;
       if (reserveTimeout) throw const ApiError('timeout');
-      final expiry = DateTime.now().toUtc().add(
-          Duration(minutes: expired ? -1 : 5)).toIso8601String();
+      final expiry = DateTime.now()
+          .toUtc()
+          .add(Duration(minutes: expired ? -1 : 5))
+          .toIso8601String();
       ticket = {
         'id': 100 + reserves,
         'planId': 7,
@@ -65,10 +67,9 @@ class ProofApi extends ApiClient {
   }
 }
 
-PrivatePhoto file(String suffix) => PrivatePhoto.parse(
-    Uint8List.fromList('%PDF-1.7$suffix'.codeUnits),
-    maxBytes: 5242880,
-    allowPdf: true)!;
+PrivatePhoto file(String suffix) =>
+    PrivatePhoto.parse(Uint8List.fromList('%PDF-1.7$suffix'.codeUnits),
+        maxBytes: 5242880, allowPdf: true)!;
 
 RestFinanceManagementRepository repository(ProofApi api) =>
     RestFinanceManagementRepository(
@@ -89,8 +90,7 @@ void main() {
     expect(api.reserves, 1);
     expect(api.finalized, [101]);
     api.finalizeError = null;
-    expect(
-        await repo.proof(7, 8, 4, 'EXPENSE_PAYMENT', second, restart: true),
+    expect(await repo.proof(7, 8, 4, 'EXPENSE_PAYMENT', second, restart: true),
         102);
     expect(api.reserves, 2);
     expect(api.puts, 2);

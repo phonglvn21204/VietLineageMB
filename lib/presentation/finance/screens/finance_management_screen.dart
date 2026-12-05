@@ -98,8 +98,8 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         ],
         upload: purpose == null
             ? null
-            : (photo, {required restart}) =>
-                controller.upload(id, version, purpose, photo, restart: restart));
+            : (photo, {required restart}) => controller
+                .upload(id, version, purpose, photo, restart: restart));
     if (!mounted || result == null) return;
     if (maxAmount != null && (result['amount'] as int) > maxAmount) {
       ScaffoldMessenger.of(context).showSnackBar(

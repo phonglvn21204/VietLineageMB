@@ -15,11 +15,12 @@ import 'package:vietlineage_mobile/presentation/events/widgets/event_overview_ca
 import 'package:vietlineage_mobile/presentation/finance/widgets/finance_record_detail.dart';
 import 'package:vietlineage_mobile/presentation/finance/widgets/finance_settlement_panel.dart';
 import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
-import '../donations/sandbox_qa_regression_test.dart' show FakeSandboxRepository;
+import '../donations/sandbox_qa_regression_test.dart'
+    show FakeSandboxRepository;
 import 'finance_settlement_test.dart' show check;
 
-Future<void> open(WidgetTester tester,
-    void Function(BuildContext) launch) async {
+Future<void> open(
+    WidgetTester tester, void Function(BuildContext) launch) async {
   await tester.pumpWidget(MaterialApp(
       home: Scaffold(
           body: Builder(
@@ -33,6 +34,7 @@ Future<void> open(WidgetTester tester,
 Future<void> tap(WidgetTester tester, String label) async {
   final target = find.text(label);
   await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
   await tester.tap(target);
   await tester.pumpAndSettle();
   expect(tester.takeException(), isNull);
@@ -62,8 +64,7 @@ class DetailFixture implements FinanceReadRepository {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class HistoryFixture extends FakeSandboxRepository {
@@ -98,8 +99,7 @@ class OverviewFixture implements EventFeatureRepository {
       _read();
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -130,8 +130,7 @@ void main() {
       });
     });
     await tap(tester, AppStrings.retry);
-    await tester.scrollUntilVisible(
-        find.text(AppStrings.donationCheck), 200,
+    await tester.scrollUntilVisible(find.text(AppStrings.donationCheck), 200,
         scrollable: find.byType(Scrollable).last);
     await tap(tester, AppStrings.donationCheck);
     expect(reads, 3);
@@ -150,11 +149,10 @@ void main() {
 
   testWidgets('refund history retry reloads', (tester) async {
     final repo = HistoryFixture();
-    await tester.pumpWidget(MaterialApp(
-        home: DonationOperationsScreen(repository: repo, id: 8)));
+    await tester.pumpWidget(
+        MaterialApp(home: DonationOperationsScreen(repository: repo, id: 8)));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-        find.text(AppStrings.refundTransfers), 200,
+    await tester.scrollUntilVisible(find.text(AppStrings.refundTransfers), 200,
         scrollable: find.byType(Scrollable).last);
     await tap(tester, AppStrings.refundTransfers);
     await tap(tester, AppStrings.retry);

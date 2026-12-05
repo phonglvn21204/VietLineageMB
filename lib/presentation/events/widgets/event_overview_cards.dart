@@ -47,6 +47,7 @@ class _OverviewCardState extends State<_OverviewCard> {
       _future = widget.load();
     });
   }
+
   Future<void> _show(List<EventDetail> items) async {
     final selected = await showModalBottomSheet<EventDetail>(
         context: context,
@@ -95,8 +96,7 @@ class _OverviewCardState extends State<_OverviewCard> {
                         child: CircularProgressIndicator(strokeWidth: 2))
                     : snapshot.hasError
                         ? IconButton(
-                            onPressed: _reload,
-                            icon: const Icon(Icons.refresh))
+                            onPressed: _reload, icon: const Icon(Icons.refresh))
                         : Text('${data?.length ?? 0}',
                             style: Theme.of(context).textTheme.titleLarge),
                 onTap: data == null ||

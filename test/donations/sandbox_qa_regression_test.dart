@@ -74,8 +74,8 @@ class FakeSandboxRepository
       Donation value, RefundRequest request, int amount) async {
     sent.add((value.version, request.version, amount));
     current = donation(version: current.version + 1);
-    child = refund(
-        version: child.version + 1, completed: child.completed + amount);
+    child =
+        refund(version: child.version + 1, completed: child.completed + amount);
   }
 
   @override
@@ -156,10 +156,10 @@ void main() {
       ..clear()
       ..add(const SandboxAttempt(id: 1, amount: 20, status: 'CONFIRMED'));
     await controller.open();
-    expect(controller.allows(DonationOperation.releaseRefund, repo.child),
-        isTrue);
-    expect(controller.allows(DonationOperation.recordRefund, repo.child),
-        isTrue);
+    expect(
+        controller.allows(DonationOperation.releaseRefund, repo.child), isTrue);
+    expect(
+        controller.allows(DonationOperation.recordRefund, repo.child), isTrue);
   });
 
   test('state conflict clears intent, generic 409 retains it', () async {
@@ -179,8 +179,8 @@ void main() {
                 statusCode: 409,
                 data: {'errorCode': code})));
       } else {
-        handler.resolve(
-            Response(requestOptions: request, statusCode: 200, data: {
+        handler
+            .resolve(Response(requestOptions: request, statusCode: 200, data: {
           'status': 200,
           'data': request.path.endsWith('/sandbox-transfers')
               ? <dynamic>[]
@@ -198,12 +198,12 @@ void main() {
         noOutstandingTransfer: true);
     await expectLater(
         repo.financialOperation(donation(), input),
-        throwsA(isA<DonationWriteFailure>().having(
-            (error) => error.problem, 'problem', DonationWriteProblem.rejected)));
+        throwsA(isA<DonationWriteFailure>().having((error) => error.problem,
+            'problem', DonationWriteProblem.rejected)));
     expect(store.values, isEmpty);
     code = 'UNRECOGNIZED_CONFLICT';
-    await expectLater(repo.financialOperation(donation(), input),
-        throwsException);
+    await expectLater(
+        repo.financialOperation(donation(), input), throwsException);
     expect(store.values, isNotEmpty);
     expect(posts, 2);
   });

@@ -78,8 +78,7 @@ class _SettlementPanelState extends State<_SettlementPanel> {
             child: Text(AppStrings.financeAction(
                 value.plan.state == 'FUNDRAISING' ? 'CLOSE' : 'SETTLE'))),
         OutlinedButton(
-            onPressed: _reload,
-            child: const Text(AppStrings.donationCheck))
+            onPressed: _reload, child: const Text(AppStrings.donationCheck))
       ]);
 
   @override
@@ -99,8 +98,7 @@ class _SettlementPanelState extends State<_SettlementPanel> {
                 }
                 if (snapshot.hasError) {
                   return ErrorRetryView(
-                      message: displayError(snapshot.error!),
-                      onRetry: _reload);
+                      message: displayError(snapshot.error!), onRetry: _reload);
                 }
                 return _content(snapshot.data!);
               })));
