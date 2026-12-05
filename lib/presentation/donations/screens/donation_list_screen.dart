@@ -64,7 +64,9 @@ class _DonationListScreenState extends State<DonationListScreen> {
           else
             Text(AppStrings.donationCampaignCount(controller.campaigns.length)),
           DonationAmount(
-              label: AppStrings.donationNet, amount: controller.totalRecorded),
+              label: AppStrings.donationNet,
+              amount: controller.totalRecorded,
+              prominent: true),
           const Text(AppStrings.donationNotBankBalance),
           if (controller.owner)
             DonationAmount(
