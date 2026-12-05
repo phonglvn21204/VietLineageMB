@@ -6,7 +6,7 @@ import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
-import '../../../shared_ui/widgets/heritage_banner.dart';
+import '../../../shared_ui/widgets/heritage_hero.dart';
 
 class FamilyTreesScreen extends StatelessWidget {
   const FamilyTreesScreen({super.key, required this.controller});
@@ -18,33 +18,10 @@ class FamilyTreesScreen extends StatelessWidget {
         emptyText: AppStrings.noTrees,
         header: Padding(
           padding: const EdgeInsets.only(bottom: AppSizes.medium),
-          child: Card(
-            color: AppColors.green,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSizes.medium),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      AppStrings.familyTrees,
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineSmall
-                          ?.copyWith(color: Colors.white),
-                    ),
-                  ),
-                  const SizedBox(width: AppSizes.small),
-                  const SizedBox(
-                    width: AppSizes.logoHeight,
-                    child: HeritageBanner(
-                      asset: AppAssets.banyanIllustration,
-                      sourceAspectRatio: 1,
-                      aspectRatio: 1,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          child: const HeritageHero(
+            title: AppStrings.familyTrees,
+            description: AppStrings.genealogyHint,
+            illustrationLabel: AppStrings.templeIllustration,
           ),
         ),
         itemBuilder: (context, tree) => Card(
