@@ -6,15 +6,20 @@ import '../constants/app_sizes.dart';
 
 /// Equal-width rows at normal sizes; single column for large text.
 class HeritageBento extends StatelessWidget {
-  const HeritageBento({super.key, required this.children});
+  const HeritageBento({
+    super.key,
+    required this.children,
+    this.minColumnWidth = AppSizes.bentoMinWidth,
+  });
 
   final List<Widget> children;
+  final double minColumnWidth;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
           final twoColumns = constraints.maxWidth >=
-                  AppSizes.bentoMinWidth * 2 + AppSizes.gap &&
+                  minColumnWidth * 2 + AppSizes.gap &&
               MediaQuery.textScalerOf(context).scale(1) <=
                   AppSizes.bentoTextScaleLimit;
           if (!twoColumns) {
