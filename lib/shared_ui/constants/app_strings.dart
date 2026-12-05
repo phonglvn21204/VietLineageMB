@@ -186,6 +186,7 @@ abstract final class AppStrings {
   static const address = 'Địa chỉ';
   static const latitude = 'Vĩ độ';
   static const longitude = 'Kinh độ';
+  static const locationClearPin = 'Bỏ ghim tọa độ';
   static const coordinatesError = 'Nhập cả hai tọa độ hợp lệ hoặc để trống.';
   static const placeNameError = 'Tên địa điểm cần 2–255 ký tự.';
   static const findPlace = 'Tìm địa chỉ trên bản đồ';
@@ -252,6 +253,96 @@ abstract final class AppStrings {
   static String eventLifeDates(String? birth, String? death) =>
       '${birth ?? '—'} – ${death ?? '—'}';
   static const financeEnvironmentLabel = 'Môi trường';
+  static const financeProgress = 'Cập nhật tiến độ';
+  static const financeEvidenceFile = 'Chọn ảnh hoặc PDF (tối đa 5 MiB)';
+  static const financeEvidenceInvalid = 'Tệp không hợp lệ hoặc vượt 5 MiB.';
+  static const financeProofRestart = 'Chọn lại minh chứng và tạo lượt mới';
+  static const financeProofRestartRequired =
+      'Minh chứng đã thất bại hoặc hết hạn trước khi xác minh. Chọn lại tệp để tạo lượt mới.';
+  static const financeSettlementGuide = 'Điều kiện đóng thu và quyết toán';
+  static const financeSettlementNotice =
+      'Quyết toán chỉ chốt sổ, không chuyển tiền. Dữ liệu có thể thay đổi; máy chủ kiểm tra lại khi xác nhận.';
+  static const financeSettlementRejected =
+      'Máy chủ chưa cho phép đóng thu hoặc quyết toán. Tải lại và kiểm tra các khoản còn dở.';
+  static const financeOpenCampaigns = 'Đợt đóng góp đang mở';
+  static const financePendingCashLabel = 'Phiếu thu chờ xử lý';
+  static const financePendingExpenses = 'Khoản chi chưa xử lý xong';
+  static const financePendingDonations = 'Đóng góp đang chờ';
+  static const financePendingRefunds = 'Yêu cầu hoàn tiền chưa kết thúc';
+  static const financeEventEndReached =
+      'Đã đến mốc kết thúc sự kiện theo lịch.';
+  static const financeEventEndPending =
+      'Chưa đến mốc kết thúc hoặc chưa có lịch.';
+  static String financePendingCount(int count) => '$count khoản cần xử lý';
+  static const financeCashDetail = 'Chi tiết phiếu thu';
+  static const financeExpenseDetail = 'Chi tiết khoản chi';
+  static const financeRecorder = 'Người ghi nhận';
+  static const financeConfirmedBy = 'Người xác nhận';
+  static const financeApprovedBy = 'Người duyệt';
+  static const financePaidBy = 'Người ghi thanh toán';
+  static const financeReceivedAt = 'Ngày nhận';
+  static const financeConfirmedAt = 'Ngày xác nhận';
+  static const financeApprovedAt = 'Ngày duyệt';
+  static const financePaidAt = 'Ngày thanh toán';
+  static const financeMethod = 'Phương thức';
+  static const financeBudgetComparison = 'Dự toán so với thực chi';
+  static const financeRemainingBudget = 'Dự toán còn lại';
+  static const financeBooks = 'Sổ sách tài chính';
+  static const financeContributionsBook = 'Đóng góp';
+  static const financeEntriesBook = 'Sổ thu chi';
+  static const financeHistoryBook = 'Lịch sử thao tác';
+  static const financeBookEmpty = 'Chưa có dữ liệu.';
+  static String financeProofNumber(int id) => 'Xem minh chứng #$id';
+  static String financeVersion(int version) => 'Phiên bản kết quả: $version';
+  static String financeBookOperation(String value) =>
+      switch (value.split(':').first) {
+        'BANK_DONATION' => donationDetail,
+        'CASH_CONTRIBUTION' || 'CREATE_CASH' => financeCashDetail,
+        'CREATE_PLAN' => financeCreatePlan,
+        'UPDATE_PLAN' => financeEditPlan,
+        'WORK_PROGRESS' => financeProgress,
+        'CREATE_EXPENSE' || 'UPDATE_EXPENSE' => financeExpenseDetail,
+        'CASH_RECEIPT' || 'CASH_CONFIRMED' => 'Ghi nhận thu tiền mặt',
+        'CASH_REFUND' => 'Hoàn tiền mặt',
+        'EXPENSE_PAYMENT' => 'Ghi nhận thanh toán',
+        'EXPENSE_RETURN' => 'Thu hồi khoản chi',
+        _ => financeAction(value.split(':').first),
+      };
+  static const eventTimeline = 'Tiến trình sự kiện';
+  static const timelineDraft = 'Bản nháp';
+  static const timelineCancelled = 'Đã hủy';
+  static const timelineUpcoming = 'Chưa đến lịch';
+  static const timelineOngoing = 'Trong khoảng thời gian dự kiến';
+  static const timelineScheduledPast = 'Đã qua lịch dự kiến';
+  static const timelineBudgetApproved = 'Dự toán đã duyệt';
+  static const timelineFundraising = 'Kế hoạch đang mở thu';
+  static const timelineCollectionClosed = 'Kế hoạch đã đóng thu';
+  static const timelineNotConfirmed = 'Chưa có xác nhận';
+  static const timelinePreparation = 'Chuẩn bị';
+  static const timelineAllItemsDone = 'Các hạng mục đã đánh dấu hoàn thành';
+  static const timelineMemorial = 'Ngày giỗ';
+  static const timelineEvent = 'Diễn ra sự kiện';
+  static const refundTransfers = 'Các lần ghi nhận hoàn tiền';
+  static const refundNoTransfers = 'Chưa có lần hoàn tiền được ghi nhận.';
+  static const refundRecordedTransfer = 'Đã ghi nhận hoàn tiền';
+  static const financeSandboxLabel = 'Mô phỏng Sandbox';
+  static const sandboxPayment = 'Mô phỏng thanh toán Sandbox';
+  static const sandboxRefund = 'Mô phỏng hoàn tiền Sandbox';
+  static const sandboxNotice =
+      'Đây là mô phỏng, không chuyển tiền thật. Chỉ trạng thái do máy chủ trả về mới được ghi nhận.';
+  static const sandboxUnavailable =
+      'Chưa xác nhận được môi trường SANDBOX hoặc chức năng không khả dụng.';
+  static const sandboxSender = 'Số tài khoản giả lập (không dùng số thật)';
+  static const sandboxConfirm = 'Xác nhận mô phỏng';
+  static const sandboxRefundBlocked =
+      'Chưa xác nhận mọi lần mô phỏng hoàn tiền đã kết thúc. Hãy kiểm tra lại trước khi ghi nhận hoặc giải phóng tiền.';
+  static String sandboxStatus(String status) => switch (status) {
+        'SUBMITTING' => 'Đang gửi mô phỏng',
+        'SUBMITTED' => 'Đã gửi, chờ xác nhận máy chủ',
+        'UNKNOWN' => 'Chưa xác định kết quả',
+        'CONFIRMED' => 'Máy chủ đã xác nhận',
+        _ => unknownStatus,
+      };
   static const financeManage = 'Quản lý thu chi';
   static const financeCreatePlan = 'Lập dự toán';
   static const financeEditPlan = 'Sửa dự toán';

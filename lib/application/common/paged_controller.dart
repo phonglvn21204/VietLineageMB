@@ -4,8 +4,9 @@ import '../../shared_ui/constants/app_strings.dart';
 
 /// Owns paging state, guards stale responses, and never calls API from build().
 class PagedController<T> extends ChangeNotifier {
-  PagedController(this._fetch);
+  PagedController(this._fetch, {this.identity});
   final Future<PageData<T>> Function(int page) _fetch;
+  final Object Function(T item)? identity;
   final List<T> _items = [];
   int _nextPage = 0;
   int _generation = 0;
@@ -42,7 +43,13 @@ class PagedController<T> extends ChangeNotifier {
     try {
       final result = await _fetch(_nextPage);
       if (!_current(generation)) return;
-      _items.addAll(result.items);
+      final key = identity;
+      if (key == null) {
+        _items.addAll(result.items);
+      } else {
+        final seen = _items.map(key).toSet();
+        _items.addAll(result.items.where((item) => seen.add(key(item))));
+      }
       _nextPage++;
       _last = result.last;
     } catch (error) {

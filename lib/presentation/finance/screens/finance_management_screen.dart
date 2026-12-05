@@ -13,6 +13,12 @@ import '../../../shared_ui/widgets/paged_list.dart';
 import '../../donations/widgets/donation_amount.dart';
 import '../widgets/finance_plan_dialog.dart';
 import '../widgets/finance_command_dialog.dart';
+import '../widgets/finance_record_detail.dart';
+import '../widgets/finance_books.dart';
+import '../widgets/finance_settlement_panel.dart';
+import '../../../domain/repositories/donation_repository.dart';
+import 'package:go_router/go_router.dart';
+import '../../../app/app_routes.dart';
 
 class FinanceManagementScreen extends StatefulWidget {
   const FinanceManagementScreen(
@@ -20,10 +26,12 @@ class FinanceManagementScreen extends StatefulWidget {
       required this.clanId,
       required this.eventId,
       required this.events,
-      required this.repository});
+      required this.repository,
+      this.donations});
   final int clanId, eventId;
   final EventFeatureRepository events;
   final FinanceManagementRepository repository;
+  final DonationRepository? donations;
   @override
   State<FinanceManagementScreen> createState() =>
       _FinanceManagementScreenState();
@@ -31,8 +39,11 @@ class FinanceManagementScreen extends StatefulWidget {
 
 class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
   late final controller = FinanceManagementController(
-      widget.clanId, widget.eventId, widget.events, widget.repository);
+      widget.clanId, widget.eventId, widget.events, widget.repository,
+      donations: widget.donations);
   int _tab = 0;
+  String _settlementReason = '';
+  final _progressDrafts = <int, String>{};
   @override
   void initState() {
     super.initState();
@@ -58,7 +69,8 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
   }
 
   Future<Map<String, dynamic>?> _form(String title, List<FinanceField> fields,
-          {Future<int> Function(PrivatePhoto)? upload}) =>
+          {Future<int> Function(PrivatePhoto, {required bool restart})?
+              upload}) =>
       showDialog<Map<String, dynamic>>(
           context: context,
           builder: (_) => FinanceCommandDialog(
@@ -69,7 +81,11 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
     final result = await _form(
         AppStrings.financeAction(action),
         [
-          const FinanceField('reason', AppStrings.bankReviewReason, max: 2000),
+          FinanceField('reason', AppStrings.bankReviewReason,
+              max: 2000,
+              value: action == 'CLOSE' || action == 'SETTLE'
+                  ? _settlementReason
+                  : ''),
           if (maxAmount != null)
             FinanceField('amount', AppStrings.donationAmountVnd,
                 value: '$maxAmount', number: true, max: 12),
@@ -82,12 +98,16 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         ],
         upload: purpose == null
             ? null
-            : (photo) => controller.upload(id, version, purpose, photo));
+            : (photo, {required restart}) => controller
+                .upload(id, version, purpose, photo, restart: restart));
     if (!mounted || result == null) return;
     if (maxAmount != null && (result['amount'] as int) > maxAmount) {
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text(AppStrings.financeInvalid)));
       return;
+    }
+    if (action == 'CLOSE' || action == 'SETTLE') {
+      _settlementReason = result['reason'] as String;
     }
     await controller.submit(FinanceCommand.action(
         path, type, id, version, action, result['reason'] as String,
@@ -95,6 +115,12 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         proofId: result['proofId'] as int?,
         reference: result['reference'] as String?,
         occurredAt: result['occurredAt'] as String?));
+    if (mounted &&
+        (action == 'CLOSE' || action == 'SETTLE') &&
+        controller.error == null &&
+        !controller.uncertain) {
+      _settlementReason = '';
+    }
   }
 
   Future<void> _cash() async {
@@ -153,6 +179,122 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         id: original?.id));
   }
 
+  Future<void> _detail(FinancePlan plan, int id, {required bool cash}) async {
+    final reader = controller.reader;
+    if (reader == null) return;
+    final selected = await showFinanceRecord(context, reader, plan, id,
+        cash: cash, manage: controller.canWrite);
+    if (!mounted ||
+        selected == null ||
+        !identical(plan, controller.plan) ||
+        !controller.canWrite) {
+      return;
+    }
+    final record = selected.record;
+    final action = selected.action;
+    if (action == 'EDIT') {
+      await _expense(record.expense);
+      return;
+    }
+    final purpose = switch (action) {
+      'CONFIRM' => 'CASH_RECEIPT',
+      'REFUND' => 'CASH_REFUND',
+      'RECORD_PAYMENT' => 'EXPENSE_PAYMENT',
+      'RECORD_RETURN' => 'EXPENSE_RETURN',
+      _ => null,
+    };
+    final maxAmount = action == 'REFUND'
+        ? record.cash!.amount - record.cash!.refundedAmount
+        : action == 'RECORD_RETURN'
+            ? record.expense!.amount - record.expense!.returnedAmount
+            : null;
+    await _action(cash ? '/cash-contributions/$id' : '/expenses/$id',
+        cash ? 'CASH_CONTRIBUTION' : 'EXPENSE', id, record.version, action,
+        purpose: purpose, maxAmount: maxAmount);
+  }
+
+  Future<void> _books(FinancePlan plan) async {
+    final reader = controller.reader;
+    if (reader == null) return;
+    final donationId = await showFinanceBooks(context, reader, plan);
+    if (mounted && donationId != null && controller.active) {
+      await context
+          .push<void>(AppRoutes.donationDetail(widget.clanId, donationId));
+      if (mounted && controller.active) await controller.open();
+    }
+  }
+
+  Future<void> _settlement(FinancePlan plan) async {
+    final result = await showFinanceSettlement(context, controller.settlement);
+    if (!mounted ||
+        result == null ||
+        !identical(plan, controller.plan) ||
+        !controller.active) {
+      return;
+    }
+    switch (result.action) {
+      case 'CLOSE':
+      case 'SETTLE':
+        await _action('/plan', 'PLAN', plan.id, plan.version, result.action);
+      case 'CASH':
+        setState(() => _tab = 1);
+      case 'EXPENSE':
+        setState(() => _tab = 2);
+      case 'CAMPAIGN':
+        await context
+            .push<void>(AppRoutes.donationCampaign(widget.clanId, result.id!));
+        if (mounted && controller.active) await controller.open();
+      case 'DONATION':
+        await context.push<void>(
+            AppRoutes.donationOperations(widget.clanId, result.id!));
+        if (mounted && controller.active) await controller.open();
+    }
+  }
+
+  Future<void> _progress(FinancePlan plan, FinanceBudgetItem item) async {
+    if (!controller.canWrite) return;
+    var selected = _progressDrafts[item.id] ?? item.workState;
+    final result = await showDialog<String>(
+        context: context,
+        builder: (context) => StatefulBuilder(
+            builder: (context, update) => AlertDialog(
+                  title: const Text(AppStrings.financeProgress),
+                  content: SingleChildScrollView(
+                      child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                        Text(item.name),
+                        Text(AppStrings.financeWorkState(item.workState)),
+                        for (final state in ['TODO', 'IN_PROGRESS', 'DONE'])
+                          RadioListTile<String>(
+                              value: state,
+                              groupValue: selected,
+                              title: Text(AppStrings.financeWorkState(state)),
+                              onChanged: (value) =>
+                                  update(() => selected = value!))
+                      ])),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text(AppStrings.cancel)),
+                    FilledButton(
+                        onPressed: selected == item.workState
+                            ? null
+                            : () => Navigator.pop(context, selected),
+                        child: const Text(AppStrings.financeConfirm))
+                  ],
+                )));
+    if (!mounted || result == null || !identical(plan, controller.plan)) {
+      return;
+    }
+    _progressDrafts[item.id] = result;
+    await controller.submit(FinanceCommand.progress(item, result));
+    if (mounted && controller.error == null && !controller.uncertain) {
+      _progressDrafts.remove(item.id);
+    }
+  }
+
   Widget _button(String action, VoidCallback run) => OutlinedButton(
       onPressed: controller.canWrite ? run : null,
       child: Text(AppStrings.financeAction(action)));
@@ -166,10 +308,27 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
             label: AppStrings.financeBudget, amount: plan.budgetTotal),
         for (final item in plan.items)
           Card(
-              child: ListTile(
-                  title: Text(item.name),
-                  subtitle: Text(AppStrings.financeQuantity(item.quantity)),
-                  trailing: Text(donationMoney(item.plannedAmount)))),
+              child: Padding(
+                  padding: const EdgeInsets.all(AppSizes.medium),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(item.name),
+                        Text(AppStrings.financeQuantity(item.quantity)),
+                        Text(donationMoney(item.plannedAmount)),
+                        if (item.assigneeName != null) Text(item.assigneeName!),
+                        Text(AppStrings.financeWorkState(item.workState)),
+                        if (plan.state != 'SETTLED')
+                          OutlinedButton(
+                              onPressed: controller.canWrite
+                                  ? () => _progress(plan, item)
+                                  : null,
+                              child: const Text(AppStrings.financeProgress))
+                      ]))),
+        if (controller.reader != null)
+          OutlinedButton(
+              onPressed: () => _books(plan),
+              child: const Text(AppStrings.financeBooks)),
         if (plan.state == 'DRAFT') ...[
           OutlinedButton(
               onPressed: controller.canWrite ? _plan : null,
@@ -180,12 +339,10 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         if (plan.state == 'APPROVED' && controller.event?.status == 'PUBLISHED')
           _button('OPEN',
               () => _action('/plan', 'PLAN', plan.id, plan.version, 'OPEN')),
-        if (plan.state == 'FUNDRAISING')
-          _button('CLOSE',
-              () => _action('/plan', 'PLAN', plan.id, plan.version, 'CLOSE')),
-        if (plan.state == 'CLOSED')
-          _button('SETTLE',
-              () => _action('/plan', 'PLAN', plan.id, plan.version, 'SETTLE')),
+        if (const {'FUNDRAISING', 'CLOSED'}.contains(plan.state))
+          OutlinedButton(
+              onPressed: controller.canWrite ? () => _settlement(plan) : null,
+              child: const Text(AppStrings.financeSettlementGuide)),
       ]);
   Widget _cashView(FinancePlan plan) => Column(children: [
         if (plan.state == 'FUNDRAISING')
@@ -214,6 +371,12 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
                               DonationAmount(
                                   label: AppStrings.donationRefund,
                                   amount: item.refundedAmount),
+                              if (controller.reader != null)
+                                OutlinedButton(
+                                    onPressed: () =>
+                                        _detail(plan, item.id, cash: true),
+                                    child: const Text(
+                                        AppStrings.financeCashDetail)),
                               Wrap(spacing: AppSizes.small, children: [
                                 if (item.state == 'PENDING') ...[
                                   if (const {'FUNDRAISING', 'CLOSED'}
@@ -278,6 +441,12 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
                               DonationAmount(
                                   label: AppStrings.financeReturned,
                                   amount: item.returnedAmount),
+                              if (controller.reader != null)
+                                OutlinedButton(
+                                    onPressed: () =>
+                                        _detail(plan, item.id, cash: false),
+                                    child: const Text(
+                                        AppStrings.financeExpenseDetail)),
                               Wrap(spacing: AppSizes.small, children: [
                                 if (const {'DRAFT', 'REJECTED'}
                                     .contains(item.state))

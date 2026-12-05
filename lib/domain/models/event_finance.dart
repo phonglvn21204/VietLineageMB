@@ -28,10 +28,13 @@ class FinancePlan {
       required this.environment,
       required this.state,
       required this.budgetTotal,
-      required this.items});
+      required this.items,
+      this.approvedAt,
+      this.settledAt});
   final int id, clanId, eventId, version, budgetRevision, budgetTotal;
   final String name, purpose, environment, state;
   final List<FinanceBudgetItem> items;
+  final String? approvedAt, settledAt;
 }
 
 class FinanceTotals {
@@ -75,7 +78,8 @@ class FinanceReport {
       required this.balance,
       required this.available,
       required this.reportedAt,
-      required this.basis});
+      required this.basis,
+      this.budgetItems});
   final int planId,
       eventId,
       budgetRevision,
@@ -88,6 +92,7 @@ class FinanceReport {
       available;
   final String environment, state, reportedAt, basis;
   final FinanceTotals bank, cash;
+  final List<FinanceBudgetResult>? budgetItems;
 }
 
 class FinanceCashReceipt {
@@ -122,4 +127,17 @@ class FinanceExpense {
   final int id, planId, version, budgetItemId, amount, returnedAmount;
   final String description, method, state;
   final String? payee;
+}
+
+class FinanceBudgetResult {
+  const FinanceBudgetResult(
+      {required this.id,
+      required this.name,
+      required this.workState,
+      required this.plannedAmount,
+      required this.actualExpense,
+      required this.reservedExpense,
+      required this.remainingBudget});
+  final int id, plannedAmount, actualExpense, reservedExpense, remainingBudget;
+  final String name, workState;
 }

@@ -43,6 +43,8 @@ FinancePlan decodeFinancePlan(Map<String, dynamic> j) => FinancePlan(
     environment: _choice(j, 'environment', _environments),
     state: _choice(j, 'state', _states),
     budgetTotal: _integer(j, 'budgetTotal'),
+    approvedAt: optionalText(j, 'approvedAt'),
+    settledAt: optionalText(j, 'settledAt'),
     items: List.unmodifiable(requiredField<List<dynamic>>(j, 'items')
         .map((i) => _item(jsonObject(i)))));
 
@@ -74,7 +76,11 @@ FinanceReport decodeFinanceReport(Map<String, dynamic> j) => FinanceReport(
     balance: _integer(j, 'balance', signed: true),
     available: _integer(j, 'available', signed: true),
     reportedAt: requiredField<String>(j, 'reportedAt'),
-    basis: requiredField<String>(j, 'basis'));
+    basis: requiredField<String>(j, 'basis'),
+    budgetItems: j['budgetItems'] == null
+        ? null
+        : List.unmodifiable(requiredField<List<dynamic>>(j, 'budgetItems')
+            .map((row) => decodeFinanceBudgetResult(jsonObject(row)))));
 
 FinanceCashReceipt decodeFinanceCash(Map<String, dynamic> j) =>
     FinanceCashReceipt(
@@ -101,3 +107,13 @@ FinanceExpense decodeFinanceExpense(Map<String, dynamic> j) => FinanceExpense(
     amount: _integer(j, 'amount'),
     returnedAmount: _integer(j, 'returnedAmount'),
     payee: optionalText(j, 'payee'));
+
+FinanceBudgetResult decodeFinanceBudgetResult(Map<String, dynamic> j) =>
+    FinanceBudgetResult(
+        id: positiveId(j, 'id'),
+        name: requiredField<String>(j, 'name'),
+        workState: _choice(j, 'workState', {'TODO', 'IN_PROGRESS', 'DONE'}),
+        plannedAmount: _integer(j, 'plannedAmount'),
+        actualExpense: _integer(j, 'actualExpense'),
+        reservedExpense: _integer(j, 'reservedExpense'),
+        remainingBudget: _integer(j, 'remainingBudget', signed: true));

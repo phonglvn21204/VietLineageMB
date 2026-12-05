@@ -10,6 +10,7 @@ import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../widgets/event_location_card.dart';
+import '../widgets/event_timeline.dart';
 import '../widgets/reminder_card.dart';
 
 class EventDetailScreen extends StatelessWidget {
@@ -190,6 +191,12 @@ class EventDetailScreen extends StatelessWidget {
                             ),
                           ],
                         ),
+                        EventTimeline(
+                            event: event,
+                            plan: controller.financePlan,
+                            busy: controller.busy,
+                            error: controller.financeError,
+                            onRetry: controller.open),
                         EventLocationCard(
                             place: controller.place,
                             error: controller.placeError),
@@ -240,17 +247,27 @@ class EventDetailScreen extends StatelessWidget {
                           label: const Text(AppStrings.donationCampaigns),
                         ),
                         OutlinedButton.icon(
-                          onPressed: () => context.push<void>(
-                              AppRoutes.eventFinance(event.clanId, event.id)),
+                          onPressed: () async {
+                            await context.push<void>(
+                                AppRoutes.eventFinance(event.clanId, event.id));
+                            if (context.mounted && controller.active) {
+                              await controller.open();
+                            }
+                          },
                           icon:
                               const Icon(Icons.account_balance_wallet_outlined),
                           label: const Text(AppStrings.financeEvent),
                         ),
                         if (controller.owner == true)
                           OutlinedButton.icon(
-                              onPressed: () => context.push<void>(
-                                  AppRoutes.eventFinanceManage(
-                                      event.clanId, event.id)),
+                              onPressed: () async {
+                                await context.push<void>(
+                                    AppRoutes.eventFinanceManage(
+                                        event.clanId, event.id));
+                                if (context.mounted && controller.active) {
+                                  await controller.open();
+                                }
+                              },
                               icon: const Icon(Icons.edit_note),
                               label: const Text(AppStrings.financeManage)),
                         OutlinedButton.icon(

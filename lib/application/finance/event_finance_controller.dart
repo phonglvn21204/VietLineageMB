@@ -4,6 +4,8 @@ import '../../domain/models/event_finance.dart';
 import '../../domain/repositories/event_finance_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
 import '../common/paged_controller.dart';
+import '../../domain/repositories/finance_read_repository.dart';
+import 'finance_read_controller.dart';
 
 class EventFinanceController extends ChangeNotifier {
   EventFinanceController(this.repository) {
@@ -20,6 +22,18 @@ class EventFinanceController extends ChangeNotifier {
   bool _disposed = false;
   String? error;
   bool get active => !_disposed && repository.sessionActive;
+
+  FinanceReadController? get reader {
+    final source = repository;
+    final current = plan;
+    if (source is! FinanceReadRepository || current == null) return null;
+    return FinanceReadController(
+      source as FinanceReadRepository,
+      current.id,
+      () => active && !busy && plan?.id == current.id,
+      ownCash: true,
+    );
+  }
 
   Future<void> open() async {
     if (busy || !active) return;

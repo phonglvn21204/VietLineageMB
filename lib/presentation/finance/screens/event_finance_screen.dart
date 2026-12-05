@@ -9,6 +9,8 @@ import '../../../shared_ui/widgets/feedback_views.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 import '../../donations/widgets/donation_amount.dart';
 import '../widgets/finance_totals.dart';
+import '../widgets/finance_record_detail.dart';
+import '../../../shared_ui/utils/date_formatter.dart';
 
 enum _FinanceTab { plan, cash, expenses, report }
 
@@ -71,6 +73,12 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
         ],
       );
 
+  Future<void> _detail(FinancePlan plan, int id, {required bool cash}) async {
+    final reader = controller.reader;
+    if (reader == null) return;
+    await showFinanceRecord(context, reader, plan, id, cash: cash);
+  }
+
   Widget _report(FinanceReport report) => ListView(
         padding: const EdgeInsets.all(AppSizes.medium),
         children: [
@@ -79,6 +87,8 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
             Text(AppStrings.financeState(report.state)),
             if (report.state == 'SETTLED')
               const Text(AppStrings.financeSnapshot),
+            if (DateFormatter.eventTime(report.reportedAt) != null)
+              Text(DateFormatter.eventTime(report.reportedAt)!),
             DonationAmount(
                 label: AppStrings.donationReceived,
                 amount: report.totalReceived),
@@ -97,6 +107,35 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
           ]),
           FinanceTotalsCard(title: AppStrings.financeBank, totals: report.bank),
           FinanceTotalsCard(title: AppStrings.financeCash, totals: report.cash),
+          AppSection(title: AppStrings.financeBudgetComparison, children: [
+            if (report.budgetItems == null)
+              const Text(AppStrings.financeUnavailable)
+            else if (report.budgetItems!.isEmpty)
+              const Text(AppStrings.financeBookEmpty)
+            else
+              for (final item in report.budgetItems!)
+                Card(
+                    child: Padding(
+                        padding: const EdgeInsets.all(AppSizes.medium),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(item.name),
+                              Text(AppStrings.financeWorkState(item.workState)),
+                              DonationAmount(
+                                  label: AppStrings.financeBudget,
+                                  amount: item.plannedAmount),
+                              DonationAmount(
+                                  label: AppStrings.financeSpent,
+                                  amount: item.actualExpense),
+                              DonationAmount(
+                                  label: AppStrings.financeExpenseReserved,
+                                  amount: item.reservedExpense),
+                              DonationAmount(
+                                  label: AppStrings.financeRemainingBudget,
+                                  amount: item.remainingBudget),
+                            ])))
+          ]),
           OutlinedButton(
               onPressed: controller.open,
               child: const Text(AppStrings.donationCheck)),
@@ -125,6 +164,10 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
                         amount: item.refundedAmount),
                     if (item.state == 'PENDING')
                       const Text(AppStrings.financePendingCash),
+                    if (controller.reader != null)
+                      OutlinedButton(
+                          onPressed: () => _detail(plan, item.id, cash: true),
+                          child: const Text(AppStrings.financeCashDetail)),
                   ]),
             )),
           ),
@@ -150,6 +193,10 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
                         amount: item.returnedAmount),
                     if (item.state == 'APPROVED')
                       const Text(AppStrings.financeApprovedNotPaid),
+                    if (controller.reader != null)
+                      OutlinedButton(
+                          onPressed: () => _detail(plan, item.id, cash: false),
+                          child: const Text(AppStrings.financeExpenseDetail)),
                   ]),
             )),
           ),

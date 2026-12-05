@@ -10,6 +10,7 @@ class DonationCampaign {
     this.supportContact,
     this.targetAmount,
     this.eventId,
+    this.financePlanId,
     this.fundAccountVersion,
     this.fundAccountVersionId,
     this.opensAt,
@@ -23,7 +24,11 @@ class DonationCampaign {
       supportContact,
       opensAt,
       closesAt;
-  final int? targetAmount, eventId, fundAccountVersion, fundAccountVersionId;
+  final int? targetAmount,
+      eventId,
+      financePlanId,
+      fundAccountVersion,
+      fundAccountVersionId;
 
   bool get acceptsDonation => status == 'OPEN' && fundAccountVersion != null;
 }
@@ -127,11 +132,16 @@ class DonationEntry {
     this.reason,
     this.recordedAt,
     this.source,
+    this.refundRequestId,
+    this.actorName,
   });
   final int id, resultVersion;
   final String kind;
-  final int? amount;
-  final String? reason, recordedAt, source;
+  final int? amount, refundRequestId;
+  final String? reason, recordedAt, source, actorName;
+  bool completedRefundFor(int requestId) =>
+      refundRequestId == requestId &&
+      const {'REFUND_TRANSFER', 'SANDBOX_REFUND'}.contains(kind);
 }
 
 class DonationInput {

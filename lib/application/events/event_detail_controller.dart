@@ -1,4 +1,7 @@
 import '../../domain/models/event_detail.dart';
+import '../../domain/models/event_finance.dart';
+import '../../domain/failure.dart';
+import '../../domain/repositories/event_finance_repository.dart';
 import '../../domain/models/event_options.dart';
 import '../../domain/models/event_reminder.dart';
 import '../../domain/repositories/event_feature_repository.dart';
@@ -8,7 +11,11 @@ import 'event_state.dart';
 import 'reminder_edit_controller.dart';
 
 class EventDetailController extends EventState {
-  EventDetailController(this.clanId, this.eventId, this.repository);
+  EventDetailController(this.clanId, this.eventId, this.repository,
+      {this.financeRepository});
+  final EventFinanceRepository? financeRepository;
+  FinancePlan? financePlan;
+  String? financeError;
   final int clanId, eventId;
   final EventFeatureRepository repository;
   EventDetail? event;
@@ -22,6 +29,8 @@ class EventDetailController extends EventState {
 
   Future<void> _read() async {
     event = null;
+    financePlan = null;
+    financeError = null;
     owner = null;
     place = null;
     member = null;
@@ -71,6 +80,21 @@ class EventDetailController extends EventState {
         reminders = await repository.reminders(clanId, eventId);
       } catch (cause) {
         reminderError = displayError(cause);
+      }
+    }
+    final finance = financeRepository;
+    financePlan = null;
+    financeError = null;
+    if (finance != null && active && finance.sessionActive) {
+      try {
+        final next = await finance.plan();
+        if (active && finance.sessionActive && identical(current, event)) {
+          financePlan = next;
+        }
+      } on FinancePlanUnavailable {
+        // The server masks missing and unauthorized plans identically.
+      } catch (cause) {
+        if (active && finance.sessionActive) financeError = displayError(cause);
       }
     }
   }

@@ -13,10 +13,15 @@ import '../../domain/repositories/donation_repository.dart';
 import '../../session_store/financial_intent_store.dart';
 import '../../shared_ui/constants/app_strings.dart';
 import '../mappers/donation_mapper.dart';
+import '../mappers/donation_sandbox_mapper.dart';
+import '../../domain/models/donation_sandbox.dart';
+import '../../domain/repositories/donation_sandbox_repository.dart';
+import 'rest_event_finance_repository.dart';
 import '../mappers/private_photo_mapper.dart';
 import '../mappers/json_reader.dart';
 
-class RestDonationRepository implements DonationRepository {
+class RestDonationRepository
+    implements DonationRepository, DonationSandboxRepository {
   RestDonationRepository(this.api, this.guard, this.clanId, this.userId)
       : _epoch = api.sessionEpoch;
   final ApiClient api;
@@ -305,6 +310,25 @@ class RestDonationRepository implements DonationRepository {
     if (!action.allows(donation, input.child, donor: donor, owner: owner)) {
       throw const AppFailure(AppStrings.forbidden);
     }
+    final slot = _sandboxSlot(donation);
+    if ((action == DonationOperation.releaseRefund ||
+            action == DonationOperation.recordRefund) &&
+        await guard.store.read(slot) == null) {
+      // A new intent needs preflight; exact replays reach the idempotency handler.
+      try {
+        final attempts = await _refundAttempts(donation, input.child!);
+        if (attempts.any((item) => item.status != 'CONFIRMED')) {
+          throw const DonationWriteFailure(DonationWriteProblem.rejected,
+              message: AppStrings.sandboxRefundBlocked);
+        }
+      } on DonationWriteFailure {
+        rethrow;
+      } catch (_) {
+        throw const DonationWriteFailure(DonationWriteProblem.rejected,
+            message: AppStrings.sandboxRefundBlocked);
+      }
+    }
+    _require();
     final path = switch (action) {
       DonationOperation.requestRefund =>
         ApiEndpoints.refundRequests(donation.id),
@@ -354,7 +378,7 @@ class RestDonationRepository implements DonationRepository {
     };
     try {
       return await guard.send(
-        slot: 'operation.$userId.$clanId.${donation.id}',
+        slot: slot,
         body: {'path': path, ...body},
         requireSession: _require,
         request: (key) async {
@@ -373,7 +397,8 @@ class RestDonationRepository implements DonationRepository {
         definitelyRejected: (e) =>
             e is ApiError &&
             ([400, 403, 404, 415, 422].contains(e.status) ||
-                e.code == 'DONATION_VERSION_CONFLICT'),
+                e.code == 'DONATION_VERSION_CONFLICT' ||
+                e.code == 'DONATION_STATE_CONFLICT'),
       );
     } on FinancialIntentBlocked {
       throw const DonationWriteFailure(DonationWriteProblem.unresolved);
@@ -381,7 +406,8 @@ class RestDonationRepository implements DonationRepository {
       if (e.code == 'DONATION_VERSION_CONFLICT') {
         throw const DonationWriteFailure(DonationWriteProblem.staleVersion);
       }
-      if ([400, 403, 404, 415, 422].contains(e.status)) {
+      if ([400, 403, 404, 415, 422].contains(e.status) ||
+          e.code == 'DONATION_STATE_CONFLICT') {
         throw DonationWriteFailure(DonationWriteProblem.rejected,
             message: e.message);
       }
@@ -490,5 +516,188 @@ class RestDonationRepository implements DonationRepository {
     return decodePage(
         await _get(ApiEndpoints.donationHistory(id), query: pageQuery(page)),
         decodeDonationEntry);
+  }
+
+  /// Owner-only capability for initiating sandbox refunds, not payments.
+  @override
+  Future<bool> sandboxAvailable(Donation donation) async {
+    _require();
+    if (donation.clanId != clanId ||
+        donation.origin != 'MVP_RECORDED' ||
+        donation.campaignId == null) {
+      return false;
+    }
+    try {
+      final hub = jsonObject(await _get(ApiEndpoints.bankHub(clanId)));
+      if (!sandboxHubEnabled(hub)) return false;
+      final campaign = await this.campaign(donation.campaignId!);
+      if (campaign.financePlanId != null) {
+        if (campaign.eventId == null) return false;
+        final plan = await RestEventFinanceRepository(
+                api, clanId, campaign.eventId!, userId)
+            .plan();
+        if (plan.id != campaign.financePlanId ||
+            plan.environment != 'SANDBOX') {
+          return false;
+        }
+      }
+      _require();
+      return true;
+    } on ApiError catch (cause) {
+      if (cause.status == 403 || cause.status == 404) return false;
+      rethrow;
+    } on FinancePlanUnavailable {
+      return false;
+    }
+  }
+
+  Future<void> _sandboxRequired(Donation donation) async {
+    if (!await sandboxAvailable(donation)) {
+      throw const DonationWriteFailure(DonationWriteProblem.rejected,
+          message: AppStrings.sandboxUnavailable);
+    }
+  }
+
+  @override
+  Future<SandboxState> sandboxPayment(Donation donation) async {
+    _require();
+    if (donation.clanId != clanId ||
+        donation.donorId != userId ||
+        donation.origin != 'MVP_RECORDED') {
+      throw const AppFailure(AppStrings.forbidden);
+    }
+    // The donor-only GET is the authoritative read capability.
+    final result = decodeSandboxPaymentState(jsonObject(
+        await _get(ApiEndpoints.donationSandboxPayment(donation.id))));
+    for (final attempt in result.attempts) {
+      if (attempt.amount != donation.declaredAmount) {
+        throw const AppFailure(AppStrings.invalidResponse);
+      }
+    }
+    return result;
+  }
+
+  @override
+  Future<SandboxState> sandboxRefunds(
+      Donation donation, RefundRequest request) async {
+    await _sandboxRequired(donation);
+    return SandboxState(
+        enabled: true, attempts: await _refundAttempts(donation, request));
+  }
+
+  // Historical attempts can block manual recording after an environment change.
+  @override
+  Future<List<SandboxAttempt>> refundAttempts(
+      Donation donation, RefundRequest request) async {
+    if (donation.clanId != clanId ||
+        donation.origin != 'MVP_RECORDED' ||
+        !await isOwner()) {
+      throw const AppFailure(AppStrings.forbidden);
+    }
+    return _refundAttempts(donation, request);
+  }
+
+  Future<List<SandboxAttempt>> _refundAttempts(
+      Donation donation, RefundRequest request) async {
+    final raw =
+        await _get(ApiEndpoints.donationSandboxRefund(donation.id, request.id));
+    if (raw is! List) throw const AppFailure(AppStrings.invalidResponse);
+    return List.unmodifiable(
+        raw.map((item) => decodeSandboxRefund(jsonObject(item), request.id)));
+  }
+
+  String _sandboxSlot(Donation donation) =>
+      'operation.$userId.$clanId.${donation.id}';
+
+  Future<void> _sandboxSend(
+      Donation donation,
+      String path,
+      Map<String, dynamic> body,
+      SandboxAttempt Function(Map<String, dynamic>) decode,
+      int expectedAmount) async {
+    _require();
+    try {
+      await guard.send<void>(
+          slot: _sandboxSlot(donation),
+          body: {'path': path, ...body},
+          requireSession: _require,
+          request: (key) async {
+            final result = decode(
+                jsonObject(await api.post(path, body, idempotencyKey: key)));
+            _require();
+            if (result.amount != expectedAmount) {
+              throw const AppFailure(AppStrings.invalidResponse);
+            }
+          },
+          definitelyRejected: (cause) =>
+              cause is ApiError &&
+              (const {400, 403, 404, 415, 422}.contains(cause.status) ||
+                  cause.code == 'DONATION_VERSION_CONFLICT' ||
+                  cause.code == 'DONATION_STATE_CONFLICT'));
+    } on FinancialIntentBlocked {
+      throw const DonationWriteFailure(DonationWriteProblem.unresolved);
+    } on ApiError catch (cause) {
+      if (cause.code == 'DONATION_VERSION_CONFLICT') {
+        throw const DonationWriteFailure(DonationWriteProblem.staleVersion);
+      }
+      if (const {400, 403, 404, 415, 422}.contains(cause.status) ||
+          cause.code == 'DONATION_STATE_CONFLICT') {
+        throw DonationWriteFailure(DonationWriteProblem.rejected,
+            message: cause.message);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> simulatePayment(Donation donation, String sender) async {
+    if (donation.donorId != userId ||
+        !donation.pending ||
+        !RegExp(r'^[0-9]{6,32}$').hasMatch(sender)) {
+      throw const DonationWriteFailure(DonationWriteProblem.rejected,
+          message: AppStrings.badRequest);
+    }
+    final state = await sandboxPayment(donation);
+    final pending = await guard.store.read(_sandboxSlot(donation));
+    _require();
+    if (!state.enabled || (!state.paymentReady && pending == null)) {
+      throw const DonationWriteFailure(DonationWriteProblem.rejected,
+          message: AppStrings.conflict);
+    }
+    await _sandboxSend(
+        donation,
+        ApiEndpoints.donationSandboxPayment(donation.id),
+        {'expectedVersion': donation.version, 'senderAccountNumber': sender},
+        decodeSandboxPayment,
+        donation.declaredAmount);
+  }
+
+  @override
+  Future<void> simulateRefund(
+      Donation donation, RefundRequest request, int amount) async {
+    if (!request.reserved ||
+        amount < 1 ||
+        amount > request.outstanding ||
+        amount > DonationInput.maxAmount) {
+      throw const DonationWriteFailure(DonationWriteProblem.rejected,
+          message: AppStrings.badRequest);
+    }
+    final state = await sandboxRefunds(donation, request);
+    final pending = await guard.store.read(_sandboxSlot(donation));
+    _require();
+    if (!state.enabled || (!state.refundReady && pending == null)) {
+      throw const DonationWriteFailure(DonationWriteProblem.rejected,
+          message: AppStrings.conflict);
+    }
+    await _sandboxSend(
+        donation,
+        ApiEndpoints.donationSandboxRefund(donation.id, request.id),
+        {
+          'expectedVersion': donation.version,
+          'expectedRequestVersion': request.version,
+          'amount': amount
+        },
+        (j) => decodeSandboxRefund(j, request.id),
+        amount);
   }
 }

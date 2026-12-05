@@ -38,6 +38,7 @@ DonationCampaign decodeCampaign(Map<String, dynamic> j) {
     supportContact: optionalText(j, 'supportContact'),
     targetAmount: _optionalInt(j, 'targetAmount'),
     eventId: _optionalInt(j, 'eventId', id: true),
+    financePlanId: _optionalInt(j, 'financePlanId', id: true),
     fundAccountVersion: _optionalInt(j, 'fundAccountVersion'),
     fundAccountVersionId: _optionalInt(j, 'fundAccountVersionId', id: true),
     opensAt: optionalText(j, 'opensAt'),
@@ -101,6 +102,10 @@ DonationEntry decodeDonationEntry(Map<String, dynamic> j) => DonationEntry(
       reason: optionalText(j, 'reason'),
       recordedAt: optionalText(j, 'recordedAt'),
       source: optionalText(j, 'source'),
+      actorName: optionalText(j, 'actorName'),
+      refundRequestId: j['refundRequestId'] == null
+          ? null
+          : positiveId(j, 'refundRequestId'),
     );
 
 DonationInstructions decodeInstructions(Map<String, dynamic> j) {

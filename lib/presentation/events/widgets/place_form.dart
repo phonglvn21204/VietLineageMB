@@ -4,6 +4,7 @@ import '../../../domain/models/event_options.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/app_dropdown.dart';
+import 'goong_map_preview.dart';
 
 Future<EventPlace?> showPlaceForm(
         BuildContext context, EventFormController controller) =>
@@ -132,7 +133,7 @@ class _PlaceFormState extends State<_PlaceForm> {
     });
     try {
       final result = await widget.suggestions(query);
-      if (mounted) setState(() => _suggestions = result);
+      if (mounted && widget.active()) setState(() => _suggestions = result);
     } catch (error) {
       if (mounted) setState(() => _error = displayError(error));
     } finally {
@@ -148,7 +149,7 @@ class _PlaceFormState extends State<_PlaceForm> {
     });
     try {
       final place = await widget.resolve(suggestion.id);
-      if (!mounted) return;
+      if (!mounted || !widget.active()) return;
       setState(() {
         _name.text = place.name;
         _address.text = place.address ?? '';
@@ -164,6 +165,21 @@ class _PlaceFormState extends State<_PlaceForm> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _clearPin() {
+    setState(() {
+      _lat.clear();
+      _lng.clear();
+    });
+  }
+
+  Widget _mapPreview() {
+    final lat = double.tryParse(_lat.text.trim());
+    final lng = double.tryParse(_lng.text.trim());
+    if (!validMapPoint(lat, lng)) return const SizedBox.shrink();
+    return GoongMapPreview(
+        key: ValueKey((lat, lng)), latitude: lat, longitude: lng);
   }
 
   Future<void> _save() async {
@@ -299,6 +315,7 @@ class _PlaceFormState extends State<_PlaceForm> {
           TextField(
               controller: _lat,
               enabled: !_busy,
+              onChanged: (_) => setState(() {}),
               keyboardType: const TextInputType.numberWithOptions(
                   decimal: true, signed: true),
               decoration:
@@ -307,10 +324,16 @@ class _PlaceFormState extends State<_PlaceForm> {
           TextField(
               controller: _lng,
               enabled: !_busy,
+              onChanged: (_) => setState(() {}),
               keyboardType: const TextInputType.numberWithOptions(
                   decimal: true, signed: true),
               decoration:
                   const InputDecoration(labelText: AppStrings.longitude)),
+          _mapPreview(),
+          if (_lat.text.isNotEmpty || _lng.text.isNotEmpty)
+            TextButton(
+                onPressed: _busy ? null : _clearPin,
+                child: const Text(AppStrings.locationClearPin)),
           if (_error != null)
             Text(_error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),

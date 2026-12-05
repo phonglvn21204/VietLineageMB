@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vietlineage_mobile/domain/models/finance_management.dart';
+import 'package:vietlineage_mobile/domain/models/event_finance.dart';
 
 void main() {
   test('budget validation bounds quantities, total and environment', () {
@@ -14,6 +15,21 @@ void main() {
         const FinancePlanDraft(
             'Event', 'Meals', 'LIVE', [BudgetDraft('Free', 1, 0)]).valid,
         isFalse);
+  });
+  test('budget progress uses the item version, not the plan version', () {
+    const item = FinanceBudgetItem(
+        id: 7,
+        version: 3,
+        name: 'Meals',
+        quantity: 2,
+        unitCost: 100,
+        plannedAmount: 200,
+        workState: 'TODO');
+    final command = FinanceCommand.progress(item, 'DONE');
+    expect(command.path, '/plan/items/7/progress');
+    expect(command.method, 'PATCH');
+    expect(command.body, {'expectedVersion': 3, 'workState': 'DONE'});
+    expect(command.resourceType, 'BUDGET_ITEM');
   });
   test('action carries version and proof only when supplied', () {
     final action = FinanceCommand.action(
