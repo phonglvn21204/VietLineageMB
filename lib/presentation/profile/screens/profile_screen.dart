@@ -19,13 +19,14 @@ class ProfileScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: AppSizes.medium),
         Card(
+          color: AppColors.green,
           child: Padding(
             padding: const EdgeInsets.all(AppSizes.large),
             child: Column(
               children: [
                 const CircleAvatar(
                   radius: AppSizes.avatarRadius,
-                  backgroundColor: AppColors.greenSoft,
+                  backgroundColor: AppColors.goldSoft,
                   foregroundColor: AppColors.green,
                   child:
                       Icon(AppAssets.profileIcon, size: AppSizes.avatarRadius),
@@ -34,11 +35,14 @@ class ProfileScreen extends StatelessWidget {
                 Text(
                   auth.account?.fullName ?? '',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: Colors.white,
+                      ),
                 ),
                 Text(
                   auth.account?.email ?? '',
                   textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.goldSoft),
                 ),
               ],
             ),
@@ -46,6 +50,10 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: AppSizes.medium),
         OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.danger,
+            side: const BorderSide(color: AppColors.danger),
+          ),
           onPressed: auth.busy ? null : auth.logout,
           icon: const Icon(AppAssets.logoutIcon),
           label: const Text(AppStrings.logout),
