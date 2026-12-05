@@ -6,6 +6,7 @@ import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
+import '../../../shared_ui/widgets/heritage_banner.dart';
 
 class FamilyTreesScreen extends StatelessWidget {
   const FamilyTreesScreen({super.key, required this.controller});
@@ -17,20 +18,47 @@ class FamilyTreesScreen extends StatelessWidget {
         emptyText: AppStrings.noTrees,
         header: Padding(
           padding: const EdgeInsets.only(bottom: AppSizes.medium),
-          child: Text(
-            AppStrings.familyTrees,
-            style: Theme.of(context).textTheme.headlineSmall,
+          child: Card(
+            color: AppColors.green,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSizes.medium),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      AppStrings.familyTrees,
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall
+                          ?.copyWith(color: Colors.white),
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.small),
+                  const SizedBox(
+                    width: AppSizes.logoHeight,
+                    child: HeritageBanner(
+                      asset: AppAssets.banyanIllustration,
+                      sourceAspectRatio: 1,
+                      aspectRatio: 1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-        itemBuilder: (_, tree) => Card(
+        itemBuilder: (context, tree) => Card(
           child: ListTile(
             contentPadding: const EdgeInsets.all(AppSizes.medium),
             leading: const CircleAvatar(
-              backgroundColor: AppColors.greenSoft,
-              foregroundColor: AppColors.green,
+              backgroundColor: AppColors.goldSoft,
+              foregroundColor: AppColors.goldText,
               child: Icon(AppAssets.treeIcon),
             ),
-            title: Text(tree.name),
+            title: Text(
+              tree.name,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             subtitle: Text(tree.description ?? AppStrings.treeNumber(tree.id)),
           ),
         ),
