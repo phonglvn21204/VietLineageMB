@@ -111,7 +111,7 @@ class EventDetailScreen extends StatelessWidget {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(AppSizes.medium),
                       children: [
-                        HeritageHero(
+                        const HeritageHero(
                           title: AppStrings.eventDetail,
                           description: AppStrings.eventsHint,
                           illustrationLabel: AppStrings.templeIllustration,
