@@ -4,6 +4,7 @@ import '../../../domain/models/event_options.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/app_dropdown.dart';
+import 'goong_map_preview.dart';
 
 Future<EventPlace?> showPlaceForm(
         BuildContext context, EventFormController controller) =>
@@ -166,6 +167,13 @@ class _PlaceFormState extends State<_PlaceForm> {
     }
   }
 
+  void _clearPin() {
+    setState(() {
+      _lat.clear();
+      _lng.clear();
+    });
+  }
+
   Future<void> _save() async {
     if (_busy || !widget.active()) return;
     final name = _name.text.trim();
@@ -214,115 +222,128 @@ class _PlaceFormState extends State<_PlaceForm> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-      canPop: !_busy,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-            AppSizes.medium,
-            AppSizes.medium,
-            AppSizes.medium,
-            MediaQuery.viewInsetsOf(context).bottom + AppSizes.large),
-        child:
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(
-              widget.original == null
-                  ? AppStrings.newPlace
-                  : AppStrings.locationEdit,
-              style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: AppSizes.medium),
-          TextField(
-              controller: _query,
-              maxLength: 120,
-              enabled: !_busy,
-              decoration: InputDecoration(
-                  labelText: AppStrings.findPlace,
-                  hintText: AppStrings.searchPlaceHint,
-                  suffixIcon: IconButton(
-                      tooltip: AppStrings.search,
-                      onPressed: _busy ? null : _search,
-                      icon: const Icon(Icons.search))),
-              onSubmitted: (_) => _search()),
-          if (_busy) const LinearProgressIndicator(),
-          for (final item in _suggestions)
-            ListTile(
-                title: Text(item.label),
-                onTap: _busy ? null : () => _select(item)),
-          TextField(
-              controller: _name,
-              maxLength: 255,
-              enabled: !_busy,
-              decoration:
-                  const InputDecoration(labelText: AppStrings.placeName)),
-          TextField(
-              controller: _address,
-              maxLength: 255,
-              enabled: !_busy,
-              decoration: const InputDecoration(labelText: AppStrings.address)),
-          for (final (controller, label) in [
-            (_commune, AppStrings.locationCommune),
-            (_district, AppStrings.locationDistrict),
-            (_province, AppStrings.locationProvince),
-            (_description, AppStrings.locationDescription),
-          ])
+  Widget build(BuildContext context) {
+    final lat = double.tryParse(_lat.text.trim());
+    final lng = double.tryParse(_lng.text.trim());
+    return PopScope(
+        canPop: !_busy,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+              AppSizes.medium,
+              AppSizes.medium,
+              AppSizes.medium,
+              MediaQuery.viewInsetsOf(context).bottom + AppSizes.large),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(
+                widget.original == null
+                    ? AppStrings.newPlace
+                    : AppStrings.locationEdit,
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: AppSizes.medium),
             TextField(
-                controller: controller,
+                controller: _query,
+                maxLength: 120,
                 enabled: !_busy,
+                decoration: InputDecoration(
+                    labelText: AppStrings.findPlace,
+                    hintText: AppStrings.searchPlaceHint,
+                    suffixIcon: IconButton(
+                        tooltip: AppStrings.search,
+                        onPressed: _busy ? null : _search,
+                        icon: const Icon(Icons.search))),
+                onSubmitted: (_) => _search()),
+            if (_busy) const LinearProgressIndicator(),
+            for (final item in _suggestions)
+              ListTile(
+                  title: Text(item.label),
+                  onTap: _busy ? null : () => _select(item)),
+            TextField(
+                controller: _name,
                 maxLength: 255,
-                decoration: InputDecoration(labelText: label)),
-          AppDropdown<String>(
-            value: _type,
-            decoration:
-                const InputDecoration(labelText: AppStrings.locationType),
-            items: [
-              for (final type in _types)
-                DropdownMenuItem(
-                    value: type,
-                    child: Text(AppStrings.locationTypeLabel(type)))
-            ],
-            onChanged: _busy ? null : (value) => setState(() => _type = value!),
-          ),
-          const SizedBox(height: AppSizes.small),
-          AppDropdown<String>(
-            value: _visibility,
-            decoration:
-                const InputDecoration(labelText: AppStrings.locationVisibility),
-            items: [
-              for (final value in _visibilities)
-                DropdownMenuItem(
-                    value: value,
-                    child: Text(AppStrings.locationVisibilityLabel(value)))
-            ],
-            onChanged:
-                _busy ? null : (value) => setState(() => _visibility = value!),
-          ),
-          const SizedBox(height: AppSizes.small),
-          TextField(
-              controller: _lat,
-              enabled: !_busy,
-              keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true, signed: true),
+                enabled: !_busy,
+                decoration:
+                    const InputDecoration(labelText: AppStrings.placeName)),
+            TextField(
+                controller: _address,
+                maxLength: 255,
+                enabled: !_busy,
+                decoration: const InputDecoration(labelText: AppStrings.address)),
+            for (final (controller, label) in [
+              (_commune, AppStrings.locationCommune),
+              (_district, AppStrings.locationDistrict),
+              (_province, AppStrings.locationProvince),
+              (_description, AppStrings.locationDescription),
+            ])
+              TextField(
+                  controller: controller,
+                  enabled: !_busy,
+                  maxLength: 255,
+                  decoration: InputDecoration(labelText: label)),
+            AppDropdown<String>(
+              value: _type,
               decoration:
-                  const InputDecoration(labelText: AppStrings.latitude)),
-          const SizedBox(height: AppSizes.small),
-          TextField(
-              controller: _lng,
-              enabled: !_busy,
-              keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true, signed: true),
+                  const InputDecoration(labelText: AppStrings.locationType),
+              items: [
+                for (final type in _types)
+                  DropdownMenuItem(
+                      value: type,
+                      child: Text(AppStrings.locationTypeLabel(type)))
+              ],
+              onChanged: _busy ? null : (value) => setState(() => _type = value!),
+            ),
+            const SizedBox(height: AppSizes.small),
+            AppDropdown<String>(
+              value: _visibility,
               decoration:
-                  const InputDecoration(labelText: AppStrings.longitude)),
-          if (_error != null)
-            Text(_error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          const SizedBox(height: AppSizes.medium),
-          if (widget.original != null)
-            const Text(AppStrings.locationEditWarning),
-          FilledButton(
-              onPressed: _busy ? null : _save,
-              child: const Text(AppStrings.saveEvent)),
-          TextButton(
-              onPressed: _busy ? null : () => Navigator.pop(context),
-              child: const Text(AppStrings.cancel)),
-        ]),
-      ));
+                  const InputDecoration(labelText: AppStrings.locationVisibility),
+              items: [
+                for (final value in _visibilities)
+                  DropdownMenuItem(
+                      value: value,
+                      child: Text(AppStrings.locationVisibilityLabel(value)))
+              ],
+              onChanged:
+                  _busy ? null : (value) => setState(() => _visibility = value!),
+            ),
+            const SizedBox(height: AppSizes.small),
+            TextField(
+                controller: _lat,
+                enabled: !_busy,
+                onChanged: (_) => setState(() {}),
+                keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true, signed: true),
+                decoration:
+                    const InputDecoration(labelText: AppStrings.latitude)),
+            const SizedBox(height: AppSizes.small),
+            TextField(
+                controller: _lng,
+                enabled: !_busy,
+                onChanged: (_) => setState(() {}),
+                keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true, signed: true),
+                decoration:
+                    const InputDecoration(labelText: AppStrings.longitude)),
+            if (validMapPoint(lat, lng))
+              GoongMapPreview(
+                  key: ValueKey((lat, lng)), latitude: lat, longitude: lng),
+            if (_lat.text.isNotEmpty || _lng.text.isNotEmpty)
+              TextButton(
+                  onPressed: _busy ? null : _clearPin,
+                  child: const Text(AppStrings.locationClearPin)),
+            if (_error != null)
+              Text(_error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            const SizedBox(height: AppSizes.medium),
+            if (widget.original != null)
+              const Text(AppStrings.locationEditWarning),
+            FilledButton(
+                onPressed: _busy ? null : _save,
+                child: const Text(AppStrings.saveEvent)),
+            TextButton(
+                onPressed: _busy ? null : () => Navigator.pop(context),
+                child: const Text(AppStrings.cancel)),
+          ]),
+        ));
+  }
 }

@@ -186,6 +186,7 @@ abstract final class AppStrings {
   static const address = 'Địa chỉ';
   static const latitude = 'Vĩ độ';
   static const longitude = 'Kinh độ';
+  static const locationClearPin = 'Bỏ ghim tọa độ';
   static const coordinatesError = 'Nhập cả hai tọa độ hợp lệ hoặc để trống.';
   static const placeNameError = 'Tên địa điểm cần 2–255 ký tự.';
   static const findPlace = 'Tìm địa chỉ trên bản đồ';
