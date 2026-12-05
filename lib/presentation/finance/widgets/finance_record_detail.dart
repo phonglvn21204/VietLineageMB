@@ -96,6 +96,11 @@ class _RecordViewState extends State<_RecordView> {
           style: Theme.of(context).textTheme.titleLarge),
       DonationAmount(
           label: AppStrings.donationAmountVnd,
+          direction: cash?.state == 'CONFIRMED'
+              ? MoneyDirection.income
+              : expense?.state == 'PAID'
+                  ? MoneyDirection.expense
+                  : MoneyDirection.neutral,
           amount: cash?.amount ?? expense?.amount),
       DonationAmount(
           label: cash != null
