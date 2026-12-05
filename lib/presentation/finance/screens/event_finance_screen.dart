@@ -6,6 +6,7 @@ import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/app_section.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
+import '../../../shared_ui/widgets/heritage_hero.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 import '../../donations/widgets/donation_amount.dart';
 import '../widgets/finance_totals.dart';
@@ -47,6 +48,13 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
   Widget _plan(FinancePlan plan) => ListView(
         padding: const EdgeInsets.all(AppSizes.medium),
         children: [
+          const HeritageHero(
+            title: AppStrings.financeEvent,
+            description: AppStrings.financePlan,
+            illustrationLabel: AppStrings.templeIllustration,
+            minHeight: AppSizes.compactHeroHeight,
+          ),
+          const SizedBox(height: AppSizes.gap),
           AppSection(title: plan.name, children: [
             Text(AppStrings.financeEnvironment(plan.environment)),
             Text(AppStrings.financeState(plan.state)),
@@ -84,6 +92,13 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
   Widget _report(FinanceReport report) => ListView(
         padding: const EdgeInsets.all(AppSizes.medium),
         children: [
+          const HeritageHero(
+            title: AppStrings.financeEvent,
+            description: AppStrings.financeReport,
+            illustrationLabel: AppStrings.templeIllustration,
+            minHeight: AppSizes.compactHeroHeight,
+          ),
+          const SizedBox(height: AppSizes.gap),
           AppSection(title: AppStrings.financeReport, children: [
             Text(AppStrings.financeEnvironment(report.environment)),
             Text(AppStrings.financeState(report.state)),
