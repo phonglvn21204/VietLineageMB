@@ -52,7 +52,9 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
             Text(AppStrings.financeState(plan.state)),
             Text(plan.purpose),
             DonationAmount(
-                label: AppStrings.financeBudget, amount: plan.budgetTotal),
+                label: AppStrings.financeBudget,
+                amount: plan.budgetTotal,
+                prominent: true),
           ]),
           for (final item in plan.items)
             Card(
@@ -100,7 +102,9 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
                 label: AppStrings.financeReturned,
                 amount: report.totalReturned),
             DonationAmount(
-                label: AppStrings.financeBalance, amount: report.balance),
+                label: AppStrings.financeBalance,
+                amount: report.balance,
+                prominent: true),
             DonationAmount(
                 label: AppStrings.financeAvailable, amount: report.available),
             const Text(AppStrings.donationNotBankBalance),
