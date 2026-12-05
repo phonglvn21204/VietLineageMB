@@ -39,6 +39,10 @@ abstract final class ApiEndpoints {
   static String refundCommand(int id, int child, String action) =>
       '${refundRequests(id)}/$child/$action';
   static String donationReviews(int id) => '${donation(id)}/reviews';
+  static String donationSandboxPayment(int id) =>
+      '${donation(id)}/sandbox-payments';
+  static String donationSandboxRefund(int id, int requestId) =>
+      refundCommand(id, requestId, 'sandbox-transfers');
   static String donationProofUploads(int id, bool receipt) =>
       '${donation(id)}/${receipt ? 'receipt-uploads' : 'proof-uploads'}';
   static String donationProofFinalize(int id, bool receipt, int ticket) =>
@@ -53,6 +57,14 @@ abstract final class ApiEndpoints {
       '${finance(clanId, eventId)}/plan';
   static String financeReport(int clanId, int eventId) =>
       '${finance(clanId, eventId)}/report';
+  static String financeCashDetail(int clanId, int eventId, int id) =>
+      '${finance(clanId, eventId)}/cash-contributions/$id';
+  static String financeExpenseDetail(int clanId, int eventId, int id) =>
+      '${financeExpenses(clanId, eventId)}/$id';
+  static String financeProofDownload(int clanId, int eventId, int id) =>
+      '${finance(clanId, eventId)}/proofs/$id/download';
+  static String financeBook(int clanId, int eventId, String name) =>
+      '${finance(clanId, eventId)}/$name';
   static String financeMyCash(int clanId, int eventId) =>
       '${finance(clanId, eventId)}/cash-contributions/me';
   static String financeExpenses(int clanId, int eventId) =>

@@ -5,12 +5,17 @@ class PrivatePhoto {
   final Uint8List bytes;
   final String mime;
 
-  static PrivatePhoto? parse(Uint8List bytes, {required int maxBytes}) {
+  static PrivatePhoto? parse(Uint8List bytes,
+      {required int maxBytes, bool allowPdf = false}) {
     if (bytes.isEmpty || bytes.length > maxBytes) return null;
     bool has(int offset, List<int> marker) =>
         bytes.length >= offset + marker.length &&
         List.generate(marker.length, (i) => i)
             .every((i) => bytes[offset + i] == marker[i]);
+    if (allowPdf && bytes.length < 8) return null;
+    if (allowPdf && has(0, '%PDF-'.codeUnits)) {
+      return PrivatePhoto._(Uint8List.fromList(bytes), 'application/pdf');
+    }
     final mime = switch ((
       has(0, [0xff, 0xd8, 0xff]),
       has(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),

@@ -1,8 +1,11 @@
+import 'package:crypto/crypto.dart';
 import '../../api_client/api_client.dart';
 import '../../api_client/api_endpoints.dart';
 import '../../api_client/api_error.dart';
 import '../../domain/failure.dart';
 import '../../domain/models/event_finance.dart';
+import '../../domain/models/finance_read.dart';
+import '../../domain/repositories/finance_read_repository.dart';
 import '../../domain/models/finance_management.dart';
 import '../../domain/models/page_data.dart';
 import '../../domain/models/private_photo.dart';
@@ -14,13 +17,15 @@ import '../mappers/json_reader.dart';
 import '../mappers/private_photo_mapper.dart';
 import 'rest_event_finance_repository.dart';
 
-class RestFinanceManagementRepository implements FinanceManagementRepository {
+class RestFinanceManagementRepository
+    implements FinanceManagementRepository, FinanceReadRepository {
   RestFinanceManagementRepository(
       this.api, this.guard, this.clanId, this.eventId, this.userId)
       : _epoch = api.sessionEpoch;
   final ApiClient api;
   final FinancialIntentGuard guard;
   final int clanId, eventId, userId, _epoch;
+  final _proofIntents = <String, _FinanceProofIntent>{};
   String get _base => ApiEndpoints.finance(clanId, eventId);
   @override
   bool get sessionActive => api.sessionEpoch == _epoch;
@@ -53,6 +58,10 @@ class RestFinanceManagementRepository implements FinanceManagementRepository {
         .expenses(planId, page);
   }
 
+  bool _rejected(Object error) => error is ApiError &&
+      (const {400, 403, 404, 415, 422}.contains(error.status) ||
+          const {'EVENT_FINANCE_VERSION_CONFLICT', 'EVENT_FINANCE_STATE_CONFLICT', 'EVENT_FINANCE_INSUFFICIENT_FUNDS'}.contains(error.code));
+
   @override
   Future<void> execute(FinanceCommand command) async {
     _require();
@@ -66,11 +75,14 @@ class RestFinanceManagementRepository implements FinanceManagementRepository {
           },
           requireSession: _require,
           request: (key) async {
-            final raw = command.method == 'PUT'
-                ? await api.put('$_base${command.path}', command.body,
-                    idempotencyKey: key)
-                : await api.post('$_base${command.path}', command.body,
-                    idempotencyKey: key);
+            final raw = switch (command.method) {
+              'PUT' => await api.put('$_base${command.path}', command.body,
+                  idempotencyKey: key),
+              'PATCH' => await api.patch('$_base${command.path}', command.body,
+                  idempotencyKey: key),
+              _ => await api.post('$_base${command.path}', command.body,
+                  idempotencyKey: key),
+            };
             _require();
             final j = jsonObject(raw);
             final id = positiveId(j, 'resourceId');
@@ -81,12 +93,14 @@ class RestFinanceManagementRepository implements FinanceManagementRepository {
               throw const AppFailure(AppStrings.invalidResponse);
             }
           },
-          definitelyRejected: (e) =>
-              e is ApiError &&
-              const {400, 403, 404, 415, 422}.contains(e.status));
+          definitelyRejected: _rejected);
     } on ApiError catch (e) {
-      if (const {400, 403, 404, 415, 422}.contains(e.status)) {
-        throw FinanceCommandRejected(e.message);
+      if (_rejected(e)) {
+        final settling = command.body['action'] == 'CLOSE' ||
+            command.body['action'] == 'SETTLE';
+        throw FinanceCommandRejected(
+            settling && e.code == 'EVENT_FINANCE_STATE_CONFLICT'
+                ? AppStrings.financeSettlementRejected : e.message);
       }
       rethrow;
     }
@@ -96,18 +110,16 @@ class RestFinanceManagementRepository implements FinanceManagementRepository {
   Future<int> proof(int planId, int id, int version, String purpose,
       PrivatePhoto photo) async {
     _require();
+    final slot = '$planId:$id:$version:$purpose';
+    final fingerprint = sha256.convert(photo.bytes).toString();
+    final intent = _proofIntents.putIfAbsent(
+        slot, () => _FinanceProofIntent(fingerprint));
+    if (intent.fingerprint != fingerprint || intent.busy) {
+      throw const AppFailure(AppStrings.proofUncertain);
+    }
+    if (intent.readyId != null) return intent.readyId!;
     final cash = purpose.startsWith('CASH_');
-    final raw = jsonObject(await api.post('$_base/proof-uploads', {
-      'expectedVersion': version,
-      'purpose': purpose,
-      cash ? 'cashContributionId' : 'expenseId': id,
-      'mime': photo.mime,
-      'sizeBytes': photo.bytes.length
-    }));
-    _require();
-    final ticket = jsonObject(raw['proof']);
-    final ticketId = positiveId(ticket, 'id');
-    void validate(Map<String, dynamic> value) {
+    void validate(Map<String, dynamic> value, int ticketId) {
       if (value['planId'] != planId ||
           value['purpose'] != purpose ||
           value[cash ? 'cashContributionId' : 'expenseId'] != id ||
@@ -117,20 +129,87 @@ class RestFinanceManagementRepository implements FinanceManagementRepository {
         throw const AppFailure(AppStrings.scopeMismatch);
       }
     }
-
-    validate(ticket);
-    final upload = decodeSignedPrivateFile(jsonObject(raw['upload']), 'PUT',
-        mime: photo.mime);
-    await api.putSignedPhoto(upload.url, photo.bytes, upload.headers);
-    _require();
-    final result = jsonObject(await api.post(
-        '$_base/proof-uploads/$ticketId/finalize',
-        {'expectedVersion': version}));
-    _require();
-    validate(result);
-    if (result['state'] != 'READY') {
-      throw const AppFailure(AppStrings.invalidResponse);
+    intent.busy = true;
+    try {
+      if (intent.ticketId == null) {
+        if (intent.reserveAttempted) {
+          throw const AppFailure(AppStrings.proofUncertain);
+        }
+        intent.reserveAttempted = true;
+        try {
+          final raw = jsonObject(await api.post('$_base/proof-uploads', {
+            'expectedVersion': version,
+            'purpose': purpose,
+            cash ? 'cashContributionId' : 'expenseId': id,
+            'mime': photo.mime,
+            'sizeBytes': photo.bytes.length
+          }));
+          _require();
+          final ticket = jsonObject(raw['proof']);
+          final ticketId = positiveId(ticket, 'id');
+          validate(ticket, ticketId);
+          intent.ticketId = ticketId;
+          intent.upload = decodeSignedPrivateFile(
+              jsonObject(raw['upload']), 'PUT', mime: photo.mime);
+        } catch (cause) {
+          if (_rejected(cause) && intent.ticketId == null) {
+            _proofIntents.remove(slot);
+          }
+          rethrow;
+        }
+      }
+      if (!intent.uploaded) {
+        final upload = intent.upload;
+        if (upload == null || !upload.fresh) {
+          throw const AppFailure(AppStrings.proofUncertain);
+        }
+        await api.putSignedPhoto(upload.url, photo.bytes, upload.headers);
+        _require();
+        intent.uploaded = true;
+      }
+      final ticketId = intent.ticketId!;
+      final result = jsonObject(await api.post(
+          '$_base/proof-uploads/$ticketId/finalize', {'expectedVersion': version}));
+      _require();
+      validate(result, ticketId);
+      if (result['state'] != 'READY') {
+        throw const AppFailure(AppStrings.invalidResponse);
+      }
+      intent.readyId = ticketId;
+      intent.upload = null;
+      return ticketId;
+    } finally {
+      intent.busy = false;
     }
-    return ticketId;
   }
+
+  RestEventFinanceRepository _reader() {
+    _require();
+    return RestEventFinanceRepository(api, clanId, eventId, userId);
+  }
+
+  @override
+  Future<FinanceReport> report(int planId) => _reader().report(planId);
+
+  @override
+  Future<FinanceRecordDetail> record(int planId, int id,
+          {required bool cash, required bool ownCash}) =>
+      _reader().record(planId, id, cash: cash, ownCash: ownCash);
+
+  @override
+  Future<SignedPrivateFile> downloadFinanceProof(int proofId) =>
+      _reader().downloadFinanceProof(proofId);
+
+  @override
+  Future<PageData<FinanceBookRow>> book(
+          int planId, FinanceBookKind kind, int page) =>
+      _reader().book(planId, kind, page);
+}
+
+class _FinanceProofIntent {
+  _FinanceProofIntent(this.fingerprint);
+  final String fingerprint;
+  bool busy = false, reserveAttempted = false, uploaded = false;
+  int? ticketId, readyId;
+  SignedPrivateFile? upload;
 }

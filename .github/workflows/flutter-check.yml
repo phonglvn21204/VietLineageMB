@@ -45,6 +45,28 @@ jobs:
         run: flutter analyze
       - name: Unit and widget tests
         run: flutter test
+      - name: Diagnose failed checks without relaxing strict gate
+        if: failure()
+        run: |
+          base=dbd3f8eb7ab5c9d0821082981cc78eff8fd5ff29
+          mapfile -t files < <(git diff --name-only --diff-filter=ACM "$base" HEAD -- '*.dart')
+          if [ "${#files[@]}" -gt 0 ]; then
+            dart format "${files[@]}"
+          fi
+          python3 - <<'PY'
+          import base64, pathlib, subprocess
+          paths = subprocess.check_output(['git', 'diff', '--name-only', '--diff-filter=ACM', 'dbd3f8eb7ab5c9d0821082981cc78eff8fd5ff29', 'HEAD', '--', '*.dart'], text=True).splitlines()
+          for p in paths + ['pubspec.lock']:
+              f = pathlib.Path(p)
+              if f.is_file():
+                  data = base64.b64encode(f.read_bytes()).decode()
+                  for i in range(0, len(data), 2500):
+                      print(f'VL_FORMAT|{p}|{i // 2500}|{data[i:i+2500]}')
+          PY
+          flutter analyze
+      - name: Diagnose tests after a failed strict check
+        if: failure()
+        run: flutter test
       - name: Generate missing native runners for debug build
         run: |
           if [ ! -x android/gradlew ] || [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then

@@ -67,6 +67,13 @@ class FinanceCommand {
           },
           'PLAN',
           id: plan?.id);
+  factory FinanceCommand.progress(FinanceBudgetItem item, String workState) =>
+      FinanceCommand(
+          '/plan/items/${item.id}/progress',
+          'PATCH',
+          {'expectedVersion': item.version, 'workState': workState},
+          'BUDGET_ITEM',
+          id: item.id);
   factory FinanceCommand.action(String path, String type, int id, int version,
           String action, String reason,
           {int? amount, int? proofId, String? reference, String? occurredAt}) =>

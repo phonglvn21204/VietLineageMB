@@ -346,8 +346,10 @@ GoRouter createRouter(AppDependencies dependencies) {
                 },
                 builder: (_, state) => ChangeNotifierProvider(
                     key: ValueKey(state.matchedLocation),
-                    create: (_) => EventDetailController(_clanId(state),
-                        _eventId(state), dependencies.eventFeatures)
+                    create: (_) => EventDetailController(
+                        _clanId(state), _eventId(state), dependencies.eventFeatures,
+                        financeRepository: dependencies.eventFinance(
+                            _clanId(state), _eventId(state), auth.account!.id))
                       ..open(),
                     child: const EventDetailScreen()),
                 routes: [
@@ -367,6 +369,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                           clanId: _clanId(state),
                           eventId: _eventId(state),
                           events: dependencies.eventFeatures,
+                          donations: dependencies.donations(
+                              _clanId(state), auth.account!.id),
                           repository: dependencies.financeManagement(
                               _clanId(state),
                               _eventId(state),

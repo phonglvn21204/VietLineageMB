@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import '../../../application/events/event_calendar.dart';
 import '../../../domain/models/private_photo.dart';
 import '../../../shared_ui/constants/app_strings.dart';
@@ -32,7 +32,8 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
   late final _controllers = {
     for (final f in widget.fields) f.key: TextEditingController(text: f.value)
   };
-  bool _busy = false, _uploadAttempted = false;
+  bool _busy = false;
+  PrivatePhoto? _selected;
   int? _proof;
   String? _error;
   @override
@@ -44,25 +45,32 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
   }
 
   Future<void> _pick() async {
-    if (_busy || _uploadAttempted) return;
+    if (_busy || _proof != null) return;
     setState(() => _busy = true);
     try {
-      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-      if (!mounted || picked == null) return;
-      if (await picked.length() > 5242880) {
+      if (_selected == null) {
+        final picked = await openFile(acceptedTypeGroups: [
+          const XTypeGroup(
+              label: AppStrings.financeEvidenceFile,
+              extensions: ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+              mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
+              uniformTypeIdentifiers: ['public.jpeg', 'public.png', 'org.webmproject.webp', 'com.adobe.pdf'])
+        ]);
+        if (!mounted || picked == null) return;
+        if (await picked.length() > 5242880) {
+          if (mounted) setState(() => _error = AppStrings.financeEvidenceInvalid);
+          return;
+        }
+        final file = PrivatePhoto.parse(await picked.readAsBytes(),
+            maxBytes: 5242880, allowPdf: true);
         if (!mounted) return;
-        setState(() => _error = AppStrings.proofInvalidImage);
-        return;
+        if (file == null) {
+          setState(() => _error = AppStrings.financeEvidenceInvalid);
+          return;
+        }
+        _selected = file;
       }
-      final photo =
-          PrivatePhoto.parse(await picked.readAsBytes(), maxBytes: 5242880);
-      if (!mounted) return;
-      if (photo == null) {
-        setState(() => _error = AppStrings.proofInvalidImage);
-        return;
-      }
-      _uploadAttempted = true;
-      final id = await widget.upload!(photo);
+      final id = await widget.upload!(_selected!);
       if (mounted) {
         setState(() {
           _proof = id;
@@ -160,10 +168,10 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
                                   validator: (v) => _validate(f, v))),
                     if (widget.upload != null)
                       OutlinedButton.icon(
-                          onPressed: _busy || _uploadAttempted ? null : _pick,
+                          onPressed: _busy || _proof != null ? null : _pick,
                           icon: const Icon(Icons.attach_file),
                           label: Text(_proof == null
-                              ? AppStrings.proofUpload
+                              ? (_selected == null ? AppStrings.financeEvidenceFile : AppStrings.retry)
                               : AppStrings.proofVerified(_proof!))),
                     if (_busy) const CircularProgressIndicator(),
                     if (_error != null) Text(_error!),
