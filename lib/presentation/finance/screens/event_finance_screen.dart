@@ -112,10 +112,12 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
                 amount: report.totalReceived),
             DonationAmount(
                 label: AppStrings.donationRefund,
-            direction: MoneyDirection.expense, amount: report.totalRefunded),
+                direction: MoneyDirection.expense,
+                amount: report.totalRefunded),
             DonationAmount(
                 label: AppStrings.financeSpent,
-            direction: MoneyDirection.expense, amount: report.totalSpent),
+                direction: MoneyDirection.expense,
+                amount: report.totalSpent),
             DonationAmount(
                 label: AppStrings.financeReturned,
                 direction: MoneyDirection.income,
@@ -127,7 +129,8 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
                 prominent: true),
             DonationAmount(
                 label: AppStrings.financeAvailable,
-            direction: MoneyDirection.net, amount: report.available),
+                direction: MoneyDirection.net,
+                amount: report.available),
             const Text(AppStrings.donationNotBankBalance),
           ]),
           FinanceTotalsCard(title: AppStrings.financeBank, totals: report.bank),
