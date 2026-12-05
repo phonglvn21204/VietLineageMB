@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_sizes.dart';
+import '../constants/app_colors.dart';
 
 class WorkspaceHeading extends StatelessWidget {
   const WorkspaceHeading({
@@ -17,17 +18,17 @@ class WorkspaceHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     return Card(
       margin: EdgeInsets.zero,
+      color: AppColors.green,
       child: Padding(
         padding: const EdgeInsets.all(AppSizes.medium),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
-              backgroundColor: colors.secondaryContainer,
-              foregroundColor: colors.onSecondaryContainer,
+              backgroundColor: AppColors.goldSoft,
+              foregroundColor: AppColors.green,
               child: Icon(icon),
             ),
             const SizedBox(width: AppSizes.gap),
@@ -37,9 +38,14 @@ class WorkspaceHeading extends StatelessWidget {
                 children: [
                   Text(title,
                       style: theme.textTheme.titleLarge?.copyWith(
-                          color: colors.primary, fontWeight: FontWeight.w700)),
+                          color: Colors.white, fontWeight: FontWeight.w700)),
                   const SizedBox(height: AppSizes.small),
-                  Text(description, style: theme.textTheme.bodyMedium),
+                  Text(
+                    description,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.goldSoft,
+                    ),
+                  ),
                 ],
               ),
             ),
