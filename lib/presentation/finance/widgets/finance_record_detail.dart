@@ -106,9 +106,8 @@ class _RecordViewState extends State<_RecordView> {
           label: cash != null
               ? AppStrings.donationRefund
               : AppStrings.financeReturned,
-          direction: cash != null
-              ? MoneyDirection.expense
-              : MoneyDirection.income,
+          direction:
+              cash != null ? MoneyDirection.expense : MoneyDirection.income,
           amount: cash?.refundedAmount ?? expense?.returnedAmount),
       if (cash != null) ...[
         _field(AppStrings.financeReceiptNumber, cash.receiptNumber),
