@@ -265,8 +265,7 @@ class _DonationListScreenState extends State<DonationListScreen> {
                             runSpacing: AppSizes.small,
                             children: [
                               ChoiceChip(
-                                label:
-                                    const Text(AppStrings.donationCampaigns),
+                                label: const Text(AppStrings.donationCampaigns),
                                 selected: !_mine,
                                 onSelected: (_) =>
                                     setState(() => _mine = false),
@@ -274,8 +273,7 @@ class _DonationListScreenState extends State<DonationListScreen> {
                               ChoiceChip(
                                 label: const Text(AppStrings.donationMine),
                                 selected: _mine,
-                                onSelected: (_) =>
-                                    setState(() => _mine = true),
+                                onSelected: (_) => setState(() => _mine = true),
                               ),
                             ],
                           ),
