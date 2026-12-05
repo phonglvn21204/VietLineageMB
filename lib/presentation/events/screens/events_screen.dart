@@ -8,6 +8,7 @@ import '../../../domain/repositories/event_feature_repository.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
+import '../../../shared_ui/widgets/heritage_hero.dart';
 import '../widgets/event_card.dart';
 import '../widgets/event_overview_cards.dart';
 import '../widgets/event_filters.dart';
@@ -74,8 +75,12 @@ class _EventsBodyState extends State<_EventsBody> {
                     child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(AppStrings.eventCalendar,
-                        style: Theme.of(context).textTheme.headlineSmall),
+                    const HeritageHero(
+                      title: AppStrings.eventCalendar,
+                      description: AppStrings.eventsHint,
+                      illustrationLabel: AppStrings.templeIllustration,
+                    ),
+                    const SizedBox(height: AppSizes.medium),
                     if (!controller.controlsBusy && controller.owner != null)
                       EventOverviewCards(
                           key: ValueKey((
