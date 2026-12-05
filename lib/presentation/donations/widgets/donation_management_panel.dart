@@ -34,6 +34,7 @@ class DonationManagementPanel extends StatelessWidget {
               ),
               const SizedBox(height: AppSizes.gap),
               HeritageBento(
+                minColumnWidth: AppSizes.managementTileMinWidth,
                 children: [
                   _Action(
                     icon: Icons.account_balance_wallet_outlined,
