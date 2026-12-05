@@ -61,10 +61,11 @@ class HeritageHero extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            color: AppColors.goldLight,
-                            fontSize: AppSizes.heroTitleSize,
-                          ),
+                      style:
+                          Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                color: AppColors.goldLight,
+                                fontSize: AppSizes.heroTitleSize,
+                              ),
                     ),
                     const SizedBox(height: AppSizes.small),
                     Container(
