@@ -7,7 +7,16 @@ abstract final class AppSizes {
   static const bentoTextScaleLimit = 1.25;
   static const section = 32.0;
   static const page = 20.0;
-  static const radius = 20.0;
+  static const radius = 24.0;
+  static const heroRadius = 28.0;
+  static const heroHeight = 200.0;
+  static const compactHeroHeight = 148.0;
+  static const heroTitleSize = 28.0;
+  static const heroDecodeWidth = 1200;
+  static const accentThickness = 3.0;
+  static const navigationRadius = 36.0;
+  static const decorationSize = 100.0;
+  static const profileCoverHeight = 132.0;
   static const buttonHeight = 48.0;
   static const buttonWidth = 64.0;
   static const formMaxWidth = 420.0;
