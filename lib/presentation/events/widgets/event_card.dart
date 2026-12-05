@@ -170,9 +170,8 @@ class EventCard extends StatelessWidget {
           Text(DateFormatter.eventTime(event.startTime) ??
               AppStrings.notScheduled),
           if (event.endTime != null)
-            Text(AppStrings.eventEnds(
-                DateFormatter.eventTime(event.endTime) ??
-                    AppStrings.notScheduled)),
+            Text(AppStrings.eventEnds(DateFormatter.eventTime(event.endTime) ??
+                AppStrings.notScheduled)),
           const SizedBox(height: AppSizes.small),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,12 +188,10 @@ class EventCard extends StatelessWidget {
           ),
           Wrap(spacing: AppSizes.small, children: [
             TextButton(
-                onPressed: onTap,
-                child: const Text(AppStrings.eventDetail)),
+                onPressed: onTap, child: const Text(AppStrings.eventDetail)),
             if (onEdit != null)
               TextButton(
-                  onPressed: onEdit,
-                  child: const Text(AppStrings.editEvent)),
+                  onPressed: onEdit, child: const Text(AppStrings.editEvent)),
           ]),
         ],
       );
