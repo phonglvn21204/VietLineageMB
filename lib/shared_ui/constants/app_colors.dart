@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 
 abstract final class AppColors {
   static const green = Color(0xFF012D1D);
+  static const greenHighlight = Color(0xFF184936);
+  static const heroScrim = Color(0xE6012D1D);
+  static const heroEdge = Color(0xA6012D1D);
+  static const goldLight = Color(0xFFF4D58D);
+  static const warmSurface = Color(0xFFF7EEDC);
+  static const heritageShadow = Color(0x20402D11);
   static const paper = Color(0xFFF5F0E6);
   static const surface = Color(0xFFFBF8F1);
   static const gold = Color(0xFFC6922E);
