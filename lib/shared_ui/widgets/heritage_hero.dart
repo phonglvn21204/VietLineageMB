@@ -26,6 +26,7 @@ class HeritageHero extends StatelessWidget {
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: BorderRadius.circular(AppSizes.heroRadius),
         child: Stack(
+          fit: StackFit.passthrough,
           children: [
             Positioned.fill(
               child: Image.asset(
