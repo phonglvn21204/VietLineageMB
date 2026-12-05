@@ -16,9 +16,9 @@ class FamilyTreesScreen extends StatelessWidget {
   Widget build(BuildContext context) => PagedList<FamilyTree>(
         controller: controller,
         emptyText: AppStrings.noTrees,
-        header: Padding(
-          padding: const EdgeInsets.only(bottom: AppSizes.medium),
-          child: const HeritageHero(
+        header: const Padding(
+          padding: EdgeInsets.only(bottom: AppSizes.medium),
+          child: HeritageHero(
             title: AppStrings.familyTrees,
             description: AppStrings.genealogyHint,
             illustrationLabel: AppStrings.templeIllustration,
