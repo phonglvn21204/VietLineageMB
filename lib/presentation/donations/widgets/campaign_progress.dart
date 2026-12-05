@@ -20,7 +20,8 @@ class CampaignProgress extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DonationAmount(
-            label: AppStrings.donationPurposeRecorded, amount: amount),
+            label: AppStrings.donationPurposeRecorded,
+            direction: MoneyDirection.net, amount: amount),
         if (target == null || target <= 0)
           const Text(AppStrings.donationNoTarget)
         else ...[
