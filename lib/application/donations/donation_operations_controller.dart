@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import '../../domain/models/donation.dart';
 import '../../domain/models/donation_operation.dart';
 import '../../domain/models/donation_sandbox.dart';
+import '../../domain/models/page_data.dart';
 import '../../domain/repositories/donation_sandbox_repository.dart';
 import '../../domain/failure.dart';
 import '../../domain/repositories/donation_repository.dart';
@@ -9,14 +10,17 @@ import '../../shared_ui/constants/app_strings.dart';
 import '../common/paged_controller.dart';
 
 class DonationOperationsController extends ChangeNotifier {
-  DonationOperationsController(this.repository, this.id)
-      : refunds = PagedController((page) => repository.refunds(id, page));
+  DonationOperationsController(this.repository, this.id) {
+    refunds = PagedController(_refundPage);
+  }
   final DonationRepository repository;
   final int id;
-  final PagedController<RefundRequest> refunds;
+  late final PagedController<RefundRequest> refunds;
   Donation? donation;
   bool owner = false, busy = false, _disposed = false;
-  bool sandboxEnabled = false;
+  bool sandboxEnabled = false, sandboxPaymentEnabled = false;
+  final _manualAllowed = <(int, int), bool>{};
+  ({Donation donation, RefundRequest? request})? _sandboxReview;
   ({
     Donation donation,
     RefundRequest? request,
@@ -47,6 +51,8 @@ class DonationOperationsController extends ChangeNotifier {
     donation = current;
     owner = false;
     sandboxEnabled = false;
+    sandboxPaymentEnabled = false;
+    _manualAllowed.clear();
     ownerError = null;
     try {
       final allowed = await repository.isOwner();
@@ -54,16 +60,21 @@ class DonationOperationsController extends ChangeNotifier {
     } catch (cause) {
       if (active) ownerError = displayError(cause);
     }
-    if (active && owner) {
-      final source = _sandbox;
-      if (source != null) {
-        try {
-          final allowed = await source.sandboxAvailable(current);
-          if (active) sandboxEnabled = allowed;
-        } catch (_) {
-          // Unknown environment means no sandbox endpoint or tool.
-          sandboxEnabled = false;
-        }
+    final source = _sandbox;
+    if (active && source != null && donor) {
+      try {
+        final state = await source.sandboxPayment(current);
+        if (active) sandboxPaymentEnabled = state.enabled;
+      } catch (_) {
+        sandboxPaymentEnabled = false;
+      }
+    }
+    if (active && owner && source != null) {
+      try {
+        final allowed = await source.sandboxAvailable(current);
+        if (active) sandboxEnabled = allowed;
+      } catch (_) {
+        sandboxEnabled = false;
       }
     }
     if (active) await refunds.refresh();
@@ -76,6 +87,8 @@ class DonationOperationsController extends ChangeNotifier {
     donation = null;
     owner = false;
     sandboxEnabled = false;
+    sandboxPaymentEnabled = false;
+    _manualAllowed.clear();
     _notify();
     try {
       await _read();
@@ -101,21 +114,86 @@ class DonationOperationsController extends ChangeNotifier {
     throw StateError(AppStrings.invalidResponse);
   }
 
-  Future<SandboxState> sandboxState([RefundRequest? request]) async {
-    final source = _sandbox;
+  Future<PageData<RefundRequest>> _refundPage(int page) async {
     final current = donation;
-    if (!active ||
-        !owner ||
-        !sandboxEnabled ||
-        source == null ||
-        current == null) {
+    final result = await repository.refunds(id, page);
+    final source = _sandbox;
+    if (current != null && owner && source != null && active) {
+      final decisions = <(int, int), bool>{};
+      for (final child in result.items.where((item) => item.reserved)) {
+        try {
+          final attempts = await source.refundAttempts(current, child);
+          decisions[(child.id, child.version)] =
+              attempts.every((item) => item.status == 'CONFIRMED');
+        } catch (_) {
+          decisions[(child.id, child.version)] = false;
+        }
+        if (!active || !identical(current, donation)) return result;
+      }
+      _manualAllowed.addAll(decisions);
+    }
+    return result;
+  }
+
+  bool manualRefundAllowed(RefundRequest child) =>
+      _sandbox == null || _manualAllowed[(child.id, child.version)] == true;
+
+  Future<RefundRequest> _freshRequest(int requestId) async {
+    for (var page = 0; page < 100; page++) {
+      final batch = await repository.refunds(id, page);
+      if (!active) throw const AppFailure(AppStrings.sessionExpired);
+      for (final child in batch.items) {
+        if (child.id == requestId) return child;
+      }
+      if (batch.last) break;
+    }
+    throw const AppFailure(AppStrings.notFound);
+  }
+
+  Future<({Donation donation, RefundRequest? request, SandboxState state})>
+      _freshSandbox(RefundRequest? request) async {
+    final source = _sandbox;
+    if (!active || source == null) {
       throw const AppFailure(AppStrings.sandboxUnavailable);
     }
-    final result = request == null
-        ? await source.sandboxPayment(current)
-        : await source.sandboxRefunds(current, request);
+    final current = await repository.detail(id);
     if (!active) throw const AppFailure(AppStrings.sessionExpired);
-    return result;
+    if (request == null) {
+      if (current.donorId != repository.userId) {
+        throw const AppFailure(AppStrings.forbidden);
+      }
+      final state = await source.sandboxPayment(current);
+      if (!active) throw const AppFailure(AppStrings.sessionExpired);
+      return (
+        donation: current,
+        request: null,
+        state: SandboxState(
+            enabled: state.enabled,
+            attempts: state.attempts,
+            canStart: current.pending)
+      );
+    }
+    if (!owner || !await repository.isOwner()) {
+      throw const AppFailure(AppStrings.forbidden);
+    }
+    final child = await _freshRequest(request.id);
+    final state = await source.sandboxRefunds(current, child);
+    if (!active) throw const AppFailure(AppStrings.sessionExpired);
+    return (
+      donation: current,
+      request: child,
+      state: SandboxState(
+          enabled: state.enabled,
+          attempts: state.attempts,
+          maxAmount: child.outstanding,
+          canStart: child.reserved)
+    );
+  }
+
+  Future<SandboxState> sandboxState([RefundRequest? request]) async {
+    final fresh = await _freshSandbox(request);
+    _sandboxReview = (donation: fresh.donation, request: fresh.request);
+    return fresh.state;
   }
 
   bool sandboxRetryFor(RefundRequest? request) =>
@@ -128,21 +206,17 @@ class DonationOperationsController extends ChangeNotifier {
 
   Future<void> simulateSandbox(String input, [RefundRequest? request]) async {
     final source = _sandbox;
-    final current = donation;
     if (!active ||
         busy ||
         uncertain ||
-        !owner ||
-        !sandboxEnabled ||
+        (request == null ? !donor : !owner) ||
         source == null ||
-        current == null) {
+        donation == null) {
       throw const AppFailure(AppStrings.sandboxUnavailable);
     }
     final amount = request == null ? null : DonationInput.parseAmount(input);
     if ((request == null && !RegExp(r'^[0-9]{6,32}$').hasMatch(input)) ||
-        (request != null &&
-            (amount == null || amount > request.outstanding) &&
-            !sandboxRetryFor(request))) {
+        (request != null && amount == null)) {
       throw const AppFailure(AppStrings.badRequest);
     }
     final previous = _sandboxPending;
@@ -152,17 +226,39 @@ class DonationOperationsController extends ChangeNotifier {
             previous.sender != (request == null ? input : null))) {
       throw const AppFailure(AppStrings.donationUncertain);
     }
-    final intent = previous ??
-        (
-          donation: current,
-          request: request,
-          amount: amount,
-          sender: request == null ? input : null
-        );
-    _sandboxPending = intent;
     busy = true;
     _notify();
     try {
+      final fresh = await _freshSandbox(request);
+      if (!fresh.state.enabled) {
+        throw const DonationWriteFailure(DonationWriteProblem.rejected,
+            message: AppStrings.sandboxUnavailable);
+      }
+      final review = _sandboxReview;
+      if (previous == null &&
+          (review == null ||
+              review.donation.version != fresh.donation.version ||
+              review.request?.id != fresh.request?.id ||
+              review.request?.version != fresh.request?.version)) {
+        throw const DonationWriteFailure(DonationWriteProblem.staleVersion);
+      }
+      if (previous == null &&
+          (request == null
+              ? !fresh.state.paymentReady
+              : !fresh.state.refundReady ||
+                  amount! > fresh.request!.outstanding)) {
+        throw const DonationWriteFailure(DonationWriteProblem.rejected,
+            message: AppStrings.conflict);
+      }
+      final intent = previous ??
+          (
+            donation: fresh.donation,
+            request: fresh.request,
+            amount: amount,
+            sender: request == null ? input : null
+          );
+      // Only exact, explicitly requested replay retains old versions.
+      _sandboxPending = intent;
       if (intent.request == null) {
         await source.simulatePayment(intent.donation, intent.sender!);
       } else {
@@ -201,6 +297,9 @@ class DonationOperationsController extends ChangeNotifier {
       !sandboxUncertain &&
       donation != null &&
       error == null &&
+      (!(action == DonationOperation.releaseRefund ||
+              action == DonationOperation.recordRefund) ||
+          (child != null && manualRefundAllowed(child))) &&
       action.allows(donation!, child, donor: donor, owner: owner);
 
   Future<void> send(DonationOperationInput input) async {
@@ -250,6 +349,8 @@ class DonationOperationsController extends ChangeNotifier {
     refunds.dispose();
     _intent = null;
     _sandboxPending = null;
+    _sandboxReview = null;
+    _manualAllowed.clear();
     super.dispose();
   }
 }

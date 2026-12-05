@@ -45,5 +45,8 @@ class FinanceReadController {
   }
 
   PagedController<FinanceBookRow> pages(FinanceBookKind kind) =>
-      PagedController((page) => _book(kind, page));
+      PagedController((page) => _book(kind, page),
+          identity: (row) => kind == FinanceBookKind.contributions
+              ? (row.kind, row.id)
+              : row.id);
 }

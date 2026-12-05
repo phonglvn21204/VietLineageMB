@@ -277,3 +277,8 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - CI 47472227359: pub get thành công, strict format còn đúng 1 file ở dòng const Text của lịch sử hoàn tiền; analyzer/test/build chưa chạy. Sửa dòng này và bổ sung fixture kiểm điều kiện CLOSE/SETTLE trong cùng commit. Không thay workflow; cần xác nhận CI tiếp theo.
 
 - CI 47472414029 còn format ở fixture finance_settlement_test.dart (một dòng expect dài); file màn hoàn tiền đã sạch format. Rút ngắn câu lệnh và kiểm thêm open campaign chặn SETTLE. CI tiếp theo vẫn giữ gate gốc.
+
+## QA regression fixes — 2026-12-05
+- Base 5310f31 đã pass strict format/analyze/unit-widget test trên CI 47472578777; giữ toàn bộ 6 nhóm. QA xác nhận 110 test trên 0cddfcb. GET sandbox-payments donor-only là capability (enabled && environment SANDBOX), không phụ thuộc quyền Bank Hub. Refund simulator vẫn owner-only và preflight môi trường. GET refund attempts đọc lịch sử owner-only, kể cả sau đổi môi trường, để ngăn release/record trong lúc attempt chưa CONFIRMED; không POST Sandbox trong LIVE.
+- Manual financial operation: DONATION_STATE_CONFLICT là definite rejection (không clear generic 409); clear exact guard slot và refetch. Modal Sandbox đọc lại donation/refund đúng id, cập nhật outstanding, so version trước new write; chỉ replay body/key cũ khi người dùng yêu cầu và kết quả chưa rõ. Sổ contributions chống trùng bằng (resourceType,id), entries/history bằng id; refresh reset và giữ page.last.
+- Test fixture regression mới, CI chưa xác nhận cho commit này lúc ghi. Web/BE thật/thiết bị chưa nghiệm thu; không đổi BE/Web/main/PR.

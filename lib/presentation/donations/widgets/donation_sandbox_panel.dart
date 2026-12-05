@@ -9,7 +9,6 @@ import 'donation_amount.dart';
 
 Future<void> showDonationSandbox(BuildContext context,
         {required bool payment,
-        required int? maxAmount,
         required Future<SandboxState> Function() load,
         required Future<void> Function(String) send,
         required bool Function() retry,
@@ -20,7 +19,6 @@ Future<void> showDonationSandbox(BuildContext context,
         builder: (_) => Dialog.fullscreen(
             child: _SandboxPanel(
                 payment: payment,
-                maxAmount: maxAmount,
                 load: load,
                 send: send,
                 retry: retry,
@@ -29,13 +27,11 @@ Future<void> showDonationSandbox(BuildContext context,
 class _SandboxPanel extends StatefulWidget {
   const _SandboxPanel(
       {required this.payment,
-      required this.maxAmount,
       required this.load,
       required this.send,
       required this.retry,
       this.initial});
   final bool payment;
-  final int? maxAmount;
   final Future<SandboxState> Function() load;
   final Future<void> Function(String) send;
   final bool Function() retry;
@@ -57,14 +53,14 @@ class _SandboxPanelState extends State<_SandboxPanel> {
     super.dispose();
   }
 
-  Future<void> _send() async {
+  Future<void> _send(SandboxState state) async {
     if (_busy) return;
     final text = _input.text.trim();
     final amount = DonationInput.parseAmount(text);
     if (!widget.retry() &&
         (widget.payment
             ? !RegExp(r'^[0-9]{6,32}$').hasMatch(text)
-            : amount == null || amount > (widget.maxAmount ?? 0))) {
+            : amount == null || amount > (state.maxAmount ?? 0))) {
       setState(() => _error = AppStrings.badRequest);
       return;
     }
@@ -91,7 +87,7 @@ class _SandboxPanelState extends State<_SandboxPanel> {
         (widget.retry() ||
             (widget.payment
                 ? state.paymentReady
-                : state.refundReady && (widget.maxAmount ?? 0) > 0));
+                : state.refundReady && (state.maxAmount ?? 0) > 0));
     return ListView(padding: const EdgeInsets.all(AppSizes.medium), children: [
       const Text(AppStrings.sandboxNotice),
       if (!state.enabled) const Text(AppStrings.sandboxUnavailable),
@@ -111,6 +107,9 @@ class _SandboxPanelState extends State<_SandboxPanel> {
                       if (DateFormatter.eventTime(attempt.issuedAt) != null)
                         Text(DateFormatter.eventTime(attempt.issuedAt)!),
                     ]))),
+      if (!widget.payment && state.maxAmount != null)
+        DonationAmount(
+            label: AppStrings.donationReserved, amount: state.maxAmount),
       if (canSend) ...[
         TextField(
             controller: _input,
@@ -122,7 +121,7 @@ class _SandboxPanelState extends State<_SandboxPanel> {
                     ? AppStrings.sandboxSender
                     : AppStrings.donationAmountVnd)),
         FilledButton(
-            onPressed: _busy ? null : _send,
+            onPressed: _busy ? null : () => _send(state),
             child: Text(widget.retry()
                 ? AppStrings.donationReplay
                 : AppStrings.sandboxConfirm)),

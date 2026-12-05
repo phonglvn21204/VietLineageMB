@@ -11,10 +11,16 @@ class SandboxAttempt {
 }
 
 class SandboxState {
-  const SandboxState({required this.enabled, required this.attempts});
+  const SandboxState(
+      {required this.enabled,
+      required this.attempts,
+      this.maxAmount,
+      this.canStart = true});
   final bool enabled;
   final List<SandboxAttempt> attempts;
-  bool get refundReady =>
-      enabled && attempts.every((item) => item.status == 'CONFIRMED');
-  bool get paymentReady => enabled && attempts.isEmpty;
+  final int? maxAmount;
+  final bool canStart;
+  bool get hasPending => attempts.any((item) => item.status != 'CONFIRMED');
+  bool get refundReady => enabled && canStart && !hasPending;
+  bool get paymentReady => enabled && canStart && attempts.isEmpty;
 }

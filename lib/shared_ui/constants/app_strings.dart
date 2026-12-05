@@ -331,6 +331,8 @@ abstract final class AppStrings {
       'Chưa xác nhận được môi trường SANDBOX hoặc chức năng không khả dụng.';
   static const sandboxSender = 'Số tài khoản giả lập (không dùng số thật)';
   static const sandboxConfirm = 'Xác nhận mô phỏng';
+  static const sandboxRefundBlocked =
+      'Chưa xác nhận mọi lần mô phỏng hoàn tiền đã kết thúc. Hãy kiểm tra lại trước khi ghi nhận hoặc giải phóng tiền.';
   static String sandboxStatus(String status) => switch (status) {
         'SUBMITTING' => 'Đang gửi mô phỏng',
         'SUBMITTED' => 'Đã gửi, chờ xác nhận máy chủ',

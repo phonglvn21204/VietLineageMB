@@ -86,7 +86,6 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
   Future<void> _sandbox([RefundRequest? request]) async {
     await showDonationSandbox(context,
         payment: request == null,
-        maxAmount: request?.outstanding,
         load: () => controller.sandboxState(request),
         send: (input) => controller.simulateSandbox(input, request),
         retry: () => controller.sandboxRetryFor(request),
@@ -146,7 +145,7 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
                               amount: donation.reservedRefundAmount),
                           if (controller.sandboxUncertain)
                             const Text(AppStrings.donationUncertain),
-                          if (controller.sandboxEnabled &&
+                          if (controller.sandboxPaymentEnabled &&
                               controller.donor &&
                               (donation.pending ||
                                   controller.sandboxRetryFor(null)))
@@ -237,6 +236,8 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
                               _action(DonationOperation.rejectRefund, item),
                             ],
                             if (item.reserved && controller.owner) ...[
+                              if (!controller.manualRefundAllowed(item))
+                                const Text(AppStrings.sandboxRefundBlocked),
                               _action(DonationOperation.recordRefund, item),
                               _action(DonationOperation.releaseRefund, item),
                             ],
