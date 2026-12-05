@@ -14,6 +14,8 @@ import '../../../shared_ui/widgets/feedback_views.dart';
 import '../../../shared_ui/widgets/heritage_hero.dart';
 import '../widgets/campaign_overview_card.dart';
 import '../widgets/donation_amount.dart';
+import '../widgets/donation_management_panel.dart';
+import '../../../shared_ui/widgets/heritage_section_title.dart';
 
 class DonationListScreen extends StatefulWidget {
   const DonationListScreen({super.key, required this.repository, this.eventId});
@@ -208,67 +210,75 @@ class _DonationListScreenState extends State<DonationListScreen> {
                           title: AppStrings.donationFinance,
                           description: AppStrings.donationFinanceIntro,
                           illustrationLabel: AppStrings.templeIllustration,
+                          minHeight: AppSizes.compactHeroHeight,
                         ),
                       );
                     }
                     if (index == 1) {
-                      return Wrap(spacing: AppSizes.small, children: [
-                        ChoiceChip(
-                            label: const Text(AppStrings.donationCampaigns),
-                            selected: !_mine,
-                            onSelected: (_) => setState(() => _mine = false)),
-                        ChoiceChip(
-                            label: const Text(AppStrings.donationMine),
-                            selected: _mine,
-                            onSelected: (_) => setState(() => _mine = true)),
-                        if (controller.owner)
-                          OutlinedButton.icon(
-                              onPressed: () => _open(AppRoutes.campaignCreate(
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!controller.loading) _overview(),
+                          const SizedBox(height: AppSizes.gap),
+                          if (controller.owner)
+                            DonationManagementPanel(
+                              onCreate: () => _open(
+                                AppRoutes.campaignCreate(
                                   widget.repository.clanId,
-                                  eventId: widget.eventId)),
-                              icon: const Icon(Icons.add),
-                              label: const Text(AppStrings.campaignCreate)),
-                        if (controller.owner)
-                          OutlinedButton.icon(
-                              onPressed: () => _open(AppRoutes.fundAccounts(
+                                  eventId: widget.eventId,
+                                ),
+                              ),
+                              onFunds: () => _open(AppRoutes.fundAccounts(
                                   widget.repository.clanId)),
-                              icon: const Icon(
-                                  Icons.account_balance_wallet_outlined),
-                              label: const Text(AppStrings.fundManage)),
-                        if (controller.owner)
-                          OutlinedButton.icon(
-                              onPressed: () => _open(AppRoutes.bankTransactions(
+                              onTransactions: () => _open(
+                                  AppRoutes.bankTransactions(
+                                      widget.repository.clanId)),
+                              onBank: () => _open(
+                                  AppRoutes.bankHub(widget.repository.clanId)),
+                              onLedger: () => _open(AppRoutes.donationLedger(
                                   widget.repository.clanId)),
-                              icon: const Icon(Icons.swap_vert),
-                              label: const Text(AppStrings.bankTransactions)),
-                        if (controller.owner)
-                          OutlinedButton.icon(
-                            onPressed: () => _open(
-                                AppRoutes.bankHub(widget.repository.clanId)),
-                            icon: const Icon(Icons.account_balance_outlined),
-                            label: const Text(AppStrings.bankManagement),
-                          ),
-                        if (controller.owner)
-                          OutlinedButton.icon(
-                            onPressed: () => _open(AppRoutes.donationLedger(
-                                widget.repository.clanId)),
-                            icon: const Icon(Icons.receipt_long_outlined),
-                            label: const Text(AppStrings.donationLedger),
-                          ),
-                        if (controller.ownerError != null)
-                          TextButton(
+                            ),
+                          if (controller.ownerError != null)
+                            TextButton(
                               onPressed: _refresh,
-                              child: const Text(AppStrings.permissionUnknown)),
-                      ]);
+                              child: const Text(AppStrings.permissionUnknown),
+                            ),
+                        ],
+                      );
                     }
                     if (controller.loading) return const LoadingView();
                     if (index == 2) {
                       return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _overview(),
-                            if (_mine) _filters(),
-                          ]);
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: AppSizes.medium),
+                          HeritageSectionTitle(_mine
+                              ? AppStrings.donationMine
+                              : AppStrings.donationCampaigns),
+                          const SizedBox(height: AppSizes.small),
+                          Wrap(
+                            spacing: AppSizes.small,
+                            runSpacing: AppSizes.small,
+                            children: [
+                              ChoiceChip(
+                                label:
+                                    const Text(AppStrings.donationCampaigns),
+                                selected: !_mine,
+                                onSelected: (_) =>
+                                    setState(() => _mine = false),
+                              ),
+                              ChoiceChip(
+                                label: const Text(AppStrings.donationMine),
+                                selected: _mine,
+                                onSelected: (_) =>
+                                    setState(() => _mine = true),
+                              ),
+                            ],
+                          ),
+                          if (_mine) _filters(),
+                          const SizedBox(height: AppSizes.gap),
+                        ],
+                      );
                     }
                     if (count == 0) {
                       final error =
