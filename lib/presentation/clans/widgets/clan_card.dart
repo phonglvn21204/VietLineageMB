@@ -16,6 +16,7 @@ class ClanCard extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(AppSizes.labelSize) >
             AppSizes.bodySize;
     const avatar = CircleAvatar(
+      radius: AppSizes.avatarRadius,
       backgroundColor: AppColors.goldSoft,
       foregroundColor: AppColors.goldText,
       child: Padding(
@@ -34,8 +35,15 @@ class ClanCard extends StatelessWidget {
           ),
     );
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.medium),
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [AppColors.surface, AppColors.warmSurface],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.medium),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -62,6 +70,7 @@ class ClanCard extends StatelessWidget {
               child: const Text(AppStrings.openClan),
             ),
           ],
+          ),
         ),
       ),
     );
