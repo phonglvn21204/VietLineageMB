@@ -370,6 +370,7 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
                                   amount: item.amount),
                               DonationAmount(
                                   label: AppStrings.donationRefund,
+                                  direction: MoneyDirection.expense,
                                   amount: item.refundedAmount),
                               if (controller.reader != null)
                                 OutlinedButton(
@@ -440,6 +441,7 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
                                   amount: item.amount),
                               DonationAmount(
                                   label: AppStrings.financeReturned,
+                                  direction: MoneyDirection.income,
                                   amount: item.returnedAmount),
                               if (controller.reader != null)
                                 OutlinedButton(
