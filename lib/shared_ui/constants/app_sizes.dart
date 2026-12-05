@@ -4,6 +4,7 @@ abstract final class AppSizes {
   static const large = 24.0;
   static const gap = 12.0;
   static const bentoMinWidth = 148.0;
+  static const managementTileMinWidth = 124.0;
   static const bentoTextScaleLimit = 1.25;
   static const section = 32.0;
   static const page = 20.0;
