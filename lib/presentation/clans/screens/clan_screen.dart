@@ -12,22 +12,35 @@ import '../../../shared_ui/widgets/paged_list.dart';
 import '../widgets/clan_card.dart';
 
 class ClanScreen extends StatelessWidget {
-  const ClanScreen({super.key});
+  const ClanScreen({super.key, this.selectionNotice});
+  final String? selectionNotice;
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
     final controller = context.read<PagedController<Clan>>();
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.chooseClan), actions: [
-        IconButton(tooltip: AppStrings.logout, onPressed: auth.busy ? null : auth.logout,
-          icon: const Icon(AppAssets.logoutIcon)),
+        IconButton(
+            tooltip: AppStrings.logout,
+            onPressed: auth.busy ? null : auth.logout,
+            icon: const Icon(AppAssets.logoutIcon)),
       ]),
-      body: SafeArea(child: PagedList<Clan>(
+      body: SafeArea(
+          child: PagedList<Clan>(
         controller: controller,
         emptyText: AppStrings.noClans,
-        header: ClanHeader(name: auth.account?.fullName ?? ''),
-        itemBuilder: (context, clan) => ClanCard(clan: clan,
-          onTap: () => context.go(AppRoutes.workspace(clan.id))),
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ClanHeader(name: auth.account?.fullName ?? ''),
+            if (selectionNotice == 'unavailable')
+              const Text(AppStrings.savedClanUnavailable),
+            if (selectionNotice == 'retry')
+              const Text(AppStrings.savedClanRetry),
+          ],
+        ),
+        itemBuilder: (context, clan) => ClanCard(
+            clan: clan, onTap: () => context.go(AppRoutes.workspace(clan.id))),
       )),
     );
   }

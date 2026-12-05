@@ -2,14 +2,32 @@ abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
   static const clans = '/clans';
+  static const selectionParam = 'selection';
+  static const clansUnavailable = '$clans?$selectionParam=unavailable';
+  static const clansRetry = '$clans?$selectionParam=retry';
   static const clanChild = ':id';
   static const clanIdParam = 'id';
 
   static String workspace(int clanId) => '$clans/$clanId';
 
   static const bankHubChild = 'bank-hub';
+  static const bankTransactionsChild = 'bank-transactions';
+  static String bankTransactions(int clanId) =>
+      '${donations(clanId)}/$bankTransactionsChild';
   static String bankHub(int clanId) => '${donations(clanId)}/$bankHubChild';
   static const donationListChild = 'donations';
+  static const fundAccountsChild = 'fund-accounts';
+  static const campaignCreateChild = 'campaign-new';
+  static const campaignEditChild = 'campaign/:campaignId/edit';
+  static String fundAccounts(int clanId) =>
+      '${donations(clanId)}/$fundAccountsChild';
+  static String campaignCreate(int clanId, {int? eventId}) =>
+      '${donations(clanId)}/$campaignCreateChild${eventId == null ? '' : '?$donationEventParam=$eventId'}';
+  static String campaignEdit(int clanId, int id) =>
+      '${donationCampaign(clanId, id)}/edit';
+  static const donationLedgerChild = 'ledger';
+  static String donationLedger(int clanId) =>
+      '${donations(clanId)}/$donationLedgerChild';
   static const donationCampaignChild = 'campaign/:campaignId';
   static const donationDetailChild = 'receipt/:donationId';
   static const campaignIdParam = 'campaignId';
@@ -31,10 +49,18 @@ abstract final class AppRoutes {
       '${workspace(clanId)}/$restorationChild';
   static String feedback(int clanId) => '${workspace(clanId)}/$feedbackChild';
 
+  static const locationsChild = 'locations';
+  static String locations(int clanId) => '${workspace(clanId)}/$locationsChild';
   static const eventCreateChild = 'events/new';
   static const eventDetailChild = 'events/:eventId';
   static const eventEditChild = 'edit';
+  static const eventMediaChild = 'media';
+  static String eventMedia(int clanId, int eventId) =>
+      '${eventDetail(clanId, eventId)}/$eventMediaChild';
   static const eventFinanceChild = 'finance';
+  static const eventFinanceManageChild = 'finance-manage';
+  static String eventFinanceManage(int clanId, int eventId) =>
+      '${eventDetail(clanId, eventId)}/$eventFinanceManageChild';
   static String eventFinance(int clanId, int eventId) =>
       '${eventDetail(clanId, eventId)}/$eventFinanceChild';
   static const guestRoute = '/families/:slug';
@@ -42,6 +68,13 @@ abstract final class AppRoutes {
   static String guestEvents(String slug) =>
       '/families/${Uri.encodeComponent(slug)}';
   static const notifications = '/notifications';
+  static const donationNotices = '/donation-notices';
+  static const donationOperationsRoute = '/donation-operations/:id/:donationId';
+  static String donationOperations(int clanId, int id) =>
+      '/donation-operations/$clanId/$id';
+  static const noticeReceiptChild = ':id/receipt/:donationId';
+  static String noticeReceipt(int clanId, int id) =>
+      '$donationNotices/$clanId/receipt/$id';
   static const eventInboxChild = 'event-notifications';
   static const eventIdParam = 'eventId';
   static String eventCreate(int clanId) =>

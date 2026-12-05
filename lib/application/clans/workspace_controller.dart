@@ -12,12 +12,17 @@ class WorkspaceController extends ChangeNotifier {
     this.clanId,
     this._clans,
     FamilyTreeRepository trees,
-    EventRepository events,
-  ) : trees = PagedController<FamilyTree>((page) => trees.trees(clanId, page)),
-      events = PagedController<ClanEvent>((page) => events.events(clanId, page));
+    EventRepository events, {
+    Future<void> Function(Clan clan)? onVerified,
+  })  : _onVerified = onVerified,
+        trees =
+            PagedController<FamilyTree>((page) => trees.trees(clanId, page)),
+        events =
+            PagedController<ClanEvent>((page) => events.events(clanId, page));
 
   final int clanId;
   final ClanRepository _clans;
+  final Future<void> Function(Clan clan)? _onVerified;
   final PagedController<FamilyTree> trees;
   final PagedController<ClanEvent> events;
   Clan? _clan;
@@ -38,7 +43,14 @@ class WorkspaceController extends ChangeNotifier {
     notifyListeners();
     try {
       final clan = await _clans.clan(clanId);
-      if (!_disposed) _clan = clan;
+      if (!_disposed) {
+        _clan = clan;
+        try {
+          await _onVerified?.call(clan);
+        } catch (_) {
+          // A local preference write must not block an authorized workspace.
+        }
+      }
     } catch (error) {
       if (!_disposed) _error = displayError(error);
     } finally {

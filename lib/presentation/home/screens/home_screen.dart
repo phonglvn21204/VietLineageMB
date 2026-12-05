@@ -72,6 +72,9 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSizes.large),
+          Text(AppStrings.dashboardTitle,
+              style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: AppSizes.medium),
           Text(
             AppStrings.quickAccess,
             style: Theme.of(context).textTheme.titleLarge,
@@ -117,6 +120,12 @@ class HomeScreen extends StatelessWidget {
               AppStrings.noticesTitle,
               AppStrings.noticesSubtitle,
               AppRoutes.notifications
+            ),
+            (
+              AppAssets.noticesIcon,
+              AppStrings.donationNotices,
+              AppStrings.donationNoticeIntro,
+              AppRoutes.donationNotices
             ),
             (
               AppAssets.feedbackIcon,

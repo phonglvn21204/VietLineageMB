@@ -93,7 +93,12 @@ class RestEventFeatureRepository implements EventFeatureRepository {
         treeId: treeId,
         lifeStatus: requiredField<String>(json, 'lifeStatus'),
         archived: requiredField<bool>(json, 'archived'),
-        visibility: requiredField<String>(json, 'visibility'));
+        visibility: requiredField<String>(json, 'visibility'),
+        generationLevel: json['generationLevel'] == null
+            ? null
+            : nonnegative(json, 'generationLevel'),
+        dateOfBirth: optionalText(json, 'dateOfBirth'),
+        dateOfDeath: optionalText(json, 'dateOfDeath'));
   }
 
   @override
@@ -141,6 +146,28 @@ class RestEventFeatureRepository implements EventFeatureRepository {
   }
 
   @override
+  Future<EventDetail> cancelEvent(EventDetail event) async {
+    if (event.status != 'PUBLISHED') {
+      throw const AppFailure(AppStrings.conflict);
+    }
+    return _event(
+      await api.post(ApiEndpoints.cancelEvent(event.clanId, event.id),
+          {'expectedVersion': event.version}),
+      event.clanId,
+      event.id,
+    );
+  }
+
+  @override
+  Future<void> deleteDraft(EventDetail event) async {
+    if (event.status != 'DRAFT') {
+      throw const AppFailure(AppStrings.conflict);
+    }
+    await api.delete(ApiEndpoints.event(event.clanId, event.id),
+        query: {'expectedVersion': event.version});
+  }
+
+  @override
   Future<PageData<EventMember>> members(
           int clanId, String query, int page) async =>
       decodePage(
@@ -164,9 +191,7 @@ class RestEventFeatureRepository implements EventFeatureRepository {
   Future<EventPlace> place(int clanId, int id) async =>
       _place(await api.get(ApiEndpoints.location(clanId, id)), clanId, id);
 
-  @override
-  Future<EventPlace> createPlace(int clanId, PlaceDraft input) async => _place(
-      await api.post(ApiEndpoints.locations(clanId), {
+  Map<String, dynamic> _placeBody(PlaceDraft input) => {
         'name': input.name.trim(),
         'address': input.address,
         'commune': input.commune,
@@ -176,8 +201,32 @@ class RestEventFeatureRepository implements EventFeatureRepository {
         'longitude': input.longitude,
         'locationType': input.type,
         'visibility': input.visibility,
-      }),
+        'description': input.description,
+      };
+
+  @override
+  Future<EventPlace> createPlace(int clanId, PlaceDraft input) async => _place(
+      await api.post(ApiEndpoints.locations(clanId), _placeBody(input)),
       clanId);
+
+  @override
+  Future<EventPlace> updatePlace(int clanId, int id, PlaceDraft input) async =>
+      _place(
+          await api.patch(ApiEndpoints.location(clanId, id), _placeBody(input)),
+          clanId,
+          id);
+
+  @override
+  Future<void> deletePlace(int clanId, int id) async {
+    try {
+      await api.delete(ApiEndpoints.location(clanId, id));
+    } on ApiError catch (error) {
+      if (error.code == 'LOCATION_IN_USE') {
+        throw const AppFailure(AppStrings.locationInUse);
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<List<PlaceSuggestion>> suggestions(String query) async => _list(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'goong_map_preview.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../domain/models/event_options.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
@@ -77,6 +78,8 @@ class EventLocationCard extends StatelessWidget {
         if (current?.address?.isNotEmpty ?? false) Text(current!.address!),
         if (error != null) Text(error!),
         if (hasMap) ...[
+          GoongMapPreview(
+              latitude: current?.latitude, longitude: current?.longitude),
           OutlinedButton.icon(
               onPressed: () => _map(context),
               icon: const Icon(Icons.map_outlined),

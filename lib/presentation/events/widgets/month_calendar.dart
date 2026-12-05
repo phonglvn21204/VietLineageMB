@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../application/events/event_calendar.dart';
 import '../../../application/events/events_controller.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
+import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 
 class MonthCalendar extends StatelessWidget {
@@ -60,7 +61,11 @@ class MonthCalendar extends StatelessWidget {
               math.max(daySize.width, labelWidth) + AppSizes.small;
           final width = math.max(constraints.maxWidth, cellWidth * 7);
           final height = math.max(
-              AppSizes.buttonHeight, daySize.height + AppSizes.small * 2 + 6);
+              AppSizes.buttonHeight,
+              daySize.height +
+                  AppSizes.small * 2 +
+                  measure('99', labelStyle).height +
+                  6);
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
@@ -89,11 +94,18 @@ class MonthCalendar extends StatelessWidget {
                       final key = EventCalendar.dayKey(date);
                       final isSelected = selected != null &&
                           key == EventCalendar.dayKey(selected);
-                      final hasEvent = controller.items
-                          .any((event) => EventCalendar.covers(event, date));
+                      final events = controller.eventsOn(date);
+                      final hasEvent = events.isNotEmpty;
+                      final memorial =
+                          events.any((event) => event.type == 'MEMORIAL');
+                      final activity =
+                          events.any((event) => event.type != 'MEMORIAL');
                       return Semantics(
                         label: AppStrings.calendarDayLabel(
-                            day, month.month, month.year, hasEvent),
+                                day, month.month, month.year, hasEvent) +
+                            (hasEvent
+                                ? ', ${AppStrings.eventResultCount(events.length)}'
+                                : ''),
                         button: true,
                         excludeSemantics: true,
                         onTap: () => controller.selectDay(date),
@@ -118,9 +130,25 @@ class MonthCalendar extends StatelessWidget {
                                   Text('$day',
                                       style: theme.textTheme.bodyMedium),
                                   if (hasEvent)
-                                    Icon(Icons.circle,
-                                        size: 6,
-                                        color: theme.colorScheme.primary),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        if (memorial)
+                                          const Icon(Icons.circle,
+                                              size: 6,
+                                              color: AppColors.goldText),
+                                        if (activity)
+                                          const Icon(Icons.circle,
+                                              size: 6, color: AppColors.green),
+                                      ],
+                                    ),
+                                  if (events.length > 1)
+                                    Text(
+                                        events.length > 99
+                                            ? '99+'
+                                            : '${events.length}',
+                                        style: labelStyle),
                                 ]),
                           ),
                         ),
@@ -130,6 +158,15 @@ class MonthCalendar extends StatelessWidget {
                 ])),
           );
         }),
+        const Wrap(
+            spacing: AppSizes.small,
+            runSpacing: AppSizes.small,
+            children: [
+              Text(AppStrings.memorial,
+                  style: TextStyle(color: AppColors.goldText)),
+              Text(AppStrings.calendarActivities,
+                  style: TextStyle(color: AppColors.green)),
+            ]),
         Wrap(spacing: AppSizes.small, children: [
           TextButton(
               onPressed: controller.controlsBusy ? null : controller.today,

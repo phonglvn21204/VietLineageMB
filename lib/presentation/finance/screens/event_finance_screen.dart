@@ -163,6 +163,17 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
           listenable: controller,
           builder: (context, _) {
             if (controller.busy) return const LoadingView();
+            if (controller.planUnavailable) {
+              return ListView(
+                padding: const EdgeInsets.all(AppSizes.medium),
+                children: [
+                  const EmptyState(message: AppStrings.financePlanNotVisible),
+                  OutlinedButton(
+                      onPressed: controller.open,
+                      child: const Text(AppStrings.donationCheck)),
+                ],
+              );
+            }
             final plan = controller.plan;
             final report = controller.report;
             if (plan == null || report == null) {

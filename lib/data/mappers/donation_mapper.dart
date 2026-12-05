@@ -1,5 +1,6 @@
 import '../../domain/failure.dart';
 import '../../domain/models/donation.dart';
+import '../../domain/models/donation_configuration.dart';
 import '../../shared_ui/constants/app_strings.dart';
 import 'json_reader.dart';
 
@@ -38,9 +39,26 @@ DonationCampaign decodeCampaign(Map<String, dynamic> j) {
     targetAmount: _optionalInt(j, 'targetAmount'),
     eventId: _optionalInt(j, 'eventId', id: true),
     fundAccountVersion: _optionalInt(j, 'fundAccountVersion'),
+    fundAccountVersionId: _optionalInt(j, 'fundAccountVersionId', id: true),
     opensAt: optionalText(j, 'opensAt'),
     closesAt: optionalText(j, 'closesAt'),
   );
+}
+
+FundAccount decodeFundAccount(Map<String, dynamic> j) {
+  if (requiredField<String>(j, 'verificationBasis') !=
+      'OWNER_DECLARED_NOT_BANK_VERIFIED') {
+    _invalid();
+  }
+  return FundAccount(
+      id: positiveId(j, 'id'),
+      clanId: positiveId(j, 'clanId'),
+      version: _nonnegative(j, 'version'),
+      snapshotId: positiveId(j, 'snapshotId'),
+      enabled: requiredField<bool>(j, 'enabled'),
+      bankSource: requiredField<String>(j, 'bankSource'),
+      accountNumber: requiredField<String>(j, 'accountNumber'),
+      holderName: requiredField<String>(j, 'holderName'));
 }
 
 Donation decodeDonation(Map<String, dynamic> j) => Donation(
@@ -48,6 +66,7 @@ Donation decodeDonation(Map<String, dynamic> j) => Donation(
       clanId: positiveId(j, 'clanId'),
       campaignId: _optionalInt(j, 'campaignId', id: true),
       donorId: _optionalInt(j, 'donorId', id: true),
+      donorName: optionalText(j, 'donorName'),
       version: _nonnegative(j, 'version'),
       origin: _enum(j, 'origin', {'LEGACY_UNRECONCILED', 'MVP_RECORDED'})!,
       status: _enum(j, 'status', {'PENDING', 'SUCCESS', 'FAILED', 'REFUNDED'},

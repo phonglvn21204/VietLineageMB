@@ -8,6 +8,24 @@ abstract final class AppStrings {
   static const loginIntro = 'Đăng nhập để tiếp nối câu chuyện dòng họ.';
   static const openClan = 'Mở dòng họ';
   static const activeClan = 'Dòng họ đang xem';
+  static const dashboardTitle = 'Bảng điều khiển';
+  static const savedClanUnavailable =
+      'Dòng họ đã chọn không còn khả dụng. Vui lòng chọn lại.';
+  static const savedClanRetry =
+      'Chưa thể xác minh dòng họ đã chọn. Kiểm tra kết nối và chọn lại; phiên đăng nhập vẫn được giữ.';
+  static const eventsExceptCancelled = 'Tất cả trừ đã hủy';
+  static const calendarActivities = 'Hoạt động khác';
+  static String eventResultCount(int count) => '$count sự kiện';
+  static String eventSelectedDay(String day) => 'Ngày đang chọn: $day';
+  static String eventEnds(String time) => 'Kết thúc: $time';
+  static const eventNoLocation = 'Chưa chọn địa điểm';
+  static const eventDeleteDraft = 'Xóa bản nháp';
+  static const eventCancelPublished = 'Hủy sự kiện';
+  static const eventDeleteDraftConfirm =
+      'Xóa bản nháp này? Không thể hoàn tác.';
+  static const eventCancelConfirm =
+      'Hủy sự kiện đã công bố? Thao tác không tự hoàn tiền.';
+  static const eventLocationUnavailable = 'Chưa tải được địa điểm';
   static const templeIllustration = 'Ảnh từ đường minh họa';
   static const heritageIllustration = 'Ảnh minh họa di sản, không thuộc album.';
   static const restorationIllustration =
@@ -135,6 +153,35 @@ abstract final class AppStrings {
   static const allDays = 'Cả tháng';
   static const noDayEvents = 'Không có sự kiện trong ngày này.';
   static const newPlace = 'Thêm địa điểm';
+  static const locationsManage = 'Quản lý địa điểm';
+  static const locationEdit = 'Sửa địa điểm';
+  static const locationDelete = 'Xóa địa điểm';
+  static const locationEmpty = 'Chưa có địa điểm.';
+  static const locationEditWarning =
+      'Thay đổi địa điểm sẽ ảnh hưởng các sự kiện đang sử dụng địa điểm này.';
+  static const locationInUse =
+      'Địa điểm đang được sự kiện sử dụng nên không thể xóa.';
+  static const locationCommune = 'Xã/phường';
+  static const locationDistrict = 'Quận/huyện';
+  static const locationProvince = 'Tỉnh/thành phố';
+  static const locationDescription = 'Ghi chú';
+  static const locationType = 'Loại địa điểm';
+  static const locationVisibility = 'Quyền xem';
+  static String locationDeleteConfirm(String name) =>
+      'Xóa địa điểm "$name"? Không thể hoàn tác.';
+  static String locationTypeLabel(String value) => switch (value) {
+        'ANCESTRAL_HOUSE' => 'Nhà tổ',
+        'CLAN_TEMPLE' => 'Từ đường',
+        'CEMETERY' => 'Nghĩa trang',
+        'HISTORICAL_SITE' => 'Di tích lịch sử',
+        _ => 'Khác',
+      };
+  static String locationVisibilityLabel(String value) => switch (value) {
+        'PUBLIC' => 'Công khai',
+        'MEMBERS_ONLY' => 'Thành viên',
+        'PRIVATE' => 'Chỉ chủ dòng họ',
+        _ => unknownStatus,
+      };
   static const placeName = 'Tên địa điểm';
   static const address = 'Địa chỉ';
   static const latitude = 'Vĩ độ';
@@ -176,6 +223,75 @@ abstract final class AppStrings {
   static const enabled = 'Đang bật';
   static const disabled = 'Đã tắt';
   static const saveReminder = 'Lưu lời nhắc';
+  static const goongPreview = 'Xem bản đồ Goong';
+  static const goongUnavailable =
+      'Bản đồ Goong chưa được cấu hình trên thiết bị này. Bạn vẫn có thể mở Google Maps.';
+  static const goongConsent =
+      'Chỉ tọa độ đã lưu của địa điểm này được gửi đến Goong để hiển thị bản đồ. Không gửi dữ liệu gia phả hoặc token đăng nhập.';
+  static const eventMedia = 'Ảnh sự kiện';
+  static const eventMediaAdd = 'Tải ảnh lên';
+  static const eventMediaEmpty = 'Chưa có ảnh sự kiện';
+  static const eventMediaInvalid =
+      'Chọn ảnh JPG, PNG hoặc WebP không quá 20 MB.';
+  static const eventMediaDetach = 'Gỡ ảnh khỏi sự kiện';
+  static const eventMediaDetachConfirm = 'Gỡ liên kết ảnh khỏi sự kiện này?';
+  static const eventMediaReattach = 'Gắn lại ảnh vừa gỡ';
+  static const eventMediaExternal =
+      'Ảnh riêng tư sẽ được mở bằng liên kết có thời hạn. Không chia sẻ liên kết.';
+  static String eventMediaId(int id) => 'Ảnh #$id';
+  static String eventOverview(String kind) => switch (kind) {
+        'upcoming' => 'Sắp tới (400 ngày)',
+        'memorial' => 'Ngày giỗ (12 tháng)',
+        'month' => 'Sự kiện tháng đang xem',
+        'draft' => 'Bản nháp',
+        'past' => 'Đã kết thúc',
+        _ => kind
+      };
+  static String eventCreator(int id) => 'Người tạo: #$id';
+  static String eventGeneration(int n) => 'Đời thứ $n';
+  static String eventLifeDates(String? birth, String? death) =>
+      '${birth ?? '—'} – ${death ?? '—'}';
+  static const financeEnvironmentLabel = 'Môi trường';
+  static const financeManage = 'Quản lý thu chi';
+  static const financeCreatePlan = 'Lập dự toán';
+  static const financeEditPlan = 'Sửa dự toán';
+  static const financeOwnerCash = 'Phiếu thu tiền mặt';
+  static const financeCreateCash = 'Lập phiếu thu';
+  static const financeCreateExpense = 'Lập khoản chi';
+  static const financeEditExpense = 'Sửa khoản chi';
+  static const financeItemName = 'Tên hạng mục';
+  static const financePlanName = 'Tên kế hoạch';
+  static const financePurpose = 'Mục đích';
+  static const financeUnitCost = 'Đơn giá (VND)';
+  static const financeQuantityInput = 'Số lượng';
+  static const financeAssignee = 'Người phụ trách';
+  static const financeDonor = 'Người đóng góp';
+  static const financeCollector = 'Người thu';
+  static const financeReceiptNumber = 'Số phiếu';
+  static const financePayee = 'Người nhận';
+  static const financeDescription = 'Nội dung';
+  static const financeAddItem = 'Thêm hạng mục';
+  static const financeInvalid =
+      'Vui lòng kiểm tra nội dung, số tiền và thời gian.';
+  static const financeRecordedOnly =
+      'Chỉ ghi nhận giao dịch có thật; không thực hiện chuyển tiền.';
+  static const financeTime = 'Giờ Việt Nam (yyyy-MM-ddTHH:mm:ss)';
+  static const financeConfirm = 'Xác nhận ghi nhận';
+  static const financeRetryIntent = 'Gửi lại đúng yêu cầu trước';
+  static String financeAction(String value) => switch (value) {
+        'APPROVE' => 'Duyệt',
+        'OPEN' => 'Mở gây quỹ',
+        'CLOSE' => 'Đóng gây quỹ',
+        'SETTLE' => 'Quyết toán',
+        'CONFIRM' => 'Xác nhận thu',
+        'REJECT' => 'Từ chối',
+        'REFUND' => 'Ghi nhận hoàn',
+        'SUBMIT' => 'Trình duyệt',
+        'CANCEL' => 'Hủy',
+        'RECORD_PAYMENT' => 'Ghi nhận đã chi',
+        'RECORD_RETURN' => 'Ghi nhận thu hồi',
+        _ => value
+      };
   static const financeEvent = 'Tài chính sự kiện';
   static const financePlan = 'Kế hoạch & dự toán';
   static const financeMyCash = 'Phiếu tiền mặt của tôi';
@@ -191,6 +307,8 @@ abstract final class AppStrings {
   static const financeAvailable = 'Khả dụng';
   static const financeBank = 'Chuyển khoản';
   static const financeCash = 'Tiền mặt';
+  static const financePlanNotVisible =
+      'Chưa có kế hoạch tài chính được phép xem. Liên hệ chủ dòng họ để biết thêm thông tin.';
   static const financeNoCash = 'Chưa có phiếu tiền mặt của bạn.';
   static const financeNoExpense = 'Chưa có khoản chi được phép xem.';
   static const financeUnavailable =
@@ -225,6 +343,35 @@ abstract final class AppStrings {
       };
 
   static const bankManagement = 'Ngân hàng SePay';
+  static const bankTransactions = 'Giao dịch ngân hàng';
+  static const bankTransactionsEmpty = 'Không có giao dịch phù hợp.';
+  static const bankReviewRequired = 'Cần đối soát';
+  static const bankReviewNotice =
+      'Đối soát không chuyển tiền. Máy chủ xác minh tài khoản, giao dịch và khoản đóng góp; chỉ trạng thái do máy chủ trả về là kết quả.';
+  static const bankMatch = 'Ghép giao dịch';
+  static const bankIgnore = 'Bỏ qua giao dịch';
+  static const bankNoMatch = 'Không có khoản chờ xác nhận cùng số tiền.';
+  static const bankReviewReason = 'Lý do đối soát';
+  static String bankMatchedDonation(int id) => 'Khoản đóng góp #$id';
+  static String bankDirection(String direction) =>
+      direction == 'credit' ? 'Tiền vào' : 'Tiền ra';
+  static String bankTransactionState(String status) => switch (status) {
+        'REVIEW_REQUIRED' => bankReviewRequired,
+        'MATCHED' => 'Đã ghép',
+        'CONFIRMED' => 'Đã xác nhận',
+        'IGNORED' => 'Đã bỏ qua',
+        'PENDING' => 'Đang xử lý',
+        _ => status,
+      };
+  static String bankTransactionReason(String reason) => switch (reason) {
+        'MISSING_PAYMENT_CODE' => 'Thiếu mã thanh toán',
+        'AMBIGUOUS_PAYMENT_CODE' => 'Có nhiều mã thanh toán',
+        'UNKNOWN_PAYMENT_CODE' => 'Mã thanh toán không khớp',
+        'ACCOUNT_MISMATCH' => 'Không khớp tài khoản',
+        'OWNER_DISMISSED' => 'Chủ dòng họ bỏ qua',
+        'NOT_A_RECEIPT' => 'Không phải khoản thu',
+        _ => reason,
+      };
   static const bankNoAccounts = 'Chưa có tài khoản ngân hàng liên kết.';
   static const bankDisabled = 'Backend chưa bật kết nối ngân hàng.';
   static const bankAuthorization = 'Cần xác thực bởi chủ dòng họ hiện tại.';
@@ -256,6 +403,43 @@ abstract final class AppStrings {
   static const donationFinance = 'Đóng góp & thu chi';
   static const donationFinanceIntro = 'Đợt đóng góp và khoản tiền của bạn';
   static const donationCampaigns = 'Đợt đóng góp';
+  static const campaignManage = 'Quản trị đợt đóng góp';
+  static const campaignCreate = 'Tạo đợt đóng góp';
+  static const campaignEdit = 'Sửa đợt đóng góp';
+  static const campaignName = 'Tên đợt đóng góp';
+  static const campaignPurpose = 'Mục đích';
+  static const campaignStart = 'Ngày mở (giờ Việt Nam)';
+  static const campaignEnd = 'Ngày đóng (giờ Việt Nam)';
+  static const configDateHint = 'YYYY-MM-DDTHH:mm:ss';
+  static const configKeep = 'Giữ nguyên cấu hình đang gắn';
+  static const configReload =
+      'Tải lại dữ liệu trước khi thực hiện tiếp. Nếu yêu cầu trước chưa rõ kết quả, kiểm tra danh sách trước khi tạo lại.';
+  static const configConfirm = 'Xác nhận lưu cấu hình này?';
+  static const configInvalid =
+      'Kiểm tra thông tin, độ dài và định dạng ngày giờ.';
+  static const fundManage = 'Tài khoản quỹ';
+  static const fundCreate = 'Thêm tài khoản quỹ';
+  static const fundEdit = 'Sửa tài khoản quỹ';
+  static const fundEnabled = 'Đang bật';
+  static const fundDisabled = 'Đang tắt';
+  static const fundDeclared =
+      'Tài khoản do chủ dòng họ khai báo, chưa xác minh ngân hàng.';
+  static const fundIdentity = 'Mã ngân hàng (theo dữ liệu ngân hàng)';
+  static const fundEmpty = 'Chưa có tài khoản quỹ.';
+  static const fundVersionNotice =
+      'Thay đổi sẽ tạo phiên bản quỹ mới. Đợt bản nháp phải chọn lại phiên bản mới nhất nếu muốn dùng phiên bản mới.';
+  static const campaignOpen = 'Mở đợt';
+  static const campaignClose = 'Đóng đợt';
+  static const campaignCancel = 'Hủy đợt';
+  static const campaignCancelReason = 'Lý do hủy';
+  static const campaignCancelReasonInvalid =
+      'Nhập lý do hủy hợp lệ, tối đa 2000 ký tự.';
+  static const campaignCancelNotice =
+      'Hủy đợt không tự hoàn tiền. Các khoản đã ghi nhận cần được xử lý theo quy trình hoàn tiền.';
+  static const campaignConfirmNotice =
+      'Xác nhận thay đổi trạng thái đợt đóng góp. Máy chủ sẽ kiểm tra các điều kiện hiện tại.';
+  static const campaignOpenMissing =
+      'Cần mục đích, quy tắc hủy, liên hệ, ngày mở và tài khoản quỹ. Máy chủ kiểm tra tài khoản và kế hoạch tài chính khi mở.';
   static const donationCampaign = 'Chi tiết đợt đóng góp';
   static const donationMine = 'Đóng góp của tôi';
   static const donationEmpty = 'Chưa có khoản đóng góp trong dòng họ này.';
@@ -268,7 +452,81 @@ abstract final class AppStrings {
   static const donationRefunded = 'Đã hoàn toàn bộ';
   static const donationPartial = 'Đã hoàn một phần';
   static const donationRefundDue = 'Có khoản cần xử lý hoàn tiền.';
+  static const refundManagement = 'Hoàn tiền và xử lý khoản đóng góp';
+  static const proofReceipt = 'Tải biên nhận chuyển khoản';
+  static const proofPrivacy =
+      'Minh chứng riêng tư, chỉ dùng ảnh JPG, PNG hoặc WebP tối đa 5 MB.';
+  static const proofInvalidImage = 'Ảnh không hợp lệ hoặc vượt 5 MB.';
+  static const proofUpload = 'Tải và xác minh minh chứng';
+  static const proofView = 'Xem minh chứng';
+  static const proofSelected = 'Đã chọn ảnh';
+  static const proofUncertain =
+      'Chưa nhận được mã upload. Không tự tạo lại trong phiên này.';
+  static const proofRecordNotice =
+      'Chỉ ghi nhận giao dịch đã thực sự phát sinh. Không tạo lệnh chuyển tiền.';
+  static const proofBankReference = 'Mã tham chiếu ngân hàng';
+  static const proofBankTime = 'Thời điểm giao dịch (giờ Việt Nam)';
+  static const proofConsentId = 'Mã đồng ý số tiền lệch (nếu có)';
+  static String proofVerified(int id) => 'Minh chứng đã xác minh #$id';
+  static const refundEmpty = 'Chưa có yêu cầu hoàn tiền.';
+  static const refundNotTransfer =
+      'Gửi yêu cầu hoặc duyệt không đồng nghĩa đã hoàn tiền. Số đã hoàn chỉ lấy từ Backend.';
+  static const refundRequested = 'Số đề nghị';
+  static const refundApproved = 'Số được duyệt';
+  static const refundReleased = 'Đã giải phóng khoản giữ';
+  static const refundAvailable = 'Có thể đề nghị hoàn';
+  static const refundReleaseConfirm =
+      'Tôi xác nhận không có giao dịch hoàn tiền đang xử lý ngoài hệ thống.';
+  static String refundStatus(String status) => switch (status) {
+        'REQUESTED' => 'Chờ duyệt',
+        'APPROVED' => 'Đã duyệt, chưa hoàn',
+        'PARTIALLY_COMPLETED' => 'Đã hoàn một phần',
+        'COMPLETED' => 'Đã hoàn',
+        'REJECTED' => 'Đã từ chối',
+        'WITHDRAWN' => 'Đã rút',
+        'RELEASED' => 'Đã giải phóng',
+        'PARTIALLY_RELEASED' => 'Hoàn một phần, đã giải phóng phần còn lại',
+        _ => status,
+      };
+  static String donationOperation(String action) => switch (action) {
+        'requestRefund' => 'Gửi yêu cầu hoàn tiền',
+        'approveRefund' => 'Duyệt yêu cầu',
+        'rejectRefund' => 'Từ chối yêu cầu',
+        'withdrawRefund' => 'Rút yêu cầu',
+        'releaseRefund' => 'Giải phóng khoản giữ',
+        'rejectClaim' => 'Từ chối ghi nhận khoản đóng góp',
+        'confirmClaim' => 'Xác nhận đã nhận tiền',
+        'recordRefund' => 'Ghi nhận tiền đã hoàn',
+        'openIssue' => 'Báo vấn đề',
+        _ => donationUnknown,
+      };
   static const donationSummary = 'Tổng ghi nhận';
+  static const donationNotices = 'Thông báo đóng góp';
+  static const donationLedger = 'Sổ đóng góp dòng họ';
+  static const donationOwnerPending = 'Toàn dòng họ chờ xác nhận (số đăng ký)';
+  static const donationDonorUnknown = 'Chưa có tên người đóng góp';
+  static const donationLedgerEmpty =
+      'Không có khoản đóng góp phù hợp trong sổ.';
+  static const donationNoticeIntro =
+      'Cập nhật đóng góp và hoàn tiền của tài khoản';
+  static const donationNoticeEmpty = 'Không có thông báo đóng góp phù hợp.';
+  static const donationUnreadUnknown = 'Chưa tải được số thông báo chưa đọc.';
+  static String donationUnreadCount(int count) => '$count thông báo chưa đọc';
+  static String donationNoticeKind(String kind) => kind == 'CAMPAIGN_CANCELLED'
+      ? 'Đợt đóng góp đã hủy'
+      : donationEntryKind(kind);
+  static const donationPurposeRecorded = 'Đã ghi nhận cho mục đích';
+  static const donationNoTarget = 'Không đặt mục tiêu';
+  static const donationSupport = 'Liên hệ hỗ trợ';
+  static const donationCancellationRules = 'Quy tắc khi hủy';
+  static const donationPersonalRecorded =
+      'Cá nhân đã được xác nhận (trước hoàn tiền)';
+  static const donationPersonalPending = 'Khoản của tôi chờ xác nhận';
+  static const donationOverviewLimit =
+      'Chưa thể tải hết dữ liệu, không tính tổng từ một phần danh sách.';
+  static String donationCampaignCount(int count) => '$count đợt đóng góp';
+  static String donationRegistrationCount(int count) => '$count lần đăng ký';
+  static String donationProgress(String percent) => '$percent% mục tiêu';
   static const donationReceived = 'Đã ghi nhận';
   static const donationNet = 'Thu ròng đã ghi nhận';
   static const donationTarget = 'Mục tiêu';

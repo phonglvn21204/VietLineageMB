@@ -11,6 +11,7 @@ class DonationCampaign {
     this.targetAmount,
     this.eventId,
     this.fundAccountVersion,
+    this.fundAccountVersionId,
     this.opensAt,
     this.closesAt,
   });
@@ -22,9 +23,24 @@ class DonationCampaign {
       supportContact,
       opensAt,
       closesAt;
-  final int? targetAmount, eventId, fundAccountVersion;
+  final int? targetAmount, eventId, fundAccountVersion, fundAccountVersionId;
 
   bool get acceptsDonation => status == 'OPEN' && fundAccountVersion != null;
+}
+
+enum CampaignAction {
+  open('OPEN'),
+  close('CLOSED'),
+  cancel('CANCELLED');
+
+  const CampaignAction(this.target);
+  final String target;
+
+  bool allows(String status) => switch (this) {
+        open => status == 'DRAFT',
+        close => status == 'OPEN',
+        cancel => const {'DRAFT', 'OPEN', 'CLOSED'}.contains(status),
+      };
 }
 
 class Donation {
@@ -37,6 +53,7 @@ class Donation {
     required this.refundDue,
     this.campaignId,
     this.donorId,
+    this.donorName,
     this.status,
     this.confirmedAmount,
     this.refundedAmount,
@@ -54,7 +71,7 @@ class Donation {
       reservedRefundAmount,
       allocatedAmount;
   final String origin;
-  final String? status, refundState, createdAt, paymentMethod;
+  final String? status, refundState, createdAt, paymentMethod, donorName;
   final bool refundDue;
   bool get pending => origin == 'MVP_RECORDED' && status == 'PENDING';
 }

@@ -49,12 +49,14 @@ class DonationDetailController extends ChangeNotifier {
     busy = true;
     error = null;
     _notify();
+    var resolved = false;
     try {
       final next = await repository.detail(id);
       if (!active) return;
       final previous = donation;
       donation = next;
-      if (!next.pending) {
+      resolved = true;
+      if (!next.pending || next.donorId != repository.userId) {
         instructions = null;
       } else if (instructions == null) {
         final result = await repository.instructions(id);
@@ -68,11 +70,17 @@ class DonationDetailController extends ChangeNotifier {
         instructions = null;
         error = AppStrings.invalidResponse;
       }
-      if (previous != null && previous.version != next.version) {
+      if (previous == null || previous.version != next.version) {
         await history.refresh();
       }
     } catch (e) {
-      if (active) error = displayError(e);
+      if (active) {
+        error = displayError(e);
+        if (!resolved) {
+          donation = null;
+          instructions = null;
+        }
+      }
     } finally {
       busy = false;
       _notify();

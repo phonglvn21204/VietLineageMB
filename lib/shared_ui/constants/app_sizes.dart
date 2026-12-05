@@ -24,5 +24,6 @@ abstract final class AppSizes {
   static const titleSize = 24.0;
   static const bodySize = 16.0;
   static const labelSize = 12.0;
+  static const mapPreviewHeight = 220.0;
   static const progressSize = 20.0;
 }

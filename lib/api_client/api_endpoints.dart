@@ -9,19 +9,43 @@ abstract final class ApiEndpoints {
   static String restorationUsage(int clanId) =>
       '${clan(clanId)}/restoration-usage';
 
+  static String fundAccounts(int clanId) => '${clan(clanId)}/fund-accounts';
+  static String fundAccount(int clanId, int id) =>
+      '${fundAccounts(clanId)}/$id';
   static String donationCampaigns(int clanId) =>
       '${clan(clanId)}/donation-campaigns';
   static String donationCampaign(int clanId, int id) =>
       '${donationCampaigns(clanId)}/$id';
+  static String campaignCommand(int clanId, int id, String action) =>
+      '${donationCampaign(clanId, id)}/$action';
   static String donationSummary(int clanId, int id) =>
       '${donationCampaign(clanId, id)}/summary';
   static String createDonation(int clanId, int id) =>
       '${donationCampaign(clanId, id)}/donations';
   static const myDonations = '/donations/me';
+  static String donationBankTransactions(int clanId) =>
+      '${clan(clanId)}/donation-bank-transactions';
+  static String donationBankReview(int clanId, int id) =>
+      '${donationBankTransactions(clanId)}/$id/review';
+  static String donationLedger(int clanId) => '${clan(clanId)}/donations';
+  static const donationNotices = '/donations/notifications';
+  static const donationUnread = '$donationNotices/unread-count';
+  static String donationNoticeRead(int id) => '$donationNotices/$id/read';
   static String donation(int id) => '/donations/$id';
   static String donationInstructions(int id) =>
       '${donation(id)}/transfer-instructions';
   static String donationHistory(int id) => '${donation(id)}/history';
+  static String refundRequests(int id) => '${donation(id)}/refund-requests';
+  static String refundCommand(int id, int child, String action) =>
+      '${refundRequests(id)}/$child/$action';
+  static String donationReviews(int id) => '${donation(id)}/reviews';
+  static String donationProofUploads(int id, bool receipt) =>
+      '${donation(id)}/${receipt ? 'receipt-uploads' : 'proof-uploads'}';
+  static String donationProofFinalize(int id, bool receipt, int ticket) =>
+      '${donationProofUploads(id, receipt)}/$ticket/finalize';
+  static String donationProofDownload(int id, bool receipt, int proof) =>
+      '${donation(id)}/${receipt ? 'receipts' : 'proofs'}/$proof/download';
+  static String donationIssues(int id) => '${donation(id)}/issues';
 
   static String finance(int clanId, int eventId) =>
       '${event(clanId, eventId)}/finance';
@@ -48,11 +72,15 @@ abstract final class ApiEndpoints {
   static const trees = '/family-trees';
 
   static String clan(int id) => '$clans/$id';
+  static String eventMedia(int clanId, int eventId) =>
+      '${event(clanId, eventId)}/media';
   static String events(int clanId) => '${clan(clanId)}/events';
 
   static String event(int clanId, int id) => '${events(clanId)}/$id';
   static String publishEvent(int clanId, int id) =>
       '${event(clanId, id)}/publish';
+  static String cancelEvent(int clanId, int id) =>
+      '${event(clanId, id)}/cancel';
   static String clanAccounts(int clanId) => '${clan(clanId)}/members';
   static String clanMembers(int clanId) => '${clan(clanId)}/family-members';
   static String responsible(int clanId) =>

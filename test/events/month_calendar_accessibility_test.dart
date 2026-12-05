@@ -65,6 +65,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byIcon(Icons.circle), findsOneWidget);
+      controller.search('khong khop');
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.circle), findsNothing);
+      controller.search('gio to');
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.circle), findsOneWidget);
       final day = find.text('5');
       await tester.ensureVisible(day);
       await tester.tap(day);

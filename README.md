@@ -118,3 +118,7 @@ Trong terminal Android, chạy `adb reverse tcp:18084 tcp:18084` rồi chạy Fl
 Với backend staging, nếu kho ảnh khác origin API, cấu hình thêm
 `--dart-define=STORAGE_ALLOWED_ORIGINS=https://storage.example.vn` theo URL thật.
 Có thể phân cách nhiều origin HTTPS bằng dấu phẩy.
+
+### Goong map preview (Android/iOS)
+
+Use a dedicated, restricted client Maptiles key (not the Goong REST key or backend credentials): `flutter run --dart-define=GOONG_MAPTILES_KEY=<client-maptiles-key>`. The app uses Goong JS v1.0.9 per https://document.goong.io/tutorial-Javascript-Api.html, displays stored validated coordinates only after consent, and keeps Google Maps directions. No key is committed; missing key, unsupported platform or load error retains external directions. A client Maptiles key is visible in the compiled app; restrict quotas and origin/platform as supported by your Goong account. Verify real-device WebGL and tile access before release.

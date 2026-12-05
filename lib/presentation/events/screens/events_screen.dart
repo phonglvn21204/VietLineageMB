@@ -3,11 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_routes.dart';
 import '../../../application/events/events_controller.dart';
+import '../../../application/events/event_calendar.dart';
 import '../../../domain/repositories/event_feature_repository.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../widgets/event_card.dart';
+import '../widgets/event_overview_cards.dart';
 import '../widgets/event_filters.dart';
 import '../widgets/month_calendar.dart';
 
@@ -74,6 +76,17 @@ class _EventsBodyState extends State<_EventsBody> {
                   children: [
                     Text(AppStrings.eventCalendar,
                         style: Theme.of(context).textTheme.headlineSmall),
+                    if (!controller.controlsBusy && controller.owner != null)
+                      EventOverviewCards(
+                          key: ValueKey((
+                            controller.clanId,
+                            controller.overviewRevision,
+                            controller.month
+                          )),
+                          repository: controller.repository,
+                          clanId: controller.clanId,
+                          month: controller.month,
+                          owner: controller.owner == true),
                     if (controller.owner == true)
                       FilledButton.icon(
                         onPressed: controller.controlsBusy
@@ -82,6 +95,14 @@ class _EventsBodyState extends State<_EventsBody> {
                                 AppRoutes.eventCreate(controller.clanId)),
                         icon: const Icon(Icons.add),
                         label: const Text(AppStrings.newEvent),
+                      ),
+                    if (controller.owner == true)
+                      OutlinedButton(
+                        onPressed: controller.controlsBusy
+                            ? null
+                            : () => _open(context, controller,
+                                AppRoutes.locations(controller.clanId)),
+                        child: const Text(AppStrings.locationsManage),
                       ),
                     Wrap(
                       spacing: AppSizes.small,
@@ -182,6 +203,14 @@ class _EventsBodyState extends State<_EventsBody> {
                       TextButton(
                           onPressed: () => controller.selectDay(null),
                           child: const Text(AppStrings.allDays)),
+                    if (!controller.upcomingOnly &&
+                        !controller.unscheduledOnly &&
+                        controller.selectedDay != null)
+                      Text(AppStrings.eventSelectedDay(
+                          EventCalendar.dayKey(controller.selectedDay!))),
+                    if (!controller.controlsBusy && controller.error == null)
+                      Text(AppStrings.eventResultCount(visible.length),
+                          style: Theme.of(context).textTheme.titleMedium),
                     if (controller.controlsBusy) const LoadingView(),
                     if (controller.error != null)
                       ErrorRetryView(
@@ -222,6 +251,14 @@ class _EventsBodyState extends State<_EventsBody> {
                     itemBuilder: (context, index) => EventCard(
                         event: visible[index],
                         placeName: controller.placeName(visible[index]),
+                        onEdit: controller.owner == true &&
+                                visible[index].status != 'CANCELLED'
+                            ? () => _open(
+                                context,
+                                controller,
+                                AppRoutes.eventEdit(
+                                    controller.clanId, visible[index].id))
+                            : null,
                         onTap: () => _open(
                             context,
                             controller,

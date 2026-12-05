@@ -1,4 +1,12 @@
 import '../api_client/api_client.dart';
+import '../domain/repositories/event_media_repository.dart';
+import '../data/repositories/rest_event_media_repository.dart';
+import '../domain/repositories/finance_management_repository.dart';
+import '../data/repositories/rest_finance_management_repository.dart';
+import '../data/repositories/rest_donation_configuration_repository.dart';
+import '../domain/repositories/donation_configuration_repository.dart';
+import '../data/repositories/rest_donation_notice_repository.dart';
+import '../domain/repositories/donation_notice_repository.dart';
 import '../domain/repositories/bank_hub_repository.dart';
 import '../data/repositories/rest_bank_hub_repository.dart';
 import '../domain/repositories/event_finance_repository.dart';
@@ -16,9 +24,11 @@ import '../data/repositories/rest_event_feature_repository.dart';
 import '../domain/repositories/event_feature_repository.dart';
 import '../domain/repositories.dart';
 import '../session_store/session_store.dart';
+import '../session_store/clan_selection_store.dart';
 
 class AppDependencies {
-  AppDependencies({SessionStore? store}) {
+  AppDependencies({SessionStore? store, ClanSelectionStore? selectionStore})
+      : clanSelection = selectionStore ?? const SecureClanSelectionStore() {
     api = ApiClient(store ?? SecureSessionStore());
     auth = AuthController(RestAuthRepository(api));
     api.onExpired = auth.expired;
@@ -30,13 +40,28 @@ class AppDependencies {
     guestEvents = RestGuestEventRepository(api);
   }
 
+  final ClanSelectionStore clanSelection;
+
   final _financialGuard =
       FinancialIntentGuard(const SecureFinancialIntentStore());
   DonationRepository donations(int clanId, int userId) =>
       RestDonationRepository(api, _financialGuard, clanId, userId);
 
+  DonationConfigurationRepository donationConfiguration(int clanId) =>
+      RestDonationConfigurationRepository(api, clanId);
+
   EventFinanceRepository eventFinance(int clanId, int eventId, int userId) =>
       RestEventFinanceRepository(api, clanId, eventId, userId);
+
+  FinanceManagementRepository financeManagement(
+          int clanId, int eventId, int userId) =>
+      RestFinanceManagementRepository(
+          api, _financialGuard, clanId, eventId, userId);
+
+  EventMediaRepository eventMedia(int clanId, int eventId) =>
+      RestEventMediaRepository(api, clanId, eventId);
+  DonationNoticeRepository donationNotices() =>
+      RestDonationNoticeRepository(api);
 
   BankHubRepository bankHub(int clanId) => RestBankHubRepository(api, clanId);
 

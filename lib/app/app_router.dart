@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
+import '../api_client/api_error.dart';
 import '../presentation/donations/screens/bank_hub_screen.dart';
+import '../presentation/donations/screens/bank_transactions_screen.dart';
+import '../presentation/donations/screens/donation_notice_screen.dart';
+import '../presentation/donations/screens/donation_operations_screen.dart';
 import '../presentation/finance/screens/event_finance_screen.dart';
+import '../presentation/events/screens/event_media_screen.dart';
+import '../presentation/finance/screens/finance_management_screen.dart';
 import '../presentation/donations/screens/donation_list_screen.dart';
+import '../presentation/donations/screens/donation_configuration_screen.dart';
+import '../presentation/donations/screens/donation_ledger_screen.dart';
 import '../presentation/donations/screens/campaign_screen.dart';
 import '../presentation/donations/screens/donation_detail_screen.dart';
 import '../application/member_tools/member_tools_controller.dart';
@@ -18,6 +26,7 @@ import '../application/events/event_detail_controller.dart';
 import '../application/events/event_form_controller.dart';
 import '../application/events/event_inbox_controller.dart';
 import '../presentation/events/screens/event_detail_screen.dart';
+import '../presentation/events/screens/location_management_screen.dart';
 import '../presentation/events/screens/event_form_screen.dart';
 import '../presentation/events/screens/event_inbox_screen.dart';
 import '../application/clans/workspace_controller.dart';
@@ -33,22 +42,59 @@ import 'app_routes.dart';
 
 GoRouter createRouter(AppDependencies dependencies) {
   final auth = dependencies.auth;
+  String? pendingDeepLink;
   return GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: auth,
-    redirect: (_, state) {
+    redirect: (_, state) async {
       final path = state.matchedLocation;
       if (path.startsWith('/families/')) return null;
       switch (auth.status) {
         case SessionStatus.loading:
         case SessionStatus.restoreFailed:
+          if (path == AppRoutes.notifications ||
+              path.startsWith(AppRoutes.donationNotices) ||
+              path.startsWith('/donation-operations/') ||
+              path.startsWith('${AppRoutes.clans}/')) {
+            pendingDeepLink = state.uri.toString();
+          }
           return path == AppRoutes.splash ? null : AppRoutes.splash;
         case SessionStatus.signedOut:
+          pendingDeepLink = null;
           return path == AppRoutes.login ? null : AppRoutes.login;
         case SessionStatus.signedIn:
-          return path == AppRoutes.login || path == AppRoutes.splash
-              ? AppRoutes.clans
-              : null;
+          if (path != AppRoutes.login && path != AppRoutes.splash) return null;
+          final deepLink = pendingDeepLink;
+          pendingDeepLink = null;
+          if (deepLink != null) return deepLink;
+          final account = auth.account;
+          if (account == null) return AppRoutes.login;
+          final epoch = dependencies.api.sessionEpoch;
+          bool current() =>
+              auth.account?.id == account.id &&
+              auth.status == SessionStatus.signedIn &&
+              dependencies.api.sessionEpoch == epoch;
+          try {
+            final id = await dependencies.clanSelection.read(account.id);
+            if (!current()) return null;
+            if (id == null) return AppRoutes.clans;
+            await dependencies.clans.clan(id);
+            if (!current()) return null;
+            return AppRoutes.workspace(id);
+          } on ApiError catch (error) {
+            if (!current()) return null;
+            if (error.status == 403 || error.status == 404) {
+              try {
+                await dependencies.clanSelection.clear(account.id);
+              } catch (_) {
+                // Storage failure is not an authentication failure.
+              }
+              return current() ? AppRoutes.clansUnavailable : null;
+            }
+            return AppRoutes.clansRetry;
+          } catch (_) {
+            return current() ? AppRoutes.clansRetry : null;
+          }
       }
     },
     routes: [
@@ -82,6 +128,38 @@ GoRouter createRouter(AppDependencies dependencies) {
       GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashScreen()),
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
       GoRoute(
+        path: AppRoutes.donationOperationsRoute,
+        redirect: (_, state) => _validId(state, AppRoutes.clanIdParam) &&
+                _validId(state, AppRoutes.donationIdParam)
+            ? null
+            : AppRoutes.clans,
+        builder: (_, state) => DonationOperationsScreen(
+            key: state.pageKey,
+            repository:
+                dependencies.donations(_clanId(state), auth.account!.id),
+            id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!)),
+      ),
+      GoRoute(
+        path: AppRoutes.donationNotices,
+        builder: (_, state) => DonationNoticeScreen(
+            key: state.pageKey, repository: dependencies.donationNotices()),
+        routes: [
+          GoRoute(
+            path: AppRoutes.noticeReceiptChild,
+            redirect: (_, state) => _validId(state, AppRoutes.clanIdParam) &&
+                    _validId(state, AppRoutes.donationIdParam)
+                ? null
+                : AppRoutes.donationNotices,
+            builder: (_, state) => DonationDetailScreen(
+              key: state.pageKey,
+              repository:
+                  dependencies.donations(_clanId(state), auth.account!.id),
+              id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
           path: AppRoutes.notifications,
           builder: (_, __) => ChangeNotifierProvider(
               create: (_) =>
@@ -92,7 +170,10 @@ GoRouter createRouter(AppDependencies dependencies) {
         builder: (_, state) => ChangeNotifierProvider<PagedController<Clan>>(
           create: (_) =>
               PagedController<Clan>(dependencies.clans.clans)..start(),
-          child: const ClanScreen(),
+          child: ClanScreen(
+            selectionNotice:
+                state.uri.queryParameters[AppRoutes.selectionParam],
+          ),
         ),
         routes: [
           GoRoute(
@@ -107,9 +188,22 @@ GoRouter createRouter(AppDependencies dependencies) {
                   int.parse(state.pathParameters[AppRoutes.clanIdParam]!);
               return ChangeNotifierProvider(
                 key: ValueKey(id),
-                create: (_) => WorkspaceController(id, dependencies.clans,
-                    dependencies.trees, dependencies.events)
-                  ..open(),
+                create: (_) {
+                  final accountId = auth.account!.id;
+                  final epoch = dependencies.api.sessionEpoch;
+                  return WorkspaceController(
+                      id,
+                      dependencies.clans,
+                      dependencies.trees,
+                      dependencies.events, onVerified: (clan) async {
+                    if (auth.account?.id != accountId ||
+                        dependencies.api.sessionEpoch != epoch) {
+                      return;
+                    }
+                    await dependencies.clanSelection.write(accountId, clan.id);
+                  })
+                    ..open();
+                },
                 child: const WorkspaceScreen(),
               );
             },
@@ -125,6 +219,55 @@ GoRouter createRouter(AppDependencies dependencies) {
                           ''),
                 ),
                 routes: [
+                  GoRoute(
+                    path: AppRoutes.fundAccountsChild,
+                    builder: (_, state) => DonationConfigurationScreen(
+                        key: state.pageKey,
+                        repository:
+                            dependencies.donationConfiguration(_clanId(state)),
+                        events: dependencies.eventFeatures,
+                        fundOnly: true),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.campaignCreateChild,
+                    builder: (_, state) => DonationConfigurationScreen(
+                        key: state.pageKey,
+                        repository:
+                            dependencies.donationConfiguration(_clanId(state)),
+                        events: dependencies.eventFeatures,
+                        initialEventId: int.tryParse(state.uri.queryParameters[
+                                AppRoutes.donationEventParam] ??
+                            '')),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.campaignEditChild,
+                    redirect: (_, state) =>
+                        _validId(state, AppRoutes.campaignIdParam)
+                            ? null
+                            : AppRoutes.donations(_clanId(state)),
+                    builder: (_, state) => DonationConfigurationScreen(
+                        key: state.pageKey,
+                        repository:
+                            dependencies.donationConfiguration(_clanId(state)),
+                        events: dependencies.eventFeatures,
+                        campaignId: int.parse(
+                            state.pathParameters[AppRoutes.campaignIdParam]!)),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.donationLedgerChild,
+                    builder: (_, state) => DonationLedgerScreen(
+                      key: state.pageKey,
+                      repository: dependencies.donations(
+                          _clanId(state), auth.account!.id),
+                    ),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.bankTransactionsChild,
+                    builder: (_, state) => BankTransactionsScreen(
+                        key: state.pageKey,
+                        repository: dependencies.donations(
+                            _clanId(state), auth.account!.id)),
+                  ),
                   GoRoute(
                     path: AppRoutes.bankHubChild,
                     builder: (_, state) => BankHubScreen(
@@ -178,6 +321,11 @@ GoRouter createRouter(AppDependencies dependencies) {
                       tools: MemberToolsController(
                           _clanId(state), dependencies.memberTools))),
               GoRoute(
+                  path: AppRoutes.locationsChild,
+                  builder: (_, state) => LocationManagementScreen(
+                      clanId: _clanId(state),
+                      repository: dependencies.eventFeatures)),
+              GoRoute(
                   path: AppRoutes.eventCreateChild,
                   builder: (_, state) => ChangeNotifierProvider(
                       create: (_) => EventFormController(
@@ -203,6 +351,26 @@ GoRouter createRouter(AppDependencies dependencies) {
                       ..open(),
                     child: const EventDetailScreen()),
                 routes: [
+                  GoRoute(
+                      path: AppRoutes.eventMediaChild,
+                      builder: (_, state) => EventMediaScreen(
+                          key: state.pageKey,
+                          clanId: _clanId(state),
+                          eventId: _eventId(state),
+                          events: dependencies.eventFeatures,
+                          repository: dependencies.eventMedia(
+                              _clanId(state), _eventId(state)))),
+                  GoRoute(
+                      path: AppRoutes.eventFinanceManageChild,
+                      builder: (_, state) => FinanceManagementScreen(
+                          key: state.pageKey,
+                          clanId: _clanId(state),
+                          eventId: _eventId(state),
+                          events: dependencies.eventFeatures,
+                          repository: dependencies.financeManagement(
+                              _clanId(state),
+                              _eventId(state),
+                              auth.account!.id))),
                   GoRoute(
                     path: AppRoutes.eventFinanceChild,
                     builder: (_, state) => EventFinanceScreen(

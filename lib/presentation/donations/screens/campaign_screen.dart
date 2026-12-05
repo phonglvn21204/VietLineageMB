@@ -11,6 +11,8 @@ import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/app_section.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../widgets/donation_amount.dart';
+import '../widgets/campaign_progress.dart';
+import '../widgets/campaign_actions.dart';
 
 class CampaignScreen extends StatefulWidget {
   const CampaignScreen({super.key, required this.repository, required this.id});
@@ -106,10 +108,20 @@ class _CampaignScreenState extends State<CampaignScreen> {
                             Text(AppStrings.donationCloses(
                                 DateFormatter.eventTime(item.closesAt) ??
                                     item.closesAt!)),
-                          if (item.supportContact != null)
+                          if (item.supportContact != null) ...[
+                            const Text(AppStrings.donationSupport),
                             Text(item.supportContact!),
-                          if (item.cancellationRules != null)
+                          ],
+                          if (item.cancellationRules != null) ...[
+                            const Text(AppStrings.donationCancellationRules),
                             Text(item.cancellationRules!),
+                          ],
+                          if (item.eventId case final int eventId)
+                            TextButton(
+                                onPressed: () => context.push<void>(
+                                    AppRoutes.eventDetail(
+                                        widget.repository.clanId, eventId)),
+                                child: const Text(AppStrings.eventDetail)),
                         ]),
                     if (totals != null)
                       AppSection(title: AppStrings.donationSummary, children: [
@@ -119,11 +131,24 @@ class _CampaignScreenState extends State<CampaignScreen> {
                         DonationAmount(
                             label: AppStrings.donationNet,
                             amount: totals.netRecordedReceived),
-                        DonationAmount(
-                            label: AppStrings.donationTarget,
-                            amount: item.targetAmount),
+                        CampaignProgress(campaign: item, summary: totals),
                         const Text(AppStrings.donationNotBankBalance),
                       ]),
+                    if (controller.owner && item.status != 'CANCELLED')
+                      OutlinedButton(
+                        onPressed: controller.busy || controller.uncertain
+                            ? null
+                            : () async {
+                                await context.push<void>(AppRoutes.campaignEdit(
+                                    widget.repository.clanId, item.id));
+                                if (mounted) await controller.open();
+                              },
+                        child: const Text(AppStrings.campaignEdit),
+                      ),
+                    if (controller.owner)
+                      CampaignActions(controller: controller),
+                    if (controller.ownerError != null)
+                      const Text(AppStrings.permissionUnknown),
                     if (item.acceptsDonation || controller.uncertain)
                       AppSection(title: AppStrings.donationCreate, children: [
                         TextFormField(

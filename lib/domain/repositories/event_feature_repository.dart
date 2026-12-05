@@ -15,11 +15,15 @@ abstract interface class EventFeatureRepository {
   Future<EventDetail> save(int clanId, EventInput input,
       {EventDetail? original});
   Future<EventDetail> publish(EventDetail event);
+  Future<EventDetail> cancelEvent(EventDetail event);
+  Future<void> deleteDraft(EventDetail event);
   Future<PageData<EventMember>> members(int clanId, String query, int page);
   Future<PageData<EventOption>> responsible(int clanId, int page);
   Future<PageData<EventPlace>> places(int clanId, int page);
   Future<EventPlace> place(int clanId, int id);
   Future<EventPlace> createPlace(int clanId, PlaceDraft input);
+  Future<EventPlace> updatePlace(int clanId, int id, PlaceDraft input);
+  Future<void> deletePlace(int clanId, int id);
   Future<List<PlaceSuggestion>> suggestions(String query);
   Future<PlaceDraft> placeSuggestion(String id);
   Future<AnniversaryPreview> anniversary(int clanId, int memberId, int year);

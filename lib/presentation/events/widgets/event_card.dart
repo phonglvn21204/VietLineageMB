@@ -107,9 +107,14 @@ class _EventLabel extends StatelessWidget {
 
 class EventCard extends StatelessWidget {
   const EventCard(
-      {super.key, required this.event, required this.onTap, this.placeName});
+      {super.key,
+      required this.event,
+      required this.onTap,
+      this.placeName,
+      this.onEdit});
   final EventDetail event;
   final VoidCallback onTap;
+  final VoidCallback? onEdit;
   final String? placeName;
 
   @override
@@ -130,17 +135,34 @@ class EventCard extends StatelessWidget {
                 const SizedBox(height: AppSizes.gap),
                 Text(DateFormatter.eventTime(event.startTime) ??
                     AppStrings.notScheduled),
-                if (placeName != null) ...[
+                if (event.endTime != null)
+                  Text(AppStrings.eventEnds(
+                      DateFormatter.eventTime(event.endTime) ??
+                          AppStrings.notScheduled)),
+                ...[
                   const SizedBox(height: AppSizes.small),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Icon(AppAssets.locationIcon),
                       const SizedBox(width: AppSizes.small),
-                      Expanded(child: Text(placeName!)),
+                      Expanded(
+                          child: Text(placeName ??
+                              (event.locationId == null
+                                  ? AppStrings.eventNoLocation
+                                  : AppStrings.eventLocationUnavailable))),
                     ],
                   ),
                 ],
+                Wrap(spacing: AppSizes.small, children: [
+                  TextButton(
+                      onPressed: onTap,
+                      child: const Text(AppStrings.eventDetail)),
+                  if (onEdit != null)
+                    TextButton(
+                        onPressed: onEdit,
+                        child: const Text(AppStrings.editEvent)),
+                ]),
               ],
             ),
           ),
