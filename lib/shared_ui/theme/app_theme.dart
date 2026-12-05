@@ -54,7 +54,8 @@ ThemeData appTheme() {
     cardTheme: CardThemeData(
       color: AppColors.surface,
       surfaceTintColor: Colors.transparent,
-      elevation: 0,
+      elevation: 3,
+      shadowColor: AppColors.heritageShadow,
       margin: const EdgeInsets.only(bottom: AppSizes.small),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSizes.radius),
@@ -91,13 +92,24 @@ ThemeData appTheme() {
         minimumSize: const Size(AppSizes.buttonWidth, AppSizes.buttonHeight),
       ),
     ),
-    navigationBarTheme: const NavigationBarThemeData(
-      backgroundColor: AppColors.surface,
-      indicatorColor: AppColors.greenSoft,
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: AppColors.green,
+      indicatorColor: AppColors.goldLight,
       elevation: 0,
-      labelTextStyle: WidgetStatePropertyAll(
-        TextStyle(fontWeight: FontWeight.w600, fontSize: AppSizes.labelSize),
-      ),
+      iconTheme: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return IconThemeData(
+          color: selected ? AppColors.green : AppColors.goldSoft,
+        );
+      }),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return TextStyle(
+          color: selected ? Colors.white : AppColors.goldSoft,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          fontSize: AppSizes.labelSize,
+        );
+      }),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: AppColors.greenSoft,

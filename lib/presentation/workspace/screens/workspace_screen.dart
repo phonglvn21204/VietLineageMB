@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../app/app_routes.dart';
 import '../../../application/clans/workspace_controller.dart';
+import '../../../application/auth/auth_controller.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
+import '../../../shared_ui/widgets/heritage_hero.dart';
 import '../../events/screens/events_screen.dart';
 import '../../genealogy/screens/family_trees_screen.dart';
 import '../../home/screens/home_screen.dart';
@@ -27,11 +29,13 @@ class WorkspaceScreen extends StatelessWidget {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            clan?.name ?? AppStrings.workspace,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          title: workspace.tab == WorkspaceTab.home
+              ? const HeritageBrand()
+              : Text(
+                  clan?.name ?? AppStrings.workspace,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
           actions: [
             IconButton(
               tooltip: AppStrings.inbox,
@@ -92,7 +96,11 @@ class _WorkspaceBodyState extends State<_WorkspaceBody> {
                   onRetry: workspace.open)));
     }
     return IndexedStack(index: workspace.tab.index, children: [
-      HomeScreen(clan: clan, onSelect: workspace.selectTab),
+      HomeScreen(
+        clan: clan,
+        accountName: context.watch<AuthController>().account?.fullName,
+        onSelect: workspace.selectTab,
+      ),
       FamilyTreesScreen(controller: workspace.trees),
       if (_eventsVisited)
         EventsScreen(clanId: workspace.clanId)

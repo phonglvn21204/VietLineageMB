@@ -1,6 +1,11 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-05 — tích hợp UI/branding; pub get, format, analyze và unit/widget test CI đạt; xem trạng thái APK cuối file.
+Cập nhật lần cuối: 2026-12-06 — gom nhánh giao diện Premium và cập nhật bài kiểm thử banner đăng nhập.
+
+## Gom nhánh giao diện Premium (2026-12-06)
+
+- Gom 99 commit của `codex/mobile-premium-ui` tại `021fb26` thành một commit trên `origin/main` tại `9ec579f`. Giữ mã ứng dụng theo nhánh gốc. Cập nhật kiểm thử đăng nhập để tìm đúng ảnh minh họa của thiết kế mới và tiếp tục xác minh hành vi khi hiện bàn phím.
+- Flutter 3.41.6 chạy 145/145 test đạt, Dart format đạt cho 39 tệp Dart và build APK debug thành công. Analyzer có sáu thông báo API deprecated và không có lỗi hoặc cảnh báo.
 
 ## Tạo album và thêm ảnh trên Mobile (2026-12-05)
 
@@ -340,3 +345,20 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 ## Final QA normalization — 2026-12-05
 - QA on 7e626c5: functional fixes and independent Sandbox Check gesture passed. Initial full suite 132 PASS / 1 FAIL (refund-history gesture tapped before scroll settled). QA added pumpAndSettle after ensureVisible before tap; all five gesture tests and full suite 133/133 PASS locally, Android debug APK build PASS (QA-reported, not independently run here).
 - CI #141 (Flutter 3.29.3 / Dart 3.7.2) failed strict format only, 9 files; later steps skipped. Applied QA-supplied qa-format-normalized.patch exactly to 7e626c5, 9 files +43/-45, including the single test-helper line. No application behavior changes; strict workflow unchanged. Final pushed CI and Android fixture rerun still pending at commit time; do not claim final acceptance yet. All six groups preserved; no BE/Web/main/PR changes.
+
+## Premium Heritage UI — 2026-12-06
+- New isolated branch codex/mobile-premium-ui from main 9ec579f. Reviewed all 10 supplied mockups and Web tokens.css (yakimo123/VietLineage---FrontEnd). Reused bundled resources; no mockup as background or invented domain data.
+- Initial visual pass: adaptive home bento/temple gradient, shared card/input radius and navigation theme, login photo/form spacing, clan header/banyan avatar, genealogy header, event date/calendar/detail styling, donation/finance amount emphasis, library cover placeholder and profile card. Existing routes, controllers, permissions and financial calculations untouched. See docs/mobile-premium-ui.md for exact scope and remaining work.
+- New heritage_bento_test.dart not yet run. No local Flutter/Dart SDK, emulator or direct Git access; GitHub connector pushed changes. CI for 7e518b0 queued at check; strict workflow unchanged. Format/analyze/full tests/APK/device smoke, responsive review and screenshots pending. Not ready for merge; further per-screen refinements, secondary layouts and animation remain. No main push, PR, merge or BE/Web changes.
+
+## Premium Heritage UI — second visual pass, 2026-12-06
+- Continued from d7e2f5e on codex/mobile-premium-ui. Rebuilt home hero/greeting/current-clan layout and equal-height feature tiles, rounded navigation, login brand/photo/form, clan cards, genealogy header, events/calendar/detail/cards, recorded donation emphasis/progress, finance headers, adaptive paged albums, profile cover/avatar/logout. Shared HeritageHero, HeritageBrand, HeritageSectionTitle; existing assets and real data only.
+- Kept four existing tabs, routes, controllers, API, payment logic, permissions and financial formulas. No mock graph/stats/attendance or new account features. Added responsive album paging widget test. See docs/mobile-premium-ui.md.
+- Initial strict CI 47549261857 failed format; separate read-only diagnostic 47550920995 (Flutter 3.29.3) provided exact formatting diff for five changed UI files, applied and temporary diagnostic removed. Original workflow unchanged; CI 47551065339 on 341fb47 in progress at check. No local Flutter SDK/emulator, no device screenshots or final acceptance yet. Further mockup-specific refinements and secondary screens outstanding. No main push, PR, merge, BE/Web changes.
+
+## Donation / finance UI polish — 06/12/2026
+
+- Reorganized owner management into a full-width create-campaign CTA and responsive paired actions; moved summary above management and kept campaign/personal filters separate.
+- Added explicit MoneyDirection display semantics across donation receipts, bank credit/debit, finance reports and paid/confirmed records; income green, outflow red, pending/unknown neutral, net values by sign. No calculation or permission changes.
+- Redesigned donation notification inbox with unread summary, date and status cards, and unchanged refresh/mark-read/resolve flow.
+- Added donation_premium_ui_test.dart. Diagnostic CI 47552616161 (Flutter 3.29.3) passed pub get, analyze and focused tests (donation premium UI, heritage bento, paged grid). Applied exact formatter patch to seven files; removed temporary diagnostic workflow at 11cf257. Full strict CI and APK/device review are still pending. No main push, PR, merge, BE/Web changes.
