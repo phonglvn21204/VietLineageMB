@@ -88,8 +88,14 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(
-                  builder: (_) =>
-                      _AlbumScreen(tools: widget.tools, album: album),
+                  builder: (_) => AlbumScreen(
+                      tools: widget.tools,
+                      album: (
+                        id: album.id,
+                        name: album.name,
+                        description: album.description
+                      ),
+                      openMedia: () => widget.tools.openAlbum(album.id)),
                 )),
                 child: Column(children: [
                   if (album.cover case final Uri cover)
@@ -109,18 +115,20 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
       );
 }
 
-class _AlbumScreen extends StatefulWidget {
-  const _AlbumScreen({required this.tools, required this.album});
+class AlbumScreen extends StatefulWidget {
+  const AlbumScreen(
+      {super.key, this.tools, required this.album, required this.openMedia});
 
-  final MemberToolsController tools;
-  final ClanAlbum album;
+  final MemberToolsController? tools;
+  final PublicAlbum album;
+  final PagedController<ClanMedia> Function() openMedia;
 
   @override
-  State<_AlbumScreen> createState() => _AlbumScreenState();
+  State<AlbumScreen> createState() => _AlbumScreenState();
 }
 
-class _AlbumScreenState extends State<_AlbumScreen> {
-  late final _media = widget.tools.openAlbum(widget.album.id);
+class _AlbumScreenState extends State<AlbumScreen> {
+  late final _media = widget.openMedia();
 
   @override
   void dispose() {
@@ -131,7 +139,7 @@ class _AlbumScreenState extends State<_AlbumScreen> {
   Future<void> _addPhoto() async {
     final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) =>
-          _AddAlbumPhoto(tools: widget.tools, albumId: widget.album.id),
+          _AddAlbumPhoto(tools: widget.tools!, albumId: widget.album.id),
     ));
     if (saved == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -165,11 +173,12 @@ class _AlbumScreenState extends State<_AlbumScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(widget.album.name), actions: [
-          IconButton(
-            tooltip: AppStrings.mediaAddPhoto,
-            icon: const Icon(AppAssets.photoIcon),
-            onPressed: _addPhoto,
-          ),
+          if (widget.tools != null)
+            IconButton(
+              tooltip: AppStrings.mediaAddPhoto,
+              icon: const Icon(AppAssets.photoIcon),
+              onPressed: _addPhoto,
+            ),
         ]),
         body: SafeArea(
           child: PagedList<ClanMedia>(

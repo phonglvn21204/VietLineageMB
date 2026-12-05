@@ -31,6 +31,24 @@ class ApiClient {
 
   Future<void> putSignedPhoto(
       Uri uri, Uint8List bytes, Map<String, String> headers) async {
+    _validateStorage(uri, headers);
+    try {
+      await _dio.putUri<void>(uri,
+          data: bytes,
+          options: Options(
+            headers: headers,
+            followRedirects: false,
+            sendTimeout: const Duration(seconds: 60),
+            receiveTimeout: const Duration(seconds: 30),
+            validateStatus: (status) =>
+                status != null && status >= 200 && status < 300,
+          ));
+    } on DioException {
+      throw const ApiError(AppStrings.mediaUploadFailed);
+    }
+  }
+
+  void _validateStorage(Uri uri, Map<String, String> headers) {
     const blocked = {
       'authorization',
       'cookie',
@@ -45,19 +63,26 @@ class ApiClient {
             .any((key) => blocked.contains(key.toLowerCase()))) {
       throw const ApiError(AppStrings.mediaStorageUnavailable);
     }
+  }
+
+  Future<Uint8List> readSignedPhoto(
+      Uri uri, Map<String, String> headers) async {
+    _validateStorage(uri, headers);
     try {
-      await _dio.putUri<void>(uri,
-          data: bytes,
+      final response = await _dio.getUri<Uint8List>(uri,
           options: Options(
             headers: headers,
+            responseType: ResponseType.bytes,
             followRedirects: false,
-            sendTimeout: const Duration(seconds: 60),
-            receiveTimeout: const Duration(seconds: 30),
-            validateStatus: (status) =>
-                status != null && status >= 200 && status < 300,
+            validateStatus: (status) => status == 200,
           ));
+      final bytes = response.data;
+      if (bytes == null || bytes.isEmpty) {
+        throw const ApiError(AppStrings.mediaUnavailable);
+      }
+      return bytes;
     } on DioException {
-      throw const ApiError(AppStrings.mediaUploadFailed);
+      throw const ApiError(AppStrings.mediaUnavailable);
     }
   }
 
@@ -85,6 +110,9 @@ class ApiClient {
     _tokens = null;
     await store.clear();
   }
+
+  Future<dynamic> publicGet(String path, {Map<String, dynamic>? query}) =>
+      _send('GET', path, query: query);
 
   Future<dynamic> publicPost(String path, Map<String, dynamic> body) =>
       _send('POST', path, body: body);
@@ -271,8 +299,8 @@ class ApiClient {
         data: body,
         queryParameters: query,
         options: Options(method: method, followRedirects: false, headers: {
-          if (token != null) 'Authorization': 'Bearer $token',
           if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey,
+          if (token != null) 'Authorization': 'Bearer $token',
           if (websiteToken != null) 'X-Website-Access-Token': websiteToken
         }),
       );

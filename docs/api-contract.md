@@ -30,3 +30,30 @@ Endpoint paths are centralized in lib/api_client/api_endpoints.dart. Authenticat
 Event feature contracts and exact source refs: [mobile-events.md](mobile-events.md). All event mutations carry expectedVersion when applicable; reminder edits also carry expectedEventVersion. Notification read uses POST without a JSON body.
 
 Donation/finance source reconciliation and rollout inventory: [mobile-donation-finance.md](mobile-donation-finance.md). Scope, versions and idempotency required before money mutations; not a live verification.
+
+### Thư viện ảnh, thông báo, phản ánh và phục hồi ảnh
+
+Đối chiếu BE tại `44effb825d810b9de4e583f7a28c64be4db0b352` và Web tại `f8f73b9dec8c75faa02be9da2fc47fae2ff68e2d`. Tham chiếu BE gồm `ClanMediaAlbumController`, `GuestWebsiteController` và `GuestWebsiteResourcesService`, `ReportController` và `ReportReceiptResponse`, `RestorationController` và `RestorationServiceImpl`.
+
+| Luồng | Endpoint hiện dùng sau `/api/v1` | Điều kiện demo staging |
+|---|---|---|
+| Thư viện ảnh | GET `/clans/{clanId}/media-albums`, `/clans/{clanId}/media-albums/{albumId}`; khách dùng GET `/public/clan-websites/{slug}/albums` và `/public/clan-websites/{slug}/albums/{albumId}?page=0` | Thành viên có quyền đọc album. Với khách, website đã xuất bản ở chế độ PUBLIC, chọn album trong `guestAlbumIds` và có ảnh thuộc kho quản lý. Mở liên kết gia đình rồi chọn Album công khai, mở album và chạm ảnh. |
+| Thông báo | GET `/notifications`, POST `/notifications/{id}/read`, GET chi tiết sự kiện theo clan đã xác minh | Tài khoản có thông báo sự kiện IN_APP. Chạm thông báo chưa đọc, kiểm tra tên sự kiện rồi quay lại xem trạng thái đã đọc. |
+| Phản ánh | POST `/clans/{clanId}/reports`, GET `/reports/me`, GET `/reports/me/{id}` | Thành viên gửi phản ánh về trang dòng họ. Người có quyền kết luận trên Web. Thành viên làm mới chi tiết trên Mobile để xem `outcomeCode` hoặc ghi chú nếu BE cấp. |
+| Phục hồi ảnh AI | Trong `/clans/{clanId}`, GET `/restoration-usage`, POST `/restoration-uploads`, PUT lên kho, GET `/restoration-uploads/{id}` để kiểm tra lại tệp, POST `/restoration-uploads/{id}/finalize`, POST `/restoration-requests` với `Idempotency-Key`, GET danh sách với bộ lọc `status` và GET chi tiết. Hủy bằng POST `/restoration-requests/{id}/cancel` với `expectedVersion` khi đang `PENDING`. Ảnh dùng GET `/restoration-requests/{id}/original` hoặc `/result`. | Tài khoản được BE cấp quyền, còn lượt và BE đã bật tiếp nhận yêu cầu, kho riêng, worker và nhà cung cấp AI. Chọn JPG/PNG tối đa 10 MB và 20 megapixel, xác nhận và gửi. Mở yêu cầu để theo dõi tự động, đối chiếu hai ảnh bằng thanh kéo và lưu ảnh qua trình chọn tệp Android. |
+
+Phần phục hồi ảnh được đối chiếu với BE `21889c2` (`RestorationController`, DTO và `RestorationServiceImpl`) và Web `f8f73b9` (`backend-restoration`). Ảnh gốc và ảnh kết quả tải qua link ký sẵn khi người dùng yêu cầu. Lệnh hủy gửi một lần và tải lại trạng thái để phản ánh kết quả thực tế của BE.
+
+Để chạy trên BE test, truyền `--dart-define=API_BASE_URL=https://<origin-be-staging>` khi chạy Flutter. Nếu kho ký sẵn khác origin API, thêm `--dart-define=STORAGE_ALLOWED_ORIGINS=https://<origin-kho>`. API chỉ nhận origin và ứng dụng tự thêm `/api/v1`. Lời gọi xuống kho nhận URL và header ký sẵn từ BE. Mobile kiểm tra hạn, HTTP method và origin trước khi gửi, giữ Bearer ở API app và giữ lại idempotency key khi thử gửi lại cùng ảnh và chế độ.
+
+Với stack PostgreSQL và MinIO trong `docs/local-development.md` của BE, Android dùng `adb reverse` cho cả cổng API và cổng MinIO để giữ nguyên hostname trên URL ký sẵn. Ví dụ với các cổng mặc định:
+
+```powershell
+adb reverse tcp:18080 tcp:18080
+adb reverse tcp:19000 tcp:19000
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:18080 --dart-define=STORAGE_ALLOWED_ORIGINS=http://localhost:19000
+```
+
+`STORAGE_ALLOWED_ORIGINS` phải trùng origin BE trả về. Bản debug chỉ cho phép kho HTTP trên địa chỉ loopback đã cấu hình. Bản release yêu cầu HTTPS cho truyền tải ký sẵn.
+
+BE local được kiểm tra ở commit `21889c2`. Script `scripts/Start-LocalDev.ps1` dùng Docker Compose và cần file `.env` theo cấu hình BE. Script tạo `.env.docker` và nạp tài khoản demo. Mật khẩu nằm ở `LOCAL_DEMO_PASSWORD` trong file local này. Để demo album khách, cấu hình BE với `WEBSITE_SHARING_ENABLED`, `WEBSITE_SHARING_PUBLIC_ENABLED` và `WEBSITE_SHARING_LIMITER_KEY`, sau đó xuất bản website và chọn album chia sẻ trên Web. Để demo AI, cần cấu hình provider, bật `RESTORATION_WORKER_ENABLED`, bật nhận yêu cầu trong cấu hình quản trị BE và cấp lượt cho dòng họ test.

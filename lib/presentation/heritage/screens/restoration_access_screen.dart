@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../application/member_tools/member_tools_controller.dart';
+import '../../../domain/models/restoration.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import 'photo_restoration_screen.dart';
@@ -16,15 +17,18 @@ class RestorationAccessScreen extends StatefulWidget {
 }
 
 class _RestorationAccessScreenState extends State<RestorationAccessScreen> {
-  late Future<bool> _access = widget.tools.canRestore();
+  late final _controller = widget.tools.restoration();
+  late Future<RestorationUsage?> _access = _controller.usage();
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<bool>(
+  Widget build(BuildContext context) => FutureBuilder<RestorationUsage?>(
         future: _access,
         builder: (context, snapshot) {
+          final usage = snapshot.data;
           if (snapshot.connectionState == ConnectionState.done &&
-              snapshot.data == true) {
-            return const PhotoRestorationScreen();
+              usage != null) {
+            return PhotoRestorationScreen(
+                controller: _controller, usage: usage);
           }
           return Scaffold(
             appBar: AppBar(title: const Text(AppStrings.restorePhoto)),
@@ -36,8 +40,8 @@ class _RestorationAccessScreenState extends State<RestorationAccessScreen> {
                   : snapshot.hasError
                       ? ErrorRetryView(
                           message: displayError(snapshot.error!),
-                          onRetry: () => setState(
-                              () => _access = widget.tools.canRestore()))
+                          onRetry: () =>
+                              setState(() => _access = _controller.usage()))
                       : const EmptyState(
                           message: AppStrings.restorationOwnerOnly),
             ))),

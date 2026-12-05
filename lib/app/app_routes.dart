@@ -65,6 +65,9 @@ abstract final class AppRoutes {
       '${eventDetail(clanId, eventId)}/$eventFinanceChild';
   static const guestRoute = '/families/:slug';
   static const guestSlugParam = 'slug';
+  static const guestAlbumsChild = 'photos';
+  static String guestAlbums(String slug) =>
+      '${guestEvents(slug)}/$guestAlbumsChild';
   static String guestEvents(String slug) =>
       '/families/${Uri.encodeComponent(slug)}';
   static const notifications = '/notifications';

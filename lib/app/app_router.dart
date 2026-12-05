@@ -15,6 +15,7 @@ import '../presentation/donations/screens/donation_detail_screen.dart';
 import '../application/member_tools/member_tools_controller.dart';
 import '../presentation/feedback/screens/member_reports_screen.dart';
 import '../presentation/heritage/screens/member_library_screen.dart';
+import '../presentation/heritage/screens/public_library_screen.dart';
 import '../presentation/heritage/screens/restoration_access_screen.dart';
 import '../application/events/guest_events_controller.dart';
 import '../domain/models/guest_event.dart';
@@ -124,7 +125,19 @@ GoRouter createRouter(AppDependencies dependencies) {
                   return controller;
                 },
                 child: const GuestEventsScreen());
-          }),
+          },
+          routes: [
+            GoRoute(
+                path: AppRoutes.guestAlbumsChild,
+                builder: (_, state) {
+                  final controller = PublicLibraryController(
+                    state.pathParameters[AppRoutes.guestSlugParam]!,
+                    dependencies.memberTools,
+                  );
+                  return PublicLibraryScreen(
+                      albums: controller.open, openAlbum: controller.album);
+                }),
+          ]),
       GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashScreen()),
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
       GoRoute(

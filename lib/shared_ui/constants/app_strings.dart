@@ -89,6 +89,8 @@ abstract final class AppStrings {
       'Không kết nối được máy chủ. Kiểm tra mạng và địa chỉ API.';
   static const serverError =
       'Máy chủ chưa xử lý được yêu cầu. Vui lòng thử lại.';
+  static const websiteSharingUnavailable =
+      'Tính năng chia sẻ trang dòng họ hiện chưa khả dụng.';
   static const invalidResponse = 'Phản hồi máy chủ không hợp lệ.';
   static const rejected = 'Máy chủ từ chối yêu cầu.';
   static const scopeMismatch =
@@ -701,6 +703,70 @@ abstract final class AppStrings {
   static const mediaUploaded = 'Đã thêm ảnh vào album.';
   static const mediaFile = 'Tệp tư liệu';
   static const mediaUnavailable = 'Không mở được tư liệu này.';
+  static const publicPhotoLibrary = 'Album công khai';
+  static const refresh = 'Làm mới';
+  static const restorationNoJobs = 'Chưa có yêu cầu phục hồi ảnh.';
+  static const restorationInvalidPhoto =
+      'Chọn ảnh JPG hoặc PNG có dung lượng tối đa 10 MB.';
+  static const restorationBasicMode = 'Phục hồi ảnh';
+  static const restorationColorMode = 'Phục hồi và tô màu';
+  static const restorationSubmitConsent =
+      'Tôi có quyền sử dụng ảnh này và đồng ý gửi ảnh để AI xử lý.';
+  static const restorationViewResult = 'Xem ảnh phục hồi';
+  static const restorationAllStatuses = 'Tất cả trạng thái';
+  static const restorationChoosePhoto = 'Chọn ảnh JPG/PNG';
+  static const restorationNoQuota =
+      'Bạn có thể xem trước ảnh. Cần thêm lượt phục hồi để gửi yêu cầu AI.';
+  static const restorationCheckUpload = 'Kiểm tra lại tệp tải lên';
+  static const restorationUploadVerifying =
+      'Tệp đang được xác minh. Vui lòng kiểm tra lại sau.';
+  static const restorationPhotoDimensions =
+      'Ảnh phải có kích thước tối đa 20 megapixel.';
+  static const restorationViewOriginal = 'Xem ảnh gốc';
+  static const restorationCompare = 'Đối chiếu ảnh gốc và ảnh phục hồi';
+  static const restorationCancelJob = 'Hủy yêu cầu phục hồi';
+  static const restorationCancelPrompt =
+      'Yêu cầu đang chờ sẽ được hủy và lượt đã giữ sẽ được trả lại.';
+  static const restorationKeepJob = 'Giữ yêu cầu';
+  static const restorationSaveOriginal = 'Lưu ảnh gốc';
+  static const restorationSaveResult = 'Lưu ảnh phục hồi';
+  static const restorationSaved = 'Đã lưu ảnh.';
+  static const restorationSaveFailed = 'Không lưu được ảnh. Vui lòng thử lại.';
+  static String restorationQuota(int limit, int consumed, int reserved) =>
+      'Hạn mức: $limit · Đã dùng: $consumed · Đang giữ: $reserved';
+  static String restorationComparisonPosition(int percent) =>
+      '$percent% ảnh phục hồi';
+  static String restorationRemaining(int count) => 'Còn $count lượt phục hồi';
+  static String restorationStatus(String status) => switch (status) {
+        'PENDING' => 'Đang chờ xử lý',
+        'PROCESSING' => 'Đang phục hồi',
+        'SAVING' => 'Đang lưu kết quả',
+        'DONE' => 'Đã phục hồi',
+        'FAILED' => 'Phục hồi thất bại',
+        'REJECTED' => 'Bị từ chối xử lý',
+        'CANCELLED' => 'Đã hủy',
+        _ => 'Chưa xác định kết quả',
+      };
+  static String? restorationFailure(String status, String? code) =>
+      switch (code) {
+        'PROVIDER_NO_IMAGE' => 'Dịch vụ AI không trả về ảnh.',
+        'PROVIDER_INVALID_IMAGE' => 'Dịch vụ AI trả về ảnh không hợp lệ.',
+        'PROVIDER_UNAVAILABLE' => 'Dịch vụ AI tạm thời không nhận xử lý.',
+        'PROVIDER_OUTCOME_UNKNOWN' =>
+          'Hệ thống đang đối chiếu kết quả với dịch vụ AI.',
+        'OWNER_ACCESS_CHANGED' =>
+          'Quyền phục hồi ảnh đã thay đổi trước khi xử lý.',
+        'PREPARATION_EXHAUSTED' =>
+          'Hệ thống không chuẩn bị được ảnh để gửi xử lý.',
+        _
+            when code != null &&
+                RegExp(r'^PROVIDER_HTTP_\d{3}$').hasMatch(code) =>
+          'Dịch vụ AI trả lỗi ${code.substring('PROVIDER_HTTP_'.length)}.',
+        _ when status == 'FAILED' || status == 'REJECTED' =>
+          'Máy chủ chưa cung cấp lý do chi tiết.',
+        _ => null,
+      };
+
   static const restorationOwnerOnly =
       'Chỉ chủ dòng họ được sử dụng phục hồi ảnh AI.';
   static const noReports = 'Bạn chưa gửi phản ánh nào.';
@@ -712,6 +778,14 @@ abstract final class AppStrings {
       'Nội dung phản ánh không còn khả dụng.';
   static const reportReviewNote = 'Kết quả xử lý';
   static String reportNumber(int id) => 'Phản ánh #$id';
+  static const reportOutcomeTitle = 'Kết quả xử lý';
+  static String reportOutcome(String code) => switch (code) {
+        'ACTION_VERIFIED' => 'Đã xác minh hành động xử lý',
+        'NOT_SUBSTANTIATED' => 'Chưa có căn cứ',
+        'NO_VIOLATION' => 'Không phát hiện vi phạm',
+        'INSUFFICIENT_INFORMATION' => 'Chưa đủ thông tin',
+        _ => 'Chưa có mô tả kết quả',
+      };
   static String reportStatus(String status) => switch (status) {
         'PENDING' => 'Chờ xem xét',
         'REVIEWING' => 'Đang xem xét',

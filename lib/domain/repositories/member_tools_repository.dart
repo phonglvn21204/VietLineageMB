@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../models/page_data.dart';
+import '../models/restoration.dart';
 
 typedef ClanAlbum = ({
   int id,
@@ -10,11 +11,13 @@ typedef ClanAlbum = ({
   Uri? cover
 });
 typedef ClanMedia = ({int id, String? caption, bool isImage, Uri? url});
+typedef PublicAlbum = ({int id, String name, String? description});
 typedef ReportReceipt = ({int id, String status, String submittedAt});
 typedef ReportDetail = ({
   ReportReceipt receipt,
   String? description,
-  String? note
+  String? note,
+  String? outcomeCode,
 });
 
 enum WebsiteReportReason {
@@ -44,4 +47,18 @@ abstract interface class MemberToolsRepository {
   Future<ReportDetail> report(int id);
   Future<ReportReceipt> submit(int clanId, WebsiteReport input);
   Future<bool> canRestore(int clanId);
+  Future<RestorationUsage?> restorationUsage(int clanId);
+  Future<RestorationUpload> prepareRestoration(int clanId, Uint8List bytes,
+      {void Function(int id)? onTicket});
+  Future<RestorationUpload> recoverRestorationUpload(int clanId, int id);
+  Future<RestorationJob> submitRestoration(
+      int clanId, RestorationUpload upload, RestorationMode mode, String key);
+  Future<PageData<RestorationJob>> restorationJobs(int clanId, int page,
+      {RestorationFilter? filter});
+  Future<RestorationJob> restorationJob(int clanId, int id);
+  Future<RestorationJob> cancelRestoration(int clanId, RestorationJob job);
+  Future<Uint8List> restorationOriginal(int clanId, int id);
+  Future<Uint8List> restorationResult(int clanId, int id);
+  Future<PageData<PublicAlbum>> publicAlbums(String slug);
+  Future<PageData<ClanMedia>> publicAlbum(String slug, int id, int page);
 }

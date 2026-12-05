@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../app/app_routes.dart';
 import '../../../application/events/guest_events_controller.dart';
 import '../widgets/guest_link_entry.dart';
 import '../widgets/event_card.dart';
@@ -97,6 +99,13 @@ class _GuestEventsScreenState extends State<GuestEventsScreen>
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const Text(AppStrings.guestNotice),
+                            if (selected == null)
+                              OutlinedButton(
+                                onPressed: () => context.push<void>(
+                                    AppRoutes.guestAlbums(controller.slug)),
+                                child:
+                                    const Text(AppStrings.publicPhotoLibrary),
+                              ),
                             if (selected == null && !controller.busy)
                               const GuestLinkEntry(replace: true),
                             if (controller.busy) const LoadingView(),

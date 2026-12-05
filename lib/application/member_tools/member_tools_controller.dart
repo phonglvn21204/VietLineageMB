@@ -3,12 +3,16 @@ import 'dart:math';
 import '../../domain/models/page_data.dart';
 import '../../domain/repositories/member_tools_repository.dart';
 import '../common/paged_controller.dart';
+import 'restoration_controller.dart';
 
 class MemberToolsController {
   MemberToolsController(this.clanId, this._repository);
 
   final int clanId;
   final MemberToolsRepository _repository;
+
+  RestorationController restoration() =>
+      RestorationController(clanId, _repository);
 
   Future<PageData<ClanAlbum>> albums(int page, String keyword) =>
       _repository.albums(clanId, page, keyword);
@@ -35,4 +39,17 @@ class MemberToolsController {
     return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
         '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
   }
+}
+
+class PublicLibraryController {
+  PublicLibraryController(this.slug, this._repository);
+  final String slug;
+  final MemberToolsRepository _repository;
+
+  PagedController<PublicAlbum> open() =>
+      PagedController<PublicAlbum>((_) => _repository.publicAlbums(slug))
+        ..start();
+  PagedController<ClanMedia> album(int id) => PagedController<ClanMedia>(
+      (page) => _repository.publicAlbum(slug, id, page))
+    ..start();
 }

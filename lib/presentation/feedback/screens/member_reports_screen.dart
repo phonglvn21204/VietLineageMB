@@ -89,10 +89,17 @@ class _ReportDetailScreen extends StatefulWidget {
 
 class _ReportDetailScreenState extends State<_ReportDetailScreen> {
   late Future<ReportDetail> _detail = widget.tools.report(widget.id);
+  void _refresh() => setState(() => _detail = widget.tools.report(widget.id));
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(AppStrings.reportNumber(widget.id))),
+        appBar:
+            AppBar(title: Text(AppStrings.reportNumber(widget.id)), actions: [
+          IconButton(
+              onPressed: _refresh,
+              tooltip: AppStrings.refresh,
+              icon: const Icon(AppAssets.refreshIcon)),
+        ]),
         body: SafeArea(
             child: FutureBuilder<ReportDetail>(
           future: _detail,
@@ -104,8 +111,7 @@ class _ReportDetailScreenState extends State<_ReportDetailScreen> {
               return Center(
                   child: ErrorRetryView(
                 message: displayError(snapshot.error!),
-                onRetry: () =>
-                    setState(() => _detail = widget.tools.report(widget.id)),
+                onRetry: _refresh,
               ));
             }
             final detail = snapshot.requireData;
@@ -122,6 +128,10 @@ class _ReportDetailScreenState extends State<_ReportDetailScreen> {
                       title: const Text(AppStrings.feedbackDetails),
                       subtitle: Text(detail.description ??
                           AppStrings.reportContentUnavailable)),
+                  if (detail.outcomeCode case final String outcome)
+                    ListTile(
+                        title: const Text(AppStrings.reportOutcomeTitle),
+                        subtitle: Text(AppStrings.reportOutcome(outcome))),
                   if (detail.note case final String note)
                     ListTile(
                         title: const Text(AppStrings.reportReviewNote),

@@ -23,6 +23,7 @@ abstract final class AppAssets {
   static const showPasswordIcon = Icons.visibility;
   static const hidePasswordIcon = Icons.visibility_off;
   static const nextIcon = Icons.chevron_right;
+  static const refreshIcon = Icons.refresh;
   static const libraryIcon = Icons.photo_library_outlined;
   static const restorePhotoIcon = Icons.auto_fix_high_outlined;
   static const noticesIcon = Icons.notifications_outlined;
