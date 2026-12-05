@@ -596,6 +596,7 @@ abstract final class AppStrings {
       };
   static const donationSummary = 'Tổng ghi nhận';
   static const donationNotices = 'Thông báo đóng góp';
+  static const donationManagement = 'Quản lý đóng góp';
   static const donationLedger = 'Sổ đóng góp dòng họ';
   static const donationOwnerPending = 'Toàn dòng họ chờ xác nhận (số đăng ký)';
   static const donationDonorUnknown = 'Chưa có tên người đóng góp';
