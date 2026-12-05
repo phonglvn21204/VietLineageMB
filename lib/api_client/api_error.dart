@@ -11,14 +11,16 @@ class ApiError extends AppFailure {
     final status = error.response?.statusCode;
     final body = error.response?.data;
     final code = body is Map ? body['errorCode']?.toString() : null;
-    final message = switch (status) {
-      400 => AppStrings.badRequest,
-      401 => AppStrings.unauthorized,
-      403 => AppStrings.forbidden,
-      404 => AppStrings.notFound,
-      409 => AppStrings.conflict,
-      429 => AppStrings.rateLimit,
-      null => AppStrings.networkError,
+    final message = switch ((status, code)) {
+      (503, 'WEBSITE_SHARING_UNAVAILABLE') =>
+        AppStrings.websiteSharingUnavailable,
+      (400, _) => AppStrings.badRequest,
+      (401, _) => AppStrings.unauthorized,
+      (403, _) => AppStrings.forbidden,
+      (404, _) => AppStrings.notFound,
+      (409, _) => AppStrings.conflict,
+      (429, _) => AppStrings.rateLimit,
+      (null, _) => AppStrings.networkError,
       _ => AppStrings.serverError,
     };
     return ApiError(message, status: status, code: code);
@@ -27,4 +29,3 @@ class ApiError extends AppFailure {
   @override
   String toString() => message;
 }
-

@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vietlineage_mobile/application/common/paged_controller.dart';
+import 'package:vietlineage_mobile/application/member_tools/restoration_controller.dart';
+import 'package:vietlineage_mobile/domain/models/page_data.dart';
+import 'package:vietlineage_mobile/domain/models/restoration.dart';
+import 'package:vietlineage_mobile/domain/repositories/member_tools_repository.dart';
 import 'package:vietlineage_mobile/presentation/feedback/screens/feedback_screen.dart';
 import 'package:vietlineage_mobile/presentation/heritage/screens/photo_library_screen.dart';
 import 'package:vietlineage_mobile/presentation/heritage/screens/photo_restoration_screen.dart';
+import 'package:vietlineage_mobile/presentation/heritage/screens/restoration_job_screen.dart';
+import 'package:vietlineage_mobile/presentation/heritage/screens/public_library_screen.dart';
+import 'package:vietlineage_mobile/shared_ui/constants/app_assets.dart';
 import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
 
 void main() {
@@ -25,26 +33,105 @@ void main() {
     expect(find.byType(InteractiveViewer), findsOneWidget);
   });
 
-  testWidgets('selects an image without reporting AI success', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: PhotoRestorationScreen()));
-    await tester.scrollUntilVisible(
-        find.text(AppStrings.chooseSamplePhoto), 100);
-    await tester.tap(find.text(AppStrings.chooseSamplePhoto));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(AppStrings.clanTemple));
-    await tester.pumpAndSettle();
-    expect(
-        find.byWidgetPredicate((widget) =>
-            widget is Image && widget.semanticLabel == AppStrings.clanTemple),
-        findsOneWidget);
-    await tester.scrollUntilVisible(
-        find.text(AppStrings.changeSamplePhoto), 100);
-    expect(find.text(AppStrings.changeSamplePhoto), findsOneWidget);
-    await tester.scrollUntilVisible(find.byType(FilledButton), 100);
-    final action = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, AppStrings.startRestoration),
+  testWidgets('guest opens a public album and views the photo full screen',
+      (tester) async {
+    const photo = NetworkImage('https://storage.example.test/photo.jpg');
+    final cache = PaintingBinding.instance.imageCache;
+    cache.putIfAbsent(
+      photo,
+      () => const ExactAssetImage(AppAssets.templePhoto)
+          .resolve(ImageConfiguration.empty)
+          .completer!,
     );
-    expect(action.onPressed, isNull);
+    addTearDown(() => cache.evict(photo));
+    await tester.pumpWidget(MaterialApp(
+      home: PublicLibraryScreen(
+        albums: () => PagedController<PublicAlbum>((_) async => const PageData(
+            [(id: 7, name: 'Album công khai', description: null)],
+            last: true))
+          ..start(),
+        openAlbum: (id) {
+          expect(id, 7);
+          return PagedController<ClanMedia>((_) async => PageData([
+                (
+                  id: 12,
+                  caption: 'Ảnh đã chia sẻ',
+                  isImage: true,
+                  url: Uri.parse(photo.url)
+                ),
+              ], last: true))
+            ..start();
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Album công khai'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(AppStrings.mediaAddPhoto), findsNothing);
+    await tester.tap(find.text('Ảnh đã chia sẻ'));
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+  });
+
+  testWidgets('shows quota and the reason a restoration failed',
+      (tester) async {
+    final controller = RestorationController(7, _RestorationFixture());
+    await tester.pumpWidget(MaterialApp(
+      home: PhotoRestorationScreen(
+          controller: controller,
+          usage: const (limit: 3, consumed: 2, reserved: 1, remaining: 0)),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.restorationRemaining(0)), findsOneWidget);
+    expect(find.text(AppStrings.restorationQuota(3, 2, 1)), findsOneWidget);
+    await tester.tap(find.text(AppStrings.restorationChoosePhoto));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.restorationNoQuota), findsOneWidget);
+    expect(
+      tester
+          .widget<OutlinedButton>(find.widgetWithText(
+              OutlinedButton, AppStrings.restorationChoosePhoto))
+          .onPressed,
+      isNotNull,
+    );
+    expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, AppStrings.startRestoration),
+            )
+            .onPressed,
+        isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.reportNumber(12)));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.restorationStatus('FAILED')), findsOneWidget);
+    expect(
+        find.text(
+            AppStrings.restorationFailure('FAILED', 'PROVIDER_NO_IMAGE')!),
+        findsOneWidget);
+  });
+
+  testWidgets('pending restoration requires confirmation before cancellation',
+      (tester) async {
+    final fixture = _RestorationFixture(status: 'PENDING');
+    await tester.pumpWidget(MaterialApp(
+      home: RestorationJobScreen(
+        controller: RestorationController(7, fixture),
+        initial: fixture.current,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(
+        find.widgetWithText(OutlinedButton, AppStrings.restorationCancelJob));
+    await tester.pumpAndSettle();
+    expect(fixture.cancelledVersion, isNull);
+    await tester.tap(
+        find.widgetWithText(FilledButton, AppStrings.restorationCancelJob));
+    await tester.pumpAndSettle();
+    expect(fixture.cancelledVersion, 1);
+    expect(
+        find.text(AppStrings.restorationStatus('CANCELLED')), findsOneWidget);
   });
 
   testWidgets('accepts feedback fields with sending unavailable',
@@ -64,4 +151,46 @@ void main() {
     );
     expect(action.onPressed, isNull);
   });
+}
+
+class _RestorationFixture implements MemberToolsRepository {
+  _RestorationFixture({this.status = 'FAILED'});
+
+  String status;
+  int? cancelledVersion;
+
+  static const RestorationJob _failed = (
+    id: 12,
+    version: 1,
+    status: 'FAILED',
+    errorCode: 'PROVIDER_NO_IMAGE',
+    hasResult: false,
+  );
+
+  RestorationJob get current => (
+        id: _failed.id,
+        version: cancelledVersion == null ? 1 : 2,
+        status: status,
+        errorCode: status == 'FAILED' ? _failed.errorCode : null,
+        hasResult: false,
+      );
+
+  @override
+  Future<PageData<RestorationJob>> restorationJobs(int clanId, int page,
+          {RestorationFilter? filter}) async =>
+      PageData([current], last: true);
+
+  @override
+  Future<RestorationJob> restorationJob(int clanId, int id) async => current;
+
+  @override
+  Future<RestorationJob> cancelRestoration(
+      int clanId, RestorationJob job) async {
+    cancelledVersion = job.version;
+    status = 'CANCELLED';
+    return current;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

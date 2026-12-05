@@ -2,6 +2,49 @@
 
 Cập nhật lần cuối: 2026-12-05 — tích hợp UI/branding; pub get, format, analyze và unit/widget test CI đạt; xem trạng thái APK cuối file.
 
+## Sửa kiểm tra định dạng CI (2026-12-05)
+
+- Trên `feat/mobile-heritage-review`, run của commit `6e7d819` dừng ở định dạng `lib/app/app.dart`. Đã định dạng lại bằng Dart đi kèm Flutter 3.29.3. Lệnh format của workflow kiểm tra 202 file, 0 thay đổi. Dart analyze sạch, 137/137 test đạt và APK debug build thành công. Bản sửa đang ở local, chưa chạy trên GitHub Actions.
+
+## Ghép thay đổi sau khi cập nhật main (2026-12-05)
+
+- Nhánh `feat/mobile-heritage-completion` đã cập nhật tới `45a8f4a`. Giải quyết năm xung đột khi áp stash. Giữ query và kiểm tra khóa idempotency của API tài chính, các thao tác phục hồi ảnh thật, ảnh minh họa từ main, cùng tài liệu tích hợp của cả hai phía. Bản stash vẫn còn. Hai file cấu hình tooling được giữ ở working tree ngoài commit tính năng.
+- Kiểm tra bản ghép: Dart format và git diff check đạt, Flutter analyze sạch, 137/137 test đạt. Gradle build APK Android debug thành công. Chưa kiểm tra tích hợp trực tiếp trên máy ảo sau khi ghép.
+
+## Chọn ảnh phục hồi khi hết lượt (2026-12-05)
+
+- Mobile cho mở màn chọn và xem trước JPG/PNG dù dòng họ còn 0 lượt, theo hành vi Web `f8f73b9`. Thao tác tải lên và gửi yêu cầu vẫn cần lượt. Sửa `photo_restoration_screen.dart`, chuỗi UI và kiểm thử widget cho trạng thái 0 lượt. Flutter analyze sạch, 84/84 test đạt và APK Android debug build thành công. Đã cài APK và mở trình chọn ảnh Android trên `emulator-5554` từ màn Phục hồi ảnh AI khi còn 0 lượt.
+
+## Đồng bộ phục hồi ảnh AI với Web (2026-12-05)
+
+- Nhánh `feat/mobile-heritage-completion`. Đối chiếu Web `f8f73b9` và BE `21889c2`. Mobile hiển thị hạn mức, số lượt đã dùng, đang giữ và còn lại; lọc lịch sử theo trạng thái; tự làm mới chi tiết khi yêu cầu đang xử lý. Hủy yêu cầu đang chờ bằng `expectedVersion`, sau xác nhận.
+- Bổ sung kiểm tra ảnh JPG/PNG trước khi tải (10 MB, 20 megapixel), kiểm tra lại vé tải hiện có và xác minh lại khi BE báo PENDING. Xem ảnh gốc và kết quả bằng URL ký sẵn, đối chiếu bằng thanh kéo, lưu từng ảnh qua trình chọn tài liệu Android. Hợp đồng tại [API contract](docs/api-contract.md).
+- Dart format, `git diff --check`, Flutter 3.29.3 analyze và 84/84 test đã đạt. APK debug build thành công, cài đè trên `emulator-5554` và mở được màn Phục hồi ảnh AI. Backend local xác nhận lọc PENDING và hạn mức 0. Dùng ảnh demo của repo, PUT lên MinIO trả 200 và API xác minh chuyển PENDING → VERIFIED.
+- Chưa chạy tác vụ AI đến ảnh kết quả trên backend local vì dòng họ demo có 0 lượt. Cần cấp lượt cho dữ liệu test và có cấu hình nhận yêu cầu/worker/provider để kiểm tra hủy thực tế, đối chiếu và lưu ảnh sinh ra. Lưu ảnh bằng trình chọn tệp đã triển khai trên Android.
+
+## Xác minh bốn luồng với BE Compose local (2026-12-05)
+
+- Nhánh `feat/mobile-heritage-completion`. Đối chiếu BE `21889c2` và FE Web `f8f73b9`. API local ở cổng 18080 báo UP. Dùng tài khoản và dữ liệu demo; tạo một phản ánh và một sự kiện thử nghiệm trên BE local.
+- Thư viện thành viên đọc được danh sách, chi tiết và hai ảnh có URL ký sẵn từ MinIO cổng 19000. Album khách trả 503 `WEBSITE_SHARING_UNAVAILABLE`. Mobile hiển thị lý do bằng tiếng Việt qua `ApiError` và có kiểm thử hồi quy. Chưa xác minh thao tác thêm ảnh từ thiết bị.
+- Thông báo IN_APP được worker phát cho sự kiện thử. Thành viên mở được sự kiện, đánh dấu đã đọc (204) và inbox trả trạng thái READ. Phản ánh được gửi và thành viên đọc được chi tiết sau khi người có quyền kết luận (REJECTED, NO_VIOLATION).
+- Phục hồi AI đọc được lịch sử và lượt của chủ dòng họ (0 lượt); tài khoản thành viên nhận 403 theo quyền. Để xác minh upload, xử lý và ảnh kết quả cần tài khoản demo có lượt, cùng cấu hình nhận yêu cầu, worker và provider. Để thử album khách cần bật chia sẻ công khai và chọn album trên website demo.
+- Dart format và `git diff --check` đạt. Flutter 3.29.3 analyze sạch, 81/81 test đạt. Build debug thành công với API `http://127.0.0.1:18080` và kho `http://localhost:19000`. Chưa có thiết bị adb kết nối để kiểm tra trực tiếp. Cấu hình chạy Android xem [API contract](docs/api-contract.md).
+
+## Kiểm tra kết nối BE local (2026-12-05)
+
+- Trên nhánh `feat/mobile-heritage-completion`, kiểm tra source BE `21889c2` và API đang phản hồi ở cổng 8080. Swagger trả 200, các yêu cầu album thành viên, thông báo, phản ánh và lượt AI thiếu Bearer trả 401. Health trả 503 DOWN và album khách trả 503 WEBSITE_SHARING_UNAVAILABLE.
+- `ApiConfig` và `RestMemberToolsRepository` hỗ trợ URL ảnh MinIO HTTP trên origin loopback được khai báo cho bản debug. Release vẫn yêu cầu HTTPS khi truyền tải qua URL ký sẵn. Đã bổ sung cấu hình Android ở [API contract](docs/api-contract.md).
+- Flutter 3.29.3 analyze sạch, 80/80 test đạt và APK debug build thành công với API 18080, kho MinIO 19000. Probe Dart kiểm tra kho local được khai báo, kho chưa khai báo và địa chỉ HTTP ngoài loopback.
+- Chưa xác minh đầu cuối với BE thật. Máy chưa có Docker Desktop/WSL và chưa có file `.env` cho Compose. Cổng API Compose 18080 và MinIO 19000 chưa mở khi kiểm tra. Cần dựng stack BE local, chuẩn bị dữ liệu các luồng và cấu hình provider, worker, quyền và lượt AI. Chưa sửa repo BE.
+
+## Bàn giao thư viện ảnh, thông báo, phản ánh và phục hồi AI (2026-12-05)
+
+- Nhánh `feat/mobile-heritage-completion` từ `2d6d368`. Album thành viên dùng API hiện có. Trang khách đọc danh sách album do website chọn chia sẻ qua API public, phân trang ảnh và hỗ trợ xem toàn màn hình.
+- Hộp thư IN_APP tiếp tục dùng `EventInboxController` và route sự kiện đã xác minh clan. Phản ánh trang dòng họ có thể gửi, xem danh sách cá nhân, làm mới chi tiết và xem kết luận do BE trả về. Người có quyền xử lý trên Web.
+- Phục hồi AI kiểm tra lượt/quyền qua BE, chọn JPG/PNG, xác nhận, cấp vé kho đăng ký, PUT ảnh, finalize và gửi yêu cầu với khóa gửi lại ổn định. Người dùng mở lịch sử, làm mới trạng thái, xem lỗi hoặc ảnh kết quả ký sẵn. Đối chiếu BE `44effb825d810b9de4e583f7a28c64be4db0b352` và FE Web `f8f73b9dec8c75faa02be9da2fc47fae2ff68e2d`. Endpoint và dữ liệu demo tại [API contract](docs/api-contract.md).
+- Dart format và diff check đạt. Flutter 3.29.3 analyze sạch, 80/80 test đạt, build APK Android debug thành công với JDK 17. Flutter 3.50.1 không tương thích Gradle 8.10.2 của runner hiện tại. Đã dùng lại Flutter 3.29.3 theo cấu hình CI.
+- Chưa demo đầu cuối với BE staging hoặc nhà cung cấp AI. Cổng 18084 xác nhận là preview cục bộ. Cần origin BE test, website PUBLIC có album, thông báo IN_APP, quyền gửi và xử lý phản ánh, và tài khoản còn lượt phục hồi khi BE đã bật kho riêng, worker và nhà cung cấp AI. Không có thay đổi BE/FE.
+
 ## Bối cảnh
 Đồ án VietLineage (gia phả số và quản lý họ tộc Việt Nam). Mobile dùng chung Spring Boot REST API với FE Web. Repo Mobile độc lập. Nguồn chuẩn và quy tắc: AGENTS.md. Contract nền: docs/api-contract.md.
 

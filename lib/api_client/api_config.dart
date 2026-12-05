@@ -7,16 +7,21 @@ class ApiConfig {
   static bool allowsStorageUpload(Uri uri) {
     const configured = String.fromEnvironment('STORAGE_ALLOWED_ORIGINS');
     final apiOrigin = Uri.parse(baseUrl).origin;
-    if (uri.host.isEmpty || uri.userInfo.isNotEmpty || uri.hasFragment) {
+    if (uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasFragment ||
+        !['http', 'https'].contains(uri.scheme)) {
       return false;
     }
+    final allowedOrigin = uri.origin == apiOrigin ||
+        configured.split(',').any((entry) => entry.trim() == uri.origin);
     if (uri.scheme == 'http') {
-      return uri.origin == apiOrigin &&
+      const release = bool.fromEnvironment('dart.vm.product');
+      return !release &&
+          allowedOrigin &&
           ['127.0.0.1', 'localhost', '10.0.2.2', '::1'].contains(uri.host);
     }
-    return uri.scheme == 'https' &&
-        (uri.origin == apiOrigin ||
-            configured.split(',').any((entry) => entry.trim() == uri.origin));
+    return uri.scheme == 'https' && allowedOrigin;
   }
 
   static String get baseUrl {

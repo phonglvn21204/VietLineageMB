@@ -6,6 +6,25 @@ abstract final class ApiEndpoints {
   static String clanReports(int clanId) => '${clan(clanId)}/reports';
   static const myReports = '/reports/me';
   static String myReport(int id) => '$myReports/$id';
+  static String publicAlbums(String slug) =>
+      '/public/clan-websites/${Uri.encodeComponent(slug)}/albums';
+  static String publicAlbum(String slug, int id) => '${publicAlbums(slug)}/$id';
+  static String restorationUploads(int clanId) =>
+      '${clan(clanId)}/restoration-uploads';
+  static String restorationUpload(int clanId, int id) =>
+      '${restorationUploads(clanId)}/$id';
+  static String finalizeRestoration(int clanId, int id) =>
+      '${restorationUploads(clanId)}/$id/finalize';
+  static String restorationRequests(int clanId) =>
+      '${clan(clanId)}/restoration-requests';
+  static String restorationRequest(int clanId, int id) =>
+      '${restorationRequests(clanId)}/$id';
+  static String restorationResult(int clanId, int id) =>
+      '${restorationRequest(clanId, id)}/result';
+  static String restorationOriginal(int clanId, int id) =>
+      '${restorationRequest(clanId, id)}/original';
+  static String cancelRestoration(int clanId, int id) =>
+      '${restorationRequest(clanId, id)}/cancel';
   static String restorationUsage(int clanId) =>
       '${clan(clanId)}/restoration-usage';
 

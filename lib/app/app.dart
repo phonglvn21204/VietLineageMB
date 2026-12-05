@@ -36,11 +36,19 @@ class _VietLineageAppState extends State<VietLineageApp> {
 
   @override
   Widget build(BuildContext context) => MultiProvider(
-    providers: [ChangeNotifierProvider<AuthController>.value(value: dependencies.auth),
-      Provider<EventFeatureRepository>.value(value: dependencies.eventFeatures)],
-    child: MaterialApp.router(title: AppStrings.appName,
-      debugShowCheckedModeBanner: false, theme: appTheme(), routerConfig: router,
-      locale: const Locale('vi'), supportedLocales: const [Locale('vi'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates),
-  );
+        providers: [
+          ChangeNotifierProvider<AuthController>.value(
+              value: dependencies.auth),
+          Provider<EventFeatureRepository>.value(
+              value: dependencies.eventFeatures)
+        ],
+        child: MaterialApp.router(
+            title: AppStrings.appName,
+            debugShowCheckedModeBanner: false,
+            theme: appTheme(),
+            routerConfig: router,
+            locale: const Locale('vi'),
+            supportedLocales: const [Locale('vi'), Locale('en')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates),
+      );
 }

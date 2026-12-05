@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import '../../api_client/api_client.dart';
 import '../../api_client/api_config.dart';
 import '../../api_client/api_endpoints.dart';
 import '../../api_client/api_error.dart';
 import '../../domain/failure.dart';
 import '../../domain/models/page_data.dart';
+import '../../domain/models/restoration.dart';
 import '../../domain/repositories/member_tools_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
 import '../mappers/json_reader.dart';
@@ -22,8 +25,7 @@ class RestMemberToolsRepository implements MemberToolsRepository {
         !['https', 'http'].contains(uri.scheme)) {
       return null;
     }
-    if (uri.scheme == 'https' ||
-        uri.origin == Uri.parse(ApiConfig.baseUrl).origin) {
+    if (uri.scheme == 'https' || ApiConfig.allowsStorageUpload(uri)) {
       return uri;
     }
     return null;
@@ -172,6 +174,7 @@ class RestMemberToolsRepository implements MemberToolsRepository {
           ? null
           : optionalText(jsonObject(content), 'description'),
       note: review == null ? null : optionalText(jsonObject(review), 'note'),
+      outcomeCode: optionalText(json, 'outcomeCode'),
     );
   }
 
@@ -186,13 +189,229 @@ class RestMemberToolsRepository implements MemberToolsRepository {
       })));
 
   @override
-  Future<bool> canRestore(int clanId) async {
+  Future<bool> canRestore(int clanId) async =>
+      await restorationUsage(clanId) != null;
+
+  @override
+  Future<PageData<PublicAlbum>> publicAlbums(String slug) async {
+    final data = await api.publicGet(ApiEndpoints.publicAlbums(slug));
+    if (data is! List) throw const AppFailure(AppStrings.invalidResponse);
+    return PageData(List.unmodifiable(data.map((item) {
+      final json = jsonObject(item);
+      return (
+        id: positiveId(json, 'id'),
+        name: requiredField<String>(json, 'name'),
+        description: optionalText(json, 'description'),
+      );
+    })), last: true);
+  }
+
+  @override
+  Future<PageData<ClanMedia>> publicAlbum(String slug, int id, int page) async {
+    final json = jsonObject(await api.publicGet(
+      ApiEndpoints.publicAlbum(slug, id),
+      query: {'page': page},
+    ));
+    if (positiveId(json, 'id') != id) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return decodePage(
+        json['images'],
+        (image) => (
+              id: positiveId(image, 'id'),
+              caption: optionalText(image, 'caption'),
+              isImage: true,
+              url: _mediaUrl(optionalText(image, 'url')),
+            ));
+  }
+
+  @override
+  Future<RestorationUsage?> restorationUsage(int clanId) async {
     try {
-      await api.get(ApiEndpoints.restorationUsage(clanId));
-      return true;
+      final data =
+          jsonObject(await api.get(ApiEndpoints.restorationUsage(clanId)));
+      int count(String field) {
+        final value = requiredField<int>(data, field);
+        if (value < 0) throw const AppFailure(AppStrings.invalidResponse);
+        return value;
+      }
+
+      return (
+        limit: count('limit'),
+        consumed: count('consumed'),
+        reserved: count('reserved'),
+        remaining: count('remaining')
+      );
     } on ApiError catch (error) {
-      if (error.status == 403) return false;
+      if (error.status == 403) return null;
       rethrow;
     }
+  }
+
+  ({Uri url, Map<String, String> headers}) _signed(
+      Object? value, String method) {
+    final json = jsonObject(value);
+    final uri = Uri.tryParse(requiredField<String>(json, 'url'));
+    final expiry = DateTime.tryParse(requiredField<String>(json, 'expiresAt'));
+    if (uri == null ||
+        expiry == null ||
+        !expiry.isAfter(DateTime.now()) ||
+        json['httpMethod'] != method) {
+      throw const AppFailure(AppStrings.mediaStorageUnavailable);
+    }
+    final raw = json['requiredHeaders'];
+    final headers = raw == null
+        ? <String, String>{}
+        : jsonObject(raw).map(
+            (key, value) => MapEntry(
+                key.toLowerCase(), requiredField<String>(jsonObject(raw), key)),
+          );
+    return (url: uri, headers: headers);
+  }
+
+  @override
+  Future<RestorationUpload> prepareRestoration(int clanId, Uint8List bytes,
+      {void Function(int id)? onTicket}) async {
+    final mime = restorationPhotoMime(bytes);
+    if (mime == null || bytes.length > restorationMaxBytes) {
+      throw const AppFailure(AppStrings.restorationInvalidPhoto);
+    }
+    final epoch = api.sessionEpoch;
+    final ticket =
+        jsonObject(await api.post(ApiEndpoints.restorationUploads(clanId), {
+      'contentType': mime,
+      'fileSize': bytes.length,
+    }));
+    final id = positiveId(ticket, 'uploadId');
+    final version = requiredField<int>(ticket, 'version');
+    if (version < 0 || ticket['status'] != 'PENDING') {
+      throw const AppFailure(AppStrings.invalidResponse);
+    }
+    final file = _signed(ticket['file'], 'PUT');
+    if (file.headers['content-type'] != null &&
+        file.headers['content-type'] != mime) {
+      throw const AppFailure(AppStrings.mediaStorageUnavailable);
+    }
+    file.headers['content-type'] = mime;
+    api.requireSessionEpoch(epoch);
+    onTicket?.call(id);
+    await api.putSignedPhoto(file.url, bytes, file.headers);
+    api.requireSessionEpoch(epoch);
+    return _finalizeRestoration(clanId, id, version);
+  }
+
+  @override
+  Future<RestorationUpload> recoverRestorationUpload(int clanId, int id) async {
+    final epoch = api.sessionEpoch;
+    final current =
+        jsonObject(await api.get(ApiEndpoints.restorationUpload(clanId, id)));
+    if (positiveId(current, 'uploadId') != id) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    final version = requiredField<int>(current, 'version');
+    if (version < 0) throw const AppFailure(AppStrings.invalidResponse);
+    api.requireSessionEpoch(epoch);
+    return switch (current['status']) {
+      'VERIFIED' => (id: id, version: version),
+      'PENDING' => await _finalizeRestoration(clanId, id, version),
+      'VERIFYING' =>
+        throw const AppFailure(AppStrings.restorationUploadVerifying),
+      _ => throw const AppFailure(AppStrings.invalidResponse),
+    };
+  }
+
+  Future<RestorationUpload> _finalizeRestoration(
+      int clanId, int id, int version) async {
+    final verified = jsonObject(
+        await api.post(ApiEndpoints.finalizeRestoration(clanId, id), {
+      'expectedVersion': version,
+    }));
+    if (positiveId(verified, 'uploadId') != id) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    final verifiedVersion = requiredField<int>(verified, 'version');
+    if (verified['status'] != 'VERIFIED' || verifiedVersion < version) {
+      throw const AppFailure(AppStrings.invalidResponse);
+    }
+    return (id: id, version: verifiedVersion);
+  }
+
+  RestorationJob _job(Map<String, dynamic> json, int clanId, {int? id}) {
+    final requestId = positiveId(json, 'requestId');
+    final version = requiredField<int>(json, 'version');
+    if (version < 0) throw const AppFailure(AppStrings.invalidResponse);
+    if (positiveId(json, 'clanId') != clanId ||
+        (id != null && requestId != id)) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return (
+      id: requestId,
+      version: version,
+      status: requiredField<String>(json, 'status'),
+      errorCode: optionalText(json, 'errorCode'),
+      hasResult: requiredField<bool>(json, 'hasResult'),
+    );
+  }
+
+  @override
+  Future<RestorationJob> submitRestoration(int clanId, RestorationUpload upload,
+          RestorationMode mode, String key) async =>
+      _job(
+        jsonObject(await api.post(
+            ApiEndpoints.restorationRequests(clanId),
+            {
+              'uploadId': upload.id,
+              'uploadVersion': upload.version,
+              'mode': switch (mode) {
+                RestorationMode.restore => 'RESTORE',
+                RestorationMode.colorize => 'RESTORE_AND_COLORIZE',
+              },
+            },
+            idempotencyKey: key)),
+        clanId,
+      );
+
+  @override
+  Future<PageData<RestorationJob>> restorationJobs(int clanId, int page,
+          {RestorationFilter? filter}) async =>
+      decodePage(
+          await api.get(ApiEndpoints.restorationRequests(clanId), query: {
+            ...pageQuery(page),
+            if (filter != null) 'status': filter.name.toUpperCase(),
+          }),
+          (json) => _job(json, clanId));
+
+  @override
+  Future<RestorationJob> restorationJob(int clanId, int id) async => _job(
+      jsonObject(await api.get(ApiEndpoints.restorationRequest(clanId, id))),
+      clanId,
+      id: id);
+
+  @override
+  Future<RestorationJob> cancelRestoration(
+          int clanId, RestorationJob job) async =>
+      _job(
+        jsonObject(await api.post(
+            ApiEndpoints.cancelRestoration(clanId, job.id),
+            {'expectedVersion': job.version})),
+        clanId,
+        id: job.id,
+      );
+
+  @override
+  Future<Uint8List> restorationResult(int clanId, int id) =>
+      _downloadRestorationPhoto(ApiEndpoints.restorationResult(clanId, id));
+
+  @override
+  Future<Uint8List> restorationOriginal(int clanId, int id) =>
+      _downloadRestorationPhoto(ApiEndpoints.restorationOriginal(clanId, id));
+
+  Future<Uint8List> _downloadRestorationPhoto(String path) async {
+    final epoch = api.sessionEpoch;
+    final file = _signed(await api.get(path), 'GET');
+    api.requireSessionEpoch(epoch);
+    final bytes = await api.readSignedPhoto(file.url, file.headers);
+    api.requireSessionEpoch(epoch);
+    return bytes;
   }
 }

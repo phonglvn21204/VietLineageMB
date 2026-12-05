@@ -1,174 +1,325 @@
-import 'package:flutter/material.dart';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../application/member_tools/member_tools_controller.dart';
+import '../../../application/member_tools/restoration_controller.dart';
+import '../../../domain/models/restoration.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
+import '../../../shared_ui/widgets/feedback_views.dart';
 import '../../../shared_ui/widgets/heritage_banner.dart';
-import '../../../shared_ui/widgets/workspace_heading.dart';
-import 'photo_library_screen.dart';
+import '../../../shared_ui/widgets/paged_list.dart';
+import 'restoration_job_screen.dart';
 
 class PhotoRestorationScreen extends StatefulWidget {
-  const PhotoRestorationScreen({super.key});
+  const PhotoRestorationScreen(
+      {super.key, required this.controller, required this.usage});
+  final RestorationController controller;
+  final RestorationUsage usage;
 
   @override
   State<PhotoRestorationScreen> createState() => _PhotoRestorationScreenState();
 }
 
 class _PhotoRestorationScreenState extends State<PhotoRestorationScreen> {
-  SamplePhoto? _photo;
-  bool _consent = false;
-  final _goals = <String>{AppStrings.restoreClarity};
+  RestorationFilter? _filter;
+  late var _jobs = widget.controller.openJobs(_filter);
+  late Future<RestorationUsage?> _usage = Future.value(widget.usage);
 
-  Future<void> _choosePhoto() async {
-    final selected = await showModalBottomSheet<SamplePhoto>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.all(AppSizes.medium),
-          children: [
-            ListTile(
-                title: Text(AppStrings.chooseSamplePhoto,
-                    style: Theme.of(context).textTheme.titleLarge)),
-            for (final photo in samplePhotos)
-              ListTile(
-                leading: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppSizes.small),
-                  child: Image.asset(photo.asset,
-                      fit: BoxFit.cover,
-                      width: AppSizes.buttonHeight,
-                      height: AppSizes.buttonHeight,
-                      excludeFromSemantics: true),
-                ),
-                title: Text(photo.title),
-                onTap: () => Navigator.of(context).pop(photo),
-              ),
-          ],
-        ),
+  void _changeFilter(RestorationFilter? filter) {
+    if (_filter == filter) return;
+    _jobs.dispose();
+    setState(() {
+      _filter = filter;
+      _jobs = widget.controller.openJobs(filter);
+    });
+  }
+
+  @override
+  void dispose() {
+    _jobs.dispose();
+    super.dispose();
+  }
+
+  Future<void> _open(RestorationJob job) async {
+    await Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) =>
+          RestorationJobScreen(controller: widget.controller, initial: job),
+    ));
+    if (mounted) await _refresh();
+  }
+
+  Future<void> _refresh() async {
+    setState(() => _usage = widget.controller.usage());
+    await _jobs.refresh();
+  }
+
+  Future<void> _create(RestorationUsage usage) async {
+    final job =
+        await Navigator.of(context).push<RestorationJob>(MaterialPageRoute(
+      builder: (_) => _RestorationForm(
+        controller: widget.controller,
+        canSubmit: usage.remaining > 0,
       ),
-    );
-    if (mounted && selected != null) {
-      setState(() {
-        _photo = selected;
-        _consent = false;
-      });
+    ));
+    if (job != null && mounted) await _open(job);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text(AppStrings.restorePhoto), actions: [
+          IconButton(
+              onPressed: _refresh,
+              tooltip: AppStrings.refresh,
+              icon: const Icon(AppAssets.refreshIcon)),
+        ]),
+        body: SafeArea(
+            child: PagedList<RestorationJob>(
+          controller: _jobs,
+          emptyText: AppStrings.restorationNoJobs,
+          header:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            FutureBuilder<RestorationUsage?>(
+              future: _usage,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const LoadingView();
+                }
+                if (snapshot.hasError) {
+                  return ErrorRetryView(
+                      message: displayError(snapshot.error!),
+                      onRetry: _refresh);
+                }
+                final usage = snapshot.data;
+                if (usage == null) {
+                  return const Text(AppStrings.restorationOwnerOnly);
+                }
+                return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(AppStrings.restorationRemaining(usage.remaining)),
+                      Text(AppStrings.restorationQuota(
+                          usage.limit, usage.consumed, usage.reserved)),
+                      FilledButton(
+                          onPressed: () => _create(usage),
+                          child: const Text(AppStrings.restorationChoosePhoto)),
+                    ]);
+              },
+            ),
+            DropdownButton<RestorationFilter>(
+              isExpanded: true,
+              value: _filter,
+              items: [
+                const DropdownMenuItem(
+                    child: Text(AppStrings.restorationAllStatuses)),
+                for (final filter in RestorationFilter.values)
+                  DropdownMenuItem(
+                    value: filter,
+                    child: Text(AppStrings.restorationStatus(
+                        filter.name.toUpperCase())),
+                  ),
+              ],
+              onChanged: _changeFilter,
+            ),
+          ]),
+          itemBuilder: (context, job) => ListTile(
+            title: Text(AppStrings.reportNumber(job.id)),
+            subtitle: Text(AppStrings.restorationStatus(job.status)),
+            trailing: const Icon(AppAssets.nextIcon),
+            onTap: () => _open(job),
+          ),
+        )),
+      );
+}
+
+class _RestorationForm extends StatefulWidget {
+  const _RestorationForm({required this.controller, required this.canSubmit});
+  final RestorationController controller;
+  final bool canSubmit;
+
+  @override
+  State<_RestorationForm> createState() => _RestorationFormState();
+}
+
+class _RestorationFormState extends State<_RestorationForm> {
+  Uint8List? _bytes;
+  RestorationUpload? _upload;
+  int? _uploadId;
+  String? _key;
+  String? _error;
+  RestorationMode _mode = RestorationMode.restore;
+  bool _consent = false;
+  bool _busy = false;
+
+  Future<void> _pick() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final file = await ImagePicker()
+          .pickImage(source: ImageSource.gallery, requestFullMetadata: false);
+      if (file == null || !mounted) return;
+      final size = await file.length();
+      if (size < 1 || size > restorationMaxBytes) {
+        if (mounted) {
+          setState(() => _error = AppStrings.restorationInvalidPhoto);
+        }
+        return;
+      }
+      final bytes = await file.readAsBytes();
+      if (bytes.length > restorationMaxBytes ||
+          restorationPhotoMime(bytes) == null) {
+        if (mounted) {
+          setState(() => _error = AppStrings.restorationInvalidPhoto);
+        }
+        return;
+      }
+      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+      try {
+        final descriptor = await ui.ImageDescriptor.encoded(buffer);
+        try {
+          if (descriptor.width * descriptor.height > restorationMaxPixels) {
+            if (mounted) {
+              setState(() => _error = AppStrings.restorationPhotoDimensions);
+            }
+            return;
+          }
+        } finally {
+          descriptor.dispose();
+        }
+      } finally {
+        buffer.dispose();
+      }
+      if (mounted) {
+        setState(() {
+          _bytes = bytes;
+          _upload = null;
+          _uploadId = null;
+          _consent = false;
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = AppStrings.restorationInvalidPhoto);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _submit() async {
+    final bytes = _bytes;
+    if (!widget.canSubmit || _busy || bytes == null || !_consent) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final upload = _upload ??=
+          await widget.controller.prepare(bytes, (id) => _uploadId = id);
+      if (!mounted) return;
+      final job = await widget.controller
+          .submit(upload, _mode, _key ??= MemberToolsController.requestId());
+      if (mounted) Navigator.of(context).pop(job);
+    } catch (error) {
+      if (mounted) setState(() => _error = displayError(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _recoverUpload() async {
+    final id = _uploadId;
+    if (id == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final upload = await widget.controller.recoverUpload(id);
+      if (mounted) setState(() => _upload = upload);
+    } catch (error) {
+      if (mounted) setState(() => _error = displayError(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final photo = _photo;
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.restorePhoto)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSizes.page),
-          children: [
-            const WorkspaceHeading(
-              title: AppStrings.restorePhoto,
-              description: AppStrings.restorePhotoSubtitle,
-              icon: AppAssets.restorePhotoIcon,
-            ),
-            const SizedBox(height: AppSizes.gap),
-            const HeritageBanner(
-              asset: AppAssets.ceremonyPhoto03,
-              sourceAspectRatio: AppSizes.ceremonyPhotoRatio,
-            ),
-            const SizedBox(height: AppSizes.small),
-            const Text(AppStrings.restorationIllustration),
-            const SizedBox(height: AppSizes.medium),
-            Wrap(
-              spacing: AppSizes.small,
-              runSpacing: AppSizes.small,
-              children: [
-                for (final (index, label) in [
-                  AppStrings.restStepPhoto,
-                  AppStrings.restStepMethod,
-                  AppStrings.restStepConfirm,
-                  AppStrings.restStepCompare,
-                ].indexed)
-                  Chip(
-                    label: Text(label),
-                    backgroundColor: index ==
-                            (photo == null
-                                ? 0
-                                : _consent
-                                    ? 2
-                                    : 1)
-                        ? Theme.of(context).colorScheme.secondaryContainer
-                        : null,
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSizes.medium),
-            Text(AppStrings.originalPhoto,
-                style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: AppSizes.small),
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: photo == null
-                  ? const Padding(
-                      padding: EdgeInsets.all(AppSizes.large),
-                      child: Column(
-                        children: [
-                          Icon(AppAssets.photoIcon),
-                          SizedBox(height: AppSizes.small),
-                          Text(AppStrings.choosePhotoFirst),
-                        ],
-                      ),
-                    )
-                  : AspectRatio(
+  Widget build(BuildContext context) => PopScope(
+        canPop: !_busy,
+        child: Scaffold(
+          appBar: AppBar(title: const Text(AppStrings.startRestoration)),
+          body: SafeArea(
+              child: ListView(
+                  padding: const EdgeInsets.all(AppSizes.page),
+                  children: [
+                if (_bytes case final Uint8List bytes)
+                  AspectRatio(
                       aspectRatio: 4 / 3,
-                      child: Image.asset(photo.asset,
-                          fit: BoxFit.contain, semanticLabel: photo.title),
-                    ),
-            ),
-            const SizedBox(height: AppSizes.small),
-            OutlinedButton.icon(
-              onPressed: _choosePhoto,
-              icon: const Icon(AppAssets.libraryIcon),
-              label: Text(photo == null
-                  ? AppStrings.chooseSamplePhoto
-                  : AppStrings.changeSamplePhoto),
-            ),
-            const SizedBox(height: AppSizes.large),
-            Text(AppStrings.restorationGoal,
-                style: Theme.of(context).textTheme.titleMedium),
-            for (final goal in [
-              AppStrings.restoreClarity,
-              AppStrings.restoreDamage,
-              AppStrings.restoreColor,
-            ])
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(goal),
-                value: _goals.contains(goal),
-                onChanged: (checked) => setState(() {
-                  if (checked == true) {
-                    _goals.add(goal);
-                  } else {
-                    _goals.remove(goal);
-                  }
-                }),
-              ),
-            const SizedBox(height: AppSizes.medium),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text(AppStrings.restoreConsent),
-              value: _consent,
-              onChanged: photo == null
-                  ? null
-                  : (value) => setState(() => _consent = value ?? false),
-            ),
-            const Text(AppStrings.restorationUnavailable),
-            const SizedBox(height: AppSizes.small),
-            const FilledButton(
-              onPressed: null,
-              child: Text(AppStrings.startRestoration),
-            ),
-          ],
+                      child: Image.memory(bytes,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const Center(
+                              child:
+                                  Text(AppStrings.restorationInvalidPhoto)))),
+                OutlinedButton(
+                    onPressed: _busy || _key != null ? null : _pick,
+                    child: const Text(AppStrings.restorationChoosePhoto)),
+                if (!widget.canSubmit)
+                  const Text(AppStrings.restorationNoQuota),
+                DropdownButton<RestorationMode>(
+                  isExpanded: true,
+                  value: _mode,
+                  items: const [
+                    DropdownMenuItem(
+                        value: RestorationMode.restore,
+                        child: Text(AppStrings.restorationBasicMode)),
+                    DropdownMenuItem(
+                        value: RestorationMode.colorize,
+                        child: Text(AppStrings.restorationColorMode)),
+                  ],
+                  onChanged: _busy || _key != null
+                      ? null
+                      : (mode) => setState(() => _mode = mode!),
+                ),
+                CheckboxListTile(
+                    value: _consent,
+                    title: const Text(AppStrings.restorationSubmitConsent),
+                    onChanged: _busy
+                        ? null
+                        : (value) => setState(() => _consent = value ?? false)),
+                if (_error case final String error)
+                  Text(error,
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.error)),
+                if (_uploadId != null && _upload == null)
+                  OutlinedButton(
+                    onPressed: _busy ? null : _recoverUpload,
+                    child: const Text(AppStrings.restorationCheckUpload),
+                  ),
+                FilledButton(
+                    onPressed: !widget.canSubmit ||
+                            _busy ||
+                            _bytes == null ||
+                            !_consent ||
+                            (_uploadId != null && _upload == null)
+                        ? null
+                        : _submit,
+                    child: const Text(AppStrings.startRestoration)),
+                if (_busy) const LinearProgressIndicator(),
+                if (_bytes == null) ...[
+                  const SizedBox(height: AppSizes.medium),
+                  const HeritageBanner(
+                    asset: AppAssets.ceremonyPhoto03,
+                    sourceAspectRatio: AppSizes.ceremonyPhotoRatio,
+                  ),
+                  const SizedBox(height: AppSizes.small),
+                  const Text(AppStrings.restorationIllustration),
+                ],
+              ])),
         ),
-      ),
-    );
-  }
+      );
 }
