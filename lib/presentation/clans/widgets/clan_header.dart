@@ -13,29 +13,29 @@ class ClanHeader extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: AppSizes.medium),
         child: Card(
-          color: AppColors.green,
+          color: AppColors.surface,
           child: Padding(
             padding: const EdgeInsets.all(AppSizes.large),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Image.asset(
-                  AppAssets.brandLogo,
-                  height: AppSizes.compactLogoHeight,
+                  AppAssets.banyanIllustration,
+                  height: AppSizes.logoHeight,
                   fit: BoxFit.contain,
-                  semanticLabel: AppStrings.appName,
+                  excludeFromSemantics: true,
                 ),
                 const SizedBox(height: AppSizes.medium),
                 Text(
                   AppStrings.greeting(name),
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: Colors.white,
-                      ),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSizes.small),
                 const Text(
                   AppStrings.chooseClanHint,
-                  style: TextStyle(color: AppColors.goldSoft),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.secondaryText),
                 ),
               ],
             ),
