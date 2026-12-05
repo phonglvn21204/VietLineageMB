@@ -54,8 +54,8 @@ ThemeData appTheme() {
     cardTheme: CardThemeData(
       color: AppColors.surface,
       surfaceTintColor: Colors.transparent,
-      elevation: 1,
-      shadowColor: AppColors.border,
+      elevation: 3,
+      shadowColor: AppColors.heritageShadow,
       margin: const EdgeInsets.only(bottom: AppSizes.small),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSizes.radius),
@@ -94,7 +94,7 @@ ThemeData appTheme() {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.green,
-      indicatorColor: AppColors.goldSoft,
+      indicatorColor: AppColors.goldLight,
       elevation: 0,
       iconTheme: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
