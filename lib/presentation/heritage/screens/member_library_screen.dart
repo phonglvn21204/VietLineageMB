@@ -76,6 +76,7 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
         body: SafeArea(
           child: PagedList<ClanAlbum>(
             controller: _albums,
+            adaptiveGrid: true,
             emptyText: _keyword.isEmpty
                 ? AppStrings.noAlbums
                 : AppStrings.noMatchingAlbums,
@@ -140,10 +141,19 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
                         ),
                       ),
                     ),
-                  ListTile(
-                    title: Text(album.name),
-                    subtitle: Text(AppStrings.photoCount(album.count)),
-                    trailing: const Icon(AppAssets.nextIcon),
+                  Padding(
+                    padding: const EdgeInsets.all(AppSizes.gap),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          album.name,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: AppSizes.small),
+                        Text(AppStrings.photoCount(album.count)),
+                      ],
+                    ),
                   ),
                 ]),
               ),
