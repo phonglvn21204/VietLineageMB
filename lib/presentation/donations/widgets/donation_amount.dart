@@ -34,31 +34,47 @@ class DonationAmount extends StatelessWidget {
     required this.label,
     required this.amount,
     this.prominent = false,
+    this.dark = false,
   });
   final String label;
   final int? amount;
   final bool prominent;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: AppSizes.small),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: prominent ? AppColors.goldSoft : Colors.transparent,
+            color: prominent && !dark ? AppColors.goldSoft : null,
+            gradient: dark
+                ? const LinearGradient(
+                    colors: [AppColors.greenHighlight, AppColors.green],
+                  )
+                : null,
             borderRadius: BorderRadius.circular(AppSizes.controlRadius),
           ),
           child: Padding(
-            padding: prominent
+            padding: prominent || dark
                 ? const EdgeInsets.all(AppSizes.medium)
                 : EdgeInsets.zero,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: Theme.of(context).textTheme.bodyMedium),
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: dark ? AppColors.goldSoft : null,
+                      ),
+                ),
                 Text(
                   donationMoney(amount),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: prominent ? AppColors.green : AppColors.ink,
+                        color: dark
+                            ? AppColors.goldLight
+                            : prominent
+                                ? AppColors.green
+                                : AppColors.ink,
                       ),
                 ),
               ],
