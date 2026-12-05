@@ -1,6 +1,8 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-06 — gom nhánh giao diện Premium và cập nhật bài kiểm thử banner đăng nhập.
+Cập nhật lần cuối: 2026-12-06 — sửa cách tìm banner đăng nhập trong widget test cho PR #15.
+
+- CI dùng Flutter 3.29.3. Widget test tìm banner bằng key của widget để xác minh banner hiện khi mở màn hình và ẩn khi hiện bàn phím. Cả 5 bài kiểm thử màn đăng nhập đạt trên Flutter 3.41.6; hai tệp Dart liên quan đạt kiểm tra định dạng.
 
 ## Gom nhánh giao diện Premium (2026-12-06)
 

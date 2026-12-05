@@ -5,8 +5,6 @@ import 'package:vietlineage_mobile/application/auth/auth_controller.dart';
 import 'package:vietlineage_mobile/domain/models/account.dart';
 import 'package:vietlineage_mobile/domain/repositories/auth_repository.dart';
 import 'package:vietlineage_mobile/presentation/auth/screens/login_screen.dart';
-import 'package:vietlineage_mobile/shared_ui/constants/app_assets.dart';
-import 'package:vietlineage_mobile/shared_ui/constants/app_sizes.dart';
 import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
 
 class TestAuthRepository implements AuthRepository {
@@ -47,13 +45,7 @@ void main() {
             ),
           ),
         );
-        final banner = find.image(
-          ResizeImage.resizeIfNeeded(
-            AppSizes.heroDecodeWidth,
-            null,
-            const AssetImage(AppAssets.housePhoto),
-          ),
-        );
+        final banner = find.byKey(LoginScreen.bannerKey);
         expect(banner, findsOneWidget);
         tester.view.viewInsets = const FakeViewPadding(bottom: 300);
         await tester.pumpAndSettle();

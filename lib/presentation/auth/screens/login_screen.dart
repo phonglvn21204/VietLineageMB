@@ -10,6 +10,8 @@ import '../widgets/login_form.dart';
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
+  static const bannerKey = ValueKey('login-heritage-banner');
+
   @override
   Widget build(BuildContext context) {
     final showBanner = MediaQuery.viewInsetsOf(context).bottom == 0 &&
@@ -37,6 +39,7 @@ class LoginScreen extends StatelessWidget {
                     if (showBanner)
                       Image.asset(
                         AppAssets.housePhoto,
+                        key: bannerKey,
                         height: AppSizes.heroHeight,
                         fit: BoxFit.cover,
                         cacheWidth: AppSizes.heroDecodeWidth,
