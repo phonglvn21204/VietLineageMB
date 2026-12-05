@@ -7,6 +7,7 @@ import '../../../app/app_routes.dart';
 import '../../../application/events/event_detail_controller.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_colors.dart';
+import '../../../shared_ui/widgets/heritage_hero.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
@@ -110,8 +111,14 @@ class EventDetailScreen extends StatelessWidget {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(AppSizes.medium),
                       children: [
+                        HeritageHero(
+                          title: AppStrings.eventDetail,
+                          description: AppStrings.eventsHint,
+                          illustrationLabel: AppStrings.templeIllustration,
+                        ),
+                        const SizedBox(height: AppSizes.gap),
                         Card(
-                          color: AppColors.green,
+                          color: AppColors.surface,
                           child: Padding(
                             padding: const EdgeInsets.all(AppSizes.medium),
                             child: Column(
@@ -123,7 +130,7 @@ class EventDetailScreen extends StatelessWidget {
                                     style: Theme.of(context)
                                         .textTheme
                                         .headlineSmall
-                                        ?.copyWith(color: Colors.white)),
+                                        ?.copyWith(color: AppColors.heritageRed)),
                                 const SizedBox(height: AppSizes.gap),
                                 EventStatusLabels(event: event),
                               ],
