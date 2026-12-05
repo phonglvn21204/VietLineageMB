@@ -20,7 +20,7 @@ class EventDateBadge extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: AppSizes.dateBadgeWidth),
       padding: const EdgeInsets.all(AppSizes.small),
       decoration: BoxDecoration(
-        color: AppColors.goldSoft,
+        color: AppColors.heritageRed,
         borderRadius: BorderRadius.circular(AppSizes.controlRadius),
       ),
       child: Column(
@@ -30,17 +30,17 @@ class EventDateBadge extends StatelessWidget {
             Text(
               parts[0],
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: AppColors.goldText,
+                    color: Colors.white,
                   ),
             ),
             Text(
               '${parts[1]}/${parts[2]}',
-              style: const TextStyle(color: AppColors.goldText),
+              style: const TextStyle(color: AppColors.goldSoft),
             ),
           ] else
             const Text(
               AppStrings.notScheduled,
-              style: TextStyle(color: AppColors.goldText),
+              style: TextStyle(color: AppColors.goldSoft),
             ),
         ],
       ),
