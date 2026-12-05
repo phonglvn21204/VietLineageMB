@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/app_routes.dart';
@@ -13,6 +12,7 @@ import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 import '../../../shared_ui/widgets/heritage_banner.dart';
 import '../../../shared_ui/widgets/workspace_heading.dart';
+import 'add_album_photo_screen.dart';
 import 'create_album_screen.dart';
 
 class MemberLibraryScreen extends StatefulWidget {
@@ -56,6 +56,17 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
       const SnackBar(content: Text(AppStrings.albumCreated)),
     );
     await _albums.refresh();
+  }
+
+  Future<void> _openAlbum(ClanAlbum album) async {
+    await Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => AlbumScreen(
+        tools: widget.tools,
+        album: (id: album.id, name: album.name, description: album.description),
+        openMedia: () => widget.tools.openAlbum(album.id),
+        onChanged: () => _albums.refresh(),
+      ),
+    ));
   }
 
   @override
@@ -109,16 +120,7 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
             itemBuilder: (context, album) => Card(
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(
-                  builder: (_) => AlbumScreen(
-                      tools: widget.tools,
-                      album: (
-                        id: album.id,
-                        name: album.name,
-                        description: album.description
-                      ),
-                      openMedia: () => widget.tools.openAlbum(album.id)),
-                )),
+                onTap: () => _openAlbum(album),
                 child: Column(children: [
                   if (album.cover case final Uri cover)
                     AspectRatio(
@@ -139,11 +141,16 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
 
 class AlbumScreen extends StatefulWidget {
   const AlbumScreen(
-      {super.key, this.tools, required this.album, required this.openMedia});
+      {super.key,
+      this.tools,
+      required this.album,
+      required this.openMedia,
+      this.onChanged});
 
   final MemberToolsController? tools;
   final PublicAlbum album;
   final PagedController<ClanMedia> Function() openMedia;
+  final VoidCallback? onChanged;
 
   @override
   State<AlbumScreen> createState() => _AlbumScreenState();
@@ -159,14 +166,17 @@ class _AlbumScreenState extends State<AlbumScreen> {
   }
 
   Future<void> _addPhoto() async {
+    final tools = widget.tools;
+    if (tools == null) return;
     final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) =>
-          _AddAlbumPhoto(tools: widget.tools!, albumId: widget.album.id),
+          AddAlbumPhotoScreen(tools: tools, albumId: widget.album.id),
     ));
     if (saved == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text(AppStrings.mediaUploaded)),
       );
+      widget.onChanged?.call();
       await _media.refresh();
     }
   }
@@ -251,106 +261,5 @@ class _NetworkPhoto extends StatelessWidget {
         fit: fit,
         errorBuilder: (_, __, ___) =>
             const Center(child: Text(AppStrings.mediaUnavailable)),
-      );
-}
-
-class _AddAlbumPhoto extends StatefulWidget {
-  const _AddAlbumPhoto({required this.tools, required this.albumId});
-
-  final MemberToolsController tools;
-  final int albumId;
-
-  @override
-  State<_AddAlbumPhoto> createState() => _AddAlbumPhotoState();
-}
-
-class _AddAlbumPhotoState extends State<_AddAlbumPhoto> {
-  static const _maxBytes = 20 * 1024 * 1024;
-  final _caption = TextEditingController();
-  XFile? _file;
-  String? _error;
-  bool _busy = false;
-
-  @override
-  void dispose() {
-    _caption.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pick() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final file = await ImagePicker()
-          .pickImage(source: ImageSource.gallery, requestFullMetadata: false);
-      if (file != null && mounted) setState(() => _file = file);
-    } catch (error) {
-      if (mounted) setState(() => _error = displayError(error));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _save() async {
-    final file = _file;
-    if (file == null || _busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final size = await file.length();
-      if (size < 1 || size > _maxBytes) {
-        if (mounted) setState(() => _error = AppStrings.mediaInvalidPhoto);
-        return;
-      }
-      final bytes = await file.readAsBytes();
-      await widget.tools
-          .uploadPhoto(widget.albumId, (bytes: bytes, caption: _caption.text));
-      if (mounted) Navigator.of(context).pop(true);
-    } catch (error) {
-      if (mounted) setState(() => _error = displayError(error));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => PopScope(
-        canPop: !_busy,
-        child: Scaffold(
-          appBar: AppBar(title: const Text(AppStrings.mediaAddPhoto)),
-          body: SafeArea(
-              child: ListView(
-            padding: const EdgeInsets.all(AppSizes.page),
-            children: [
-              OutlinedButton.icon(
-                onPressed: _busy ? null : _pick,
-                icon: const Icon(AppAssets.photoIcon),
-                label: const Text(AppStrings.mediaChoosePhoto),
-              ),
-              if (_file case final XFile file) ListTile(title: Text(file.name)),
-              const SizedBox(height: AppSizes.gap),
-              TextField(
-                controller: _caption,
-                enabled: !_busy,
-                maxLength: 255,
-                decoration:
-                    const InputDecoration(labelText: AppStrings.mediaCaption),
-              ),
-              if (_error case final String error)
-                Text(error,
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error)),
-              FilledButton(
-                onPressed: _busy || _file == null ? null : _save,
-                child: const Text(AppStrings.mediaAddPhoto),
-              ),
-              if (_busy) const LinearProgressIndicator(),
-            ],
-          )),
-        ),
       );
 }

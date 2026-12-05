@@ -115,25 +115,13 @@ class RestMemberToolsRepository implements MemberToolsRepository {
       int clanId, int albumId, AlbumPhotoInput photo) async {
     final bytes = photo.bytes;
     final caption = photo.caption.trim();
-    if (bytes.isEmpty ||
-        bytes.length > 20 * 1024 * 1024 ||
-        caption.length > 255) {
+    final mime = albumPhotoMime(bytes);
+    if (mime == null ||
+        bytes.length > albumPhotoMaxBytes ||
+        caption.length > albumCaptionMaxLength) {
       throw const AppFailure(AppStrings.mediaInvalidPhoto);
     }
-    bool hasAt(int offset, List<int> marker) =>
-        bytes.length >= offset + marker.length &&
-        List.generate(marker.length, (i) => i)
-            .every((i) => bytes[offset + i] == marker[i]);
-    final (mime, extension) = switch ((
-      hasAt(0, [0xff, 0xd8, 0xff]),
-      hasAt(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-      hasAt(0, 'RIFF'.codeUnits) && hasAt(8, 'WEBP'.codeUnits),
-    )) {
-      (true, _, _) => ('image/jpeg', 'jpg'),
-      (_, true, _) => ('image/png', 'png'),
-      (_, _, true) => ('image/webp', 'webp'),
-      _ => throw const AppFailure(AppStrings.mediaInvalidPhoto),
-    };
+    final extension = mime == 'image/jpeg' ? 'jpg' : mime.split('/').last;
     final epoch = api.sessionEpoch;
     final ticket = jsonObject(await api.post(ApiEndpoints.presignedUpload, {
       'targetType': 'MEDIA_ASSET',
