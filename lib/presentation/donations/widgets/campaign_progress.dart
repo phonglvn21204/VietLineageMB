@@ -21,7 +21,8 @@ class CampaignProgress extends StatelessWidget {
       children: [
         DonationAmount(
             label: AppStrings.donationPurposeRecorded,
-            direction: MoneyDirection.net, amount: amount),
+            direction: MoneyDirection.net,
+            amount: amount),
         if (target == null || target <= 0)
           const Text(AppStrings.donationNoTarget)
         else ...[
