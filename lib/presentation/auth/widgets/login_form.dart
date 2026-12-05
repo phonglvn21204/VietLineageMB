@@ -40,10 +40,15 @@ class _LoginFormState extends State<LoginForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(AppStrings.welcomeBack,
-                    style: Theme.of(context).textTheme.headlineSmall),
+                Text(
+                  AppStrings.welcomeBack,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                ),
                 const SizedBox(height: AppSizes.small),
-                const Text(AppStrings.loginIntro),
+                const Text(AppStrings.loginIntro, textAlign: TextAlign.center),
                 const SizedBox(height: AppSizes.medium),
                 TextFormField(
                     controller: _email,
