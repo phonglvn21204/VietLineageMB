@@ -1,0 +1,26 @@
+name: Premium UI formatter diagnostic
+on:
+  push:
+    branches: [codex/mobile-premium-ui]
+permissions:
+  contents: read
+jobs:
+  formatter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          cache: true
+      - run: flutter pub get
+      - name: Print exact formatter patch (read only)
+        shell: bash
+        run: |
+          mapfile -t files < <(git diff --name-only a060f326473d3ff1c14b11f1a660ebb6e887562f HEAD -- lib test | grep '\.dart$')
+          dart format "${files[@]}"
+          git diff -- lib test
+      - name: Analyze
+        run: flutter analyze
+      - name: Focused UI tests
+        run: flutter test test/donation_premium_ui_test.dart test/heritage_bento_test.dart test/heritage_paged_grid_test.dart
