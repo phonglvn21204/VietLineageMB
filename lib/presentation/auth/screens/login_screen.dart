@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared_ui/constants/app_assets.dart';
+import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
-import '../../../shared_ui/widgets/heritage_banner.dart';
+import '../../../shared_ui/widgets/heritage_hero.dart';
 import '../../events/widgets/guest_link_entry.dart';
-import '../widgets/brand_header.dart';
 import '../widgets/login_form.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -15,35 +15,60 @@ class LoginScreen extends StatelessWidget {
     final showBanner = MediaQuery.viewInsetsOf(context).bottom == 0 &&
         MediaQuery.sizeOf(context).height >= AppSizes.loginBannerMinHeight;
     return Scaffold(
+      backgroundColor: AppColors.green,
       body: SafeArea(
-        child: Center(
+        child: ColoredBox(
+          color: AppColors.paper,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSizes.large),
-            child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const BrandHeader(),
-                  if (showBanner) ...[
-                    const SizedBox(height: AppSizes.medium),
-                    const HeritageBanner(
-                      asset: AppAssets.housePhoto,
-                      sourceAspectRatio: AppSizes.webHousePhotoRatio,
-                      aspectRatio: AppSizes.webHousePhotoRatio,
+            child: Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const ColoredBox(
+                      color: AppColors.green,
+                      child: Padding(
+                        padding: EdgeInsets.all(AppSizes.medium),
+                        child: Center(child: HeritageBrand()),
+                      ),
+                    ),
+                    if (showBanner)
+                      Image.asset(
+                        AppAssets.housePhoto,
+                        height: AppSizes.heroHeight,
+                        fit: BoxFit.cover,
+                        cacheWidth: AppSizes.heroDecodeWidth,
+                        excludeFromSemantics: true,
+                      ),
+                    Card(
+                      key: const ValueKey('login-panel'),
+                      margin: const EdgeInsets.all(AppSizes.medium),
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSizes.large),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const LoginForm(),
+                            const SizedBox(height: AppSizes.gap),
+                            const GuestLinkEntry(),
+                            if (showBanner)
+                              Opacity(
+                                opacity: 0.18,
+                                child: Image.asset(
+                                  AppAssets.banyanIllustration,
+                                  height: AppSizes.decorationSize,
+                                  fit: BoxFit.contain,
+                                  excludeFromSemantics: true,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
-                  const SizedBox(height: AppSizes.section),
-                  const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(AppSizes.large),
-                      child: LoginForm(),
-                    ),
-                  ),
-                  const SizedBox(height: AppSizes.small),
-                  const GuestLinkEntry(),
-                ],
+                ),
               ),
             ),
           ),
