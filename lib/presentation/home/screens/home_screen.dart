@@ -7,6 +7,7 @@ import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
+import '../../../shared_ui/widgets/heritage_bento.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.clan, required this.onSelect});
@@ -25,8 +26,22 @@ class HomeScreen extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: AppSizes.heritageBannerRatio,
-                  child: Image.asset(AppAssets.templePhoto,
-                      fit: BoxFit.cover, excludeFromSemantics: true),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(AppAssets.templePhoto,
+                          fit: BoxFit.cover, excludeFromSemantics: true),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, AppColors.green],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.all(AppSizes.large),
@@ -80,35 +95,41 @@ class HomeScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: AppSizes.small),
-          _QuickAccess(
-            icon: AppAssets.treeIcon,
-            title: AppStrings.familyTrees,
-            description: AppStrings.genealogyHint,
-            onTap: () => onSelect(WorkspaceTab.genealogy),
-          ),
-          _QuickAccess(
-            icon: AppAssets.eventIcon,
-            title: AppStrings.events,
-            description: AppStrings.eventsHint,
-            onTap: () => onSelect(WorkspaceTab.events),
+          HeritageBento(
+            children: [
+              HeritageBentoTile(
+                icon: AppAssets.treeIcon,
+                title: AppStrings.familyTrees,
+                description: AppStrings.genealogyHint,
+                featured: true,
+                onTap: () => onSelect(WorkspaceTab.genealogy),
+              ),
+              HeritageBentoTile(
+                icon: AppAssets.eventIcon,
+                title: AppStrings.events,
+                description: AppStrings.eventsHint,
+                onTap: () => onSelect(WorkspaceTab.events),
+              ),
+              HeritageBentoTile(
+                icon: Icons.volunteer_activism_outlined,
+                title: AppStrings.donationFinance,
+                description: AppStrings.donationFinanceIntro,
+                onTap: () => context.push<void>(AppRoutes.donations(clan.id)),
+              ),
+              HeritageBentoTile(
+                icon: AppAssets.libraryIcon,
+                title: AppStrings.photoLibrary,
+                description: AppStrings.memberLibraryIntro,
+                featured: true,
+                onTap: () => context.push<void>(AppRoutes.photoLibrary(clan.id)),
+              ),
+            ],
           ),
           const SizedBox(height: AppSizes.large),
           Text(AppStrings.workspaceTools,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSizes.small),
           for (final (icon, title, subtitle, route) in [
-            (
-              Icons.volunteer_activism_outlined,
-              AppStrings.donationFinance,
-              AppStrings.donationFinanceIntro,
-              AppRoutes.donations(clan.id)
-            ),
-            (
-              AppAssets.libraryIcon,
-              AppStrings.photoLibrary,
-              AppStrings.memberLibraryIntro,
-              AppRoutes.photoLibrary(clan.id)
-            ),
             (
               AppAssets.restorePhotoIcon,
               AppStrings.restorePhoto,
