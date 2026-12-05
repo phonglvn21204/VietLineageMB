@@ -2,6 +2,12 @@
 
 Cập nhật lần cuối: 2026-12-05 — tích hợp UI/branding; pub get, format, analyze và unit/widget test CI đạt; xem trạng thái APK cuối file.
 
+## Tạo album và thêm ảnh trên Mobile (2026-12-05)
+
+- Nhánh `feat/mobile-album-management` từ `dcef181`. Form tạo album cho nhập tên và mô tả tùy chọn, xử lý tên trùng/403 và tải lại danh sách sau khi BE xác nhận. Form thêm ảnh chọn JPG/PNG/WebP từ máy, xem trước, nhập chú thích, tải lên kho theo URL ký sẵn rồi đăng ký ảnh vào đúng album. Số ảnh làm mới khi quay lại danh sách.
+- Đối chiếu BE `21889c2` và Web `f8f73b9`, xem [API contract](docs/api-contract.md). Backend quyết định quyền tạo album và quyền thêm ảnh. Tài khoản demo chỉ có quyền đọc nhận 403 khi thử tạo album.
+- Flutter 3.29.3 analyze sạch, 141/141 test đạt, format và diff check đạt, APK debug build thành công. Đã cài trên `emulator-5554`, chọn ảnh demo trong trình chọn Android và thêm vào Album Nháp (2 → 3 ảnh). Đọc lại ảnh đã thêm từ MinIO trả 200. Tạo Mobile Album Demo và xác nhận album mới có 0 ảnh qua giao diện và API local.
+
 ## Sửa kiểm tra định dạng CI (2026-12-05)
 
 - Trên `feat/mobile-heritage-review`, run của commit `6e7d819` dừng ở định dạng `lib/app/app.dart`. Đã định dạng lại bằng Dart đi kèm Flutter 3.29.3. Lệnh format của workflow kiểm tra 202 file, 0 thay đổi. Dart analyze sạch, 137/137 test đạt và APK debug build thành công. Bản sửa đang ở local, chưa chạy trên GitHub Actions.
