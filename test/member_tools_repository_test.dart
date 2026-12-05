@@ -208,6 +208,53 @@ void main() {
     expect(requests.last.data, {'expectedVersion': 2});
   });
 
+  test('creates an album in the active clan with trimmed fields', () async {
+    final requests = <RequestOptions>[];
+    final repo = await _repo(
+        requests,
+        (_) => {
+              'id': 99,
+              'clanId': 7,
+              'name': 'Album mới',
+              'assetCount': 0,
+            });
+    final album =
+        await repo.createAlbum(7, (name: '  Album mới  ', description: '  '));
+    expect(album.id, 99);
+    expect(requests.single.path, '/clans/7/media-albums');
+    expect(requests.single.method, 'POST');
+    expect(requests.single.data,
+        {'name': 'Album mới', 'description': null, 'coverUrl': null});
+  });
+
+  test('rejects a created album belonging to another clan', () async {
+    final repo = await _repo(
+        [],
+        (_) => {
+              'id': 99,
+              'clanId': 8,
+              'name': 'Album',
+              'assetCount': 0,
+            });
+    await expectLater(
+      repo.createAlbum(7, (name: 'Album', description: '')),
+      throwsA(isA<AppFailure>().having(
+          (error) => error.message, 'message', AppStrings.scopeMismatch)),
+    );
+  });
+
+  test('shows the backend refusal when the caller cannot create albums',
+      () async {
+    final requests = <RequestOptions>[];
+    final repo = await _repo(requests, (_) => null);
+    await expectLater(
+      repo.createAlbum(7, (name: 'Album', description: '')),
+      throwsA(isA<AppFailure>().having((error) => error.message, 'message',
+          AppStrings.albumCreateForbidden)),
+    );
+    expect(requests, hasLength(1));
+  });
+
   test('album search validates clan and album media scope', () async {
     final requests = <RequestOptions>[];
     final repo = await _repo(requests, (request) {

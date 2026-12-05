@@ -13,6 +13,7 @@ import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 import '../../../shared_ui/widgets/heritage_banner.dart';
 import '../../../shared_ui/widgets/workspace_heading.dart';
+import 'create_album_screen.dart';
 
 class MemberLibraryScreen extends StatefulWidget {
   const MemberLibraryScreen({super.key, required this.tools});
@@ -25,12 +26,14 @@ class MemberLibraryScreen extends StatefulWidget {
 
 class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
   String _keyword = '';
+  final _searchField = TextEditingController();
   late final _albums = PagedController<ClanAlbum>(
     (page) => widget.tools.albums(page, _keyword),
   )..start();
 
   @override
   void dispose() {
+    _searchField.dispose();
     _albums.dispose();
     super.dispose();
   }
@@ -40,6 +43,19 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
     if (keyword == _keyword) return;
     setState(() => _keyword = keyword);
     _albums.refresh();
+  }
+
+  Future<void> _createAlbum() async {
+    final album = await Navigator.of(context).push<ClanAlbum>(MaterialPageRoute(
+      builder: (_) => CreateAlbumScreen(tools: widget.tools),
+    ));
+    if (!mounted || album == null) return;
+    _searchField.clear();
+    setState(() => _keyword = '');
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text(AppStrings.albumCreated)),
+    );
+    await _albums.refresh();
   }
 
   @override
@@ -67,6 +83,11 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
                   const SizedBox(height: AppSizes.small),
                   const Text(AppStrings.heritageIllustration),
                   const SizedBox(height: AppSizes.gap),
+                  FilledButton(
+                    onPressed: _createAlbum,
+                    child: const Text(AppStrings.albumCreate),
+                  ),
+                  const SizedBox(height: AppSizes.small),
                   OutlinedButton.icon(
                     icon: const Icon(AppAssets.restorePhotoIcon),
                     label: const Text(AppStrings.restorePhoto),
@@ -75,6 +96,7 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
                   ),
                   const SizedBox(height: AppSizes.gap),
                   TextField(
+                    controller: _searchField,
                     maxLength: 100,
                     textInputAction: TextInputAction.search,
                     onSubmitted: _search,

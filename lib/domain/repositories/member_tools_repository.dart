@@ -38,8 +38,13 @@ typedef WebsiteReport = ({
 });
 
 typedef AlbumPhotoInput = ({Uint8List bytes, String caption});
+typedef AlbumInput = ({String name, String description});
+
+const albumNameMaxLength = 100;
+const albumDescriptionMaxLength = 255;
 
 abstract interface class MemberToolsRepository {
+  Future<ClanAlbum> createAlbum(int clanId, AlbumInput input);
   Future<void> uploadPhoto(int clanId, int albumId, AlbumPhotoInput photo);
   Future<PageData<ClanAlbum>> albums(int clanId, int page, String keyword);
   Future<PageData<ClanMedia>> albumMedia(int clanId, int albumId, int page);

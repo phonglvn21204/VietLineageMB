@@ -32,6 +32,49 @@ class RestMemberToolsRepository implements MemberToolsRepository {
   }
 
   @override
+  Future<ClanAlbum> createAlbum(int clanId, AlbumInput input) async {
+    final name = input.name.trim();
+    final description = input.description.trim();
+    if (name.isEmpty ||
+        name.length > albumNameMaxLength ||
+        description.length > albumDescriptionMaxLength) {
+      throw const AppFailure(AppStrings.albumInvalidDetails);
+    }
+    try {
+      final data = await api.post(ApiEndpoints.mediaAlbums(clanId), {
+        'name': name,
+        'description': description.isEmpty ? null : description,
+        'coverUrl': null,
+      });
+      return _album(jsonObject(data), clanId);
+    } on ApiError catch (error) {
+      if (error.status == 403) {
+        throw const AppFailure(AppStrings.albumCreateForbidden);
+      }
+      if (error.status == 409 && error.code == 'DUPLICATE_ALBUM_NAME') {
+        throw const AppFailure(AppStrings.albumDuplicateName);
+      }
+      rethrow;
+    }
+  }
+
+  ClanAlbum _album(Map<String, dynamic> json, int clanId) {
+    if (positiveId(json, 'clanId') != clanId) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    final count = requiredField<int>(json, 'assetCount');
+    if (count < 0) throw const AppFailure(AppStrings.invalidResponse);
+    return (
+      id: positiveId(json, 'id'),
+      name: requiredField<String>(json, 'name'),
+      description: optionalText(json, 'description'),
+      count: count,
+      cover: _mediaUrl(optionalText(json, 'coverViewUrl')) ??
+          _mediaUrl(optionalText(json, 'coverUrl')),
+    );
+  }
+
+  @override
   Future<PageData<ClanAlbum>> albums(
           int clanId, int page, String keyword) async =>
       decodePage(
@@ -39,21 +82,7 @@ class RestMemberToolsRepository implements MemberToolsRepository {
           ...pageQuery(page),
           if (keyword.isNotEmpty) 'keyword': keyword,
         }),
-        (json) {
-          if (positiveId(json, 'clanId') != clanId) {
-            throw const AppFailure(AppStrings.scopeMismatch);
-          }
-          final count = requiredField<int>(json, 'assetCount');
-          if (count < 0) throw const AppFailure(AppStrings.invalidResponse);
-          return (
-            id: positiveId(json, 'id'),
-            name: requiredField<String>(json, 'name'),
-            description: optionalText(json, 'description'),
-            count: count,
-            cover: _mediaUrl(optionalText(json, 'coverViewUrl')) ??
-                _mediaUrl(optionalText(json, 'coverUrl')),
-          );
-        },
+        (json) => _album(json, clanId),
       );
 
   @override
