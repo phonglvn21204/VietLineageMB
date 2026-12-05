@@ -44,32 +44,32 @@ class ClanCard extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSizes.medium),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (largeText) ...[
-              const Align(alignment: Alignment.centerLeft, child: avatar),
-              const SizedBox(height: AppSizes.small),
-              name,
-            ] else
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  avatar,
-                  const SizedBox(width: AppSizes.gap),
-                  Expanded(child: name),
-                ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (largeText) ...[
+                const Align(alignment: Alignment.centerLeft, child: avatar),
+                const SizedBox(height: AppSizes.small),
+                name,
+              ] else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    avatar,
+                    const SizedBox(width: AppSizes.gap),
+                    Expanded(child: name),
+                  ],
+                ),
+              if (clan.description != null) ...[
+                const SizedBox(height: AppSizes.small),
+                Text(clan.description!),
+              ],
+              const SizedBox(height: AppSizes.gap),
+              FilledButton(
+                onPressed: onTap,
+                child: const Text(AppStrings.openClan),
               ),
-            if (clan.description != null) ...[
-              const SizedBox(height: AppSizes.small),
-              Text(clan.description!),
             ],
-            const SizedBox(height: AppSizes.gap),
-            FilledButton(
-              onPressed: onTap,
-              child: const Text(AppStrings.openClan),
-            ),
-          ],
           ),
         ),
       ),
