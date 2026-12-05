@@ -118,11 +118,15 @@ class _NoticeHeader extends StatelessWidget {
                     child: Icon(Icons.notifications_outlined),
                   ),
                   const Spacer(),
-                  IconButton(
-                    tooltip: AppStrings.donationCheck,
-                    onPressed: onRefresh,
-                    color: AppColors.goldLight,
-                    icon: const Icon(Icons.refresh),
+                  Flexible(
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.goldLight,
+                      ),
+                      onPressed: onRefresh,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text(AppStrings.donationCheck),
+                    ),
                   ),
                 ],
               ),
