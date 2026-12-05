@@ -44,6 +44,13 @@ Donation/finance source reconciliation and rollout inventory: [mobile-donation-f
 
 Phần phục hồi ảnh được đối chiếu với BE `21889c2` (`RestorationController`, DTO và `RestorationServiceImpl`) và Web `f8f73b9` (`backend-restoration`). Ảnh gốc và ảnh kết quả tải qua link ký sẵn khi người dùng yêu cầu. Lệnh hủy gửi một lần và tải lại trạng thái để phản ánh kết quả thực tế của BE.
 
+### Tạo album và thêm ảnh thành viên
+
+Đối chiếu BE `21889c2` (`ClanMediaAlbumController`, `CreateMediaAlbumRequest`, `MediaAlbumServiceImpl`, `MediaAssetServiceImpl`, `MediaAuthorization`, `ImageUploadPolicy`) và Web `f8f73b9` (`backend-heritage/repository.ts`, `model.ts`).
+
+- Tạo album qua POST `/clans/{clanId}/media-albums` với `name`, `description` tùy chọn và `coverUrl: null`. Mobile dùng giới hạn tên 100 ký tự của Web và mô tả tối đa 255 ký tự. Backend quyết định quyền tạo và trả 403 khi từ chối, 409 `DUPLICATE_ALBUM_NAME` khi tên trùng trong cùng dòng họ. Mobile xác minh `clanId` trước khi báo thành công.
+- Thêm ảnh vào album sẵn có qua POST `/storage/presigned-upload-url` với `targetType: MEDIA_ASSET`, PUT trực tiếp vào kho theo vé ký sẵn, sau đó POST `/clans/{clanId}/media-assets` với `albumId`, `fileUrl`, `mediaType: IMAGE`, `mimeType`, `fileSize` và chú thích tùy chọn. Mobile chọn JPG/PNG/WebP tối đa 20 MB. Bearer chỉ gửi tới API backend. Sau khi backend xác nhận album đích, Mobile tải lại ảnh và số ảnh trong danh sách album.
+
 Để chạy trên BE test, truyền `--dart-define=API_BASE_URL=https://<origin-be-staging>` khi chạy Flutter. Nếu kho ký sẵn khác origin API, thêm `--dart-define=STORAGE_ALLOWED_ORIGINS=https://<origin-kho>`. API chỉ nhận origin và ứng dụng tự thêm `/api/v1`. Lời gọi xuống kho nhận URL và header ký sẵn từ BE. Mobile kiểm tra hạn, HTTP method và origin trước khi gửi, giữ Bearer ở API app và giữ lại idempotency key khi thử gửi lại cùng ảnh và chế độ.
 
 Với stack PostgreSQL và MinIO trong `docs/local-development.md` của BE, Android dùng `adb reverse` cho cả cổng API và cổng MinIO để giữ nguyên hostname trên URL ký sẵn. Ví dụ với các cổng mặc định:

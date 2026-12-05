@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vietlineage_mobile/application/common/paged_controller.dart';
+import 'package:vietlineage_mobile/application/member_tools/member_tools_controller.dart';
 import 'package:vietlineage_mobile/application/member_tools/restoration_controller.dart';
 import 'package:vietlineage_mobile/domain/models/page_data.dart';
 import 'package:vietlineage_mobile/domain/models/restoration.dart';
 import 'package:vietlineage_mobile/domain/repositories/member_tools_repository.dart';
 import 'package:vietlineage_mobile/presentation/feedback/screens/feedback_screen.dart';
 import 'package:vietlineage_mobile/presentation/heritage/screens/photo_library_screen.dart';
+import 'package:vietlineage_mobile/presentation/heritage/screens/create_album_screen.dart';
 import 'package:vietlineage_mobile/presentation/heritage/screens/photo_restoration_screen.dart';
 import 'package:vietlineage_mobile/presentation/heritage/screens/restoration_job_screen.dart';
 import 'package:vietlineage_mobile/presentation/heritage/screens/public_library_screen.dart';
@@ -22,6 +24,36 @@ void main() {
     addTearDown(view.resetPhysicalSize);
     addTearDown(view.resetDevicePixelRatio);
   });
+  testWidgets('validates the album name then returns the saved album',
+      (tester) async {
+    final fixture = _RestorationFixture();
+    final tools = MemberToolsController(7, fixture);
+    ClanAlbum? saved;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+          body: Builder(
+              builder: (context) => TextButton(
+                    onPressed: () async {
+                      saved = await Navigator.of(context)
+                          .push<ClanAlbum>(MaterialPageRoute(
+                        builder: (_) => CreateAlbumScreen(tools: tools),
+                      ));
+                    },
+                    child: const Text('Open'),
+                  ))),
+    ));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, AppStrings.albumCreate));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.albumNameRequired), findsOneWidget);
+    expect(saved, isNull);
+    await tester.enterText(find.byType(TextFormField).first, 'Ảnh gia đình');
+    await tester.tap(find.widgetWithText(FilledButton, AppStrings.albumCreate));
+    await tester.pumpAndSettle();
+    expect(saved?.name, 'Ảnh gia đình');
+  });
+
   testWidgets('opens an album and views a photo', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: PhotoLibraryScreen()));
     await tester.ensureVisible(find.text(AppStrings.familyAlbum));
@@ -158,6 +190,15 @@ class _RestorationFixture implements MemberToolsRepository {
 
   String status;
   int? cancelledVersion;
+
+  @override
+  Future<ClanAlbum> createAlbum(int clanId, AlbumInput input) async => (
+        id: 99,
+        name: input.name,
+        description: input.description,
+        count: 0,
+        cover: null
+      );
 
   static const RestorationJob _failed = (
     id: 12,

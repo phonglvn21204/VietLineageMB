@@ -32,6 +32,49 @@ class RestMemberToolsRepository implements MemberToolsRepository {
   }
 
   @override
+  Future<ClanAlbum> createAlbum(int clanId, AlbumInput input) async {
+    final name = input.name.trim();
+    final description = input.description.trim();
+    if (name.isEmpty ||
+        name.length > albumNameMaxLength ||
+        description.length > albumDescriptionMaxLength) {
+      throw const AppFailure(AppStrings.albumInvalidDetails);
+    }
+    try {
+      final data = await api.post(ApiEndpoints.mediaAlbums(clanId), {
+        'name': name,
+        'description': description.isEmpty ? null : description,
+        'coverUrl': null,
+      });
+      return _album(jsonObject(data), clanId);
+    } on ApiError catch (error) {
+      if (error.status == 403) {
+        throw const AppFailure(AppStrings.albumCreateForbidden);
+      }
+      if (error.status == 409 && error.code == 'DUPLICATE_ALBUM_NAME') {
+        throw const AppFailure(AppStrings.albumDuplicateName);
+      }
+      rethrow;
+    }
+  }
+
+  ClanAlbum _album(Map<String, dynamic> json, int clanId) {
+    if (positiveId(json, 'clanId') != clanId) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    final count = requiredField<int>(json, 'assetCount');
+    if (count < 0) throw const AppFailure(AppStrings.invalidResponse);
+    return (
+      id: positiveId(json, 'id'),
+      name: requiredField<String>(json, 'name'),
+      description: optionalText(json, 'description'),
+      count: count,
+      cover: _mediaUrl(optionalText(json, 'coverViewUrl')) ??
+          _mediaUrl(optionalText(json, 'coverUrl')),
+    );
+  }
+
+  @override
   Future<PageData<ClanAlbum>> albums(
           int clanId, int page, String keyword) async =>
       decodePage(
@@ -39,21 +82,7 @@ class RestMemberToolsRepository implements MemberToolsRepository {
           ...pageQuery(page),
           if (keyword.isNotEmpty) 'keyword': keyword,
         }),
-        (json) {
-          if (positiveId(json, 'clanId') != clanId) {
-            throw const AppFailure(AppStrings.scopeMismatch);
-          }
-          final count = requiredField<int>(json, 'assetCount');
-          if (count < 0) throw const AppFailure(AppStrings.invalidResponse);
-          return (
-            id: positiveId(json, 'id'),
-            name: requiredField<String>(json, 'name'),
-            description: optionalText(json, 'description'),
-            count: count,
-            cover: _mediaUrl(optionalText(json, 'coverViewUrl')) ??
-                _mediaUrl(optionalText(json, 'coverUrl')),
-          );
-        },
+        (json) => _album(json, clanId),
       );
 
   @override
@@ -86,25 +115,13 @@ class RestMemberToolsRepository implements MemberToolsRepository {
       int clanId, int albumId, AlbumPhotoInput photo) async {
     final bytes = photo.bytes;
     final caption = photo.caption.trim();
-    if (bytes.isEmpty ||
-        bytes.length > 20 * 1024 * 1024 ||
-        caption.length > 255) {
+    final mime = albumPhotoMime(bytes);
+    if (mime == null ||
+        bytes.length > albumPhotoMaxBytes ||
+        caption.length > albumCaptionMaxLength) {
       throw const AppFailure(AppStrings.mediaInvalidPhoto);
     }
-    bool hasAt(int offset, List<int> marker) =>
-        bytes.length >= offset + marker.length &&
-        List.generate(marker.length, (i) => i)
-            .every((i) => bytes[offset + i] == marker[i]);
-    final (mime, extension) = switch ((
-      hasAt(0, [0xff, 0xd8, 0xff]),
-      hasAt(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-      hasAt(0, 'RIFF'.codeUnits) && hasAt(8, 'WEBP'.codeUnits),
-    )) {
-      (true, _, _) => ('image/jpeg', 'jpg'),
-      (_, true, _) => ('image/png', 'png'),
-      (_, _, true) => ('image/webp', 'webp'),
-      _ => throw const AppFailure(AppStrings.mediaInvalidPhoto),
-    };
+    final extension = mime == 'image/jpeg' ? 'jpg' : mime.split('/').last;
     final epoch = api.sessionEpoch;
     final ticket = jsonObject(await api.post(ApiEndpoints.presignedUpload, {
       'targetType': 'MEDIA_ASSET',

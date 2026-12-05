@@ -16,6 +16,8 @@ class MemberToolsController {
 
   Future<PageData<ClanAlbum>> albums(int page, String keyword) =>
       _repository.albums(clanId, page, keyword);
+  Future<ClanAlbum> createAlbum(AlbumInput input) =>
+      _repository.createAlbum(clanId, input);
   PagedController<ClanMedia> openAlbum(int id) =>
       PagedController((page) => _repository.albumMedia(clanId, id, page))
         ..start();

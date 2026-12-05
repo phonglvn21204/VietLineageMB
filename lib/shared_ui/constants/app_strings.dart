@@ -693,6 +693,15 @@ abstract final class AppStrings {
   static const noAlbums = 'Thư viện chưa có album nào.';
   static const emptyAlbum = 'Album chưa có tư liệu.';
   static const mediaAddPhoto = 'Thêm ảnh';
+  static const albumCreate = 'Tạo album';
+  static const albumName = 'Tên album';
+  static const albumDescription = 'Mô tả (không bắt buộc)';
+  static const albumNameRequired = 'Nhập tên album.';
+  static const albumInvalidDetails = 'Tên hoặc mô tả album không hợp lệ.';
+  static const albumDuplicateName = 'Dòng họ đã có album với tên này.';
+  static const albumCreateForbidden =
+      'Bạn không có quyền tạo album cho dòng họ này.';
+  static const albumCreated = 'Đã tạo album.';
   static const mediaCaption = 'Chú thích ảnh';
   static const mediaChoosePhoto = 'Chọn ảnh từ điện thoại';
   static const mediaInvalidPhoto =
