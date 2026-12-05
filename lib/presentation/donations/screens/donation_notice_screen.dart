@@ -172,12 +172,10 @@ class _NoticeCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CircleAvatar(
-                  backgroundColor: notice.unread
-                      ? AppColors.green
-                      : AppColors.goldSoft,
-                  foregroundColor: notice.unread
-                      ? AppColors.goldLight
-                      : AppColors.goldText,
+                  backgroundColor:
+                      notice.unread ? AppColors.green : AppColors.goldSoft,
+                  foregroundColor:
+                      notice.unread ? AppColors.goldLight : AppColors.goldText,
                   child: const Icon(Icons.receipt_long_outlined),
                 ),
                 const SizedBox(width: AppSizes.gap),
