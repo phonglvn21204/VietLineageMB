@@ -14,15 +14,20 @@ class FinanceTotalsCard extends StatelessWidget {
   Widget build(BuildContext context) => AppSection(title: title, children: [
         DonationAmount(
             label: AppStrings.donationReceived,
-            direction: MoneyDirection.income, amount: totals.received),
+            direction: MoneyDirection.income,
+            amount: totals.received),
         DonationAmount(
             label: AppStrings.donationRefund,
-            direction: MoneyDirection.expense, amount: totals.refunded),
-        DonationAmount(label: AppStrings.financeSpent,
-            direction: MoneyDirection.expense, amount: totals.spent),
+            direction: MoneyDirection.expense,
+            amount: totals.refunded),
+        DonationAmount(
+            label: AppStrings.financeSpent,
+            direction: MoneyDirection.expense,
+            amount: totals.spent),
         DonationAmount(
             label: AppStrings.financeReturned,
-            direction: MoneyDirection.income, amount: totals.returned),
+            direction: MoneyDirection.income,
+            amount: totals.returned),
         DonationAmount(
             label: AppStrings.donationReserved, amount: totals.refundReserved),
         DonationAmount(
@@ -30,16 +35,19 @@ class FinanceTotalsCard extends StatelessWidget {
             amount: totals.expenseReserved),
         DonationAmount(
             label: AppStrings.financeAllocationIn,
-            direction: MoneyDirection.income, amount: totals.allocationIn),
+            direction: MoneyDirection.income,
+            amount: totals.allocationIn),
         DonationAmount(
             label: AppStrings.financeAllocationOut,
             direction: MoneyDirection.expense,
             amount: totals.allocationOut),
         DonationAmount(
             label: AppStrings.financeBalance,
-            direction: MoneyDirection.net, amount: totals.balance),
+            direction: MoneyDirection.net,
+            amount: totals.balance),
         DonationAmount(
             label: AppStrings.financeAvailable,
-            direction: MoneyDirection.net, amount: totals.available),
+            direction: MoneyDirection.net,
+            amount: totals.available),
       ]);
 }
