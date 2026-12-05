@@ -130,7 +130,8 @@ class EventDetailScreen extends StatelessWidget {
                                     style: Theme.of(context)
                                         .textTheme
                                         .headlineSmall
-                                        ?.copyWith(color: AppColors.heritageRed)),
+                                        ?.copyWith(
+                                            color: AppColors.heritageRed)),
                                 const SizedBox(height: AppSizes.gap),
                                 EventStatusLabels(event: event),
                               ],
