@@ -57,3 +57,44 @@ Do not treat this branch as ready to merge before strict format, analyze,
 all tests, APK and Android/device QA pass.
 
 No PR, main push, merge or Web/BE changes.
+
+## Second visual pass — 06/12/2026
+
+Continued from `d7e2f5e` on the same isolated branch in response to feedback
+that the initial visual treatment was not close enough to the supplied images.
+
+- Shared: reusable illustrated HeritageHero, HeritageBrand, HeritageSectionTitle,
+  cream/gold gradient tiles, stronger card hierarchy and rounded floating
+  navigation container (same four real destinations).
+- Home: full illustrated welcome hero, authenticated account greeting when
+  available, separate current-clan card, equal-height two-column feature tiles
+  with muted ornament, existing shortcuts and routes retained.
+- Login: dark brand strip, large house illustration, cream rounded form panel,
+  existing login and guest link behavior. Banner hidden when the keyboard opens.
+- Clan: centered banyan illustration, larger clan avatar and cream/gold cards.
+- Genealogy: illustrated heading, existing paginated family tree list only.
+- Events: illustrated heading, green selected dates with contrasting markers,
+  adaptive horizontal event cards, illustrated event-detail header.
+- Donations: illustrated heading, green/gold recorded-total emphasis and rounded
+  gold progress indicator. No changes to calculated amounts or payment state.
+- Finance: illustrated plan/report headings; existing event-scoped figures,
+  tabs, owner actions and calculations remain authoritative.
+- Library: adaptive paginated two-column album layout using actual covers or
+  neutral placeholders; one column at large text sizes; search/load-more
+  and restoration entry retained.
+- Profile: photo cover, overlapping avatar placeholder, real account name/email,
+  separate existing logout control, subtle decorative illustration.
+
+No additional graph, statistics, attendance, account editing, bank balance,
+or mock data were introduced. Home does not synthesize an upcoming-event list.
+Existing assets are used as decoration, not as clan-specific photos.
+
+Added `test/heritage_paged_grid_test.dart` for responsive layout and load-more;
+existing bento test remains. Initial CI run 47549261857 failed on formatting.
+A temporary separate read-only diagnostic (run 47550920995, Flutter 3.29.3)
+provided exact formatting diffs, applied only to the changed UI files.
+The diagnostic workflow was then removed; original strict workflow unchanged.
+CI for cleanup commit `341fb47` was in progress at check. No local Flutter
+SDK, emulator or direct Git network; device screenshots and acceptance are
+still pending. Mockup visual parity is not verified. Secondary screen-specific
+redesign, detailed decorative artwork and animation remain follow-up work.
