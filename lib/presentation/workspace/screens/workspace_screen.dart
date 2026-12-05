@@ -6,6 +6,7 @@ import '../../../application/clans/workspace_controller.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
+import '../../../shared_ui/widgets/heritage_hero.dart';
 import '../../events/screens/events_screen.dart';
 import '../../genealogy/screens/family_trees_screen.dart';
 import '../../home/screens/home_screen.dart';
@@ -27,11 +28,13 @@ class WorkspaceScreen extends StatelessWidget {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            clan?.name ?? AppStrings.workspace,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          title: workspace.tab == WorkspaceTab.home
+              ? const HeritageBrand()
+              : Text(
+                  clan?.name ?? AppStrings.workspace,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
           actions: [
             IconButton(
               tooltip: AppStrings.inbox,
