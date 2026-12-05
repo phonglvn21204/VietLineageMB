@@ -5,6 +5,7 @@ abstract final class AppStrings {
   static const appName = 'VietLineage';
   static const tagline = 'Gìn giữ cội nguồn, kết nối thế hệ';
   static const welcomeBack = 'Chào mừng trở về';
+  static const homeWelcome = 'Chào mừng đến với VietLineage';
   static const loginIntro = 'Đăng nhập để tiếp nối câu chuyện dòng họ.';
   static const openClan = 'Mở dòng họ';
   static const activeClan = 'Dòng họ đang xem';
