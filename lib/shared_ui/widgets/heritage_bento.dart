@@ -18,10 +18,10 @@ class HeritageBento extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
-          final twoColumns = constraints.maxWidth >=
-                  minColumnWidth * 2 + AppSizes.gap &&
-              MediaQuery.textScalerOf(context).scale(1) <=
-                  AppSizes.bentoTextScaleLimit;
+          final twoColumns =
+              constraints.maxWidth >= minColumnWidth * 2 + AppSizes.gap &&
+                  MediaQuery.textScalerOf(context).scale(1) <=
+                      AppSizes.bentoTextScaleLimit;
           if (!twoColumns) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
