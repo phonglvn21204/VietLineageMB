@@ -19,6 +19,8 @@ abstract final class AppColors {
   static const heritageRed = Color(0xFF741417);
   static const dangerSoft = Color(0xFFF8E7E3);
   static const success = Color(0xFF206144);
+  static const incomeOnDark = Color(0xFFB9E9BF);
+  static const expenseOnDark = Color(0xFFFFBDB4);
   static const secondaryText = Color(0xFF49534B);
   static const controlBorder = Color(0xFF7F8B7B);
   static const danger = Color(0xFF9A3025);
