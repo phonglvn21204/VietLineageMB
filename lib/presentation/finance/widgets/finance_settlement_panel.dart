@@ -24,6 +24,12 @@ class _SettlementPanel extends StatefulWidget {
 class _SettlementPanelState extends State<_SettlementPanel> {
   late var _future = widget.load();
 
+  void _reload() {
+    setState(() {
+      _future = widget.load();
+    });
+  }
+
   void _choose(String action, [int? id]) =>
       Navigator.pop(context, (action: action, id: id));
 
@@ -72,7 +78,7 @@ class _SettlementPanelState extends State<_SettlementPanel> {
             child: Text(AppStrings.financeAction(
                 value.plan.state == 'FUNDRAISING' ? 'CLOSE' : 'SETTLE'))),
         OutlinedButton(
-            onPressed: () => setState(() => _future = widget.load()),
+            onPressed: _reload,
             child: const Text(AppStrings.donationCheck))
       ]);
 
@@ -94,7 +100,7 @@ class _SettlementPanelState extends State<_SettlementPanel> {
                 if (snapshot.hasError) {
                   return ErrorRetryView(
                       message: displayError(snapshot.error!),
-                      onRetry: () => setState(() => _future = widget.load()));
+                      onRetry: _reload);
                 }
                 return _content(snapshot.data!);
               })));

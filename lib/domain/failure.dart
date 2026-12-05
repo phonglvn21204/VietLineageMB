@@ -29,3 +29,7 @@ class FinanceCommandRejected extends AppFailure {
 class FinancePlanUnavailable extends AppFailure {
   const FinancePlanUnavailable(super.message);
 }
+
+class FinanceProofRestartRequired extends AppFailure {
+  const FinanceProofRestartRequired(super.message);
+}

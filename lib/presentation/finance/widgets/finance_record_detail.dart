@@ -42,6 +42,12 @@ class _RecordView extends StatefulWidget {
 
 class _RecordViewState extends State<_RecordView> {
   late var _future = widget.reader.record(widget.id, cash: widget.cash);
+
+  void _reload() {
+    setState(() {
+      _future = widget.reader.record(widget.id, cash: widget.cash);
+    });
+  }
   bool _downloading = false;
   String? _error;
 
@@ -183,8 +189,7 @@ class _RecordViewState extends State<_RecordView> {
                 if (snapshot.hasError) {
                   return ErrorRetryView(
                       message: displayError(snapshot.error!),
-                      onRetry: () => setState(() => _future =
-                          widget.reader.record(widget.id, cash: widget.cash)));
+                      onRetry: _reload);
                 }
                 return _details(snapshot.data!);
               })));

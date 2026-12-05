@@ -69,7 +69,8 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
   }
 
   Future<Map<String, dynamic>?> _form(String title, List<FinanceField> fields,
-          {Future<int> Function(PrivatePhoto)? upload}) =>
+          {Future<int> Function(PrivatePhoto, {required bool restart})?
+              upload}) =>
       showDialog<Map<String, dynamic>>(
           context: context,
           builder: (_) => FinanceCommandDialog(
@@ -97,7 +98,8 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         ],
         upload: purpose == null
             ? null
-            : (photo) => controller.upload(id, version, purpose, photo));
+            : (photo, {required restart}) =>
+                controller.upload(id, version, purpose, photo, restart: restart));
     if (!mounted || result == null) return;
     if (maxAmount != null && (result['amount'] as int) > maxAmount) {
       ScaffoldMessenger.of(context).showSnackBar(

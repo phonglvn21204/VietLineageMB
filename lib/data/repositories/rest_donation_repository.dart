@@ -602,8 +602,8 @@ class RestDonationRepository
     final raw =
         await _get(ApiEndpoints.donationSandboxRefund(donation.id, request.id));
     if (raw is! List) throw const AppFailure(AppStrings.invalidResponse);
-    return List.unmodifiable(raw
-        .map((item) => decodeSandboxRefund(jsonObject(item), request.id)));
+    return List.unmodifiable(
+        raw.map((item) => decodeSandboxRefund(jsonObject(item), request.id)));
   }
 
   String _sandboxSlot(Donation donation) =>

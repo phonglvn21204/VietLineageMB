@@ -241,9 +241,11 @@ class FinanceManagementController extends ChangeNotifier {
   }
 
   Future<int> upload(
-      int targetId, int version, String purpose, PrivatePhoto photo) async {
+      int targetId, int version, String purpose, PrivatePhoto photo,
+      {bool restart = false}) async {
     if (!canWrite || plan == null) throw const AppFailure(AppStrings.forbidden);
-    return repository.proof(plan!.id, targetId, version, purpose, photo);
+    return repository.proof(plan!.id, targetId, version, purpose, photo,
+        restart: restart);
   }
 
   @override

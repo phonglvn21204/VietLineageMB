@@ -114,10 +114,24 @@ class RestFinanceManagementRepository
 
   @override
   Future<int> proof(int planId, int id, int version, String purpose,
-      PrivatePhoto photo) async {
+      PrivatePhoto photo, {bool restart = false}) async {
     _require();
     final slot = '$planId:$id:$version:$purpose';
     final fingerprint = sha256.convert(photo.bytes).toString();
+    final previous = _proofIntents[slot];
+    if (previous?.busy == true) {
+      throw const AppFailure(AppStrings.proofUncertain);
+    }
+    if (previous != null && previous.canRestart) {
+      if (!restart) {
+        throw const FinanceProofRestartRequired(
+            AppStrings.financeProofRestartRequired);
+      }
+      _proofIntents.remove(slot);
+    } else if (restart) {
+      // A restart is never allowed for unknown reserve/finalize or READY.
+      throw const AppFailure(AppStrings.proofUncertain);
+    }
     final intent =
         _proofIntents.putIfAbsent(slot, () => _FinanceProofIntent(fingerprint));
     if (intent.fingerprint != fingerprint || intent.busy) {
@@ -156,6 +170,13 @@ class RestFinanceManagementRepository
           final ticketId = positiveId(ticket, 'id');
           validate(ticket, ticketId);
           intent.ticketId = ticketId;
+          final expiry = requiredField<String>(ticket, 'expiresAt');
+          final expiresAt = DateTime.tryParse(expiry);
+          if (expiresAt == null ||
+              !RegExp(r'(Z|[+-]\d{2}:\d{2})$').hasMatch(expiry)) {
+            throw const AppFailure(AppStrings.invalidResponse);
+          }
+          intent.expiresAt = expiresAt;
           intent.upload = decodeSignedPrivateFile(
               jsonObject(raw['upload']), 'PUT',
               mime: photo.mime);
@@ -166,6 +187,10 @@ class RestFinanceManagementRepository
           rethrow;
         }
       }
+      if (intent.canRestart) {
+        throw const FinanceProofRestartRequired(
+            AppStrings.financeProofRestartRequired);
+      }
       if (!intent.uploaded) {
         final upload = intent.upload;
         if (upload == null || !upload.fresh) {
@@ -175,12 +200,36 @@ class RestFinanceManagementRepository
         _require();
         intent.uploaded = true;
       }
+      if (intent.canRestart) {
+        throw const FinanceProofRestartRequired(
+            AppStrings.financeProofRestartRequired);
+      }
       final ticketId = intent.ticketId!;
-      final result = jsonObject(await api.post(
-          '$_base/proof-uploads/$ticketId/finalize',
-          {'expectedVersion': version}));
+      // Once finalize is attempted, even expiry cannot establish non-READY.
+      intent.finalizeAttempted = true;
+      final Map<String, dynamic> result;
+      try {
+        result = jsonObject(await api.post(
+            '$_base/proof-uploads/$ticketId/finalize',
+            {'expectedVersion': version}));
+      } on ApiError catch (cause) {
+        if (cause.status == 409 && cause.code == 'FINANCIAL_PROOF_MISMATCH') {
+          _require();
+          intent.failed = true;
+          intent.upload = null;
+          throw const FinanceProofRestartRequired(
+              AppStrings.financeProofRestartRequired);
+        }
+        rethrow;
+      }
       _require();
       validate(result, ticketId);
+      if (result['state'] == 'FAILED') {
+        intent.failed = true;
+        intent.upload = null;
+        throw const FinanceProofRestartRequired(
+            AppStrings.financeProofRestartRequired);
+      }
       if (result['state'] != 'READY') {
         throw const AppFailure(AppStrings.invalidResponse);
       }
@@ -219,6 +268,16 @@ class _FinanceProofIntent {
   _FinanceProofIntent(this.fingerprint);
   final String fingerprint;
   bool busy = false, reserveAttempted = false, uploaded = false;
+  bool failed = false, finalizeAttempted = false;
   int? ticketId, readyId;
+  DateTime? expiresAt;
   SignedPrivateFile? upload;
+
+  bool get canRestart =>
+      readyId == null &&
+      (failed ||
+          (ticketId != null &&
+              !finalizeAttempted &&
+              expiresAt != null &&
+              !DateTime.now().isBefore(expiresAt!)));
 }

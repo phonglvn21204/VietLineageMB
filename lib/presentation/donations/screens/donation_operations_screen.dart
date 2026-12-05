@@ -259,6 +259,12 @@ class _RefundTransfersDialog extends StatefulWidget {
 class _RefundTransfersDialogState extends State<_RefundTransfersDialog> {
   late var _future = widget.load();
 
+  void _reload() {
+    setState(() {
+      _future = widget.load();
+    });
+  }
+
   @override
   Widget build(BuildContext context) => AlertDialog(
           title: const Text(AppStrings.refundTransfers),
@@ -273,8 +279,7 @@ class _RefundTransfersDialogState extends State<_RefundTransfersDialog> {
                     if (snapshot.hasError) {
                       return ErrorRetryView(
                           message: displayError(snapshot.error!),
-                          onRetry: () =>
-                              setState(() => _future = widget.load()));
+                          onRetry: _reload);
                     }
                     final rows = snapshot.data!;
                     return ListView(shrinkWrap: true, children: [

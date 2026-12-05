@@ -256,6 +256,9 @@ abstract final class AppStrings {
   static const financeProgress = 'Cập nhật tiến độ';
   static const financeEvidenceFile = 'Chọn ảnh hoặc PDF (tối đa 5 MiB)';
   static const financeEvidenceInvalid = 'Tệp không hợp lệ hoặc vượt 5 MiB.';
+  static const financeProofRestart = 'Chọn lại minh chứng và tạo lượt mới';
+  static const financeProofRestartRequired =
+      'Minh chứng đã thất bại hoặc hết hạn trước khi xác minh. Chọn lại tệp để tạo lượt mới.';
   static const financeSettlementGuide = 'Điều kiện đóng thu và quyết toán';
   static const financeSettlementNotice =
       'Quyết toán chỉ chốt sổ, không chuyển tiền. Dữ liệu có thể thay đổi; máy chủ kiểm tra lại khi xác nhận.';

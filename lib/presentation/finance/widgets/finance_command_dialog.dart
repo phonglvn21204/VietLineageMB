@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:file_selector/file_selector.dart';
 import '../../../application/events/event_calendar.dart';
 import '../../../domain/models/private_photo.dart';
+import '../../../domain/failure.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 
@@ -22,7 +23,7 @@ class FinanceCommandDialog extends StatefulWidget {
       {super.key, required this.title, required this.fields, this.upload});
   final String title;
   final List<FinanceField> fields;
-  final Future<int> Function(PrivatePhoto)? upload;
+  final Future<int> Function(PrivatePhoto, {required bool restart})? upload;
   @override
   State<FinanceCommandDialog> createState() => _FinanceCommandDialogState();
 }
@@ -32,7 +33,7 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
   late final _controllers = {
     for (final f in widget.fields) f.key: TextEditingController(text: f.value)
   };
-  bool _busy = false;
+  bool _busy = false, _restartRequired = false;
   PrivatePhoto? _selected;
   int? _proof;
   String? _error;
@@ -48,7 +49,8 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
     if (_busy || _proof != null) return;
     setState(() => _busy = true);
     try {
-      if (_selected == null) {
+      final restart = _restartRequired;
+      if (_selected == null || restart) {
         final picked = await openFile(acceptedTypeGroups: [
           const XTypeGroup(label: AppStrings.financeEvidenceFile, extensions: [
             'jpg',
@@ -84,11 +86,23 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
         }
         _selected = file;
       }
-      final id = await widget.upload!(_selected!);
+      // Only an explicit pick after a confirmed failure requests replacement.
+      setState(() {
+        _restartRequired = false;
+        _error = null;
+      });
+      final id = await widget.upload!(_selected!, restart: restart);
       if (mounted) {
         setState(() {
           _proof = id;
           _error = null;
+        });
+      }
+    } on FinanceProofRestartRequired catch (cause) {
+      if (mounted) {
+        setState(() {
+          _restartRequired = true;
+          _error = displayError(cause);
         });
       }
     } catch (cause) {
@@ -185,9 +199,11 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
                           onPressed: _busy || _proof != null ? null : _pick,
                           icon: const Icon(Icons.attach_file),
                           label: Text(_proof == null
-                              ? (_selected == null
-                                  ? AppStrings.financeEvidenceFile
-                                  : AppStrings.retry)
+                              ? (_restartRequired
+                                  ? AppStrings.financeProofRestart
+                                  : _selected == null
+                                      ? AppStrings.financeEvidenceFile
+                                      : AppStrings.retry)
                               : AppStrings.proofVerified(_proof!))),
                     if (_busy) const CircularProgressIndicator(),
                     if (_error != null) Text(_error!),

@@ -10,5 +10,6 @@ abstract interface class FinanceManagementRepository {
   Future<PageData<FinanceExpense>> expenses(int planId, int page);
   Future<void> execute(FinanceCommand command);
   Future<int> proof(
-      int planId, int id, int version, String purpose, PrivatePhoto photo);
+      int planId, int id, int version, String purpose, PrivatePhoto photo,
+      {bool restart = false});
 }

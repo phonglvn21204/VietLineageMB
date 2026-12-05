@@ -79,8 +79,7 @@ class FakeSandboxRepository
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -113,17 +112,14 @@ void main() {
     expect((await repo.sandboxPayment(value)).enabled, isTrue);
     await repo.simulatePayment(value, '12345678');
     expect(requests.last.method, 'POST');
-    expect(requests.last.data, {
-      'expectedVersion': 3,
-      'senderAccountNumber': '12345678'
-    });
+    expect(requests.last.data,
+        {'expectedVersion': 3, 'senderAccountNumber': '12345678'});
     environment = 'LIVE';
     expect((await repo.sandboxPayment(value)).enabled, isFalse);
     await expectLater(repo.simulatePayment(value, '12345678'),
         throwsA(isA<DonationWriteFailure>()));
     expect(requests.where((item) => item.method == 'POST').length, 1);
-    expect(
-        requests.every((item) => item.path.endsWith('/sandbox-payments')),
+    expect(requests.every((item) => item.path.endsWith('/sandbox-payments')),
         isTrue);
   });
 
@@ -227,12 +223,12 @@ void main() {
     expect((await controller.sandboxState(original)).maxAmount, 30);
     repo.current = donation(version: 6);
     repo.child = refund(version: 4, completed: 80);
-    await expectLater(controller.simulateSandbox('25', original),
-        throwsException);
+    await expectLater(
+        controller.simulateSandbox('25', original), throwsException);
     expect(repo.sent.length, 2);
     expect((await controller.sandboxState(original)).maxAmount, 20);
-    await expectLater(controller.simulateSandbox('25', original),
-        throwsException);
+    await expectLater(
+        controller.simulateSandbox('25', original), throwsException);
     expect(repo.sent.length, 2);
   });
 }

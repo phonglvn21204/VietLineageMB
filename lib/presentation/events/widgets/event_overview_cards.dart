@@ -41,6 +41,12 @@ class _OverviewCard extends StatefulWidget {
 
 class _OverviewCardState extends State<_OverviewCard> {
   late Future<List<EventDetail>> _future = widget.load();
+
+  void _reload() {
+    setState(() {
+      _future = widget.load();
+    });
+  }
   Future<void> _show(List<EventDetail> items) async {
     final selected = await showModalBottomSheet<EventDetail>(
         context: context,
@@ -69,7 +75,7 @@ class _OverviewCardState extends State<_OverviewCard> {
     if (!mounted || selected == null) return;
     await context
         .push<void>(AppRoutes.eventDetail(selected.clanId, selected.id));
-    if (mounted) setState(() => _future = widget.load());
+    if (mounted) _reload();
   }
 
   @override
@@ -89,8 +95,7 @@ class _OverviewCardState extends State<_OverviewCard> {
                         child: CircularProgressIndicator(strokeWidth: 2))
                     : snapshot.hasError
                         ? IconButton(
-                            onPressed: () =>
-                                setState(() => _future = widget.load()),
+                            onPressed: _reload,
                             icon: const Icon(Icons.refresh))
                         : Text('${data?.length ?? 0}',
                             style: Theme.of(context).textTheme.titleLarge),

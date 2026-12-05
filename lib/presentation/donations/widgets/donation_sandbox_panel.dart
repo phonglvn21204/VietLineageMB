@@ -43,6 +43,12 @@ class _SandboxPanel extends StatefulWidget {
 
 class _SandboxPanelState extends State<_SandboxPanel> {
   late var _future = widget.load();
+
+  void _reload() {
+    setState(() {
+      _future = widget.load();
+    });
+  }
   late final _input = TextEditingController(text: widget.initial ?? '');
   bool _busy = false;
   String? _error;
@@ -129,8 +135,7 @@ class _SandboxPanelState extends State<_SandboxPanel> {
       if (_busy) const LoadingView(),
       if (_error != null) Text(_error!),
       OutlinedButton(
-          onPressed:
-              _busy ? null : () => setState(() => _future = widget.load()),
+          onPressed: _busy ? null : _reload,
           child: const Text(AppStrings.donationCheck))
     ]);
   }
@@ -157,8 +162,7 @@ class _SandboxPanelState extends State<_SandboxPanel> {
                     if (snapshot.hasError) {
                       return ErrorRetryView(
                           message: displayError(snapshot.error!),
-                          onRetry: () =>
-                              setState(() => _future = widget.load()));
+                          onRetry: _reload);
                     }
                     return _content(snapshot.data!);
                   }))));

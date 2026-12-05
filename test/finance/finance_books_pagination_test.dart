@@ -20,15 +20,14 @@ class FixtureBooks implements FinanceReadRepository {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
   test('contributions keep bank and cash identities, dedupe shifted pages',
       () async {
-    final reader = FinanceReadController(FixtureBooks(), 1, () => true,
-        ownCash: false);
+    final reader =
+        FinanceReadController(FixtureBooks(), 1, () => true, ownCash: false);
     final pages = reader.pages(FinanceBookKind.contributions);
     addTearDown(pages.dispose);
     await pages.start();
@@ -46,8 +45,8 @@ void main() {
   });
 
   test('entries and history dedupe by ID, not kind', () async {
-    final reader = FinanceReadController(FixtureBooks(), 1, () => true,
-        ownCash: false);
+    final reader =
+        FinanceReadController(FixtureBooks(), 1, () => true, ownCash: false);
     for (final kind in [FinanceBookKind.entries, FinanceBookKind.history]) {
       final pages = reader.pages(kind);
       addTearDown(pages.dispose);
