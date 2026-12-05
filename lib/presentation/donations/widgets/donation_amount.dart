@@ -28,6 +28,8 @@ String donationStatus(Donation value) {
   };
 }
 
+enum MoneyDirection { neutral, income, expense, net }
+
 class DonationAmount extends StatelessWidget {
   const DonationAmount({
     super.key,
@@ -35,11 +37,31 @@ class DonationAmount extends StatelessWidget {
     required this.amount,
     this.prominent = false,
     this.dark = false,
+    this.direction = MoneyDirection.neutral,
   });
   final String label;
   final int? amount;
   final bool prominent;
   final bool dark;
+  final MoneyDirection direction;
+
+  Color get amountColor {
+    if (amount == null) return dark ? AppColors.goldSoft : AppColors.ink;
+    final effective = direction == MoneyDirection.net
+        ? amount! > 0
+            ? MoneyDirection.income
+            : amount! < 0
+                ? MoneyDirection.expense
+                : MoneyDirection.neutral
+        : direction;
+    return switch (effective) {
+      MoneyDirection.income =>
+        dark ? AppColors.incomeOnDark : AppColors.success,
+      MoneyDirection.expense =>
+        dark ? AppColors.expenseOnDark : AppColors.danger,
+      _ => dark ? AppColors.goldSoft : AppColors.ink,
+    };
+  }
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -70,11 +92,7 @@ class DonationAmount extends StatelessWidget {
                 Text(
                   donationMoney(amount),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: dark
-                            ? AppColors.goldLight
-                            : prominent
-                                ? AppColors.green
-                                : AppColors.ink,
+                        color: amountColor,
                       ),
                 ),
               ],
