@@ -364,3 +364,9 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Added explicit MoneyDirection display semantics across donation receipts, bank credit/debit, finance reports and paid/confirmed records; income green, outflow red, pending/unknown neutral, net values by sign. No calculation or permission changes.
 - Redesigned donation notification inbox with unread summary, date and status cards, and unchanged refresh/mark-read/resolve flow.
 - Added donation_premium_ui_test.dart. Diagnostic CI 47552616161 (Flutter 3.29.3) passed pub get, analyze and focused tests (donation premium UI, heritage bento, paged grid). Applied exact formatter patch to seven files; removed temporary diagnostic workflow at 11cf257. Full strict CI and APK/device review are still pending. No main push, PR, merge, BE/Web changes.
+
+## Events / donations fixture flow QA — 2026-12-06
+- Isolated branch codex/mobile-e2e-events-donations from main 57a3a6a (PR #15; 145 tests reported at baseline). No local budget/close-collection branch changes.
+- Added two API fixture flow tests: owner login/create/publish, member login/calendar/detail/Vietnam time/management guards; donation OPEN campaign/create/QR/pending/Sandbox submit/confirmation/owner ledger and duplicate client initiation guard. Reused MemoryStore, MemoryIntentStore, instruction fixture, actual REST repositories and controllers.
+- Fixture acknowledgement and ledger are simulated; no real provider callback, replay, database deduplication, Android UI navigation or staging execution. See docs/mobile-e2e-events-donations.md for commands and acceptance runbook.
+- No Flutter/Dart/ADB or direct Git network in web environment, no staging credentials. Local format/analyze/test/APK and integration_test not run. Push CI must be checked; do not claim green or real E2E. Existing workflow unchanged. No main push, PR, merge or BE/Web changes.
