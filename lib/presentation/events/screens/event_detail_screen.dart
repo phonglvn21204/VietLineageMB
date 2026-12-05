@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../app/app_routes.dart';
 import '../../../application/events/event_detail_controller.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
+import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
@@ -110,6 +111,7 @@ class EventDetailScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(AppSizes.medium),
                       children: [
                         Card(
+                          color: AppColors.green,
                           child: Padding(
                             padding: const EdgeInsets.all(AppSizes.medium),
                             child: Column(
@@ -120,7 +122,8 @@ class EventDetailScreen extends StatelessWidget {
                                 Text(event.name,
                                     style: Theme.of(context)
                                         .textTheme
-                                        .headlineSmall),
+                                        .headlineSmall
+                                        ?.copyWith(color: Colors.white)),
                                 const SizedBox(height: AppSizes.gap),
                                 EventStatusLabels(event: event),
                               ],
