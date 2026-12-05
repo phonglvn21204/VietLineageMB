@@ -12,8 +12,14 @@ import '../../../shared_ui/widgets/heritage_hero.dart';
 import '../../../shared_ui/widgets/heritage_section_title.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.clan, required this.onSelect});
+  const HomeScreen({
+    super.key,
+    required this.clan,
+    required this.onSelect,
+    this.accountName,
+  });
   final Clan clan;
+  final String? accountName;
   final ValueChanged<WorkspaceTab> onSelect;
 
   @override
@@ -21,7 +27,7 @@ class HomeScreen extends StatelessWidget {
         padding: const EdgeInsets.all(AppSizes.page),
         children: [
           const HeritageHero(
-            title: AppStrings.appName,
+            title: AppStrings.homeWelcome,
             description: AppStrings.tagline,
             illustrationLabel: AppStrings.templeIllustration,
           ),
@@ -33,6 +39,13 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (accountName != null && accountName!.isNotEmpty) ...[
+                    Text(
+                      AppStrings.greeting(accountName!),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: AppSizes.gap),
+                  ],
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
