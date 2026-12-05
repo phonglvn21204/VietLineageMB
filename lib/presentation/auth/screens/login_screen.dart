@@ -31,12 +31,13 @@ class LoginScreen extends StatelessWidget {
                     const HeritageBanner(
                       asset: AppAssets.housePhoto,
                       sourceAspectRatio: AppSizes.webHousePhotoRatio,
+                      aspectRatio: AppSizes.webHousePhotoRatio,
                     ),
                   ],
                   const SizedBox(height: AppSizes.section),
                   const Card(
                     child: Padding(
-                      padding: EdgeInsets.all(AppSizes.medium),
+                      padding: EdgeInsets.all(AppSizes.large),
                       child: LoginForm(),
                     ),
                   ),
