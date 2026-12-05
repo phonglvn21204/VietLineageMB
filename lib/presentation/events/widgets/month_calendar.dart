@@ -116,11 +116,11 @@ class MonthCalendar extends StatelessWidget {
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                                 color: isSelected
-                                    ? theme.colorScheme.primaryContainer
+                                    ? AppColors.goldSoft
                                     : null,
                                 border: key == today
                                     ? Border.all(
-                                        color: theme.colorScheme.primary)
+                                        color: AppColors.goldText, width: 2)
                                     : null,
                                 borderRadius:
                                     BorderRadius.circular(AppSizes.radius)),
