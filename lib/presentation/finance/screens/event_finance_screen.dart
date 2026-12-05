@@ -108,20 +108,26 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
               Text(DateFormatter.eventTime(report.reportedAt)!),
             DonationAmount(
                 label: AppStrings.donationReceived,
+                direction: MoneyDirection.income,
                 amount: report.totalReceived),
             DonationAmount(
-                label: AppStrings.donationRefund, amount: report.totalRefunded),
+                label: AppStrings.donationRefund,
+            direction: MoneyDirection.expense, amount: report.totalRefunded),
             DonationAmount(
-                label: AppStrings.financeSpent, amount: report.totalSpent),
+                label: AppStrings.financeSpent,
+            direction: MoneyDirection.expense, amount: report.totalSpent),
             DonationAmount(
                 label: AppStrings.financeReturned,
+                direction: MoneyDirection.income,
                 amount: report.totalReturned),
             DonationAmount(
                 label: AppStrings.financeBalance,
+                direction: MoneyDirection.net,
                 amount: report.balance,
                 prominent: true),
             DonationAmount(
-                label: AppStrings.financeAvailable, amount: report.available),
+                label: AppStrings.financeAvailable,
+            direction: MoneyDirection.net, amount: report.available),
             const Text(AppStrings.donationNotBankBalance),
           ]),
           FinanceTotalsCard(title: AppStrings.financeBank, totals: report.bank),
@@ -146,6 +152,7 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
                                   amount: item.plannedAmount),
                               DonationAmount(
                                   label: AppStrings.financeSpent,
+                                  direction: MoneyDirection.expense,
                                   amount: item.actualExpense),
                               DonationAmount(
                                   label: AppStrings.financeExpenseReserved,
@@ -180,6 +187,7 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
                         amount: item.amount),
                     DonationAmount(
                         label: AppStrings.donationRefund,
+                        direction: MoneyDirection.expense,
                         amount: item.refundedAmount),
                     if (item.state == 'PENDING')
                       const Text(AppStrings.financePendingCash),
@@ -209,6 +217,7 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
                         amount: item.amount),
                     DonationAmount(
                         label: AppStrings.financeReturned,
+                        direction: MoneyDirection.income,
                         amount: item.returnedAmount),
                     if (item.state == 'APPROVED')
                       const Text(AppStrings.financeApprovedNotPaid),
