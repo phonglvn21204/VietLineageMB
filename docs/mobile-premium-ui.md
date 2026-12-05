@@ -98,3 +98,26 @@ CI for cleanup commit `341fb47` was in progress at check. No local Flutter
 SDK, emulator or direct Git network; device screenshots and acceptance are
 still pending. Mockup visual parity is not verified. Secondary screen-specific
 redesign, detailed decorative artwork and animation remain follow-up work.
+
+## Donation and finance polish — 06/12/2026
+
+Addressed the reported crowded shortcut layout, inconsistent cash-flow colors,
+and donation notification inbox:
+
+- Dedicated owner-only management panel: full-width create campaign CTA, two
+  rows of paired shortcuts (fund accounts, bank transactions, SePay, donation
+  ledger); one column at narrow widths or enlarged text. Summary is shown
+  first, and campaign/personal filters are separate from owner actions.
+- `MoneyDirection` explicitly describes display semantics. Recorded income,
+  confirmed receipts and returned expenses are green; paid expenses and
+  recorded refunds are red. Bank transactions use credit/debit direction,
+  balances and net totals use their sign; pending/unknown amounts stay neutral.
+  Display formatting and business calculations are unchanged.
+- Donation notifications now have an unread-count header, separate filters,
+  dated status cards and existing mark-read/detail/refresh actions.
+- Added `test/donation_premium_ui_test.dart` for management action layout and
+  callbacks, and semantic amount colors. No API or permission changes.
+
+The previous UI run 47551136494 passed formatting but failed analyze on
+one prefer_const_constructors lint in family_trees_screen.dart; corrected
+that lint in this pass. Device visual verification remains outstanding.
