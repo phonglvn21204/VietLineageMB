@@ -77,22 +77,17 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: AppSizes.gap),
         Card(
-          child: ListTile(
-            leading: const CircleAvatar(
-              backgroundColor: AppColors.dangerSoft,
-              foregroundColor: AppColors.danger,
-              child: Icon(AppAssets.logoutIcon),
-            ),
-            title: const Text(
-              AppStrings.logout,
-              style: TextStyle(
-                color: AppColors.danger,
-                fontWeight: FontWeight.w600,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSizes.small),
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.danger,
+                side: const BorderSide(color: AppColors.danger),
               ),
+              onPressed: auth.busy ? null : auth.logout,
+              icon: const Icon(AppAssets.logoutIcon),
+              label: const Text(AppStrings.logout),
             ),
-            trailing: const Icon(AppAssets.nextIcon),
-            enabled: !auth.busy,
-            onTap: auth.busy ? null : auth.logout,
           ),
         ),
         const SizedBox(height: AppSizes.section),
