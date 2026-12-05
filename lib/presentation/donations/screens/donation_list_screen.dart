@@ -11,6 +11,7 @@ import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/app_dropdown.dart';
 import '../../../shared_ui/widgets/app_section.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
+import '../../../shared_ui/widgets/heritage_hero.dart';
 import '../widgets/campaign_overview_card.dart';
 import '../widgets/donation_amount.dart';
 
@@ -197,9 +198,19 @@ class _DonationListScreenState extends State<DonationListScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(AppSizes.medium),
                   itemCount:
-                      controller.loading ? 2 : 2 + (count == 0 ? 1 : count),
+                      controller.loading ? 3 : 3 + (count == 0 ? 1 : count),
                   itemBuilder: (context, index) {
                     if (index == 0) {
+                      return const Padding(
+                        padding: EdgeInsets.only(bottom: AppSizes.medium),
+                        child: HeritageHero(
+                          title: AppStrings.donationFinance,
+                          description: AppStrings.donationFinanceIntro,
+                          illustrationLabel: AppStrings.templeIllustration,
+                        ),
+                      );
+                    }
+                    if (index == 1) {
                       return Wrap(spacing: AppSizes.small, children: [
                         ChoiceChip(
                             label: const Text(AppStrings.donationCampaigns),
@@ -250,7 +261,7 @@ class _DonationListScreenState extends State<DonationListScreen> {
                       ]);
                     }
                     if (controller.loading) return const LoadingView();
-                    if (index == 1) {
+                    if (index == 2) {
                       return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -268,8 +279,8 @@ class _DonationListScreenState extends State<DonationListScreen> {
                                   : AppStrings.campaignEmpty)
                           : ErrorRetryView(message: error, onRetry: _refresh);
                     }
-                    if (_mine) return _receipt(receipts[index - 2]);
-                    final item = controller.campaigns[index - 2];
+                    if (_mine) return _receipt(receipts[index - 3]);
+                    final item = controller.campaigns[index - 3];
                     return CampaignOverviewCard(
                       item: item,
                       onOpen: () => _open(AppRoutes.donationCampaign(
