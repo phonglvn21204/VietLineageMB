@@ -38,7 +38,9 @@ void main() {
     const campaign =
         DonationCampaign(id: 1, clanId: 2, version: 1, status: 'OPEN');
     expect(check(state: 'FUNDRAISING').canClose, isTrue);
-    expect(check(state: 'FUNDRAISING', campaigns: [campaign]).canClose, isFalse);
+    final blocked = check(state: 'FUNDRAISING', campaigns: [campaign]);
+    expect(blocked.canClose, isFalse);
+    expect(check(campaigns: [campaign]).canSettle, isFalse);
     expect(check().canClose, isFalse);
   });
 
