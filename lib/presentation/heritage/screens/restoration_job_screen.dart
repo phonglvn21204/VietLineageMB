@@ -10,6 +10,7 @@ import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../widgets/restoration_photos.dart';
+import '../widgets/restoration_status_badge.dart';
 
 class RestorationJobScreen extends StatefulWidget {
   const RestorationJobScreen({
@@ -121,7 +122,7 @@ class _RestorationJobScreenState extends State<RestorationJobScreen> {
     final reason = AppStrings.restorationFailure(_job.status, _job.errorCode);
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.reportNumber(_job.id)),
+        title: Text(AppStrings.restorationJobNumber(_job.id)),
         actions: [
           IconButton(
             onPressed: _loading || _cancelling ? null : _refresh,
@@ -131,41 +132,55 @@ class _RestorationJobScreenState extends State<RestorationJobScreen> {
         ],
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSizes.page),
-          children: [
-            if (_loading || _cancelling) const LinearProgressIndicator(),
-            Text(AppStrings.restorationStatus(_job.status),
-                style: Theme.of(context).textTheme.titleLarge),
-            if (reason != null) Text(reason),
-            if (_error case final String error)
-              ErrorRetryView(message: error, onRetry: _refresh),
-            if (_job.status == 'PENDING')
-              OutlinedButton(
-                onPressed:
-                    _loading || _cancelling || _error != null ? null : _cancel,
-                child: const Text(AppStrings.restorationCancelJob),
+        child: RefreshIndicator(
+          onRefresh: _refresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(AppSizes.page),
+            children: [
+              if (_loading || _cancelling) const LinearProgressIndicator(),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: restorationStatusBadge(_job.status),
               ),
-            OutlinedButton(
-              onPressed: _loadOriginal,
-              child: const Text(AppStrings.restorationViewOriginal),
-            ),
-            if (_job.hasResult)
+              const SizedBox(height: AppSizes.gap),
+              if (reason != null) Text(reason),
+              if (_error case final String error)
+                ErrorRetryView(message: error, onRetry: _refresh),
+              const SizedBox(height: AppSizes.gap),
+              if (_job.status == 'PENDING') ...[
+                OutlinedButton(
+                  onPressed: _loading || _cancelling || _error != null
+                      ? null
+                      : _cancel,
+                  child: const Text(AppStrings.restorationCancelJob),
+                ),
+                const SizedBox(height: AppSizes.gap),
+              ],
               OutlinedButton(
-                onPressed: () {
-                  if (_original == null) _loadOriginal();
-                  _loadResult();
-                },
-                child: const Text(AppStrings.restorationViewResult),
+                onPressed: _loadOriginal,
+                child: const Text(AppStrings.restorationViewOriginal),
               ),
-            RestorationPhotos(
-              requestId: _job.id,
-              original: _original,
-              result: _result,
-              onOriginalRetry: _loadOriginal,
-              onResultRetry: _loadResult,
-            ),
-          ],
+              if (_job.hasResult) ...[
+                const SizedBox(height: AppSizes.gap),
+                OutlinedButton(
+                  onPressed: () {
+                    if (_original == null) _loadOriginal();
+                    _loadResult();
+                  },
+                  child: const Text(AppStrings.restorationViewResult),
+                ),
+              ],
+              const SizedBox(height: AppSizes.gap),
+              RestorationPhotos(
+                requestId: _job.id,
+                original: _original,
+                result: _result,
+                onOriginalRetry: _loadOriginal,
+                onResultRetry: _loadResult,
+              ),
+            ],
+          ),
         ),
       ),
     );

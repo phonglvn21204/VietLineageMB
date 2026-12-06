@@ -34,7 +34,8 @@ class _PublicLibraryScreenState extends State<PublicLibraryScreen> {
             child: PagedList<PublicAlbum>(
           controller: _albums,
           emptyText: AppStrings.noAlbums,
-          itemBuilder: (context, album) => ListTile(
+          itemBuilder: (context, album) => Card(
+              child: ListTile(
             title: Text(album.name),
             subtitle:
                 album.description == null ? null : Text(album.description!),
@@ -43,7 +44,7 @@ class _PublicLibraryScreenState extends State<PublicLibraryScreen> {
               builder: (_) => AlbumScreen(
                   album: album, openMedia: () => widget.openAlbum(album.id)),
             )),
-          ),
+          )),
         )),
       );
 }

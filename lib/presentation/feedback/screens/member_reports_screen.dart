@@ -11,6 +11,17 @@ import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 import '../../../shared_ui/widgets/workspace_heading.dart';
+import '../../../shared_ui/widgets/status_badge.dart';
+
+StatusBadge _reportStatus(String status) => StatusBadge(
+      AppStrings.reportStatus(status),
+      tone: switch (status) {
+        'PENDING' || 'REVIEWING' => StatusTone.pending,
+        'RESOLVED' => StatusTone.success,
+        'REJECTED' => StatusTone.failure,
+        _ => StatusTone.neutral,
+      },
+    );
 
 class MemberReportsScreen extends StatefulWidget {
   const MemberReportsScreen({super.key, required this.tools, this.center});
@@ -23,7 +34,24 @@ class MemberReportsScreen extends StatefulWidget {
 }
 
 class _MemberReportsScreenState extends State<MemberReportsScreen> {
-  late final _reports = widget.tools.openReports();
+  ReportFilter? _filter;
+  late var _reports = widget.tools.openReports();
+
+  void _selectFilter(ReportFilter? filter) {
+    if (_filter == filter) return;
+    _reports.dispose();
+    setState(() {
+      _filter = filter;
+      _reports = widget.tools.openReports(filter);
+    });
+  }
+
+  Future<void> _open(int id) async {
+    await Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => _ReportDetailScreen(tools: widget.tools, id: id),
+    ));
+    if (mounted) await _reports.refresh();
+  }
 
   @override
   void initState() {
@@ -84,7 +112,9 @@ class _MemberReportsScreenState extends State<MemberReportsScreen> {
                   targetError: _targetError)
               : PagedList<ReportReceipt>(
                   controller: _reports,
-                  emptyText: AppStrings.noReports,
+                  emptyText: _filter == null
+                      ? AppStrings.noReports
+                      : AppStrings.reportNoMatch,
                   header: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -106,17 +136,36 @@ class _MemberReportsScreenState extends State<MemberReportsScreen> {
                         const SizedBox(height: AppSizes.medium),
                         Text(AppStrings.feedbackMine,
                             style: Theme.of(context).textTheme.titleMedium),
+                        DropdownButton<ReportFilter>(
+                          isExpanded: true,
+                          value: _filter,
+                          items: [
+                            const DropdownMenuItem(
+                                child: Text(AppStrings.reportAllStatuses)),
+                            for (final filter in ReportFilter.values)
+                              DropdownMenuItem(
+                                value: filter,
+                                child: Text(AppStrings.reportStatus(
+                                    filter.name.toUpperCase())),
+                              ),
+                          ],
+                          onChanged: _selectFilter,
+                        ),
                       ]),
                   itemBuilder: (context, item) => Card(
                       child: ListTile(
                     title: Text(AppStrings.reportNumber(item.id)),
-                    subtitle: Text(AppStrings.reportStatus(item.status)),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (DateFormatter.eventTime(item.submittedAt)
+                            case final String date)
+                          Text(date),
+                        _reportStatus(item.status),
+                      ],
+                    ),
                     trailing: const Icon(AppAssets.nextIcon),
-                    onTap: () =>
-                        Navigator.of(context).push<void>(MaterialPageRoute(
-                      builder: (_) =>
-                          _ReportDetailScreen(tools: widget.tools, id: item.id),
-                    )),
+                    onTap: () => _open(item.id),
                   )),
                 ),
         ),
@@ -135,7 +184,10 @@ class _ReportDetailScreen extends StatefulWidget {
 
 class _ReportDetailScreenState extends State<_ReportDetailScreen> {
   late Future<ReportDetail> _detail = widget.tools.report(widget.id);
-  void _refresh() => setState(() => _detail = widget.tools.report(widget.id));
+  Future<void> _refresh() async {
+    setState(() => _detail = widget.tools.report(widget.id));
+    await _detail.then<void>((_) {}, onError: (Object _) {});
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -161,28 +213,40 @@ class _ReportDetailScreenState extends State<_ReportDetailScreen> {
               ));
             }
             final detail = snapshot.requireData;
-            return ListView(
-                padding: const EdgeInsets.all(AppSizes.page),
-                children: [
-                  ListTile(
-                    title: Text(AppStrings.reportStatus(detail.receipt.status)),
-                    subtitle: Text(
-                        DateFormatter.eventTime(detail.receipt.submittedAt) ??
-                            detail.receipt.submittedAt),
-                  ),
-                  ListTile(
-                      title: const Text(AppStrings.feedbackDetails),
-                      subtitle: Text(detail.description ??
-                          AppStrings.reportContentUnavailable)),
-                  if (detail.outcomeCode case final String outcome)
-                    ListTile(
-                        title: const Text(AppStrings.reportOutcomeTitle),
-                        subtitle: Text(AppStrings.reportOutcome(outcome))),
-                  if (detail.note case final String note)
-                    ListTile(
-                        title: const Text(AppStrings.reportReviewNote),
-                        subtitle: Text(note)),
-                ]);
+            return RefreshIndicator(
+              onRefresh: _refresh,
+              child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(AppSizes.page),
+                  children: [
+                    Card(
+                        child: ListTile(
+                      title: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: _reportStatus(detail.receipt.status),
+                      ),
+                      subtitle: Text(
+                          DateFormatter.eventTime(detail.receipt.submittedAt) ??
+                              detail.receipt.submittedAt),
+                    )),
+                    Card(
+                        child: ListTile(
+                            title: const Text(AppStrings.feedbackDetails),
+                            subtitle: Text(detail.description ??
+                                AppStrings.reportContentUnavailable))),
+                    if (detail.outcomeCode case final String outcome)
+                      Card(
+                          child: ListTile(
+                              title: const Text(AppStrings.reportOutcomeTitle),
+                              subtitle:
+                                  Text(AppStrings.reportOutcome(outcome)))),
+                    if (detail.note case final String note)
+                      Card(
+                          child: ListTile(
+                              title: const Text(AppStrings.reportReviewNote),
+                              subtitle: Text(note))),
+                  ]),
+            );
           },
         )),
       );
@@ -213,6 +277,7 @@ class _ReportFormState extends State<_ReportForm> {
 
   Future<void> _submit() async {
     if (_busy || !_form.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
     final description = _description.text.trim();
     final previous = _lastAttempt;
     final requestId = previous != null &&
@@ -292,10 +357,12 @@ class _ReportFormState extends State<_ReportForm> {
                         : (value) =>
                             setState(() => _concernsOwner = value ?? false),
                   ),
-                  if (_error case final String error)
+                  if (_error case final String error) ...[
                     Text(error,
                         style: TextStyle(
                             color: Theme.of(context).colorScheme.error)),
+                    const SizedBox(height: AppSizes.gap),
+                  ],
                   FilledButton(
                       onPressed: _busy ? null : _submit,
                       child: const Text(AppStrings.sendFeedback)),

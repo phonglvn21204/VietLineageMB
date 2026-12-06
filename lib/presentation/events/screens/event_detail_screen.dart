@@ -130,8 +130,7 @@ class EventDetailScreen extends StatelessWidget {
                               style: Theme.of(context)
                                   .textTheme
                                   .headlineSmall
-                                  ?.copyWith(
-                                      color: AppColors.heritageRed)),
+                                  ?.copyWith(color: AppColors.heritageRed)),
                           const SizedBox(height: AppSizes.gap),
                           EventStatusLabels(event: event),
                         ],
@@ -143,8 +142,7 @@ class EventDetailScreen extends StatelessWidget {
                     ErrorRetryView(
                         message: AppStrings.permissionUnknown,
                         onRetry: controller.open),
-                  if (controller.owner == true &&
-                      event.status != 'CANCELLED')
+                  if (controller.owner == true && event.status != 'CANCELLED')
                     Wrap(spacing: AppSizes.small, children: [
                       OutlinedButton.icon(
                           onPressed: controller.busy
@@ -153,8 +151,7 @@ class EventDetailScreen extends StatelessWidget {
                                   await context.push<Object?>(
                                       AppRoutes.eventEdit(
                                           event.clanId, event.id));
-                                  if (context.mounted &&
-                                      controller.active) {
+                                  if (context.mounted && controller.active) {
                                     await controller.open();
                                   }
                                 },
@@ -167,11 +164,11 @@ class EventDetailScreen extends StatelessWidget {
                                 : () => _publish(context, controller),
                             child: const Text(AppStrings.publish)),
                       OutlinedButton(
-                        onPressed: controller.busy ||
-                                controller.managementBlocked
-                            ? null
-                            : () => _manage(context, controller,
-                                delete: event.status == 'DRAFT'),
+                        onPressed:
+                            controller.busy || controller.managementBlocked
+                                ? null
+                                : () => _manage(context, controller,
+                                    delete: event.status == 'DRAFT'),
                         child: Text(event.status == 'DRAFT'
                             ? AppStrings.eventDeleteDraft
                             : AppStrings.eventCancelPublished),
@@ -180,8 +177,7 @@ class EventDetailScreen extends StatelessWidget {
                   if (controller.busy) const LoadingView(),
                   if (controller.error != null)
                     ErrorRetryView(
-                        message: controller.error!,
-                        onRetry: controller.open),
+                        message: controller.error!, onRetry: controller.open),
                   AppSection(
                     title: AppStrings.eventTimePlace,
                     children: [
@@ -196,9 +192,8 @@ class EventDetailScreen extends StatelessWidget {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text(AppStrings.end),
-                        subtitle: Text(
-                            DateFormatter.eventTime(event.endTime) ??
-                                AppStrings.notScheduled),
+                        subtitle: Text(DateFormatter.eventTime(event.endTime) ??
+                            AppStrings.notScheduled),
                       ),
                     ],
                   ),
@@ -209,8 +204,7 @@ class EventDetailScreen extends StatelessWidget {
                       error: controller.financeError,
                       onRetry: controller.open),
                   EventLocationCard(
-                      place: controller.place,
-                      error: controller.placeError),
+                      place: controller.place, error: controller.placeError),
                   if (event.type == 'MEMORIAL' || event.memberId != null)
                     AppSection(
                       title: event.type == 'MEMORIAL'
@@ -240,8 +234,7 @@ class EventDetailScreen extends StatelessWidget {
                       Text(event.responsibleName ??
                           (event.responsibleUserId == null
                               ? AppStrings.unassigned
-                              : AppStrings.optionId(
-                                  event.responsibleUserId!))),
+                              : AppStrings.optionId(event.responsibleUserId!))),
                     ],
                   ),
                   AppSection(
@@ -252,8 +245,7 @@ class EventDetailScreen extends StatelessWidget {
                   ),
                   OutlinedButton.icon(
                     onPressed: () => context.push<void>(
-                        AppRoutes.donations(event.clanId,
-                            eventId: event.id)),
+                        AppRoutes.donations(event.clanId, eventId: event.id)),
                     icon: const Icon(Icons.volunteer_activism_outlined),
                     label: const Text(AppStrings.donationCampaigns),
                   ),
@@ -266,16 +258,14 @@ class EventDetailScreen extends StatelessWidget {
                           await controller.open();
                         }
                       },
-                      icon:
-                          const Icon(Icons.account_balance_wallet_outlined),
+                      icon: const Icon(Icons.account_balance_wallet_outlined),
                       label: const Text(AppStrings.financeEvent),
                     ),
                   if (financeBuilder == null && controller.owner == true)
                     OutlinedButton.icon(
                         onPressed: () async {
-                          await context.push<void>(
-                              AppRoutes.eventFinanceManage(
-                                  event.clanId, event.id));
+                          await context.push<void>(AppRoutes.eventFinanceManage(
+                              event.clanId, event.id));
                           if (context.mounted && controller.active) {
                             await controller.open();
                           }

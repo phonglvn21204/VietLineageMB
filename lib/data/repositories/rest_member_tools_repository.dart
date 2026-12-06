@@ -175,8 +175,14 @@ class RestMemberToolsRepository implements MemberToolsRepository {
       );
 
   @override
-  Future<PageData<ReportReceipt>> reports(int page) async => decodePage(
-      await api.get(ApiEndpoints.myReports, query: pageQuery(page)), _receipt);
+  Future<PageData<ReportReceipt>> reports(int page,
+          {ReportFilter? filter}) async =>
+      decodePage(
+          await api.get(ApiEndpoints.myReports, query: {
+            ...pageQuery(page),
+            if (filter != null) 'status': filter.name.toUpperCase(),
+          }),
+          _receipt);
 
   @override
   Future<ReportDetail> report(int id) async {

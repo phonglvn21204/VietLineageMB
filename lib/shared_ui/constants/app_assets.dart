@@ -6,7 +6,8 @@ abstract final class AppAssets {
   // Secondary Web vector reference; the primary logo remains brandLogo.
   static const brandLogoVectorReference = 'assets/brand/logo.svg';
   static const fontFamily = 'Be Vietnam Pro';
-  static const websiteHeadingFontFamily = 'Dancing Script';
+  static const banyanIllustration =
+      'assets/website-themes/shared/banyan-engraving.png';
   static const notificationsIcon = Icons.notifications_outlined;
   static const filterIcon = Icons.tune;
   static const clockIcon = Icons.schedule;
@@ -29,6 +30,9 @@ abstract final class AppAssets {
   static const noticesIcon = Icons.notifications_outlined;
   static const feedbackIcon = Icons.rate_review_outlined;
   static const searchIcon = Icons.search;
+  static const clearSearchIcon = Icons.close;
+  static const noticeReadIcon = Icons.mark_email_read_outlined;
+  static const markNoticeReadIcon = Icons.done;
   static const photoIcon = Icons.image_outlined;
   static const familyMemoryPhoto = 'assets/heritage/ceremony-01.jpg';
   static const templePhoto = 'assets/heritage/stitch-hero-temple.jpg';
@@ -39,31 +43,6 @@ abstract final class AppAssets {
   static const ceremonyPhoto02 = 'assets/heritage/ceremony-02.jpg';
   static const ceremonyPhoto03 = 'assets/heritage/ceremony-03.jpg';
 
-  // Optional clan website decorations; see assets/README.md before use.
-  static const banyanIllustration =
-      'assets/website-themes/shared/banyan-engraving.png';
-  static const dragonPhoenixIllustration =
-      'assets/website-themes/rong-phuong/rong.webp';
-  static const dragonPhoenixScroll =
-      'assets/website-themes/rong-phuong/cuon-thu.svg';
-  static const fretBorder = 'assets/website-themes/rong-phuong/hoi-van.svg';
-  static const greenDragon = 'assets/website-themes/rong-may/rong-xanh.webp';
-  static const redDragon = 'assets/website-themes/rong-may/rong-do.webp';
-  static const dragonMedallion =
-      'assets/website-themes/rong-may/rong-tron.webp';
-  static const redScroll = 'assets/website-themes/rong-may/cuon-thu-do.svg';
-  static const lacquerPeachBranch =
-      'assets/website-themes/co-trang/canh-dao.webp';
-  static const lacquerLantern = 'assets/website-themes/co-trang/den-long.webp';
-  static const lacquerBrocade = 'assets/website-themes/co-trang/gam.svg';
-  static const lacquerCorner = 'assets/website-themes/co-trang/goc-cham.webp';
-  static const lacquerPetals = 'assets/website-themes/co-trang/hoa-roi.svg';
-  static const lacquerRoof = 'assets/website-themes/co-trang/mai-dinh.webp';
-  static const lacquerCloud = 'assets/website-themes/co-trang/may-son.webp';
-  static const lacquerBackground =
-      'assets/website-themes/co-trang/nen-son-mai.webp';
-  static const lacquerPendant = 'assets/website-themes/co-trang/ngoc-boi.webp';
-  static const lacquerFan = 'assets/website-themes/co-trang/quat.webp';
   static const backIcon = Icons.arrow_back;
   static const phoneIcon = Icons.phone_outlined;
   static const keyIcon = Icons.vpn_key_outlined;

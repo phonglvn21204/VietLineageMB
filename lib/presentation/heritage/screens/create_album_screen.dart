@@ -84,6 +84,7 @@ class _CreateAlbumScreenState extends State<CreateAlbumScreen> {
                     Text(error,
                         style: TextStyle(
                             color: Theme.of(context).colorScheme.error)),
+                  const SizedBox(height: AppSizes.gap),
                   FilledButton(
                     onPressed: _saving ? null : _save,
                     child: const Text(AppStrings.albumCreate),

@@ -176,7 +176,8 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
         ],
       );
 
-  Widget _content(FinancePlan plan, FinanceReport report) => switch (_activeTab) {
+  Widget _content(FinancePlan plan, FinanceReport report) =>
+      switch (_activeTab) {
         _FinanceTab.plan => _plan(plan),
         _FinanceTab.report => _report(report),
         _FinanceTab.cash => PagedList<FinanceCashReceipt>(

@@ -36,6 +36,13 @@ Cập nhật lần cuối: 2026-12-06 — phần của Duy (tài khoản, tham g
 - Gom 99 commit của `codex/mobile-premium-ui` tại `021fb26` thành một commit trên `origin/main` tại `9ec579f`. Giữ mã ứng dụng theo nhánh gốc. Cập nhật kiểm thử đăng nhập để tìm đúng ảnh minh họa của thiết kế mới và tiếp tục xác minh hành vi khi hiện bàn phím.
 - Flutter 3.41.6 chạy 145/145 test đạt, Dart format đạt cho 39 tệp Dart và build APK debug thành công. Analyzer có sáu thông báo API deprecated và không có lỗi hoặc cảnh báo.
 
+## Cải thiện bốn luồng di sản theo Web (2026-12-05)
+
+- Nhánh `feat/mobile-heritage-web-refinement` từ `a289143`. Đối chiếu Web `f8f73b9` và BE `21889c2`. Chi tiết album chuyển sang lưới ở cỡ chữ thông thường, dùng danh sách khi chữ lớn; ảnh đã tải lướt toàn màn hình, có bộ đếm, nút chuyển và thu phóng. Hộp thư thêm bộ lọc Đã đọc và đếm chưa đọc theo dữ liệu đã tải; chỉ đổi trạng thái sau khi BE xác nhận, giữ các trang đã tải.
+- Phản ánh lọc trạng thái tại GET `/reports/me`, hiển thị ngày gửi và nhãn trạng thái, cập nhật danh sách sau khi xem chi tiết. Phục hồi AI có thẻ hạn mức, thanh tiến độ lượt đã dùng/đang giữ và nhãn trạng thái nhất quán. API và đối chiếu nguồn tại [API contract](docs/api-contract.md).
+- Flutter 3.29.3 analyze sạch, 143/143 test đạt, format gate 208 file sạch, APK debug build thành công. Trên `emulator-5554`, lướt từ ảnh 1 sang ảnh 2 trên tổng 3 ảnh; lọc thông báo đã đọc và mở đúng chi tiết sự kiện demo; đổi bộ lọc phản ánh và thấy trạng thái trống tương ứng; thấy thẻ hạn mức AI và nút chọn ảnh khi còn 0 lượt. Qua API local, bộ lọc REJECTED của tài khoản đã gửi phản ánh trả một mục có kết luận.
+- Backend local vẫn trả 503 cho demo album công khai và dòng họ demo có 0 lượt AI. Phần khách đã được kiểm tra bằng widget test; chưa xác minh đầu cuối album khách và ảnh kết quả AI với cấu hình local hiện tại.
+
 ## Tạo album và thêm ảnh trên Mobile (2026-12-05)
 
 - Nhánh `feat/mobile-album-management` từ `dcef181`. Form tạo album cho nhập tên và mô tả tùy chọn, xử lý tên trùng/403 và tải lại danh sách sau khi BE xác nhận. Form thêm ảnh chọn JPG/PNG/WebP từ máy, xem trước, nhập chú thích, tải lên kho theo URL ký sẵn rồi đăng ký ảnh vào đúng album. Số ảnh làm mới khi quay lại danh sách.
@@ -375,6 +382,12 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - QA on 7e626c5: functional fixes and independent Sandbox Check gesture passed. Initial full suite 132 PASS / 1 FAIL (refund-history gesture tapped before scroll settled). QA added pumpAndSettle after ensureVisible before tap; all five gesture tests and full suite 133/133 PASS locally, Android debug APK build PASS (QA-reported, not independently run here).
 - CI #141 (Flutter 3.29.3 / Dart 3.7.2) failed strict format only, 9 files; later steps skipped. Applied QA-supplied qa-format-normalized.patch exactly to 7e626c5, 9 files +43/-45, including the single test-helper line. No application behavior changes; strict workflow unchanged. Final pushed CI and Android fixture rerun still pending at commit time; do not claim final acceptance yet. All six groups preserved; no BE/Web/main/PR changes.
 
+## Sửa theo review Mobile — 2026-12-06
+
+- Nhánh fix/mobile-review, base a289143. Đã sửa tiêu đề và tải lại Phục hồi ảnh AI, thông báo ảnh album không khả dụng, tối ưu ảnh lúc chọn và báo lỗi quyền thư viện, tìm thông báo tiếng Việt không dấu, nút xóa tìm kiếm, bố cục Phản ánh và album. Bỏ hai màn mock và test tương ứng. Đã xuất logo PNG trong suốt, bỏ gói tài nguyên website khỏi APK, khóa dọc, ẩn bàn phím khi chạm ngoài và khai báo Android URL queries.
+- Đối chiếu BE 21889c2 và Web f8f73b9. Thêm ảnh vẫn dành cho thành viên đang hoạt động và chủ họ theo MediaAssetServiceImpl. Tạo album trên Mobile chỉ hiển thị sau khi API đọc danh sách thành viên xác nhận chủ họ. BE cũng cho quản trị viên/quản lý đang hoạt động, nhưng thiếu API đọc capability tương ứng. Cần BE cung cấp capability nếu muốn Mobile hiện nút cho hai nhóm này. Giữ cấu hình MinIO theo docs/api-contract.md.
+- Flutter 3.29.3 / Dart 3.7.2: format 29 file Dart thay đổi đạt, flutter analyze sạch, 143/143 test đạt, APK debug build thành công. Kiểm tra format toàn bộ lib/test vẫn báo 26 file ngoài phạm vi. Chưa thử live emulator/BE/MinIO vì adb chưa có thiết bị và chưa thấy dịch vụ demo trên cổng 18080/19000. Chưa commit/push.
+
 ## Premium Heritage UI — 2026-12-06
 - New isolated branch codex/mobile-premium-ui from main 9ec579f. Reviewed all 10 supplied mockups and Web tokens.css (yakimo123/VietLineage---FrontEnd). Reused bundled resources; no mockup as background or invented domain data.
 - Initial visual pass: adaptive home bento/temple gradient, shared card/input radius and navigation theme, login photo/form spacing, clan header/banyan avatar, genealogy header, event date/calendar/detail styling, donation/finance amount emphasis, library cover placeholder and profile card. Existing routes, controllers, permissions and financial calculations untouched. See docs/mobile-premium-ui.md for exact scope and remaining work.
@@ -500,6 +513,13 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
   2. Cập nhật Docker BE lên bản có `/invitations/me` rồi thử nhận lời mời bằng tài khoản thử.
   3. Làm Google Sign-In khi nhóm có Web Client ID và SHA-1.
 
+## Tích hợp main vào bản sửa review — 2026-12-07
+- Nhánh fix/mobile-review, origin/main tại 446665e. Đã xử lý 11 tệp xung đột. Giữ deep link và điều hướng của main, trung tâm yêu cầu, nhóm/lọc thông báo theo dòng họ và lưới thích ứng. Giữ kiểm tra quyền AI, tìm kiếm có nút xóa, lọc đã đọc, làm mới hạn mức và xem ảnh album. APK vẫn chứa ảnh cây đa vì main dùng ảnh này.
+- Flutter 3.29.3: kiểm tra format theo phạm vi CI (282 tệp) đạt, analyze sạch, 203/203 test đạt, APK debug build thành công. Chưa kiểm thử trực tiếp trên thiết bị và BE. Kết quả tích hợp đã stage, chờ merge commit và push.
+
+## Đồng bộ main sau khi thêm tính năng gói dịch vụ — 2026-12-07
+- Tích hợp origin/main 9f79a1a trên fix/mobile-review. Xử lý một xung đột tại HomeScreen: giữ lối vào Gói dịch vụ và chỉ hiện Phục hồi ảnh AI khi backend xác nhận quyền.
+- Sửa lint fixture subscription bằng bản sao dữ liệu và chọn đúng vùng cuộn trong test ngày của chiến dịch. Flutter 3.29.3: analyzer sạch, 215/215 test đạt và APK debug build thành công. Chưa smoke test trên thiết bị với BE.
 ### 06/12 (đêm): Nâng cấp Cây gia phả chuẩn Web + hoàn thiện UX/Auth nhóm 1 & 2 trên nền `origin/main` (`446665e`)
 - Cắt nhánh sạch `feat/duy-web-tree-and-polish` trực tiếp từ `origin/main` (`446665e`, giữ nguyên 100% PR #19 và PR #20 của nhóm: `RequestCenter`, `FeedbackTarget`, `EventInbox`, `NativeGoogleIdentityProvider`, `google_login_test.dart`, v.v.). Bản lưu tạm trước khi ghép giữ nguyên tại nhánh cục bộ `backup/duy-work-2026-12-06` (`c100b21`).
 - Cây gia phả chuẩn Web (`VietLineage---FrontEnd` `family-layout.ts` + `generations.ts` + `ApiFamilyCanvas.tsx`):
@@ -534,6 +554,9 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 
 - CI push 47680981626 dừng ở strict format (4 file: event_timeline, finance_management_screen, finance_settlement_panel, finance_budget_coverage_widget_test); analyze/test/build chưa chạy. Chỉnh định dạng theo log, không đổi gate; không có SDK và mạng tải SDK trong môi trường hiện tại, cần xác nhận lại bằng CI.
 
+## Khôi phục kiểm tra CI sau khi nhánh review được cập nhật — 2026-12-07
+- Worktree fix/mobile-review-ci-format dựa trên origin/fix/mobile-review 04a028c, GitHub Actions 47682454285. Định dạng lại finance_management_screen.dart và finance_budget_coverage_widget_test.dart bằng Dart 3.7.2. Bỏ finder formScroll không dùng trong campaign_date_picker_test.dart.
+- Format theo CI 301 file đạt. Suite chạy 236/236 đạt; sau khi bỏ finder thừa, analyzer sạch và 2/2 test chọn ngày chạy lại đạt. Checkout thiếu Android runner nên chưa build APK. Bốn commit local của fix/mobile-review được giữ nguyên; sửa đổi trong worktree riêng chưa commit/push.
 
 ### 07/12: Hợp nhất điều hướng sự kiện và tài chính
 - Tiếp tục nhánh feat/mobile-event-finance-premium-ui, fast-forward từ PR #24 đã merge đến main fac032d. Thêm 5 tab cuộn ngang trong chi tiết sự kiện: thông tin, dự toán, tiền mặt, khoản chi, báo cáo.
@@ -541,3 +564,7 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Chưa có Flutter SDK trong môi trường này; format/analyze/test/build và smoke chưa được xác minh. PR #24 đã merge, cần PR mới cho commit tiếp theo.
 
 - Bổ sung widget tests điều hướng owner, chuyển tab từ quyết toán và nhãn tiền mặt riêng cho member. Thêm generation guard cho refresh timeline; không tạo dự toán trực tiếp từ tab sai; vẫn giữ strict CI. Chưa thực thi test tại môi trường này.
+
+## Chuẩn hóa format cho PR #23 — 2026-12-07
+- Job 146192707730 ở head 0bc29f6 báo lệch format tại app_router.dart, event_detail_screen.dart và event_finance_screen.dart. Chạy Dart 3.7.2 để định dạng lại đúng ba file.
+- Kiểm tra format theo CI: 303 file đạt. Flutter analyze sạch, 238/238 test đạt. Worktree không có Android runner để build APK local.
