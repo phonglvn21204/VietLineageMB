@@ -1136,15 +1136,30 @@ abstract final class AppStrings {
         'MISSING' => lifeMissing,
         _ => lifeUnknown,
       };
+  static const visibilityLabel = 'Quyền hiển thị';
   static const visibilityMembersOnly = 'Thành viên dòng họ';
   static const visibilityRestricted = 'Giới hạn (Quản trị)';
   static String visibilityDisplay(String? value) => switch (value) {
         'RESTRICTED' => visibilityRestricted,
         _ => visibilityMembersOnly,
       };
+  static const memberDetailTitle = 'Hồ sơ thành viên';
+  static const memberTabOverview = 'Thông tin';
+  static const memberTabEvidence = 'Tư liệu';
+  static const memberPersonalInfo = 'Thông tin cá nhân';
+  static const memberFamilyLinks = 'Quan hệ gia đình';
   static const memberParents = 'Cha / Mẹ';
   static const memberPartners = 'Vợ / Chồng / Bạn đời';
   static const memberChildren = 'Con cái';
+  static const memberNoLinks = 'Chưa ghi nhận liên kết trong sơ đồ hiện tại.';
+  static const memberBirthDate = 'Ngày sinh';
+  static const memberDeathDate = 'Ngày mất';
+  static const memberDeathAnniversary = 'Ngày giỗ';
+  static const memberHometown = 'Quê quán';
+  static const memberBiography = 'Tiểu sử';
+  static const memberOtherNames = 'Tên gọi khác';
+  static const memberArchivedBadge = 'Hồ sơ đã lưu trữ';
+  static const memberUnknownNameBadge = 'Chưa rõ họ tên';
   static const kinshipTitle = 'Tra cứu xưng hô';
   static const evidenceEmpty = 'Thành viên này chưa có tư liệu nguồn đính kèm.';
   static const evidenceOpenLink = 'Mở liên kết nguồn';
