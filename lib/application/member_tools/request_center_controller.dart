@@ -38,12 +38,13 @@ class RequestCenterController extends ChangeNotifier {
     reportsError = queueError = proposalsError = null;
     queueAllowed = false;
     mine = queue = const [];
-    proposals = trees = const [];
+    proposals = const [];
+    trees = const [];
     notifyListeners();
     await Future.wait([
       () async {
         try {
-          final values = await _all((page) async {
+          final values = await _all<FeedbackReport>((page) async {
             final data = await repository.reports(page);
             if (data == null) throw const AppFailure(AppStrings.forbidden);
             return data;
@@ -58,7 +59,7 @@ class RequestCenterController extends ChangeNotifier {
           final first = await repository.reports(0, queue: true);
           if (!_current(generation) || first == null) return;
           queueAllowed = true;
-          final values = await _all((page) async {
+          final values = await _all<FeedbackReport>((page) async {
             if (page == 0) return first;
             final result = await repository.reports(page, queue: true);
             if (result == null) throw const AppFailure(AppStrings.forbidden);
@@ -71,10 +72,10 @@ class RequestCenterController extends ChangeNotifier {
       }(),
       () async {
         try {
-          final available = await _all(repository.trees, (item) => item.id, generation);
+          final available = await _all<FamilyTree>(repository.trees, (item) => item.id, generation);
           final values = <FeedbackProposal>[];
           for (final tree in available) {
-            values.addAll(await _all((page) => repository.proposals(tree.id, page), (item) => item.id, generation));
+            values.addAll(await _all<FeedbackProposal>((page) => repository.proposals(tree.id, page), (item) => item.id, generation));
           }
           if (_current(generation)) { trees = available; proposals = List.unmodifiable(values); }
         } catch (error) {

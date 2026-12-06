@@ -3,7 +3,7 @@
 ## Đồng bộ Web/Mobile vòng 2 (2026-12-06)
 
 - Tiếp tục `fix/mobile-full-integration-qa` sau PR #19, base `8eb1514`. Web tham khảo `01a5109`, BE `4261789`. Thu gọn navigation, cải thiện zoom/căn cây và quick sheet, thêm lối tắt đóng góp chọn đợt OPEN có quỹ, phân biệt lỗi Storage và thêm cấu hình chạy mẫu. Chưa xác minh origin thực tế hay provider trên máy người dùng; không nới allowlist, không sửa BE/Web.
-- CI và nghiệm thu thực tế chưa xác nhận ở commit này.
+- Thông báo: lọc theo clan/type, tìm không dấu, sort, số đếm phần đã tải, mark-read; resolve metadata qua BE. Yêu cầu/phản ánh: ba nhóm, tìm/trạng thái, danh sách queue chỉ khi BE cho phép, đề xuất hồ sơ (tên, quê, tiểu sử) có preview trước/sau và expectedVersion, phản ánh member/relationship từ cây/hồ sơ. Không tự sửa/duyệt hồ sơ, không replay đề xuất khi không rõ kết quả. Các trường và thao tác chỉnh sửa khác vẫn ở Web. CI và nghiệm thu thực tế chưa xác nhận ở commit này.
 
 ## Rà soát tích hợp 2026-12-06
 

@@ -866,6 +866,9 @@ abstract final class AppStrings {
   static const feedbackProposalPendingHelp = 'Chỉ gửi đề xuất. Hồ sơ hiện tại không bị thay đổi.';
   static const feedbackProposalHistoricalHelp = 'Nội dung được đề xuất; API không trả bản gốc lịch sử.';
   static const feedbackSelectReason = 'Chọn lý do';
+  static const feedbackPreviewChanges = 'Kiểm tra thay đổi trước khi gửi';
+  static const feedbackSubmitProposal = 'Gửi đề xuất';
+  static const feedbackRequired = 'Thông tin bắt buộc hoặc vượt giới hạn.';
   static const feedbackSubmitUncertain = 'Chưa xác định được yêu cầu đã ghi nhận hay chưa. Kiểm tra danh sách trước khi gửi lại.';
   static const feedbackProposalNotAvailable = 'Không thể gửi đề xuất cho hồ sơ này.';
   static String feedbackProposalNumber(int id) => 'Đề xuất #$id';

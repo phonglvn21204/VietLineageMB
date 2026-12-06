@@ -15,6 +15,9 @@ class MemberQuickSheet extends StatelessWidget {
     required this.onFocus,
     required this.onKinship,
     required this.onJumpToRelative,
+    this.onReport,
+    this.onProposal,
+    this.onReportRelationship,
   });
 
   final FamilyGraphNode node;
@@ -23,6 +26,7 @@ class MemberQuickSheet extends StatelessWidget {
   final VoidCallback onFocus;
   final VoidCallback onKinship;
   final ValueChanged<FamilyGraphNode> onJumpToRelative;
+  final VoidCallback? onReport, onProposal, onReportRelationship;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +123,15 @@ class MemberQuickSheet extends StatelessWidget {
                   icon: const Icon(AppAssets.kinshipIcon),
                   label: const Text(AppStrings.kinshipTitle),
                 ),
+                if (onReport != null) TextButton.icon(
+                  onPressed: onReport, icon: const Icon(Icons.flag_outlined),
+                  label: const Text(AppStrings.feedbackMemberReport)),
+                if (onProposal != null && !node.archived) TextButton.icon(
+                  onPressed: onProposal, icon: const Icon(Icons.edit_note),
+                  label: const Text(AppStrings.feedbackProposals)),
+                if (onReportRelationship != null && graph.edges.any((edge) => edge.fromMemberId == node.id || edge.toMemberId == node.id))
+                  TextButton.icon(onPressed: onReportRelationship, icon: const Icon(Icons.flag_outlined),
+                    label: const Text(AppStrings.feedbackRelationshipReport)),
               ],
             ),
           ],

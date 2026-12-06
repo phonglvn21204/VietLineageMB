@@ -3,6 +3,8 @@
 Sources: [BE](https://github.com/phonglvn21204/VietLineage), [FE workspace repository](https://github.com/dbao3175/VietLineage---FrontEnd/blob/main/src/features/backend-workspace/repository.ts).
 Static inspection of main branch, not live integration testing.
 
+Web parity pass: BE `4261789`, Web `01a5109`. Account notices use existing /notifications and authorized resolveNotice; counts cover loaded pages until last. Report center reads `/reports/me`, `/reports/me/{id}`, `/clans/{clanId}/reports` and `/clans/{clanId}/reports/{id}` (honor contentAvailable). POST reports accepts target FAMILY_MEMBER {treeId,memberId} or FAMILY_RELATIONSHIP {treeId,relationshipId} and matching reason codes. Proposal GET/POST `/family-trees/{treeId}/proposals`; PATCH_MEMBER payload contains expectedVersion and changed fullName/hometown/biography. No direct PATCH, no auto replay, no review writes from Mobile. Historical original not supplied by ProposalResponse; preview compares current version before submit.
+
 2026-12-06 update: BE `bf4e967` confirms approved budget revision (`PATCH /plan/budget`, existing items {id,quantity,unitCost}, optional newItems) and collection deadline (`PATCH /plan/collection-deadline`, closesAt nullable, expectedVersion and reason), under `/clans/{clanId}/events/{eventId}/finance`. See [integration QA](mobile-full-integration-qa.md) for real-device requirements.
 
 | Method | Path (after /api/v1) | Request / response data |

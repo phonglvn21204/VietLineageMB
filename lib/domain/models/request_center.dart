@@ -51,3 +51,7 @@ class MemberSuggestion {
       hometown.trim().length <= 255 && biography.trim().length <= 5000 &&
       reason.trim().isNotEmpty && reason.trim().length <= 4000 && changes.isNotEmpty;
 }
+
+class ProposalSubmissionUncertain implements Exception {
+  const ProposalSubmissionUncertain();
+}

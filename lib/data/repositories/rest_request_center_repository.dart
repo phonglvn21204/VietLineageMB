@@ -81,7 +81,7 @@ class RestRequestCenterRepository implements RequestCenterRepository {
             final selector = jsonObject(target);
             if (selector['type'] == 'FAMILY_MEMBER' && selector['treeId'] is int && selector['memberId'] is int) {
               try {
-                subject = (await member(selector['treeId'] as int, selector['memberId'] as int)).fullName;
+                subject = (await _memberRead(selector['treeId'] as int, selector['memberId'] as int)).fullName;
               } on ApiError catch (error) {
                 if (error.status != 403 && error.status != 404) rethrow;
               }
@@ -108,8 +108,20 @@ class RestRequestCenterRepository implements RequestCenterRepository {
     return result;
   }
 
+  Future<void> _treeScope(int treeId) async {
+    _require();
+    final tree = await RestGenealogyRepository(api).tree(treeId);
+    _require();
+    if (tree.clanId != clanId) throw const AppFailure(AppStrings.scopeMismatch);
+  }
+
   @override
   Future<FamilyMemberDetail> member(int treeId, int id) async {
+    await _treeScope(treeId);
+    return _memberRead(treeId, id);
+  }
+
+  Future<FamilyMemberDetail> _memberRead(int treeId, int id) async {
     _require();
     final result = await RestGenealogyRepository(api).member(treeId, id);
     _require();
@@ -142,16 +154,17 @@ class RestRequestCenterRepository implements RequestCenterRepository {
   }
 
   @override
-  Future<PageData<FeedbackProposal>> proposals(int treeId, int page) async => decodePage(
-    await _get(ApiEndpoints.treeProposals(treeId), query: pageQuery(page)),
-    (json) => _proposal(json, treeId),
-  );
+  Future<PageData<FeedbackProposal>> proposals(int treeId, int page) async {
+    await _treeScope(treeId);
+    return decodePage(await _get(ApiEndpoints.treeProposals(treeId), query: pageQuery(page)),
+      (json) => _proposal(json, treeId));
+  }
 
   @override
   Future<void> submitReport(FeedbackTarget target, String reason, String description, String requestId) async {
     if (!target.reasons.contains(reason) || description.trim().length < 10 ||
         description.trim().length > 4000) throw const AppFailure(AppStrings.badRequest);
-    _require();
+    await _treeScope(target.treeId);
     try {
       final result = jsonObject(await api.post(ApiEndpoints.clanReports(clanId), {
         'requestId': requestId,
@@ -178,16 +191,27 @@ class RestRequestCenterRepository implements RequestCenterRepository {
     if (current.version != input.member.version || current.archived || current.erasurePending) {
       throw const AppFailure(AppStrings.conflict);
     }
-    final result = _proposal(jsonObject(await api.post(ApiEndpoints.treeProposals(current.familyTreeId), {
-      'action': 'PATCH_MEMBER',
-      'targetId': current.id,
-      'title': AppStrings.feedbackProposalTitle,
-      'description': input.reason.trim(),
-      'payload': {'expectedVersion': current.version, ...input.changes},
-    })), current.familyTreeId);
-    _require();
-    if (result.targetId != current.id || result.status != 'PENDING') {
-      throw const AppFailure(AppStrings.feedbackSubmitUncertain);
+    // Unlike reports, the proposal API has no idempotency key. Never replay a
+    // request automatically, or allow a blind retry of an ambiguous mutation.
+    try {
+      final result = _proposal(jsonObject(await api.post(ApiEndpoints.treeProposals(current.familyTreeId), {
+        'action': 'PATCH_MEMBER',
+        'targetId': current.id,
+        'title': AppStrings.feedbackProposalTitle,
+        'description': input.reason.trim(),
+        'payload': {'expectedVersion': current.version, ...input.changes},
+      })), current.familyTreeId);
+      _require();
+      if (result.targetId != current.id || result.status != 'PENDING') {
+        throw const ProposalSubmissionUncertain();
+      }
+    } on ApiError catch (error) {
+      if (error.status == null || error.status! >= 500) {
+        throw const ProposalSubmissionUncertain();
+      }
+      rethrow;
+    } on AppFailure {
+      throw const ProposalSubmissionUncertain();
     }
   }
 }

@@ -6,6 +6,9 @@ import '../../../app/app_routes.dart';
 import '../../../application/genealogy/member_detail_controller.dart';
 import '../../../domain/models/family_graph.dart';
 import '../../../domain/models/family_member_detail.dart';
+import '../../../domain/models/request_center.dart';
+import '../../../domain/repositories/request_center_repository.dart';
+import '../../feedback/screens/feedback_action_screen.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
@@ -13,10 +16,10 @@ import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../widgets/member_evidence_tab.dart';
 
-/// Read-only member profile: viewing and lookup only. Creating, editing and
-/// sharing members stays on the web app.
+/// Profile is read-only; a submitted suggestion is not a direct edit.
 class MemberDetailScreen extends StatelessWidget {
-  const MemberDetailScreen({super.key});
+  const MemberDetailScreen({super.key, this.requests});
+  final RequestCenterRepository? requests;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +81,7 @@ class MemberDetailScreen extends StatelessWidget {
 
     return TabBarView(
       children: [
-        _OverviewTab(member: member, controller: controller),
+        _OverviewTab(member: member, controller: controller, requests: requests),
         MemberEvidenceTab(
           items: controller.evidence,
           hasMore: controller.hasMoreEvidence,
@@ -92,10 +95,11 @@ class MemberDetailScreen extends StatelessWidget {
 }
 
 class _OverviewTab extends StatelessWidget {
-  const _OverviewTab({required this.member, required this.controller});
+  const _OverviewTab({required this.member, required this.controller, this.requests});
 
   final FamilyMemberDetail member;
   final MemberDetailController controller;
+  final RequestCenterRepository? requests;
 
   @override
   Widget build(BuildContext context) {
@@ -216,6 +220,25 @@ class _OverviewTab extends StatelessWidget {
                         icon: const Icon(AppAssets.kinshipIcon),
                         label: const Text(AppStrings.kinshipTitle),
                       ),
+                      if (requests != null) ...[
+                        OutlinedButton.icon(
+                          onPressed: () => openTargetReport(context, requests!, FeedbackTarget.member(controller.treeId, member.id, member.fullName)),
+                          icon: const Icon(Icons.flag_outlined),
+                          label: const Text(AppStrings.feedbackMemberReport),
+                        ),
+                        if (!member.archived && !member.erasurePending)
+                          OutlinedButton.icon(
+                            onPressed: () => openMemberSuggestion(context, requests!, controller.treeId, member.id),
+                            icon: const Icon(Icons.edit_note),
+                            label: const Text(AppStrings.feedbackProposals),
+                          ),
+                        if (controller.neighborhood?.edges.any((edge) => edge.fromMemberId == member.id || edge.toMemberId == member.id) == true)
+                          OutlinedButton.icon(
+                            onPressed: () => openRelationshipReport(context, requests!, controller.neighborhood!, member.id),
+                            icon: const Icon(Icons.flag_outlined),
+                            label: const Text(AppStrings.feedbackRelationshipReport),
+                          ),
+                      ],
                     ],
                   ),
                 ],
