@@ -246,22 +246,28 @@ class _TreeControlStrip extends StatelessWidget {
                       controller.setDirection(GraphDirection.family),
                 ),
                 const SizedBox(width: AppSizes.small),
+                // The backend applies direction and depth only around a
+                // centre member, so these stay disabled until one is chosen.
                 ChoiceChip(
                   label: const Text(AppStrings.graphDirectionAncestors),
                   selected: controller.direction == GraphDirection.ancestors,
-                  onSelected: (_) =>
-                      controller.setDirection(GraphDirection.ancestors),
+                  onSelected: controller.canScope
+                      ? (_) => controller.setDirection(GraphDirection.ancestors)
+                      : null,
                 ),
                 const SizedBox(width: AppSizes.small),
                 ChoiceChip(
                   label: const Text(AppStrings.graphDirectionDescendants),
                   selected: controller.direction == GraphDirection.descendants,
-                  onSelected: (_) =>
-                      controller.setDirection(GraphDirection.descendants),
+                  onSelected: controller.canScope
+                      ? (_) =>
+                          controller.setDirection(GraphDirection.descendants)
+                      : null,
                 ),
                 const SizedBox(width: AppSizes.gap),
                 PopupMenuButton<int>(
                   tooltip: AppStrings.graphDepthLabel,
+                  enabled: controller.canScope,
                   onSelected: controller.setDepth,
                   itemBuilder: (_) => [
                     for (final depthOption in const [2, 3, 5, 8])
@@ -300,6 +306,13 @@ class _TreeControlStrip extends StatelessWidget {
                     label: Text(focusNode!.fullName),
                     onDeleted: () => controller.focusOn(null),
                     deleteButtonTooltipMessage: AppStrings.clearFocusMember,
+                  ),
+                if (!controller.canScope)
+                  Text(
+                    AppStrings.graphScopeHint,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.secondaryText,
+                        ),
                   ),
               ],
             ),

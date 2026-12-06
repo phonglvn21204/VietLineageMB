@@ -1094,6 +1094,8 @@ abstract final class AppStrings {
   static const graphDirectionAncestors = 'Tổ tiên';
   static const graphDirectionDescendants = 'Hậu duệ';
   static const graphDepthLabel = 'Độ sâu hiển thị';
+  static const graphScopeHint =
+      'Chạm vào một người, chọn "Đặt làm trung tâm" để xem tổ tiên hoặc hậu duệ.';
   static String graphDepthValue(int depth) => '$depth đời';
   static String generationTitle(int generation) => 'Đời $generation';
   static String generationCount(int count) => '$count thành viên';

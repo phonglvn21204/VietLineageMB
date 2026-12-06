@@ -36,6 +36,10 @@ class TreeGraphController extends ChangeNotifier {
   bool get loading => _loading;
   String? get error => _error;
   int? get focusMemberId => _focusMemberId;
+
+  /// The backend applies direction and depth only around a centre member;
+  /// without one it returns the whole tree.
+  bool get canScope => _focusMemberId != null;
   GraphDirection get direction => _direction;
   int get depth => _depth;
   bool get diagramMode => _diagramMode;
@@ -89,6 +93,10 @@ class TreeGraphController extends ChangeNotifier {
       return Future<void>.value();
     }
     _focusMemberId = memberId;
+    if (memberId == null) {
+      // Ancestors/descendants mean nothing without a centre member.
+      _direction = GraphDirection.family;
+    }
     return open();
   }
 

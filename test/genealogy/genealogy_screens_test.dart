@@ -392,4 +392,43 @@ void main() {
     expect(labelColor(AppStrings.memberTabOverview), Colors.white);
     expect(labelColor(AppStrings.memberTabEvidence), Colors.white70);
   });
+
+  testWidgets('ancestor and descendant filters wait for a centre member',
+      (tester) async {
+    final repo = _FakeGenealogyRepository();
+    final controller = TreeGraphController(1, 3, repo)..open();
+    await _pumpSized(
+      tester,
+      ChangeNotifierProvider.value(
+        value: controller,
+        child: const FamilyTreeGraphScreen(),
+      ),
+    );
+
+    ChoiceChip chip(String label) =>
+        tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label));
+    bool depthEnabled() => tester
+        .widget<PopupMenuButton<int>>(find.byType(PopupMenuButton<int>))
+        .enabled;
+
+    expect(chip(AppStrings.graphModeDiagram).showCheckmark, isFalse);
+    expect(chip(AppStrings.graphDirectionAncestors).onSelected, isNull);
+    expect(chip(AppStrings.graphDirectionDescendants).onSelected, isNull);
+    expect(depthEnabled(), isFalse);
+    expect(find.text(AppStrings.graphScopeHint), findsOneWidget);
+
+    await controller.focusOn(3);
+    await tester.pumpAndSettle();
+    expect(chip(AppStrings.graphDirectionAncestors).onSelected, isNotNull);
+    expect(chip(AppStrings.graphDirectionDescendants).onSelected, isNotNull);
+    expect(depthEnabled(), isTrue);
+    expect(find.text(AppStrings.graphScopeHint), findsNothing);
+
+    await controller.setDirection(GraphDirection.ancestors);
+    await controller.focusOn(null);
+    await tester.pumpAndSettle();
+    expect(controller.direction, GraphDirection.family);
+    expect(chip(AppStrings.graphDirectionAncestors).onSelected, isNull);
+    expect(tester.takeException(), isNull);
+  });
 }
