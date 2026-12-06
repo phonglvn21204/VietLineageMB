@@ -1,4 +1,6 @@
 import '../api_client/api_client.dart';
+import '../domain/repositories/auth_flow_repository.dart';
+import '../data/repositories/rest_auth_flow_repository.dart';
 import '../domain/repositories/event_media_repository.dart';
 import '../data/repositories/rest_event_media_repository.dart';
 import '../domain/repositories/finance_management_repository.dart';
@@ -31,6 +33,7 @@ class AppDependencies {
       : clanSelection = selectionStore ?? const SecureClanSelectionStore() {
     api = ApiClient(store ?? SecureSessionStore());
     auth = AuthController(RestAuthRepository(api));
+    authFlow = RestAuthFlowRepository(api);
     api.onExpired = auth.expired;
     clans = RestClanRepository(api);
     trees = RestFamilyTreeRepository(api);
@@ -68,6 +71,7 @@ class AppDependencies {
   late final ApiClient api;
   late final MemberToolsRepository memberTools;
   late final AuthController auth;
+  late final AuthFlowRepository authFlow;
   late final ClanRepository clans;
   late final FamilyTreeRepository trees;
   late final EventRepository events;
