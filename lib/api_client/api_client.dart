@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -163,10 +164,18 @@ class ApiClient {
         !RegExp(r'^[A-Za-z0-9._:-]{1,128}$').hasMatch(idempotencyKey)) {
       throw const ApiError(AppStrings.badRequest);
     }
-    final tokens = _tokens;
+    var tokens = _tokens;
     final epoch = _sessionEpoch;
     if (tokens == null || _ending) {
       throw const ApiError(AppStrings.sessionExpired, status: 401);
+    }
+    // A write is never replayed after a 401, so renew a token that is about
+    // to expire (15-minute lifetime) before the single send.
+    if (_expiresSoon(tokens.accessToken)) {
+      tokens = await _refresh();
+      if (_ending || epoch != _sessionEpoch || !identical(tokens, _tokens)) {
+        throw const ApiError(AppStrings.sessionChanged, status: 401);
+      }
     }
     final result = await _send(method, path,
         body: body,
@@ -215,6 +224,28 @@ class ApiClient {
       }
     }
   }
+
+  /// Reads only the JWT `exp` claim; the server still verifies the token.
+  /// Tokens that are not JWTs, or have no `exp`, are sent as they are.
+  static bool _expiresSoon(String accessToken) {
+    final parts = accessToken.split('.');
+    if (parts.length != 3) return false;
+    try {
+      final claims = jsonDecode(
+          utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      final exp = claims is Map ? claims['exp'] : null;
+      if (exp is! num) return false;
+      final expiry = DateTime.fromMillisecondsSinceEpoch((exp * 1000).round(),
+          isUtc: true);
+      return DateTime.now().toUtc().add(_renewMargin).isAfter(expiry);
+    } catch (_) {
+      // Unreadable claims: send as before and let the server decide.
+      return false;
+    }
+  }
+
+  /// Covers request time and small clock differences with the server.
+  static const _renewMargin = Duration(seconds: 60);
 
   void _requireCurrent(int epoch) {
     if (_ending || epoch != _sessionEpoch) {

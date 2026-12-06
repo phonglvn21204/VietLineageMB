@@ -50,6 +50,26 @@ class _JoinClanScreenState extends State<JoinClanScreen> {
   }
 
   Future<void> _decline(String inviteCode) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(AppStrings.declineInviteConfirmTitle),
+        content: const Text(AppStrings.declineInviteConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text(AppStrings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text(AppStrings.declineInvite),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) {
+      return;
+    }
     final ok = await context.read<JoinClanController>().decline(inviteCode);
     if (!mounted || !ok) {
       return;
@@ -65,90 +85,102 @@ class _JoinClanScreenState extends State<JoinClanScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.joinClan)),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSizes.page),
-          children: [
-            if (controller.actionError != null) ...[
-              Container(
-                padding: const EdgeInsets.all(AppSizes.medium),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.errorContainer,
-                  borderRadius: BorderRadius.circular(AppSizes.radius),
-                ),
-                child: Text(
-                  controller.actionError!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
-              const SizedBox(height: AppSizes.medium),
-            ],
-            if (controller.notice != null) ...[
-              Container(
-                padding: const EdgeInsets.all(AppSizes.medium),
-                decoration: BoxDecoration(
-                  color: AppColors.greenSoft,
-                  borderRadius: BorderRadius.circular(AppSizes.radius),
-                ),
-                child: Text(
-                  controller.notice!,
-                  style: const TextStyle(color: AppColors.green),
-                ),
-              ),
-              const SizedBox(height: AppSizes.medium),
-            ],
-            _PendingInvitationsSection(
-              controller: controller,
-              onAccept: _accept,
-              onDecline: _decline,
-            ),
-            const SizedBox(height: AppSizes.medium),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSizes.medium),
-                child: Form(
-                  key: _inviteForm,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        AppStrings.joinByInviteTitle,
-                        style: Theme.of(context).textTheme.titleMedium,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: RefreshIndicator(
+            onRefresh: controller.loadInvitations,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppSizes.page),
+              children: [
+                if (controller.actionError != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      borderRadius: BorderRadius.circular(AppSizes.radius),
+                    ),
+                    child: Text(
+                      controller.actionError!,
+                      style:
+                          TextStyle(color: Theme.of(context).colorScheme.error),
+                    ),
+                  ),
+                  const SizedBox(height: AppSizes.medium),
+                ],
+                if (controller.notice != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    decoration: BoxDecoration(
+                      color: AppColors.greenSoft,
+                      borderRadius: BorderRadius.circular(AppSizes.radius),
+                    ),
+                    child: Text(
+                      controller.notice!,
+                      style: const TextStyle(color: AppColors.green),
+                    ),
+                  ),
+                  const SizedBox(height: AppSizes.medium),
+                ],
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    child: Form(
+                      key: _inviteForm,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            AppStrings.joinByInviteTitle,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSizes.tiny),
+                          const Text(AppStrings.joinByInviteHint),
+                          const SizedBox(height: AppSizes.medium),
+                          TextFormField(
+                            controller: _code,
+                            enabled: !controller.busy,
+                            textCapitalization: TextCapitalization.characters,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) => _lookup(),
+                            decoration: const InputDecoration(
+                              labelText: AppStrings.inviteCodeLabel,
+                              prefixIcon: Icon(AppAssets.keyIcon),
+                            ),
+                            validator: ValidationUtils.inviteCode,
+                          ),
+                          const SizedBox(height: AppSizes.gap),
+                          AppButton(
+                            label: AppStrings.lookupInvite,
+                            busy: controller.busy,
+                            onPressed: _lookup,
+                          ),
+                          if (controller.found != null) ...[
+                            const SizedBox(height: AppSizes.medium),
+                            _InvitationTile(
+                              invitation: controller.found!,
+                              busy: controller.busy,
+                              onAccept: () =>
+                                  _accept(controller.found!.inviteCode),
+                              onDecline: () =>
+                                  _decline(controller.found!.inviteCode),
+                            ),
+                          ],
+                        ],
                       ),
-                      const SizedBox(height: AppSizes.tiny),
-                      const Text(AppStrings.joinByInviteHint),
-                      const SizedBox(height: AppSizes.medium),
-                      TextFormField(
-                        controller: _code,
-                        enabled: !controller.busy,
-                        textCapitalization: TextCapitalization.characters,
-                        decoration: const InputDecoration(
-                          labelText: AppStrings.inviteCodeLabel,
-                          prefixIcon: Icon(AppAssets.keyIcon),
-                        ),
-                        validator: ValidationUtils.inviteCode,
-                      ),
-                      const SizedBox(height: AppSizes.gap),
-                      AppButton(
-                        label: AppStrings.lookupInvite,
-                        busy: controller.busy,
-                        onPressed: _lookup,
-                      ),
-                      if (controller.found != null) ...[
-                        const SizedBox(height: AppSizes.medium),
-                        _InvitationTile(
-                          invitation: controller.found!,
-                          busy: controller.busy,
-                          onAccept: () => _accept(controller.found!.inviteCode),
-                          onDecline: () =>
-                              _decline(controller.found!.inviteCode),
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(height: AppSizes.medium),
+                _PendingInvitationsSection(
+                  controller: controller,
+                  onAccept: _accept,
+                  onDecline: _decline,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

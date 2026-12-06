@@ -35,41 +35,15 @@ class _LoginFormState extends State<LoginForm> {
 
   Future<void> _showGoogleLink(
       BuildContext context, AuthController auth) async {
-    final password = TextEditingController();
-    try {
-      final value = await showDialog<String>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-                title: const Text(AppStrings.googleLinkAction),
-                content: TextField(
-                  controller: password,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                      labelText: AppStrings.googleLinkPassword),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(dialogContext),
-                    child: const Text(AppStrings.cancel),
-                  ),
-                  FilledButton(
-                    onPressed: () {
-                      if (password.text.isNotEmpty) {
-                        Navigator.pop(dialogContext, password.text);
-                      }
-                    },
-                    child: const Text(AppStrings.googleLinkAction),
-                  ),
-                ],
-              ));
-      if (!context.mounted || value == null) {
-        auth.cancelGoogleLink();
-        return;
-      }
-      await auth.linkGoogle(value);
-    } finally {
-      password.dispose();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (_) => const _GoogleLinkDialog(),
+    );
+    if (!context.mounted || value == null) {
+      auth.cancelGoogleLink();
+      return;
     }
+    await auth.linkGoogle(value);
   }
 
   @override
@@ -95,13 +69,18 @@ class _LoginFormState extends State<LoginForm> {
                     controller: _email,
                     enabled: !auth.busy,
                     keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.email],
                     decoration: const InputDecoration(
                         labelText: AppStrings.email,
                         prefixIcon: Icon(AppAssets.emailIcon)),
                     validator: ValidationUtils.email),
                 const SizedBox(height: AppSizes.gap),
-                _PasswordField(controller: _password, enabled: !auth.busy),
+                _PasswordField(
+                  controller: _password,
+                  enabled: !auth.busy,
+                  onSubmitted: _submit,
+                ),
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
@@ -118,6 +97,20 @@ class _LoginFormState extends State<LoginForm> {
                       child: Text(auth.error!,
                           style: TextStyle(
                               color: Theme.of(context).colorScheme.error))),
+                if (auth.loginNeedsVerification)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: auth.busy
+                          ? null
+                          : () => GoRouter.maybeOf(context)?.push(
+                                AppRoutes.verifyEmailFor(
+                                  _email.text.trim().toLowerCase(),
+                                ),
+                              ),
+                      child: const Text(AppStrings.verifyEmailAction),
+                    ),
+                  ),
                 if (auth.logoutWarning != null) Text(auth.logoutWarning!),
                 const SizedBox(height: AppSizes.medium),
                 AppButton(
@@ -157,10 +150,76 @@ class _LoginFormState extends State<LoginForm> {
   }
 }
 
+class _GoogleLinkDialog extends StatefulWidget {
+  const _GoogleLinkDialog();
+
+  @override
+  State<_GoogleLinkDialog> createState() => _GoogleLinkDialogState();
+}
+
+class _GoogleLinkDialogState extends State<_GoogleLinkDialog> {
+  final _password = TextEditingController();
+  bool _obscure = true;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    if (_password.text.isNotEmpty) {
+      Navigator.pop(context, _password.text);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text(AppStrings.googleLinkAction),
+        content: TextField(
+          controller: _password,
+          obscureText: _obscure,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _confirm(),
+          decoration: InputDecoration(
+            labelText: AppStrings.googleLinkPassword,
+            suffixIcon: Focus(
+              canRequestFocus: false,
+              descendantsAreFocusable: false,
+              child: IconButton(
+                tooltip: AppStrings.togglePassword,
+                onPressed: () => setState(() => _obscure = !_obscure),
+                icon: Icon(
+                  _obscure
+                      ? AppAssets.showPasswordIcon
+                      : AppAssets.hidePasswordIcon,
+                ),
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(AppStrings.cancel),
+          ),
+          FilledButton(
+            onPressed: _confirm,
+            child: const Text(AppStrings.googleLinkAction),
+          ),
+        ],
+      );
+}
+
 class _PasswordField extends StatefulWidget {
-  const _PasswordField({required this.controller, required this.enabled});
+  const _PasswordField({
+    required this.controller,
+    required this.enabled,
+    required this.onSubmitted,
+  });
   final TextEditingController controller;
   final bool enabled;
+  final VoidCallback onSubmitted;
   @override
   State<_PasswordField> createState() => _PasswordFieldState();
 }
@@ -172,16 +231,22 @@ class _PasswordFieldState extends State<_PasswordField> {
         controller: widget.controller,
         enabled: widget.enabled,
         obscureText: _obscure,
+        textInputAction: TextInputAction.done,
+        onFieldSubmitted: (_) => widget.onSubmitted(),
         autofillHints: const [AutofillHints.password],
         decoration: InputDecoration(
             labelText: AppStrings.password,
             prefixIcon: const Icon(AppAssets.passwordIcon),
-            suffixIcon: IconButton(
-                tooltip: AppStrings.togglePassword,
-                onPressed: () => setState(() => _obscure = !_obscure),
-                icon: Icon(_obscure
-                    ? AppAssets.showPasswordIcon
-                    : AppAssets.hidePasswordIcon))),
+            suffixIcon: Focus(
+              canRequestFocus: false,
+              descendantsAreFocusable: false,
+              child: IconButton(
+                  tooltip: AppStrings.togglePassword,
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                  icon: Icon(_obscure
+                      ? AppAssets.showPasswordIcon
+                      : AppAssets.hidePasswordIcon)),
+            )),
         validator: ValidationUtils.password,
       );
 }
