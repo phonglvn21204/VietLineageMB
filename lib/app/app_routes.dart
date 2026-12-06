@@ -59,6 +59,9 @@ abstract final class AppRoutes {
   static String donationDetail(int clanId, int id) =>
       '${donations(clanId)}/receipt/$id';
 
+  static const subscriptionChild = 'subscription';
+  static String subscription(int clanId) => '${workspace(clanId)}/$subscriptionChild';
+
   static const photoLibraryChild = 'photos';
   static const restorationChild = 'photo-restoration';
   static const feedbackChild = 'feedback';

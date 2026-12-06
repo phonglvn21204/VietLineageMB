@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/app_routes.dart';
+import '../../subscription/subscription_strings.dart';
 import '../../../application/clans/workspace_controller.dart';
 import '../../../domain/models/clan.dart';
 import '../../../shared_ui/constants/app_assets.dart';
@@ -131,6 +132,8 @@ class HomeScreen extends StatelessWidget {
           const HeritageSectionTitle(AppStrings.workspaceTools),
           const SizedBox(height: AppSizes.small),
           for (final (icon, title, subtitle, route) in [
+            (Icons.workspace_premium_outlined, SubscriptionStrings.title,
+              SubscriptionStrings.intro, AppRoutes.subscription(clan.id)),
             (
               AppAssets.restorePhotoIcon,
               AppStrings.restorePhoto,
