@@ -1109,6 +1109,12 @@ abstract final class AppStrings {
   static const zoomOutTooltip = 'Thu nhỏ';
   static const resetZoomTooltip = 'Căn giữa sơ đồ';
   static const searchMembersTitle = 'Tìm thành viên gia phả';
+  static const searchMembersHint = 'Nhập tên, tên thường gọi hoặc quê quán';
+  static const searchMembersEmpty =
+      'Không tìm thấy thành viên nào phù hợp trong cây gia phả này.';
+  static const searchMembersStart =
+      'Nhập tên hoặc chọn bộ lọc để tra cứu thành viên trong cây gia phả.';
+  static const filterAll = 'Tất cả';
   static const genderLabel = 'Giới tính';
   static const genderMale = 'Nam';
   static const genderFemale = 'Nữ';
