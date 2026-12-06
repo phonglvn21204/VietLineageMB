@@ -1026,7 +1026,11 @@ abstract final class AppStrings {
   static const googleLoginLabel = 'Tiếp tục với Google';
   static const googleLoginNotice =
       'Đăng nhập Google yêu cầu cấu hình chứng chỉ Android SHA-1 và Web Client ID của máy chủ.';
+  static const editProfile = 'Chỉnh sửa hồ sơ';
+  static const saveProfile = 'Lưu thay đổi';
   static const profileUpdated = 'Đã cập nhật thông tin tài khoản.';
+  static const changeAvatar = 'Đổi ảnh đại diện';
+  static const removeAvatar = 'Gỡ ảnh';
   static const avatarInvalidPhoto = 'Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.';
   static const phoneOtpSent = 'Đã gửi mã SMS xác minh. Kiểm tra tin nhắn.';
   static const phoneVerifiedSuccess = 'Đã xác minh số điện thoại thành công.';
