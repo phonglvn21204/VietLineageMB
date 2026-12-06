@@ -44,7 +44,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final controller = context.read<ForgotPasswordController>();
     switch (controller.step) {
       case ForgotPasswordStep.email:
-        await controller.sendResetOtp(_email.text);
+        final sent = await controller.sendResetOtp(_email.text);
+        if (mounted && sent) _otp.clear();
         return;
       case ForgotPasswordStep.otp:
         await controller.verifyOtp(_otp.text);
@@ -135,14 +136,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               TextButton(
                                 onPressed: controller.busy
                                     ? null
-                                    : controller.backToEmail,
+                                    : () {
+                                        _otp.clear();
+                                        controller.backToEmail();
+                                      },
                                 child: const Text(AppStrings.email),
                               ),
                               TextButton(
                                 onPressed: controller.busy ||
                                         controller.resendSeconds > 0
                                     ? null
-                                    : controller.resendOtp,
+                                    : () async {
+                                        final sent = await controller.resendOtp();
+                                        if (mounted && sent) _otp.clear();
+                                      },
                                 child: Text(controller.resendSeconds > 0
                                     ? AppStrings.resendOtpIn(
                                         controller.resendSeconds)

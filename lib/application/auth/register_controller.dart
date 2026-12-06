@@ -97,7 +97,7 @@ class RegisterController extends ChangeNotifier {
     _notify();
     try {
       await repository.resendVerificationOtp(email: email);
-      _info = AppStrings.otpSentAgain;
+      _info = AppStrings.otpRequestAccepted;
       _startCooldown();
       return true;
     } catch (e) {

@@ -982,6 +982,22 @@ abstract final class AppStrings {
   static const registerSubtitle =
       'Tạo tài khoản VietLineage để kết nối với dòng họ và gìn giữ gia phả.';
   static const registerAction = 'Tạo tài khoản';
+  static const registerConflict =
+      'Không thể đăng ký với thông tin này. Hãy thử đăng nhập, xác minh email hoặc khôi phục mật khẩu.';
+  static const emailServiceUnavailable =
+      'Dịch vụ gửi email tạm thời không khả dụng. Vui lòng thử lại sau.';
+  static const emailOtpRejected =
+      'Mã OTP không hợp lệ, đã hết hạn hoặc đã được sử dụng. Hãy kiểm tra email và yêu cầu mã mới.';
+  static const resetTokenRejected =
+      'Phiên đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Hãy yêu cầu mã OTP mới.';
+  static const otpRequestAccepted =
+      'Nếu email hợp lệ và đủ điều kiện, mã OTP sẽ được gửi. Hãy kiểm tra hộp thư và thư rác.';
+  static const reportTargetUnavailable =
+      'Không thể phản ánh trang dòng họ này. Trang có thể chưa tồn tại, chưa được công bố hoặc bạn không có quyền truy cập.';
+  static const avatarUrlTooLong =
+      'Đường dẫn ảnh đại diện vượt giới hạn 255 ký tự của hệ thống.';
+  static const avatarPickFailed =
+      'Không thể đọc ảnh đã chọn. Hãy thử chọn lại ảnh khác.';
   static const noAccountPrompt = 'Chưa có tài khoản? Đăng ký ngay';
   static const hasAccountPrompt = 'Đã có tài khoản? Đăng nhập';
   static const fullName = 'Họ và tên';

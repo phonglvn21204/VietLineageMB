@@ -196,14 +196,23 @@ class RestMemberToolsRepository implements MemberToolsRepository {
   }
 
   @override
-  Future<ReportReceipt> submit(int clanId, WebsiteReport input) async =>
-      _receipt(jsonObject(await api.post(ApiEndpoints.clanReports(clanId), {
+  Future<ReportReceipt> submit(int clanId, WebsiteReport input) async {
+    try {
+      return _receipt(jsonObject(await api.post(ApiEndpoints.clanReports(clanId), {
         'requestId': input.requestId,
         'target': {'type': 'CLAN_WEBSITE'},
         'reasonCode': input.reason.code,
         'description': input.description,
         'concernsOwner': input.concernsOwner,
       })));
+    } on ApiError catch (error) {
+      if (error.status == 404) {
+        throw ApiError(AppStrings.reportTargetUnavailable,
+            status: error.status, code: error.code);
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<bool> canRestore(int clanId) async =>

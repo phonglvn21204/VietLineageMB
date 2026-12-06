@@ -42,6 +42,7 @@ class ForgotPasswordController extends ChangeNotifier {
     try {
       await repository.forgotPassword(email: normalized);
       _email = normalized;
+      _info = AppStrings.otpRequestAccepted;
       _step = ForgotPasswordStep.otp;
       _startCooldown();
       return true;
@@ -64,7 +65,7 @@ class ForgotPasswordController extends ChangeNotifier {
     _notify();
     try {
       await repository.forgotPassword(email: _email);
-      _info = AppStrings.otpSentAgain;
+      _info = AppStrings.otpRequestAccepted;
       _startCooldown();
       return true;
     } catch (e) {
