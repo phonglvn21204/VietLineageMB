@@ -8,6 +8,7 @@ import '../../../domain/models/event_calendar.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/app_dropdown.dart';
+import '../../events/widgets/event_date_field.dart';
 
 class CampaignConfigurationForm extends StatefulWidget {
   const CampaignConfigurationForm(
@@ -29,8 +30,8 @@ class _CampaignConfigurationFormState extends State<CampaignConfigurationForm> {
   late final _support = TextEditingController(text: original?.supportContact);
   late final _target =
       TextEditingController(text: original?.targetAmount?.toString());
-  late final _start = TextEditingController(text: _wire(original?.opensAt));
-  late final _end = TextEditingController(text: _wire(original?.closesAt));
+  late String? _start = _wire(original?.opensAt);
+  late String? _end = _wire(original?.closesAt);
   late int _event = original != null
       ? -1
       : widget.controller.eventOptions.any((e) => e.id == widget.initialEventId)
@@ -44,27 +45,36 @@ class _CampaignConfigurationFormState extends State<CampaignConfigurationForm> {
     return parsed == null ? value : EventCalendar.wire(parsed);
   }
 
+  DateTime? get _startDate => EventCalendar.parse(_start);
+  DateTime? get _endDate => EventCalendar.parse(_end);
+
+  String? get _startError => _start != null && _startDate == null
+      ? AppStrings.configInvalid : null;
+
+  String? get _endError {
+    if (_end == null) return null;
+    if (_endDate == null) return AppStrings.configInvalid;
+    if (_startDate == null) return AppStrings.campaignStartRequired;
+    if (!_endDate!.isAfter(_startDate!)) return AppStrings.campaignEndAfterStart;
+    return null;
+  }
+
   String? _optional(TextEditingController c) =>
       c.text.trim().isEmpty ? null : c.text.trim();
 
   @override
   void dispose() {
-    for (final c in [
-      _name,
-      _purpose,
-      _rules,
-      _support,
-      _target,
-      _start,
-      _end
-    ]) {
+    for (final c in [_name, _purpose, _rules, _support, _target]) {
       c.dispose();
     }
     super.dispose();
   }
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (!_form.currentState!.validate() ||
+        (draft && (_startError != null || _endError != null))) {
+      return;
+    }
     FundAccount? fund;
     for (final item in widget.controller.funds) {
       if (item.id == _fund) fund = item;
@@ -75,8 +85,8 @@ class _CampaignConfigurationFormState extends State<CampaignConfigurationForm> {
         cancellationRules: _optional(_rules),
         supportContact: _optional(_support),
         targetAmount: DonationInput.parseAmount(_target.text),
-        opensAt: _optional(_start),
-        closesAt: _optional(_end),
+        opensAt: _start,
+        closesAt: _end,
         changeEvent: _event >= 0,
         eventId: _event > 0 ? _event : null,
         changeFund: _fund >= 0,
@@ -134,15 +144,33 @@ class _CampaignConfigurationFormState extends State<CampaignConfigurationForm> {
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: const InputDecoration(
                       labelText: AppStrings.donationTarget)),
-              for (final (controller, label) in [
-                (_start, AppStrings.campaignStart),
-                (_end, AppStrings.campaignEnd),
-              ])
-                TextFormField(
-                    controller: controller,
-                    maxLength: 19,
-                    decoration: InputDecoration(
-                        labelText: label, hintText: AppStrings.configDateHint)),
+              const SizedBox(height: AppSizes.small),
+              EventDateField(
+                key: const ValueKey('campaign-start-date'),
+                label: AppStrings.campaignStart,
+                value: _startDate,
+                error: _startError,
+                enabled: widget.controller.canSave,
+                alwaysUse24HourFormat: true,
+                onChanged: (date) => setState(() {
+                  _start = date == null ? null : EventCalendar.wire(date);
+                  _invalid = false;
+                }),
+              ),
+              EventDateField(
+                key: const ValueKey('campaign-end-date'),
+                label: AppStrings.campaignEnd,
+                value: _endDate,
+                initialValue: _startDate,
+                error: _endError,
+                enabled: widget.controller.canSave,
+                alwaysUse24HourFormat: true,
+                onChanged: (date) => setState(() {
+                  _end = date == null ? null : EventCalendar.wire(date);
+                  _invalid = false;
+                }),
+              ),
+              const SizedBox(height: AppSizes.small),
               AppDropdown<int>(
                   value: _event,
                   decoration:

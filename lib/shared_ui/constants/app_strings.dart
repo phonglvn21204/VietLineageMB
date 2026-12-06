@@ -522,6 +522,8 @@ abstract final class AppStrings {
   static const campaignPurpose = 'Mục đích';
   static const campaignStart = 'Ngày mở (giờ Việt Nam)';
   static const campaignEnd = 'Ngày đóng (giờ Việt Nam)';
+  static const campaignStartRequired = 'Chọn ngày mở trước khi đặt ngày đóng.';
+  static const campaignEndAfterStart = 'Ngày đóng phải sau ngày mở.';
   static const configDateHint = 'YYYY-MM-DDTHH:mm:ss';
   static const configKeep = 'Giữ nguyên cấu hình đang gắn';
   static const configReload =

@@ -1,5 +1,10 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
+## Chọn ngày giờ đợt đóng góp (2026-12-06)
+
+- Tiếp tục `fix/mobile-full-integration-qa` từ `d02539a`. Thay hai trường text ngày mở/đóng của CampaignConfigurationForm bằng EventDateField hiện có; lịch + giờ 24h, mặc định giờ Việt Nam, giữ ngày/giờ cũ khi hủy picker, có bỏ chọn. Ngày đóng cần ngày mở và phải sau ngày mở. Giữ contract LocalDateTime `yyyy-MM-ddTHH:mm:ss`, không đổi quyền hay payload, chỉ sửa draft.
+- CI SePay trước đó: run 47675632371 analyze sạch, 206 test đạt; CI chuẩn 47675632342 đã qua format/analyze/test, build chưa xác nhận. Đợt ngày giờ: chưa xác nhận CI tại thời điểm ghi. Không sửa BE/Web, không merge main.
+
 ## Chuyển khoản SePay ngay tại chi tiết đóng góp (2026-12-06)
 
 - Tiếp tục nhánh `fix/mobile-full-integration-qa` từ main `446665e` sau PR #20. Đối chiếu BE `277302f` (DonationSandboxPaymentController, DonationSandboxPaymentServiceImpl, DTO) và Web `f085f03` (SandboxPaymentForm). Không đổi endpoint: GET/POST /donations/{id}/sandbox-payments; donor-only, enabled + SANDBOX, sender 6–32 chữ số, expectedVersion, idempotency key.

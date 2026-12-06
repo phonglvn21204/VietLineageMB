@@ -1,4 +1,4 @@
-name: Sandbox inline format diagnostic
+name: Campaign date format diagnostic
 on:
   push:
     branches: ['fix/mobile-full-integration-qa']
