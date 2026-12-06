@@ -988,6 +988,7 @@ abstract final class AppStrings {
   static const phoneOptional = 'Số điện thoại (tùy chọn)';
   static const confirmPassword = 'Nhập lại mật khẩu';
   static const newPassword = 'Mật khẩu mới';
+  static const currentPassword = 'Mật khẩu hiện tại';
   static const currentPasswordIncorrect = 'Mật khẩu hiện tại chưa đúng.';
   static const confirmNewPassword = 'Nhập lại mật khẩu mới';
   static const requiredFullName = 'Nhập họ và tên (từ 2 đến 100 ký tự).';
@@ -995,6 +996,8 @@ abstract final class AppStrings {
   static const weakPassword =
       'Mật khẩu cần 8–100 ký tự, gồm chữ hoa, chữ thường và chữ số.';
   static const passwordMismatch = 'Mật khẩu nhập lại chưa khớp.';
+  static const passwordSameAsCurrent =
+      'Mật khẩu mới phải khác mật khẩu hiện tại.';
   static const passwordRulesHint =
       'Từ 8–100 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số.';
   static const verifyEmailTitle = 'Xác minh email';
@@ -1027,6 +1030,9 @@ abstract final class AppStrings {
   static const googleLoginNotice =
       'Đăng nhập Google yêu cầu cấu hình chứng chỉ Android SHA-1 và Web Client ID của máy chủ.';
   static const editProfile = 'Chỉnh sửa hồ sơ';
+  static const changePasswordTitle = 'Đổi mật khẩu';
+  static const changePasswordNotice =
+      'Sau khi đổi mật khẩu, mọi thiết bị đang đăng nhập sẽ được đăng xuất để bảo vệ tài khoản.';
   static const saveProfile = 'Lưu thay đổi';
   static const profileUpdated = 'Đã cập nhật thông tin tài khoản.';
   static const changeAvatar = 'Đổi ảnh đại diện';
