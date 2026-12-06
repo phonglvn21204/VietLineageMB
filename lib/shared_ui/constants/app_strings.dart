@@ -980,6 +980,7 @@ abstract final class AppStrings {
   // Nhóm 1: Tài khoản, OTP, Quên/Đổi mật khẩu, Hồ sơ & Tham gia dòng họ
   static const currentPasswordIncorrect = 'Mật khẩu hiện tại chưa đúng.';
   static const requiredFullName = 'Nhập họ và tên (từ 2 đến 100 ký tự).';
+  static const invalidPhone = 'Nhập số điện thoại hợp lệ (9–15 chữ số).';
   static const weakPassword =
       'Mật khẩu cần 8–100 ký tự, gồm chữ hoa, chữ thường và chữ số.';
   static const passwordMismatch = 'Mật khẩu nhập lại chưa khớp.';
