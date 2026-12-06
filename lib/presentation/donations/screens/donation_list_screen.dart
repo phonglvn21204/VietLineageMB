@@ -91,7 +91,9 @@ class _DonationListScreenState extends State<DonationListScreen> {
       ),
     );
     if (!mounted || id == null || !widget.repository.sessionActive ||
-        !controller.acceptingCampaigns.any((campaign) => campaign.id == id)) return;
+        !controller.acceptingCampaigns.any((campaign) => campaign.id == id)) {
+      return;
+    }
     await _open(AppRoutes.donationCampaign(widget.repository.clanId, id));
   }
 

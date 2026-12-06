@@ -13,6 +13,7 @@ import '../presentation/donations/screens/donation_ledger_screen.dart';
 import '../presentation/donations/screens/campaign_screen.dart';
 import '../presentation/donations/screens/donation_detail_screen.dart';
 import '../application/member_tools/member_tools_controller.dart';
+import '../application/member_tools/request_center_controller.dart';
 import '../presentation/feedback/screens/member_reports_screen.dart';
 import '../presentation/heritage/screens/member_library_screen.dart';
 import '../presentation/heritage/screens/public_library_screen.dart';
@@ -329,7 +330,7 @@ GoRouter createRouter(AppDependencies dependencies) {
                       dependencies.genealogy,
                       initialFocusMemberId: focus,
                     )..open(),
-                    child: const FamilyTreeGraphScreen(),
+                    child: FamilyTreeGraphScreen(requests: dependencies.requests(clanId)),
                   );
                 },
                 routes: [
@@ -388,7 +389,7 @@ GoRouter createRouter(AppDependencies dependencies) {
                         _memberId(state),
                         dependencies.genealogy,
                       )..open(),
-                      child: const MemberDetailScreen(),
+                      child: MemberDetailScreen(requests: dependencies.requests(_clanId(state))),
                     ),
                   ),
                 ],
@@ -504,7 +505,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                   path: AppRoutes.feedbackChild,
                   builder: (_, state) => MemberReportsScreen(
                       tools: MemberToolsController(
-                          _clanId(state), dependencies.memberTools))),
+                          _clanId(state), dependencies.memberTools),
+                      center: RequestCenterController(dependencies.requests(_clanId(state))))),
               GoRoute(
                   path: AppRoutes.locationsChild,
                   builder: (_, state) => LocationManagementScreen(

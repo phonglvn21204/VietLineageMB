@@ -25,6 +25,8 @@ import '../data/repositories/rest_donation_repository.dart';
 import '../domain/repositories/donation_repository.dart';
 import '../data/repositories/rest_member_tools_repository.dart';
 import '../domain/repositories/member_tools_repository.dart';
+import '../domain/repositories/request_center_repository.dart';
+import '../data/repositories/rest_request_center_repository.dart';
 import '../domain/repositories/guest_event_repository.dart';
 import '../data/repositories/rest_guest_event_repository.dart';
 import '../application/auth/auth_controller.dart';
@@ -58,6 +60,8 @@ class AppDependencies {
 
   final _financialGuard =
       FinancialIntentGuard(const SecureFinancialIntentStore());
+  RequestCenterRepository requests(int clanId) => RestRequestCenterRepository(api, clanId);
+
   DonationRepository donations(int clanId, int userId) =>
       RestDonationRepository(api, _financialGuard, clanId, userId);
 
