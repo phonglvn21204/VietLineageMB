@@ -313,11 +313,14 @@ void main() {
     expect(requests.single.headers['Authorization'], 'Bearer access');
   });
 
-  test('member report preflight uses published content after owner read denial', () async {
+  test('member report preflight uses published content after owner read denial',
+      () async {
     final requests = <RequestOptions>[];
-    final api = await stubApi(requests, (r) => r.path.endsWith('/content')
-        ? const StubReply(200, data: {'title': 'Fixture'})
-        : const StubReply(403));
+    final api = await stubApi(
+        requests,
+        (r) => r.path.endsWith('/content')
+            ? const StubReply(200, data: {'title': 'Fixture'})
+            : const StubReply(403));
     await RestMemberToolsRepository(api).checkReportTarget(7);
     expect(requests.map((r) => r.path), [
       '/clans/7/website',

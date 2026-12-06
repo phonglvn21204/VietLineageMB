@@ -77,8 +77,9 @@ class _MemberReportsScreenState extends State<MemberReportsScreen> {
                           ? AppStrings.loading
                           : AppStrings.sendFeedback)),
                   if (_targetError case final String message)
-                    Text(message, style: TextStyle(
-                        color: Theme.of(context).colorScheme.error)),
+                    Text(message,
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.error)),
                   const SizedBox(height: AppSizes.medium),
                   Text(AppStrings.feedbackMine,
                       style: Theme.of(context).textTheme.titleMedium),
