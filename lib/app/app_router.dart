@@ -22,12 +22,16 @@ import '../domain/models/guest_event.dart';
 import '../presentation/events/screens/guest_events_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../application/account/profile_controller.dart';
 import '../application/auth/auth_controller.dart';
 import '../application/auth/forgot_password_controller.dart';
 import '../application/auth/register_controller.dart';
 import '../presentation/auth/screens/forgot_password_screen.dart';
 import '../presentation/auth/screens/register_screen.dart';
 import '../presentation/auth/screens/verify_email_screen.dart';
+import '../presentation/profile/screens/change_password_screen.dart';
+import '../presentation/profile/screens/edit_profile_screen.dart';
+import '../presentation/profile/screens/phone_verify_screen.dart';
 import '../application/events/event_detail_controller.dart';
 import '../application/events/event_form_controller.dart';
 import '../application/events/event_inbox_controller.dart';
@@ -184,6 +188,27 @@ GoRouter createRouter(AppDependencies dependencies) {
         builder: (_, __) => ChangeNotifierProvider(
           create: (_) => ForgotPasswordController(dependencies.authFlow),
           child: const ForgotPasswordScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (_, __) => ChangeNotifierProvider(
+          create: (_) => ProfileController(dependencies.account, auth),
+          child: const EditProfileScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.changePassword,
+        builder: (_, __) => ChangeNotifierProvider(
+          create: (_) => ProfileController(dependencies.account, auth),
+          child: const ChangePasswordScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.phoneVerify,
+        builder: (_, __) => ChangeNotifierProvider(
+          create: (_) => ProfileController(dependencies.account, auth),
+          child: const PhoneVerifyScreen(),
         ),
       ),
       GoRoute(

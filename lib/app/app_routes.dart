@@ -10,6 +10,9 @@ abstract final class AppRoutes {
       '$verifyEmail?$emailParam=${Uri.encodeQueryComponent(email)}';
   static String loginWithNotice(String notice) =>
       '$login?$noticeParam=${Uri.encodeQueryComponent(notice)}';
+  static const editProfile = '/profile/edit';
+  static const changePassword = '/profile/password';
+  static const phoneVerify = '/profile/phone';
   static const clans = '/clans';
   static const selectionParam = 'selection';
   static const clansUnavailable = '$clans?$selectionParam=unavailable';
