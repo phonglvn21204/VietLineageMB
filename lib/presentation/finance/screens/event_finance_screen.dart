@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/finance_report_overview.dart';
 import '../../../application/finance/event_finance_controller.dart';
 import '../../../domain/models/event_finance.dart';
 import '../../../domain/repositories/event_finance_repository.dart';
@@ -106,33 +107,23 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
               const Text(AppStrings.financeSnapshot),
             if (DateFormatter.eventTime(report.reportedAt) != null)
               Text(DateFormatter.eventTime(report.reportedAt)!),
-            DonationAmount(
-                label: AppStrings.donationReceived,
-                direction: MoneyDirection.income,
-                amount: report.totalReceived),
+            FinanceReportOverview(report: report),
             DonationAmount(
                 label: AppStrings.donationRefund,
                 direction: MoneyDirection.expense,
                 amount: report.totalRefunded),
             DonationAmount(
-                label: AppStrings.financeSpent,
-                direction: MoneyDirection.expense,
-                amount: report.totalSpent),
-            DonationAmount(
                 label: AppStrings.financeReturned,
                 direction: MoneyDirection.income,
                 amount: report.totalReturned),
-            DonationAmount(
-                label: AppStrings.financeBalance,
-                direction: MoneyDirection.net,
-                amount: report.balance,
-                prominent: true),
             DonationAmount(
                 label: AppStrings.financeAvailable,
                 direction: MoneyDirection.net,
                 amount: report.available),
             const Text(AppStrings.donationNotBankBalance),
           ]),
+          if (report.state != 'DRAFT')
+            FinanceBudgetCoverageCard(report: report),
           FinanceTotalsCard(title: AppStrings.financeBank, totals: report.bank),
           FinanceTotalsCard(title: AppStrings.financeCash, totals: report.cash),
           AppSection(title: AppStrings.financeBudgetComparison, children: [

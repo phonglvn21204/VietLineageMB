@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared_ui/constants/app_colors.dart';
 import '../../../domain/models/finance_settlement.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
@@ -35,6 +36,10 @@ class _SettlementPanelState extends State<_SettlementPanel> {
 
   Widget _section(String name, int count, {VoidCallback? open}) => ListTile(
       contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        count == 0 ? Icons.check_circle_outline : Icons.pending_outlined,
+        color: count == 0 ? AppColors.success : AppColors.goldText,
+      ),
       title: Text(name),
       subtitle: Text(AppStrings.financePendingCount(count)),
       onTap: open,
@@ -68,9 +73,17 @@ class _SettlementPanelState extends State<_SettlementPanel> {
         DonationAmount(
             label: AppStrings.donationReserved,
             amount: value.bankRefundReserved),
-        Text(value.eventEndReached
-            ? AppStrings.financeEventEndReached
-            : AppStrings.financeEventEndPending),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(
+            value.eventEndReached ? Icons.check_circle_outline : Icons.schedule,
+            color:
+                value.eventEndReached ? AppColors.success : AppColors.goldText,
+          ),
+          title: Text(value.eventEndReached
+              ? AppStrings.financeEventEndReached
+              : AppStrings.financeEventEndPending),
+        ),
         FilledButton(
             onPressed: value.plan.state == 'FUNDRAISING'
                 ? (value.canClose ? () => _choose('CLOSE') : null)

@@ -370,6 +370,13 @@ abstract final class AppStrings {
   static const financeClearDeadline = 'Bỏ hạn đóng thu';
   static const financeDeadlineUnset = 'Chưa đặt hạn đóng thu';
   static const financeDeadlineFormat = 'Hạn đóng thu (yyyy-MM-ddTHH:mm:ss)';
+  static const financeBudgetCoverage = 'Dự trù thu – chi';
+  static const financeBudgetCovered = 'Đủ dự toán';
+  static const financeNetCollected = 'Thực thu ròng';
+  static String financeBudgetShortfall(String amount) => 'Thiếu $amount';
+  static String financeBudgetSurplus(String amount) => 'Dư $amount';
+  static const financeCashGuide =
+      'Phiếu chờ xác nhận chưa được cộng vào số đã thu.';
   static const financeOwnerCash = 'Phiếu thu tiền mặt';
   static const financeCreateCash = 'Lập phiếu thu';
   static const financeCreateExpense = 'Lập khoản chi';
