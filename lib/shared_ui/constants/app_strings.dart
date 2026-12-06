@@ -994,7 +994,14 @@ abstract final class AppStrings {
   static const passwordMismatch = 'Mật khẩu nhập lại chưa khớp.';
   static const passwordRulesHint =
       'Từ 8–100 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số.';
+  static const verifyEmailTitle = 'Xác minh email';
+  static String verifyEmailIntro(String email) =>
+      'Nhập mã OTP 6 chữ số đã gửi tới $email để kích hoạt tài khoản.';
+  static const otpCodeLabel = 'Mã xác minh OTP (6 số)';
   static const invalidOtp = 'Nhập đúng mã OTP gồm 6 chữ số.';
+  static const verifyNow = 'Xác minh ngay';
+  static const resendOtp = 'Gửi lại mã OTP';
+  static String resendOtpIn(int seconds) => 'Gửi lại sau ${seconds}s';
   static const otpSentAgain = 'Đã gửi lại mã OTP mới tới email của bạn.';
   static const avatarInvalidPhoto = 'Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.';
   static const phoneVerificationUnavailable =

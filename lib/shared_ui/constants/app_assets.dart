@@ -66,4 +66,5 @@ abstract final class AppAssets {
   static const lacquerFan = 'assets/website-themes/co-trang/quat.webp';
   static const backIcon = Icons.arrow_back;
   static const phoneIcon = Icons.phone_outlined;
+  static const keyIcon = Icons.vpn_key_outlined;
 }
