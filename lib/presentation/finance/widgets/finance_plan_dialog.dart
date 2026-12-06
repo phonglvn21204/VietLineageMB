@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../donations/widgets/donation_amount.dart';
 import '../../../domain/models/event_finance.dart';
 import '../../../domain/models/event_options.dart';
 import '../../../domain/models/finance_management.dart';
@@ -54,10 +55,31 @@ class _FinancePlanDialogState extends State<FinancePlanDialog> {
           readOnly: readOnly,
           decoration: InputDecoration(labelText: label),
           maxLength: max,
+          onChanged: number ? (_) => setState(() {}) : null,
           keyboardType: number ? TextInputType.number : TextInputType.text,
           validator: (v) => !optional && (v ?? '').trim().isEmpty
               ? AppStrings.financeInvalid
               : null);
+  int? get _previewTotal {
+    var total = 0;
+    for (final row in _rows) {
+      final quantity = int.tryParse(row.quantity.text);
+      final cost = int.tryParse(row.cost.text);
+      if (quantity == null ||
+          cost == null ||
+          quantity < 1 ||
+          quantity > 1000000 ||
+          cost < 0 ||
+          cost > 999999999999) {
+        return null;
+      }
+      final amount = quantity * cost;
+      if (amount > 999999999999 - total) return null;
+      total += amount;
+    }
+    return total;
+  }
+
   @override
   Widget build(BuildContext context) => AlertDialog(
           title: Text(widget.revision
@@ -147,6 +169,11 @@ class _FinancePlanDialogState extends State<FinancePlanDialog> {
                             ? null
                             : () => setState(() => _rows.add(_BudgetRow(null))),
                         child: const Text(AppStrings.financeAddItem)),
+                    DonationAmount(
+                      label: AppStrings.financeBudget,
+                      amount: _previewTotal,
+                      prominent: true,
+                    ),
                     if (_error != null) Text(_error!),
                   ])))),
           actions: [

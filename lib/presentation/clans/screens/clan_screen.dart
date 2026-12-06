@@ -10,6 +10,7 @@ import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../widgets/clan_header.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
+import '../../auth/widgets/confirm_logout.dart';
 import '../widgets/clan_card.dart';
 
 class ClanScreen extends StatefulWidget {
@@ -52,7 +53,7 @@ class _ClanScreenState extends State<ClanScreen> {
       appBar: AppBar(title: const Text(AppStrings.chooseClan), actions: [
         IconButton(
             tooltip: AppStrings.logout,
-            onPressed: auth.busy ? null : auth.logout,
+            onPressed: auth.busy ? null : () => confirmLogout(context),
             icon: const Icon(AppAssets.logoutIcon)),
       ]),
       body: SafeArea(

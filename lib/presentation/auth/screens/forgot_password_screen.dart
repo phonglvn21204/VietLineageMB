@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -84,163 +85,187 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         ),
       ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSizes.large),
-            child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSizes.medium),
-                  child: Form(
-                    key: _form,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          AppStrings.forgotPasswordTitle,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: AppSizes.small),
-                        Text(subtitle),
-                        const SizedBox(height: AppSizes.medium),
-                        if (controller.step == ForgotPasswordStep.email)
-                          TextFormField(
-                            controller: _email,
-                            enabled: !controller.busy,
-                            keyboardType: TextInputType.emailAddress,
-                            decoration: const InputDecoration(
-                              labelText: AppStrings.email,
-                              prefixIcon: Icon(AppAssets.emailIcon),
-                            ),
-                            validator: ValidationUtils.email,
-                          ),
-                        if (controller.step == ForgotPasswordStep.otp) ...[
-                          TextFormField(
-                            controller: _otp,
-                            enabled: !controller.busy,
-                            keyboardType: TextInputType.number,
-                            maxLength: 6,
-                            decoration: const InputDecoration(
-                              labelText: AppStrings.otpCodeLabel,
-                              prefixIcon: Icon(AppAssets.keyIcon),
-                              counterText: '',
-                            ),
-                            validator: ValidationUtils.otp6,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Center(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(AppSizes.large),
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    child: Form(
+                      key: _form,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            AppStrings.forgotPasswordTitle,
+                            style: Theme.of(context).textTheme.headlineSmall,
                           ),
                           const SizedBox(height: AppSizes.small),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              TextButton(
-                                onPressed: controller.busy
-                                    ? null
-                                    : () {
-                                        _otp.clear();
-                                        controller.backToEmail();
-                                      },
-                                child: const Text(AppStrings.email),
+                          Text(subtitle),
+                          const SizedBox(height: AppSizes.medium),
+                          if (controller.step == ForgotPasswordStep.email)
+                            TextFormField(
+                              controller: _email,
+                              enabled: !controller.busy,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _submit(),
+                              decoration: const InputDecoration(
+                                labelText: AppStrings.email,
+                                prefixIcon: Icon(AppAssets.emailIcon),
                               ),
-                              TextButton(
-                                onPressed: controller.busy ||
-                                        controller.resendSeconds > 0
-                                    ? null
-                                    : () async {
-                                        final sent =
-                                            await controller.resendOtp();
-                                        if (mounted && sent) _otp.clear();
-                                      },
-                                child: Text(controller.resendSeconds > 0
-                                    ? AppStrings.resendOtpIn(
-                                        controller.resendSeconds)
-                                    : AppStrings.resendOtp),
+                              validator: ValidationUtils.email,
+                            ),
+                          if (controller.step == ForgotPasswordStep.otp) ...[
+                            TextFormField(
+                              controller: _otp,
+                              enabled: !controller.busy,
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _submit(),
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              maxLength: 6,
+                              decoration: const InputDecoration(
+                                labelText: AppStrings.otpCodeLabel,
+                                prefixIcon: Icon(AppAssets.keyIcon),
+                                counterText: '',
                               ),
-                            ],
+                              validator: ValidationUtils.otp6,
+                            ),
+                            const SizedBox(height: AppSizes.small),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                TextButton(
+                                  onPressed: controller.busy
+                                      ? null
+                                      : () {
+                                          _otp.clear();
+                                          controller.backToEmail();
+                                        },
+                                  child: const Text(AppStrings.email),
+                                ),
+                                TextButton(
+                                  onPressed: controller.busy ||
+                                          controller.resendSeconds > 0
+                                      ? null
+                                      : () async {
+                                          final sent =
+                                              await controller.resendOtp();
+                                          if (mounted && sent) _otp.clear();
+                                        },
+                                  child: Text(controller.resendSeconds > 0
+                                      ? AppStrings.resendOtpIn(
+                                          controller.resendSeconds)
+                                      : AppStrings.resendOtp),
+                                ),
+                              ],
+                            ),
+                          ],
+                          if (controller.step ==
+                              ForgotPasswordStep.newPassword) ...[
+                            TextFormField(
+                              controller: _newPassword,
+                              enabled: !controller.busy,
+                              obscureText: _obscureNew,
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                labelText: AppStrings.newPassword,
+                                helperText: AppStrings.passwordRulesHint,
+                                helperMaxLines: 2,
+                                prefixIcon: const Icon(AppAssets.passwordIcon),
+                                suffixIcon: Focus(
+                                  canRequestFocus: false,
+                                  descendantsAreFocusable: false,
+                                  child: IconButton(
+                                    tooltip: AppStrings.togglePassword,
+                                    onPressed: () => setState(
+                                        () => _obscureNew = !_obscureNew),
+                                    icon: Icon(_obscureNew
+                                        ? AppAssets.showPasswordIcon
+                                        : AppAssets.hidePasswordIcon),
+                                  ),
+                                ),
+                              ),
+                              validator: ValidationUtils.strongPassword,
+                            ),
+                            const SizedBox(height: AppSizes.gap),
+                            TextFormField(
+                              controller: _confirm,
+                              enabled: !controller.busy,
+                              obscureText: _obscureConfirm,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _submit(),
+                              decoration: InputDecoration(
+                                labelText: AppStrings.confirmNewPassword,
+                                prefixIcon: const Icon(AppAssets.passwordIcon),
+                                suffixIcon: Focus(
+                                  canRequestFocus: false,
+                                  descendantsAreFocusable: false,
+                                  child: IconButton(
+                                    tooltip: AppStrings.togglePassword,
+                                    onPressed: () => setState(() =>
+                                        _obscureConfirm = !_obscureConfirm),
+                                    icon: Icon(_obscureConfirm
+                                        ? AppAssets.showPasswordIcon
+                                        : AppAssets.hidePasswordIcon),
+                                  ),
+                                ),
+                              ),
+                              validator: (value) =>
+                                  ValidationUtils.confirmPassword(
+                                      value, _newPassword.text),
+                            ),
+                          ],
+                          if (controller.info != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: AppSizes.gap),
+                              child: Text(
+                                controller.info!,
+                                style: const TextStyle(color: AppColors.green),
+                              ),
+                            ),
+                          if (controller.error != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: AppSizes.gap),
+                              child: Text(
+                                controller.error!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          if (controller.step ==
+                                  ForgotPasswordStep.newPassword &&
+                              controller.error == AppStrings.resetTokenRejected)
+                            TextButton(
+                              onPressed: controller.busy
+                                  ? null
+                                  : () {
+                                      _otp.clear();
+                                      _newPassword.clear();
+                                      _confirm.clear();
+                                      controller.backToEmail();
+                                    },
+                              child: const Text(AppStrings.sendResetOtp),
+                            ),
+                          const SizedBox(height: AppSizes.page),
+                          AppButton(
+                            label: actionLabel,
+                            busy: controller.busy,
+                            onPressed: _submit,
                           ),
                         ],
-                        if (controller.step ==
-                            ForgotPasswordStep.newPassword) ...[
-                          TextFormField(
-                            controller: _newPassword,
-                            enabled: !controller.busy,
-                            obscureText: _obscureNew,
-                            decoration: InputDecoration(
-                              labelText: AppStrings.newPassword,
-                              helperText: AppStrings.passwordRulesHint,
-                              helperMaxLines: 2,
-                              prefixIcon: const Icon(AppAssets.passwordIcon),
-                              suffixIcon: IconButton(
-                                tooltip: AppStrings.togglePassword,
-                                onPressed: () =>
-                                    setState(() => _obscureNew = !_obscureNew),
-                                icon: Icon(_obscureNew
-                                    ? AppAssets.showPasswordIcon
-                                    : AppAssets.hidePasswordIcon),
-                              ),
-                            ),
-                            validator: ValidationUtils.strongPassword,
-                          ),
-                          const SizedBox(height: AppSizes.gap),
-                          TextFormField(
-                            controller: _confirm,
-                            enabled: !controller.busy,
-                            obscureText: _obscureConfirm,
-                            decoration: InputDecoration(
-                              labelText: AppStrings.confirmNewPassword,
-                              prefixIcon: const Icon(AppAssets.passwordIcon),
-                              suffixIcon: IconButton(
-                                tooltip: AppStrings.togglePassword,
-                                onPressed: () => setState(
-                                    () => _obscureConfirm = !_obscureConfirm),
-                                icon: Icon(_obscureConfirm
-                                    ? AppAssets.showPasswordIcon
-                                    : AppAssets.hidePasswordIcon),
-                              ),
-                            ),
-                            validator: (value) =>
-                                ValidationUtils.confirmPassword(
-                                    value, _newPassword.text),
-                          ),
-                        ],
-                        if (controller.info != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: AppSizes.gap),
-                            child: Text(
-                              controller.info!,
-                              style: const TextStyle(color: AppColors.green),
-                            ),
-                          ),
-                        if (controller.error != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: AppSizes.gap),
-                            child: Text(
-                              controller.error!,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                            ),
-                          ),
-                        if (controller.step == ForgotPasswordStep.newPassword &&
-                            controller.error == AppStrings.resetTokenRejected)
-                          TextButton(
-                            onPressed: controller.busy
-                                ? null
-                                : () {
-                                    _otp.clear();
-                                    _newPassword.clear();
-                                    _confirm.clear();
-                                    controller.backToEmail();
-                                  },
-                            child: const Text(AppStrings.sendResetOtp),
-                          ),
-                        const SizedBox(height: AppSizes.page),
-                        AppButton(
-                          label: actionLabel,
-                          busy: controller.busy,
-                          onPressed: _submit,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

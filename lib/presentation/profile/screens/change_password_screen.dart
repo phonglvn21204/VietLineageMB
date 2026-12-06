@@ -55,105 +55,130 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.changePasswordTitle)),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSizes.page),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSizes.medium),
-                child: Form(
-                  key: _form,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text(AppStrings.changePasswordNotice),
-                      const SizedBox(height: AppSizes.medium),
-                      TextFormField(
-                        controller: _current,
-                        enabled: !controller.busy,
-                        obscureText: _obscureCurrent,
-                        decoration: InputDecoration(
-                          labelText: AppStrings.currentPassword,
-                          prefixIcon: const Icon(AppAssets.passwordIcon),
-                          suffixIcon: IconButton(
-                            tooltip: AppStrings.togglePassword,
-                            onPressed: () => setState(
-                                () => _obscureCurrent = !_obscureCurrent),
-                            icon: Icon(_obscureCurrent
-                                ? AppAssets.showPasswordIcon
-                                : AppAssets.hidePasswordIcon),
-                          ),
-                        ),
-                        validator: ValidationUtils.password,
-                      ),
-                      const SizedBox(height: AppSizes.gap),
-                      TextFormField(
-                        controller: _next,
-                        enabled: !controller.busy,
-                        obscureText: _obscureNext,
-                        decoration: InputDecoration(
-                          labelText: AppStrings.newPassword,
-                          helperText: AppStrings.passwordRulesHint,
-                          helperMaxLines: 2,
-                          prefixIcon: const Icon(AppAssets.passwordIcon),
-                          suffixIcon: IconButton(
-                            tooltip: AppStrings.togglePassword,
-                            onPressed: () =>
-                                setState(() => _obscureNext = !_obscureNext),
-                            icon: Icon(_obscureNext
-                                ? AppAssets.showPasswordIcon
-                                : AppAssets.hidePasswordIcon),
-                          ),
-                        ),
-                        validator: (value) {
-                          final base = ValidationUtils.strongPassword(value);
-                          if (base != null) {
-                            return base;
-                          }
-                          if (value == _current.text) {
-                            return AppStrings.passwordSameAsCurrent;
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: AppSizes.gap),
-                      TextFormField(
-                        controller: _confirm,
-                        enabled: !controller.busy,
-                        obscureText: _obscureConfirm,
-                        decoration: InputDecoration(
-                          labelText: AppStrings.confirmNewPassword,
-                          prefixIcon: const Icon(AppAssets.passwordIcon),
-                          suffixIcon: IconButton(
-                            tooltip: AppStrings.togglePassword,
-                            onPressed: () => setState(
-                                () => _obscureConfirm = !_obscureConfirm),
-                            icon: Icon(_obscureConfirm
-                                ? AppAssets.showPasswordIcon
-                                : AppAssets.hidePasswordIcon),
-                          ),
-                        ),
-                        validator: (value) =>
-                            ValidationUtils.confirmPassword(value, _next.text),
-                      ),
-                      if (controller.error != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSizes.gap),
-                          child: Text(
-                            controller.error!,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSizes.page),
+            child: Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    child: Form(
+                      key: _form,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Text(AppStrings.changePasswordNotice),
+                          const SizedBox(height: AppSizes.medium),
+                          TextFormField(
+                            controller: _current,
+                            enabled: !controller.busy,
+                            obscureText: _obscureCurrent,
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: AppStrings.currentPassword,
+                              prefixIcon: const Icon(AppAssets.passwordIcon),
+                              suffixIcon: Focus(
+                                canRequestFocus: false,
+                                descendantsAreFocusable: false,
+                                child: IconButton(
+                                  tooltip: AppStrings.togglePassword,
+                                  onPressed: () => setState(
+                                      () => _obscureCurrent = !_obscureCurrent),
+                                  icon: Icon(_obscureCurrent
+                                      ? AppAssets.showPasswordIcon
+                                      : AppAssets.hidePasswordIcon),
+                                ),
+                              ),
                             ),
+                            validator: ValidationUtils.password,
                           ),
-                        ),
-                      const SizedBox(height: AppSizes.page),
-                      AppButton(
-                        label: AppStrings.changePasswordTitle,
-                        busy: controller.busy,
-                        onPressed: _submit,
+                          const SizedBox(height: AppSizes.gap),
+                          TextFormField(
+                            controller: _next,
+                            enabled: !controller.busy,
+                            obscureText: _obscureNext,
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: AppStrings.newPassword,
+                              helperText: AppStrings.passwordRulesHint,
+                              helperMaxLines: 2,
+                              prefixIcon: const Icon(AppAssets.passwordIcon),
+                              suffixIcon: Focus(
+                                canRequestFocus: false,
+                                descendantsAreFocusable: false,
+                                child: IconButton(
+                                  tooltip: AppStrings.togglePassword,
+                                  onPressed: () => setState(
+                                      () => _obscureNext = !_obscureNext),
+                                  icon: Icon(_obscureNext
+                                      ? AppAssets.showPasswordIcon
+                                      : AppAssets.hidePasswordIcon),
+                                ),
+                              ),
+                            ),
+                            validator: (value) {
+                              final base =
+                                  ValidationUtils.strongPassword(value);
+                              if (base != null) {
+                                return base;
+                              }
+                              if (value == _current.text) {
+                                return AppStrings.passwordSameAsCurrent;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: AppSizes.gap),
+                          TextFormField(
+                            controller: _confirm,
+                            enabled: !controller.busy,
+                            obscureText: _obscureConfirm,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) => _submit(),
+                            decoration: InputDecoration(
+                              labelText: AppStrings.confirmNewPassword,
+                              prefixIcon: const Icon(AppAssets.passwordIcon),
+                              suffixIcon: Focus(
+                                canRequestFocus: false,
+                                descendantsAreFocusable: false,
+                                child: IconButton(
+                                  tooltip: AppStrings.togglePassword,
+                                  onPressed: () => setState(
+                                      () => _obscureConfirm = !_obscureConfirm),
+                                  icon: Icon(_obscureConfirm
+                                      ? AppAssets.showPasswordIcon
+                                      : AppAssets.hidePasswordIcon),
+                                ),
+                              ),
+                            ),
+                            validator: (value) =>
+                                ValidationUtils.confirmPassword(
+                                    value, _next.text),
+                          ),
+                          if (controller.error != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: AppSizes.gap),
+                              child: Text(
+                                controller.error!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: AppSizes.page),
+                          AppButton(
+                            label: AppStrings.changePasswordTitle,
+                            busy: controller.busy,
+                            onPressed: _submit,
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),

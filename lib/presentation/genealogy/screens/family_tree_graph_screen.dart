@@ -103,10 +103,13 @@ class FamilyTreeGraphScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        // Tree names are long and often differ only at the end
+        // ("…miền Nam/Trung/Bắc"), so allow two smaller lines.
         title: Text(
-          controller.tree?.name ?? AppStrings.treeNumber(controller.treeId),
-          maxLines: 1,
+          controller.tree?.name ?? AppStrings.familyTrees,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: AppSizes.compactTitleSize),
         ),
         actions: [
           IconButton(
@@ -141,6 +144,10 @@ class FamilyTreeGraphScreen extends StatelessWidget {
               controller: controller,
               focusNode: focusNode,
             ),
+            if (controller.diagramMode &&
+                graph != null &&
+                graph.nodes.isNotEmpty)
+              const _CollapsibleTreeLegend(),
             if (graph != null && (graph.limitReached || graph.hasMore))
               Container(
                 width: double.infinity,
@@ -202,10 +209,14 @@ class FamilyTreeGraphScreen extends StatelessWidget {
             onSelectNode: (node) => _openQuickSheet(context, controller, node),
           )
         else
-          GenerationDirectoryView(
-            layout: controller.layout!,
-            focusMemberId: controller.focusMemberId,
-            onSelectNode: (node) => _openQuickSheet(context, controller, node),
+          RefreshIndicator(
+            onRefresh: controller.refresh,
+            child: GenerationDirectoryView(
+              layout: controller.layout!,
+              focusMemberId: controller.focusMemberId,
+              onSelectNode: (node) =>
+                  _openQuickSheet(context, controller, node),
+            ),
           ),
         if (controller.loading)
           const Positioned(
@@ -346,6 +357,187 @@ class _TreeControlStrip extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _CollapsibleTreeLegend extends StatefulWidget {
+  const _CollapsibleTreeLegend();
+
+  @override
+  State<_CollapsibleTreeLegend> createState() => _CollapsibleTreeLegendState();
+}
+
+class _CollapsibleTreeLegendState extends State<_CollapsibleTreeLegend> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        color: Color(0xFFF9F6EF),
+        border: Border(bottom: BorderSide(color: Color(0xFFE5DDCE))),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.medium,
+                vertical: 6,
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    AppAssets.legendIcon,
+                    size: 14,
+                    color: AppColors.secondaryText,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      AppStrings.graphLegendToggle,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppColors.secondaryText,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ),
+                  Icon(
+                    _open ? AppAssets.expandLessIcon : AppAssets.expandMoreIcon,
+                    size: 18,
+                    color: AppColors.secondaryText,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_open)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.medium,
+                2,
+                AppSizes.medium,
+                8,
+              ),
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 6,
+                children: [
+                  _LegendItem(
+                    swatch: Container(
+                      width: 18,
+                      height: 2,
+                      color: const Color(0xFF567360),
+                    ),
+                    label: AppStrings.graphLegendBloodline,
+                  ),
+                  const _LegendItem(
+                    swatch: _DashedSwatch(color: Color(0xFF567360)),
+                    label: AppStrings.graphLegendAdoptive,
+                  ),
+                  const _LegendItem(
+                    swatch: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          AppAssets.heartIcon,
+                          size: 12,
+                          color: Color(0xFF9A6A2F),
+                        ),
+                      ],
+                    ),
+                    label: AppStrings.graphLegendMarriage,
+                  ),
+                  _LegendItem(
+                    swatch: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: AppColors.green,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    label: AppStrings.lifeAlive,
+                  ),
+                  _LegendItem(
+                    swatch: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFA5A49A),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    label: AppStrings.lifeDeceased,
+                  ),
+                  _LegendItem(
+                    swatch: Container(
+                      width: 14,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(2),
+                        border: Border.all(
+                          color: const Color(0xFFB9AB8F),
+                          width: 1.3,
+                        ),
+                      ),
+                    ),
+                    label: AppStrings.graphLegendReference,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({required this.swatch, required this.label});
+
+  final Widget swatch;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        swatch,
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.secondaryText,
+                fontSize: 11.5,
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DashedSwatch extends StatelessWidget {
+  const _DashedSwatch({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 5, height: 2, color: color),
+        const SizedBox(width: 2),
+        Container(width: 5, height: 2, color: color),
+        const SizedBox(width: 2),
+        Container(width: 4, height: 2, color: color),
+      ],
     );
   }
 }

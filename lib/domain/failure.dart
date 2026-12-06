@@ -33,3 +33,7 @@ class FinancePlanUnavailable extends AppFailure {
 class FinanceProofRestartRequired extends AppFailure {
   const FinanceProofRestartRequired(super.message);
 }
+
+class EmailVerificationRequiredFailure extends AppFailure {
+  const EmailVerificationRequiredFailure(super.message);
+}
