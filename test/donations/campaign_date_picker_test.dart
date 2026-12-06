@@ -126,12 +126,6 @@ void main() {
     await _tap(tester, find.text('Open'));
     final start = find.byKey(_startKey);
     final end = find.byKey(_endKey);
-    final formScroll = find
-        .descendant(
-          of: find.byType(ListView),
-          matching: find.byType(Scrollable),
-        )
-        .first;
     EventDateField field(Finder finder) {
       return tester.widget<EventDateField>(finder);
     }
@@ -141,13 +135,17 @@ void main() {
     field(end).onChanged(DateTime.utc(2027, 3, 17, 13));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.campaignEndAfterStart), findsOneWidget);
-    await tester.scrollUntilVisible(find.text(AppStrings.saveEvent), 200,
-        scrollable: formScroll);
+    final list = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.saveEvent),
+      200,
+      scrollable: list,
+    );
     await _tap(tester, find.text(AppStrings.saveEvent));
     expect(repo.saved, isNull);
     expect(find.byType(AlertDialog), findsNothing);
 
-    await tester.scrollUntilVisible(start, -200, scrollable: formScroll);
+    await tester.scrollUntilVisible(start, -200, scrollable: list);
     field(start).onChanged(null);
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.campaignStartRequired), findsOneWidget);
@@ -155,8 +153,11 @@ void main() {
     await tester.pumpAndSettle();
     field(end).onChanged(DateTime.utc(2027, 3, 20, 17, 15));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text(AppStrings.saveEvent), 200,
-        scrollable: formScroll);
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.saveEvent),
+      200,
+      scrollable: list,
+    );
     await _tap(tester, find.text(AppStrings.saveEvent));
     await tester.tap(find.widgetWithText(FilledButton, AppStrings.confirm));
     await tester.pumpAndSettle();
