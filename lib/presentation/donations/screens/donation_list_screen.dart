@@ -78,7 +78,8 @@ class _DonationListScreenState extends State<DonationListScreen> {
                   itemBuilder: (_, index) {
                     final campaign = choices[index];
                     return ListTile(
-                      title: Text(campaign.name ?? AppStrings.optionId(campaign.id)),
+                      title: Text(
+                          campaign.name ?? AppStrings.optionId(campaign.id)),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.pop(sheetContext, campaign.id),
                     );
@@ -90,7 +91,9 @@ class _DonationListScreenState extends State<DonationListScreen> {
         ),
       ),
     );
-    if (!mounted || id == null || !widget.repository.sessionActive ||
+    if (!mounted ||
+        id == null ||
+        !widget.repository.sessionActive ||
         !controller.acceptingCampaigns.any((campaign) => campaign.id == id)) {
       return;
     }
@@ -268,11 +271,14 @@ class _DonationListScreenState extends State<DonationListScreen> {
                             _overview(),
                             const SizedBox(height: AppSizes.small),
                             FilledButton.icon(
-                              onPressed: controller.acceptingCampaigns.isEmpty ? null : _quickAdd,
+                              onPressed: controller.acceptingCampaigns.isEmpty
+                                  ? null
+                                  : _quickAdd,
                               icon: const Icon(Icons.add),
                               label: const Text(AppStrings.donationQuickAdd),
                             ),
-                            if (controller.error == null && controller.acceptingCampaigns.isEmpty)
+                            if (controller.error == null &&
+                                controller.acceptingCampaigns.isEmpty)
                               const Text(AppStrings.donationNoOpenCampaign),
                           ],
                           const SizedBox(height: AppSizes.gap),

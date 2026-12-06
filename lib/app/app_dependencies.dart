@@ -60,7 +60,8 @@ class AppDependencies {
 
   final _financialGuard =
       FinancialIntentGuard(const SecureFinancialIntentStore());
-  RequestCenterRepository requests(int clanId) => RestRequestCenterRepository(api, clanId);
+  RequestCenterRepository requests(int clanId) =>
+      RestRequestCenterRepository(api, clanId);
 
   DonationRepository donations(int clanId, int userId) =>
       RestDonationRepository(api, _financialGuard, clanId, userId);

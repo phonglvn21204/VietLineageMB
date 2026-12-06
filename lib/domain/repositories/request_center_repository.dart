@@ -9,6 +9,7 @@ abstract interface class RequestCenterRepository {
   Future<PageData<FamilyTree>> trees(int page);
   Future<PageData<FeedbackProposal>> proposals(int treeId, int page);
   Future<FamilyMemberDetail> member(int treeId, int id);
-  Future<void> submitReport(FeedbackTarget target, String reason, String description, String requestId);
+  Future<void> submitReport(FeedbackTarget target, String reason,
+      String description, String requestId);
   Future<void> propose(MemberSuggestion input);
 }

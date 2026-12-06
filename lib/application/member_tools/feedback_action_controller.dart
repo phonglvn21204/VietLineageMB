@@ -14,7 +14,9 @@ class FeedbackActionController extends ChangeNotifier {
   FamilyMemberDetail? member;
   (String, String, String)? _reportAttempt;
   bool get active => !_disposed && repository.active;
-  void _notify() { if (!_disposed) notifyListeners(); }
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
 
   Future<void> loadMember(int treeId, int id) async {
     if (!active || busy) return;
@@ -32,12 +34,15 @@ class FeedbackActionController extends ChangeNotifier {
     }
   }
 
-  Future<bool> submitReport(FeedbackTarget target, String reason, String description) async {
+  Future<bool> submitReport(
+      FeedbackTarget target, String reason, String description) async {
     if (!active || busy) return false;
     final trimmed = description.trim();
     final previous = _reportAttempt;
-    final requestId = previous != null && previous.$1 == reason && previous.$2 == trimmed
-        ? previous.$3 : MemberToolsController.requestId();
+    final requestId =
+        previous != null && previous.$1 == reason && previous.$2 == trimmed
+            ? previous.$3
+            : MemberToolsController.requestId();
     _reportAttempt = (reason, trimmed, requestId);
     busy = true;
     error = null;
@@ -76,5 +81,8 @@ class FeedbackActionController extends ChangeNotifier {
   }
 
   @override
-  void dispose() { _disposed = true; super.dispose(); }
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 }

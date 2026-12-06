@@ -81,7 +81,8 @@ class DonationOverviewController extends ChangeNotifier {
 
   List<DonationCampaign> get acceptingCampaigns => loading || error != null
       ? const []
-      : List.unmodifiable(campaigns.map((row) => row.campaign)
+      : List.unmodifiable(campaigns
+          .map((row) => row.campaign)
           .where((campaign) => campaign.acceptsDonation));
 
   String? campaignName(int? id) {

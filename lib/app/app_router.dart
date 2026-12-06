@@ -257,8 +257,9 @@ GoRouter createRouter(AppDependencies dependencies) {
       GoRoute(
           path: AppRoutes.notifications,
           builder: (_, __) => ChangeNotifierProvider(
-              create: (_) =>
-                  EventInboxController(dependencies.eventFeatures, clans: dependencies.clans)..open(),
+              create: (_) => EventInboxController(dependencies.eventFeatures,
+                  clans: dependencies.clans)
+                ..open(),
               child: const EventInboxScreen())),
       GoRoute(
         path: AppRoutes.clans,
@@ -330,7 +331,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                       dependencies.genealogy,
                       initialFocusMemberId: focus,
                     )..open(),
-                    child: FamilyTreeGraphScreen(requests: dependencies.requests(clanId)),
+                    child: FamilyTreeGraphScreen(
+                        requests: dependencies.requests(clanId)),
                   );
                 },
                 routes: [
@@ -389,7 +391,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                         _memberId(state),
                         dependencies.genealogy,
                       )..open(),
-                      child: MemberDetailScreen(requests: dependencies.requests(_clanId(state))),
+                      child: MemberDetailScreen(
+                          requests: dependencies.requests(_clanId(state))),
                     ),
                   ),
                 ],
@@ -506,7 +509,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                   builder: (_, state) => MemberReportsScreen(
                       tools: MemberToolsController(
                           _clanId(state), dependencies.memberTools),
-                      center: RequestCenterController(dependencies.requests(_clanId(state))))),
+                      center: RequestCenterController(
+                          dependencies.requests(_clanId(state))))),
               GoRoute(
                   path: AppRoutes.locationsChild,
                   builder: (_, state) => LocationManagementScreen(

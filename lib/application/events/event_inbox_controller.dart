@@ -24,16 +24,26 @@ class EventInboxController extends EventState {
 
   List<Clan> get availableClans => List.unmodifiable(_clans.values);
   EventDetail? eventFor(EventNotice notice) => _events[notice.eventId];
-  String? clanName(EventNotice notice) => _clans[eventFor(notice)?.clanId]?.name;
-  String titleFor(EventNotice notice) => eventFor(notice)?.name ??
-      (notice.title.trim() == 'Event reminder' ? AppStrings.genericReminder : notice.title);
-  bool matches(EventNotice notice, {required String query, required String filter, required int clanId}) {
+  String? clanName(EventNotice notice) =>
+      _clans[eventFor(notice)?.clanId]?.name;
+  String titleFor(EventNotice notice) =>
+      eventFor(notice)?.name ??
+      (notice.title.trim() == 'Event reminder'
+          ? AppStrings.genericReminder
+          : notice.title);
+  bool matches(EventNotice notice,
+      {required String query, required String filter, required int clanId}) {
     final event = eventFor(notice);
     return (clanId == 0 || event?.clanId == clanId) &&
-        (filter.isEmpty || (filter == 'unread' ? notice.status == 'SENT' : event?.type == filter)) &&
+        (filter.isEmpty ||
+            (filter == 'unread'
+                ? notice.status == 'SENT'
+                : event?.type == filter)) &&
         foldVietnamese(titleFor(notice)).contains(foldVietnamese(query.trim()));
   }
-  int get unreadCount => pages.items.where((notice) => notice.status == 'SENT').length;
+
+  int get unreadCount =>
+      pages.items.where((notice) => notice.status == 'SENT').length;
 
   Future<PageData<EventNotice>> _fetch(int page) async {
     if (page == 0) {
@@ -77,16 +87,19 @@ class EventInboxController extends EventState {
   }
 
   Future<void> readLoaded() => run(() async {
-    final ids = pages.items.where((item) => item.status == 'SENT').map((item) => item.id).toList();
-    try {
-      for (final id in ids) {
-        if (!active) return;
-        await repository.markRead(id);
-      }
-    } finally {
-      if (active) await pages.refresh();
-    }
-  });
+        final ids = pages.items
+            .where((item) => item.status == 'SENT')
+            .map((item) => item.id)
+            .toList();
+        try {
+          for (final id in ids) {
+            if (!active) return;
+            await repository.markRead(id);
+          }
+        } finally {
+          if (active) await pages.refresh();
+        }
+      });
   List<EventPreference> preferences = const [];
   bool preferencesLoading = false;
   String? preferencesError;
