@@ -60,6 +60,26 @@ class _FinancePlanDialogState extends State<FinancePlanDialog> {
           validator: (v) => !optional && (v ?? '').trim().isEmpty
               ? AppStrings.financeInvalid
               : null);
+  int? get _previewTotal {
+    var total = 0;
+    for (final row in _rows) {
+      final quantity = int.tryParse(row.quantity.text);
+      final cost = int.tryParse(row.cost.text);
+      if (quantity == null ||
+          cost == null ||
+          quantity < 1 ||
+          quantity > 1000000 ||
+          cost < 0 ||
+          cost > 999999999999) {
+        return null;
+      }
+      final amount = quantity * cost;
+      if (amount > 999999999999 - total) return null;
+      total += amount;
+    }
+    return total;
+  }
+
   @override
   Widget build(BuildContext context) => AlertDialog(
           title: Text(widget.revision
@@ -151,12 +171,7 @@ class _FinancePlanDialogState extends State<FinancePlanDialog> {
                         child: const Text(AppStrings.financeAddItem)),
                     DonationAmount(
                       label: AppStrings.financeBudget,
-                      amount: _rows.fold<int>(
-                          0,
-                          (total, row) =>
-                              total +
-                              (int.tryParse(row.quantity.text) ?? 0) *
-                                  (int.tryParse(row.cost.text) ?? 0)),
+                      amount: _previewTotal,
                       prominent: true,
                     ),
                     if (_error != null) Text(_error!),

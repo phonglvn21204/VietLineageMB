@@ -122,6 +122,8 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
                 amount: report.available),
             const Text(AppStrings.donationNotBankBalance),
           ]),
+          if (report.state != 'DRAFT')
+            FinanceBudgetCoverageCard(report: report),
           FinanceTotalsCard(title: AppStrings.financeBank, totals: report.bank),
           FinanceTotalsCard(title: AppStrings.financeCash, totals: report.cash),
           AppSection(title: AppStrings.financeBudgetComparison, children: [

@@ -529,3 +529,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Nhánh feat/mobile-event-finance-premium-ui từ main 3058dc6. Chỉ sửa presentation và chuỗi UI: timeline 5 mốc khi chưa có kế hoạch hiển thị, nhóm số liệu báo cáo, tổng dự toán nhập liệu, tiêu đề quản lý tiền mặt/khoản chi, icon checklist quyết toán. Giữ API, controller nghiệp vụ, quyền và điều kiện thao tác.
 - Chưa hợp nhất 5 tab, chưa bổ sung tổng quan quản lý theo báo cáo đầy đủ, banner thiếu dự toán, form fullscreen hoặc thiết kế lại sổ sách. Cần tiếp tục và bổ sung regression test.
 - Môi trường hiện tại không có Flutter/Dart SDK, chưa chạy format/analyze/test/build hay smoke. CI cần kiểm tra trước merge; không sửa workflow.
+
+- Bước tiếp: đối chiếu Web `src/features/backend-event-finance/budget-status.ts` và bổ sung thẻ thực thu ròng/dự toán, tính điều chuyển vào/ra, màu thiếu/đủ. Đưa tiêu đề và nút tạo vào header cuộn của PagedList để giảm nguy cơ overflow; tổng dự toán preview trả chưa biết nếu số nhập không hợp lệ; tô màu thu/hoàn trong sổ sách. Chưa chạy kiểm thử Flutter.

@@ -77,10 +77,14 @@ class _FinanceBooksState extends State<_FinanceBooks> {
                   amount: row.amount),
             if (row.confirmed != null)
               DonationAmount(
-                  label: AppStrings.donationReceived, amount: row.confirmed),
+                  label: AppStrings.donationReceived,
+                  direction: MoneyDirection.income,
+                  amount: row.confirmed),
             if (row.refunded != null)
               DonationAmount(
-                  label: AppStrings.donationRefund, amount: row.refunded),
+                  label: AppStrings.donationRefund,
+                  direction: MoneyDirection.expense,
+                  amount: row.refunded),
             if (row.reason != null) Text(row.reason!),
             if (row.reference != null) Text(row.reference!),
             if (row.resourceId != null)
