@@ -28,10 +28,12 @@ import '../application/auth/forgot_password_controller.dart';
 import '../application/auth/register_controller.dart';
 import '../application/clans/join_clan_controller.dart';
 import '../application/genealogy/kinship_controller.dart';
+import '../application/genealogy/member_detail_controller.dart';
 import '../application/genealogy/member_search_controller.dart';
 import '../application/genealogy/tree_graph_controller.dart';
 import '../presentation/genealogy/screens/family_tree_graph_screen.dart';
 import '../presentation/genealogy/screens/kinship_lookup_screen.dart';
+import '../presentation/genealogy/screens/member_detail_screen.dart';
 import '../presentation/genealogy/screens/member_search_screen.dart';
 import '../presentation/auth/screens/forgot_password_screen.dart';
 import '../presentation/auth/screens/register_screen.dart';
@@ -368,6 +370,27 @@ GoRouter createRouter(AppDependencies dependencies) {
                       );
                     },
                   ),
+                  GoRoute(
+                    path: AppRoutes.treeMemberDetailChild,
+                    redirect: (_, state) =>
+                        _validId(state, AppRoutes.memberIdParam)
+                            ? null
+                            : AppRoutes.familyTree(
+                                _clanId(state),
+                                _treeId(state),
+                              ),
+                    builder: (_, state) => ChangeNotifierProvider(
+                      key: ValueKey(
+                          (_treeId(state), _memberId(state), state.pageKey)),
+                      create: (_) => MemberDetailController(
+                        _clanId(state),
+                        _treeId(state),
+                        _memberId(state),
+                        dependencies.genealogy,
+                      )..open(),
+                      child: const MemberDetailScreen(),
+                    ),
+                  ),
                 ],
               ),
               GoRoute(
@@ -575,6 +598,8 @@ int _eventId(GoRouterState state) =>
     int.parse(state.pathParameters[AppRoutes.eventIdParam]!);
 int _treeId(GoRouterState state) =>
     int.parse(state.pathParameters[AppRoutes.treeIdParam]!);
+int _memberId(GoRouterState state) =>
+    int.parse(state.pathParameters[AppRoutes.memberIdParam]!);
 
 bool _validId(GoRouterState state, String key) =>
     (int.tryParse(state.pathParameters[key] ?? '') ?? 0) > 0;
