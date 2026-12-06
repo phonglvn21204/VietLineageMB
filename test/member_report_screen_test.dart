@@ -9,7 +9,8 @@ import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
 import 'support/stub_api.dart';
 
 void main() {
-  testWidgets('actual member report route keeps form on 404 and retries same request',
+  testWidgets(
+      'actual member report route keeps form on 404 and retries same request',
       (tester) async {
     final requests = <RequestOptions>[];
     var sent = false;
@@ -22,7 +23,9 @@ void main() {
     final api = await stubApi(requests, (r) {
       if (r.path == '/clans/7/reports') {
         attempts++;
-        if (attempts == 1) return const StubReply(404, errorCode: 'RESOURCE_NOT_FOUND');
+        if (attempts == 1) {
+          return const StubReply(404, errorCode: 'RESOURCE_NOT_FOUND');
+        }
         sent = true;
         return const StubReply(201, data: receipt);
       }
@@ -31,7 +34,8 @@ void main() {
         'last': true,
       });
     });
-    await tester.pumpWidget(MaterialApp(home: MemberReportsScreen(
+    await tester.pumpWidget(MaterialApp(
+        home: MemberReportsScreen(
       tools: MemberToolsController(7, RestMemberToolsRepository(api)),
     )));
     await tester.pumpAndSettle();
@@ -39,7 +43,8 @@ void main() {
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'Nội dung phản ánh kiểm thử');
+    await tester.enterText(
+        find.byType(TextFormField), 'Nội dung phản ánh kiểm thử');
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();
     await tester.tap(button);

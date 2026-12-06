@@ -33,7 +33,8 @@ void main() {
   test('Google login uses backend session, cancellation does not send token',
       () async {
     final requests = <RequestOptions>[];
-    final api = await stubApi(requests, (_) => const StubReply(200, data: _session));
+    final api =
+        await stubApi(requests, (_) => const StubReply(200, data: _session));
     final flow = RestAuthFlowRepository(api);
     final cancelled = AuthController(FakeAuth(),
         googleProvider: _Identity(null), authFlow: flow);
@@ -85,8 +86,8 @@ void main() {
 
   test('cancelled link cannot submit old token', () async {
     final requests = <RequestOptions>[];
-    final api = await stubApi(requests, (_) =>
-        const StubReply(409, errorCode: 'GOOGLE_ACCOUNT_LINK_REQUIRED'));
+    final api = await stubApi(requests,
+        (_) => const StubReply(409, errorCode: 'GOOGLE_ACCOUNT_LINK_REQUIRED'));
     final controller = AuthController(FakeAuth(),
         googleProvider: _Identity('fixture-id-token'),
         authFlow: RestAuthFlowRepository(api));

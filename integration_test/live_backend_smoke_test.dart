@@ -33,10 +33,15 @@ void main() {
     final origin = Uri.parse(ApiConfig.origin);
     expect(_isolated, isTrue,
         reason: 'QA_ISOLATED=true must attest a disposable backend/database.');
-    expect(['10.0.2.2', '127.0.0.1', 'localhost'].contains(origin.host), isTrue);
+    expect(
+        ['10.0.2.2', '127.0.0.1', 'localhost'].contains(origin.host), isTrue);
     expect(_clan > 0 && _publishedEvent > 0, isTrue);
-    expect(_ownerEmail.isNotEmpty && _ownerPassword.isNotEmpty &&
-        _memberEmail.isNotEmpty && _memberPassword.isNotEmpty, isTrue);
+    expect(
+        _ownerEmail.isNotEmpty &&
+            _ownerPassword.isNotEmpty &&
+            _memberEmail.isNotEmpty &&
+            _memberPassword.isNotEmpty,
+        isTrue);
     expect(_ownerEmail.toLowerCase() != _memberEmail.toLowerCase(), isTrue);
 
     final owner = AppDependencies(store: _TestSession());
