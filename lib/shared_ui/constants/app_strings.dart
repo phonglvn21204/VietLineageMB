@@ -1161,6 +1161,9 @@ abstract final class AppStrings {
   static const memberArchivedBadge = 'Hồ sơ đã lưu trữ';
   static const memberUnknownNameBadge = 'Chưa rõ họ tên';
   static const kinshipTitle = 'Tra cứu xưng hô';
+  static const kinshipSamePerson =
+      'Hãy chọn hai thành viên khác nhau để tra cứu.';
+  static const kinshipNeedBoth = 'Hãy chọn đủ cả hai thành viên.';
   static const evidenceEmpty = 'Thành viên này chưa có tư liệu nguồn đính kèm.';
   static const evidenceOpenLink = 'Mở liên kết nguồn';
   static const evidenceDownloadFile = 'Mở tệp đính kèm';
