@@ -1039,6 +1039,10 @@ abstract final class AppStrings {
   static const changeAvatar = 'Đổi ảnh đại diện';
   static const removeAvatar = 'Gỡ ảnh';
   static const avatarInvalidPhoto = 'Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.';
+  static const emailVerifiedBadge = 'Email đã xác minh';
+  static const emailUnverifiedBadge = 'Email chưa xác minh';
+  static const phoneVerifiedBadge = 'SĐT đã xác minh';
+  static const phoneUnverifiedBadge = 'SĐT chưa xác minh';
   static const verifyPhoneTitle = 'Xác minh số điện thoại';
   static const verifyPhoneHint =
       'Nhận mã SMS 6 chữ số để gắn và xác minh số điện thoại cho tài khoản.';

@@ -75,6 +75,28 @@ class ProfileScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: AppColors.secondaryText),
                     ),
+                    if (account != null) ...[
+                      const SizedBox(height: AppSizes.small),
+                      Wrap(
+                        spacing: AppSizes.small,
+                        runSpacing: AppSizes.tiny,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          _StatusPill(
+                            label: account.emailVerified
+                                ? AppStrings.emailVerifiedBadge
+                                : AppStrings.emailUnverifiedBadge,
+                            verified: account.emailVerified,
+                          ),
+                          _StatusPill(
+                            label: account.phoneVerified
+                                ? AppStrings.phoneVerifiedBadge
+                                : AppStrings.phoneUnverifiedBadge,
+                            verified: account.phoneVerified,
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -109,4 +131,29 @@ class ProfileScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.label, required this.verified});
+
+  final String label;
+  final bool verified;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.small,
+          vertical: AppSizes.tiny,
+        ),
+        decoration: BoxDecoration(
+          color: verified ? AppColors.greenSoft : AppColors.goldSoft,
+          borderRadius: BorderRadius.circular(AppSizes.radius),
+        ),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: verified ? AppColors.green : AppColors.goldText,
+              ),
+        ),
+      );
 }
