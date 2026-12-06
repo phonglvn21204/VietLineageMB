@@ -133,8 +133,10 @@ void main() {
   });
 
   test('reject foreign clan and unsafe payment URLs', () async {
-    final api = await stubApi(<RequestOptions>[],
-        (_) => StubReply(200, data: Map.of(_current)..['clanId'] = 8));
+    final api = await stubApi(
+        <RequestOptions>[],
+        (_) => StubReply(200,
+            data: Map<String, Object?>.of(_current)..['clanId'] = 8));
     final repo = RestSubscriptionRepository(
         api, FinancialIntentGuard(MemoryIntentStore()), 7, 5);
     await expectLater(repo.current(), throwsA(isA<AppFailure>()));
