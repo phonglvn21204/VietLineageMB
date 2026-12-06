@@ -4,6 +4,7 @@ abstract final class ValidationUtils {
   static final _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
   static final _strongPasswordPattern =
       RegExp(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,100}$');
+  static final _otpPattern = RegExp(r'^[0-9]{6}$');
   static final _phonePattern = RegExp(r'^\+?[0-9]{9,15}$');
 
   static String? email(String? value) =>
@@ -57,6 +58,13 @@ abstract final class ValidationUtils {
     final trimmed = value?.trim().replaceAll(RegExp(r'[\s.-]'), '') ?? '';
     if (!_phonePattern.hasMatch(trimmed)) {
       return AppStrings.invalidPhone;
+    }
+    return null;
+  }
+
+  static String? otp6(String? value) {
+    if (value == null || !_otpPattern.hasMatch(value.trim())) {
+      return AppStrings.invalidOtp;
     }
     return null;
   }
