@@ -223,6 +223,9 @@ class _TreeControlStrip extends StatelessWidget {
               children: [
                 ChoiceChip(
                   avatar: const Icon(AppAssets.treeIcon, size: 16),
+                  // The icon already marks the mode; a checkmark would be
+                  // drawn over it as a grey circle.
+                  showCheckmark: false,
                   label: const Text(AppStrings.graphModeDiagram),
                   selected: controller.diagramMode,
                   onSelected: (_) => controller.setDiagramMode(true),
@@ -230,6 +233,7 @@ class _TreeControlStrip extends StatelessWidget {
                 const SizedBox(width: AppSizes.small),
                 ChoiceChip(
                   avatar: const Icon(AppAssets.listIcon, size: 16),
+                  showCheckmark: false,
                   label: const Text(AppStrings.graphModeList),
                   selected: !controller.diagramMode,
                   onSelected: (_) => controller.setDiagramMode(false),
