@@ -96,6 +96,14 @@ abstract final class ApiEndpoints {
       '${bankHubAccounts(clanId)}/$id/refresh';
 
   static const login = '/auth/login';
+  static const register = '/auth/register';
+  static const verifyEmail = '/auth/verify-email';
+  static const resendVerificationOtp = '/auth/resend-verification-otp';
+  static const forgotPassword = '/auth/forgot-password';
+  static const verifyResetOtp = '/auth/verify-reset-otp';
+  static const resetPassword = '/auth/reset-password';
+  static const googleLogin = '/auth/google';
+  static const googleLink = '/auth/google/link';
   static const refresh = '/auth/refresh';
   static const logout = '/auth/logout';
   static const account = '/users/me';
