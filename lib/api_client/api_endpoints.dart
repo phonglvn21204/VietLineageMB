@@ -110,6 +110,14 @@ abstract final class ApiEndpoints {
   static const changePassword = '/users/me/password';
   static const phoneOtp = '/users/me/phone/otp';
   static const phoneVerify = '/users/me/phone/verify';
+  static const invitations = '/invitations';
+  static const myInvitations = '/invitations/me';
+  static String invitationByCode(String code) =>
+      '$invitations/code/${Uri.encodeComponent(code)}';
+  static String acceptInvitation(String code) =>
+      '${invitationByCode(code)}/accept';
+  static String declineInvitation(String code) =>
+      '${invitationByCode(code)}/decline';
   static const clans = '/clans';
   static const trees = '/family-trees';
 

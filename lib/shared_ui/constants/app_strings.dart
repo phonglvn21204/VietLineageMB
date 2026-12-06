@@ -984,6 +984,12 @@ abstract final class AppStrings {
       'Dịch vụ gửi tin nhắn SMS xác minh chưa được kích hoạt trên máy chủ.';
   static const phoneAlreadyUsed =
       'Số điện thoại này đã được xác minh cho một tài khoản khác.';
+  static const inviteCodeNotFound =
+      'Không tìm thấy lời mời với mã này. Hãy kiểm tra lại từng ký tự.';
+  static const inviteNotForAccount =
+      'Lời mời này không dành cho tài khoản hiện tại.';
+  static const inviteAlreadyHandled =
+      'Bạn đã thuộc dòng họ này hoặc lời mời đã được xử lý/hết hạn.';
 }
 
 String displayError(Object error) =>
