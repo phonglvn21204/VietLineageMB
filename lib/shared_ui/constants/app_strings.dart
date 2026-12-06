@@ -985,6 +985,7 @@ abstract final class AppStrings {
       'Mật khẩu cần 8–100 ký tự, gồm chữ hoa, chữ thường và chữ số.';
   static const passwordMismatch = 'Mật khẩu nhập lại chưa khớp.';
   static const invalidOtp = 'Nhập đúng mã OTP gồm 6 chữ số.';
+  static const otpSentAgain = 'Đã gửi lại mã OTP mới tới email của bạn.';
   static const avatarInvalidPhoto = 'Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.';
   static const phoneVerificationUnavailable =
       'Dịch vụ gửi tin nhắn SMS xác minh chưa được kích hoạt trên máy chủ.';
