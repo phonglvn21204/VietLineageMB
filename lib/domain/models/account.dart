@@ -16,4 +16,22 @@ class Account {
   final bool phoneVerified;
   final String? phone;
   final String? avatarUrl;
+
+  Account copyWith({
+    String? fullName,
+    bool? emailVerified,
+    bool? phoneVerified,
+    String? phone,
+    String? avatarUrl,
+    bool clearAvatar = false,
+  }) =>
+      Account(
+        id: id,
+        email: email,
+        fullName: fullName ?? this.fullName,
+        emailVerified: emailVerified ?? this.emailVerified,
+        phoneVerified: phoneVerified ?? this.phoneVerified,
+        phone: phone ?? this.phone,
+        avatarUrl: clearAvatar ? null : (avatarUrl ?? this.avatarUrl),
+      );
 }
