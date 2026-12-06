@@ -27,14 +27,12 @@ class _Configuration implements DonationConfigurationRepository {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Events implements EventFeatureRepository {
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 Future<void> _tap(WidgetTester tester, Finder target) async {
@@ -96,19 +94,28 @@ void main() {
     final controller = DonationConfigurationController(repo, _Events())
       ..owner = true
       ..original = const DonationCampaign(
-        id: 8, clanId: 7, version: 2, status: 'DRAFT',
-        name: 'Fixture', opensAt: '2027-03-17T14:30:10',
+        id: 8,
+        clanId: 7,
+        version: 2,
+        status: 'DRAFT',
+        name: 'Fixture',
+        opensAt: '2027-03-17T14:30:10',
         closesAt: '2027-03-19T10:00:00',
       );
     addTearDown(controller.dispose);
     final router = GoRouter(routes: [
-      GoRoute(path: '/', builder: (context, _) => Scaffold(
-        body: TextButton(onPressed: () => context.push('/campaign'),
-          child: const Text('Open')),
-      )),
-      GoRoute(path: '/campaign', builder: (_, __) => Scaffold(
-        body: CampaignConfigurationForm(controller: controller),
-      )),
+      GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+                body: TextButton(
+                    onPressed: () => context.push('/campaign'),
+                    child: const Text('Open')),
+              )),
+      GoRoute(
+          path: '/campaign',
+          builder: (_, __) => Scaffold(
+                body: CampaignConfigurationForm(controller: controller),
+              )),
     ]);
     addTearDown(router.dispose);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
@@ -118,6 +125,7 @@ void main() {
     EventDateField field(Finder finder) {
       return tester.widget<EventDateField>(finder);
     }
+
     expect(field(start).value, DateTime.utc(2027, 3, 17, 14, 30, 10));
     expect(field(end).value, DateTime.utc(2027, 3, 19, 10));
     field(end).onChanged(DateTime.utc(2027, 3, 17, 13));

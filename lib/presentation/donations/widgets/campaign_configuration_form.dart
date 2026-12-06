@@ -48,14 +48,16 @@ class _CampaignConfigurationFormState extends State<CampaignConfigurationForm> {
   DateTime? get _startDate => EventCalendar.parse(_start);
   DateTime? get _endDate => EventCalendar.parse(_end);
 
-  String? get _startError => _start != null && _startDate == null
-      ? AppStrings.configInvalid : null;
+  String? get _startError =>
+      _start != null && _startDate == null ? AppStrings.configInvalid : null;
 
   String? get _endError {
     if (_end == null) return null;
     if (_endDate == null) return AppStrings.configInvalid;
     if (_startDate == null) return AppStrings.campaignStartRequired;
-    if (!_endDate!.isAfter(_startDate!)) return AppStrings.campaignEndAfterStart;
+    if (!_endDate!.isAfter(_startDate!)) {
+      return AppStrings.campaignEndAfterStart;
+    }
     return null;
   }
 

@@ -41,9 +41,10 @@ class EventDateField extends StatelessWidget {
         initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
         builder: alwaysUse24HourFormat
             ? (context, child) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-                child: child!,
-              )
+                  data: MediaQuery.of(context)
+                      .copyWith(alwaysUse24HourFormat: true),
+                  child: child!,
+                )
             : null);
     if (time == null || !context.mounted) return;
     onChanged(
