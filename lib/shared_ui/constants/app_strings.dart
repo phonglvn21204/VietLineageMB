@@ -1003,6 +1003,12 @@ abstract final class AppStrings {
   static const resendOtp = 'Gửi lại mã OTP';
   static String resendOtpIn(int seconds) => 'Gửi lại sau ${seconds}s';
   static const otpSentAgain = 'Đã gửi lại mã OTP mới tới email của bạn.';
+  static const emailVerifiedSuccess =
+      'Xác minh email thành công. Bạn có thể đăng nhập ngay.';
+  static const resetPasswordSuccess =
+      'Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.';
+  static const passwordChangedRelogin =
+      'Đổi mật khẩu thành công. Vui lòng đăng nhập lại trên thiết bị này.';
   static const avatarInvalidPhoto = 'Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.';
   static const phoneVerificationUnavailable =
       'Dịch vụ gửi tin nhắn SMS xác minh chưa được kích hoạt trên máy chủ.';
