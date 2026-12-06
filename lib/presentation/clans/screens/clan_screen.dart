@@ -6,6 +6,7 @@ import '../../../application/auth/auth_controller.dart';
 import '../../../application/common/paged_controller.dart';
 import '../../../domain/models/clan.dart';
 import '../../../shared_ui/constants/app_assets.dart';
+import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../widgets/clan_header.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
@@ -37,6 +38,13 @@ class ClanScreen extends StatelessWidget {
               const Text(AppStrings.savedClanUnavailable),
             if (selectionNotice == 'retry')
               const Text(AppStrings.savedClanRetry),
+            const SizedBox(height: AppSizes.small),
+            OutlinedButton.icon(
+              onPressed: () => context.push(AppRoutes.joinClan),
+              icon: const Icon(AppAssets.addCircleIcon),
+              label: const Text(AppStrings.joinClan),
+            ),
+            const SizedBox(height: AppSizes.small),
           ],
         ),
         itemBuilder: (context, clan) => ClanCard(

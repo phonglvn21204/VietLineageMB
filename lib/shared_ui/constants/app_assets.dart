@@ -68,6 +68,8 @@ abstract final class AppAssets {
   static const phoneIcon = Icons.phone_outlined;
   static const keyIcon = Icons.vpn_key_outlined;
   static const editIcon = Icons.edit_outlined;
+  static const addIcon = Icons.add;
+  static const addCircleIcon = Icons.add_circle_outline;
   static const verifiedIcon = Icons.verified_outlined;
   static const cameraIcon = Icons.camera_alt_outlined;
 }
