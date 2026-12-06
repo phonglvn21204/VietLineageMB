@@ -85,6 +85,14 @@ class _LoginFormState extends State<LoginForm> {
                     label: AppStrings.login,
                     busy: auth.busy,
                     onPressed: _submit),
+                const SizedBox(height: AppSizes.small),
+                TextButton(
+                  onPressed: auth.busy
+                      ? null
+                      : () =>
+                          GoRouter.maybeOf(context)?.push(AppRoutes.register),
+                  child: const Text(AppStrings.noAccountPrompt),
+                ),
               ],
             )));
   }

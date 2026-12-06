@@ -982,6 +982,7 @@ abstract final class AppStrings {
   static const registerSubtitle =
       'Tạo tài khoản VietLineage để kết nối với dòng họ và gìn giữ gia phả.';
   static const registerAction = 'Tạo tài khoản';
+  static const noAccountPrompt = 'Chưa có tài khoản? Đăng ký ngay';
   static const hasAccountPrompt = 'Đã có tài khoản? Đăng nhập';
   static const fullName = 'Họ và tên';
   static const phoneOptional = 'Số điện thoại (tùy chọn)';
