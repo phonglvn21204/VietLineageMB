@@ -1160,10 +1160,30 @@ abstract final class AppStrings {
   static const memberOtherNames = 'Tên gọi khác';
   static const memberArchivedBadge = 'Hồ sơ đã lưu trữ';
   static const memberUnknownNameBadge = 'Chưa rõ họ tên';
+  static const selectMemberPrompt = 'Chọn thành viên';
   static const kinshipTitle = 'Tra cứu xưng hô';
+  static const kinshipSubtitle =
+      'Chọn hai thành viên trong cây gia phả để tính cách xưng hô chuẩn vùng miền.';
+  static const kinshipPersonA = 'Người thứ nhất (A)';
+  static const kinshipPersonB = 'Người thứ hai (B)';
+  static const kinshipSwap = 'Đổi vai A ↔ B';
+  static const kinshipVocabularyLabel = 'Vùng miền xưng hô';
+  static const kinshipNorth = 'Miền Bắc';
+  static const kinshipCentral = 'Miền Trung';
+  static const kinshipSouth = 'Miền Nam';
+  static const kinshipJuniorLabel = 'Xưng hô bề dưới';
+  static const kinshipChau = 'Cháu';
+  static const kinshipCon = 'Con';
+  static const kinshipLookupAction = 'Tra cứu xưng hô';
   static const kinshipSamePerson =
       'Hãy chọn hai thành viên khác nhau để tra cứu.';
   static const kinshipNeedBoth = 'Hãy chọn đủ cả hai thành viên.';
+  static String kinshipCallsLine(String a, String b) => '$a gọi $b là:';
+  static const kinshipNoRelation =
+      'Không tìm thấy đường liên hệ huyết thống hoặc hôn nhân giữa hai thành viên này.';
+  static const kinshipPathTitle = 'Chuỗi liên hệ';
+  static const kinshipMissingFacts = 'Thông tin còn thiếu để xác định rõ hơn:';
+  static String kinshipMissingFact(String fact) => '• $fact';
   static const evidenceEmpty = 'Thành viên này chưa có tư liệu nguồn đính kèm.';
   static const evidenceOpenLink = 'Mở liên kết nguồn';
   static const evidenceDownloadFile = 'Mở tệp đính kèm';

@@ -80,6 +80,7 @@ abstract final class AppAssets {
   static const listIcon = Icons.format_list_bulleted;
   static const checkIcon = Icons.check_circle_outline;
   static const closeIcon = Icons.close;
+  static const swapIcon = Icons.swap_horiz;
   static const deleteIcon = Icons.delete_outline;
   static const openExternalIcon = Icons.open_in_new;
 }
