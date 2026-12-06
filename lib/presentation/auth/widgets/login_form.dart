@@ -86,6 +86,19 @@ class _LoginFormState extends State<LoginForm> {
                     busy: auth.busy,
                     onPressed: _submit),
                 const SizedBox(height: AppSizes.small),
+                OutlinedButton(
+                  onPressed: auth.busy
+                      ? null
+                      : () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(AppStrings.googleLoginNotice),
+                            ),
+                          );
+                        },
+                  child: const Text(AppStrings.googleLoginLabel),
+                ),
+                const SizedBox(height: AppSizes.small),
                 TextButton(
                   onPressed: auth.busy
                       ? null

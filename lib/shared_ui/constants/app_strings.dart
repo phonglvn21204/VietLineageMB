@@ -1023,6 +1023,9 @@ abstract final class AppStrings {
       'Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.';
   static const passwordChangedRelogin =
       'Đổi mật khẩu thành công. Vui lòng đăng nhập lại trên thiết bị này.';
+  static const googleLoginLabel = 'Tiếp tục với Google';
+  static const googleLoginNotice =
+      'Đăng nhập Google yêu cầu cấu hình chứng chỉ Android SHA-1 và Web Client ID của máy chủ.';
   static const avatarInvalidPhoto = 'Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.';
   static const phoneVerificationUnavailable =
       'Dịch vụ gửi tin nhắn SMS xác minh chưa được kích hoạt trên máy chủ.';
