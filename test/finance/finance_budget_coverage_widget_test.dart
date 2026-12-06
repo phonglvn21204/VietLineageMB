@@ -4,7 +4,8 @@ import 'package:vietlineage_mobile/domain/models/event_finance.dart';
 import 'package:vietlineage_mobile/presentation/finance/widgets/finance_report_overview.dart';
 
 void main() {
-  testWidgets('budget coverage includes refunds and allocations', (tester) async {
+  testWidgets('budget coverage includes refunds and allocations',
+      (tester) async {
     const bank = FinanceTotals(
         received: 100,
         refunded: 20,

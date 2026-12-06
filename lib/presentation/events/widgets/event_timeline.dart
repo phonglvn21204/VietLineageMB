@@ -31,8 +31,10 @@ class EventTimeline extends StatelessWidget {
             foregroundColor: AppColors.goldText,
             child: Text('$number'),
           ),
-          title: Text(title,
-              style: const TextStyle(fontWeight: FontWeight.w600)),
+          title: Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: AppSizes.tiny),
             child: Text([status, if (time != null) time].join(' · ')),
@@ -62,7 +64,8 @@ class EventTimeline extends StatelessWidget {
         const Text(AppStrings.financePlanNotVisible),
         _step(1, AppStrings.financePlan, AppStrings.timelineNotConfirmed),
         _step(2, AppStrings.donationCampaigns, AppStrings.timelineNotConfirmed),
-        _step(3, AppStrings.timelinePreparation, AppStrings.timelineNotConfirmed),
+        _step(
+            3, AppStrings.timelinePreparation, AppStrings.timelineNotConfirmed),
       ] else ...[
         _step(
             1,

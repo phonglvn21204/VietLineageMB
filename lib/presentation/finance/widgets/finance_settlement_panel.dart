@@ -76,9 +76,7 @@ class _SettlementPanelState extends State<_SettlementPanel> {
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: Icon(
-            value.eventEndReached
-                ? Icons.check_circle_outline
-                : Icons.schedule,
+            value.eventEndReached ? Icons.check_circle_outline : Icons.schedule,
             color:
                 value.eventEndReached ? AppColors.success : AppColors.goldText,
           ),

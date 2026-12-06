@@ -406,16 +406,21 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         Expanded(
             child: PagedList<FinanceCashReceipt>(
                 controller: controller.cash,
-                header: AppSection(title: AppStrings.financeOwnerCash, children: [
-                  Text(AppStrings.financeState(plan.state)),
-                  const Text(AppStrings.financeCashGuide),
-                  if (plan.state == 'FUNDRAISING')
-                    FilledButton(
-                        onPressed: controller.canWrite && controller.accounts.isNotEmpty
+                header: AppSection(
+                  title: AppStrings.financeOwnerCash,
+                  children: [
+                    Text(AppStrings.financeState(plan.state)),
+                    const Text(AppStrings.financeCashGuide),
+                    if (plan.state == 'FUNDRAISING')
+                      FilledButton(
+                        onPressed: controller.canWrite &&
+                                controller.accounts.isNotEmpty
                             ? _cash
                             : null,
-                        child: const Text(AppStrings.financeCreateCash)),
-                ]),
+                        child: const Text(AppStrings.financeCreateCash),
+                      ),
+                  ],
+                ),
                 emptyText: AppStrings.financeNoCash,
                 itemBuilder: (_, item) => Card(
                     child: Padding(
@@ -485,16 +490,21 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         Expanded(
             child: PagedList<FinanceExpense>(
                 controller: controller.expenses,
-                header: AppSection(title: AppStrings.financeExpenses, children: [
-                  Text(AppStrings.financeState(plan.state)),
-                  const Text(AppStrings.financeRecordedOnly),
-                  if (const {'FUNDRAISING', 'CLOSED'}.contains(plan.state))
-                    FilledButton(
-                        onPressed: controller.canWrite && plan.items.isNotEmpty
-                            ? () => _expense()
-                            : null,
-                        child: const Text(AppStrings.financeCreateExpense)),
-                ]),
+                header: AppSection(
+                  title: AppStrings.financeExpenses,
+                  children: [
+                    Text(AppStrings.financeState(plan.state)),
+                    const Text(AppStrings.financeRecordedOnly),
+                    if (const {'FUNDRAISING', 'CLOSED'}.contains(plan.state))
+                      FilledButton(
+                        onPressed:
+                            controller.canWrite && plan.items.isNotEmpty
+                                ? () => _expense()
+                                : null,
+                        child: const Text(AppStrings.financeCreateExpense),
+                      ),
+                  ],
+                ),
                 emptyText: AppStrings.financeNoExpense,
                 itemBuilder: (_, item) => Card(
                     child: Padding(
