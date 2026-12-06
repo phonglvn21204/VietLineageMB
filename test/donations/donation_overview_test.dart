@@ -10,9 +10,14 @@ class OverviewRepo implements DonationRepository {
   @override
   bool get sessionActive => true;
   @override
-  Future<PageData<DonationCampaign>> campaigns(int page) async => PageData(
-      [DonationCampaign(id: page + 1, clanId: 1, version: 0, status: 'OPEN', fundAccountVersion: enableFunds && page == 0 ? 1 : null)],
-      last: page == 1);
+  Future<PageData<DonationCampaign>> campaigns(int page) async => PageData([
+        DonationCampaign(
+            id: page + 1,
+            clanId: 1,
+            version: 0,
+            status: 'OPEN',
+            fundAccountVersion: enableFunds && page == 0 ? 1 : null)
+      ], last: page == 1);
   @override
   Future<DonationSummary> summary(int id) async {
     if (id == 2 && failSummary) throw StateError('Read failed');
@@ -42,7 +47,8 @@ class OverviewRepo implements DonationRepository {
 }
 
 void main() {
-  test('quick donation only offers open campaigns with valid fund version', () async {
+  test('quick donation only offers open campaigns with valid fund version',
+      () async {
     final repo = OverviewRepo()..enableFunds = true;
     final c = DonationOverviewController(repo);
     addTearDown(c.dispose);

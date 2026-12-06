@@ -32,6 +32,7 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
     final day = date.isUtc ? date.toUtc().add(const Duration(hours: 7)) : date;
     return '${day.day.toString().padLeft(2, '0')}/${day.month.toString().padLeft(2, '0')}/${day.year}';
   }
+
   Future<void> _open(BuildContext context, EventInboxController controller,
       EventNotice notice) async {
     final event = await controller.resolve(notice);
@@ -74,7 +75,9 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
               compare: (a, b) {
                 final first = DateTime.tryParse(a.createdAt);
                 final second = DateTime.tryParse(b.createdAt);
-                final result = first != null && second != null ? first.compareTo(second) : a.createdAt.compareTo(b.createdAt);
+                final result = first != null && second != null
+                    ? first.compareTo(second)
+                    : a.createdAt.compareTo(b.createdAt);
                 return _oldest ? result : -result;
               },
               groupKey: (notice) => _noticeDay(notice.createdAt),
@@ -100,7 +103,8 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                           const Text(AppStrings.notificationEmptyHint,
                               textAlign: TextAlign.center),
                           OutlinedButton(
-                              onPressed: () => context.go(AppRoutes.clansForEvents),
+                              onPressed: () =>
+                                  context.go(AppRoutes.clansForEvents),
                               child: const Text(
                                   AppStrings.notificationViewCalendar)),
                         ]),

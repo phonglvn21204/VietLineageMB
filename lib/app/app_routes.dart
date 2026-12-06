@@ -26,7 +26,8 @@ abstract final class AppRoutes {
   static const workspaceTabParam = 'tab';
   static const eventsTab = 'events';
   static const clansForEvents = '$clans?$workspaceTabParam=$eventsTab';
-  static String workspaceEvents(int clanId) => '${workspace(clanId)}?$workspaceTabParam=$eventsTab';
+  static String workspaceEvents(int clanId) =>
+      '${workspace(clanId)}?$workspaceTabParam=$eventsTab';
 
   static const bankHubChild = 'bank-hub';
   static const bankTransactionsChild = 'bank-transactions';

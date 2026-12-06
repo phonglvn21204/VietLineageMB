@@ -60,8 +60,12 @@ class PagedList<T> extends StatelessWidget {
                       if (!grid) {
                         final key = groupKey?.call(items[row]);
                         final child = itemBuilder(context, items[row]);
-                        if (key != null && groupHeader != null && (row == 0 || groupKey!(items[row - 1]) != key)) {
-                          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [groupHeader!(context, key), child]);
+                        if (key != null &&
+                            groupHeader != null &&
+                            (row == 0 || groupKey!(items[row - 1]) != key)) {
+                          return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [groupHeader!(context, key), child]);
                         }
                         return child;
                       }

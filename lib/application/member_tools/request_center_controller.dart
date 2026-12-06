@@ -92,7 +92,8 @@ class RequestCenterController extends ChangeNotifier {
           }
           if (_current(generation)) {
             trees = available;
-            proposals = List.unmodifiable(values.where((item) => item.proposerId == userId));
+            proposals = List.unmodifiable(
+                values.where((item) => item.proposerId == userId));
           }
         } catch (error) {
           if (_current(generation)) proposalsError = displayError(error);

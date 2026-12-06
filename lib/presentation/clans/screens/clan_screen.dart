@@ -77,7 +77,10 @@ class _ClanScreenState extends State<ClanScreen> {
           ],
         ),
         itemBuilder: (context, clan) => ClanCard(
-            clan: clan, onTap: () => context.go(widget.openEvents ? AppRoutes.workspaceEvents(clan.id) : AppRoutes.workspace(clan.id))),
+            clan: clan,
+            onTap: () => context.go(widget.openEvents
+                ? AppRoutes.workspaceEvents(clan.id)
+                : AppRoutes.workspace(clan.id))),
       )),
     );
   }
