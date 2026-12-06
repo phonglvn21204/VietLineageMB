@@ -986,7 +986,9 @@ abstract final class AppStrings {
   static const fullName = 'Họ và tên';
   static const phoneOptional = 'Số điện thoại (tùy chọn)';
   static const confirmPassword = 'Nhập lại mật khẩu';
+  static const newPassword = 'Mật khẩu mới';
   static const currentPasswordIncorrect = 'Mật khẩu hiện tại chưa đúng.';
+  static const confirmNewPassword = 'Nhập lại mật khẩu mới';
   static const requiredFullName = 'Nhập họ và tên (từ 2 đến 100 ký tự).';
   static const invalidPhone = 'Nhập số điện thoại hợp lệ (9–15 chữ số).';
   static const weakPassword =
@@ -1005,6 +1007,16 @@ abstract final class AppStrings {
   static const otpSentAgain = 'Đã gửi lại mã OTP mới tới email của bạn.';
   static const emailVerifiedSuccess =
       'Xác minh email thành công. Bạn có thể đăng nhập ngay.';
+  static const forgotPasswordTitle = 'Khôi phục mật khẩu';
+  static const forgotPasswordEmailHint =
+      'Nhập email tài khoản để nhận mã OTP đặt lại mật khẩu.';
+  static const sendResetOtp = 'Gửi mã xác minh';
+  static const resetOtpStepHint =
+      'Nhập mã OTP 6 chữ số được gửi tới email của bạn.';
+  static const verifyResetOtp = 'Xác nhận mã OTP';
+  static const resetPasswordStepHint =
+      'Đặt mật khẩu mới cho tài khoản của bạn.';
+  static const resetPasswordAction = 'Đặt lại mật khẩu';
   static const resetPasswordSuccess =
       'Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.';
   static const passwordChangedRelogin =
