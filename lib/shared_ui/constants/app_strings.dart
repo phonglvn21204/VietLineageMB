@@ -1169,7 +1169,7 @@ abstract final class AppStrings {
       'Chọn hai thành viên trong cây gia phả để tính cách xưng hô chuẩn vùng miền.';
   static const kinshipPersonA = 'Người thứ nhất (A)';
   static const kinshipPersonB = 'Người thứ hai (B)';
-  static const kinshipSwap = 'Đổi vai A ↔ B';
+  static const kinshipSwap = 'Đổi vai A và B';
   static const kinshipVocabularyLabel = 'Vùng miền xưng hô';
   static const kinshipNorth = 'Miền Bắc';
   static const kinshipCentral = 'Miền Trung';
