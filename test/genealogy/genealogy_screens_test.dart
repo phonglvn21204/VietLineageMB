@@ -14,12 +14,16 @@ import 'package:vietlineage_mobile/presentation/genealogy/screens/family_tree_gr
 import 'package:vietlineage_mobile/presentation/genealogy/screens/kinship_lookup_screen.dart';
 import 'package:vietlineage_mobile/presentation/genealogy/screens/member_detail_screen.dart';
 import 'package:vietlineage_mobile/presentation/genealogy/screens/member_search_screen.dart';
+import 'package:vietlineage_mobile/presentation/genealogy/widgets/member_evidence_tab.dart';
 import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
 import 'package:vietlineage_mobile/shared_ui/theme.dart';
 
 class _FakeGenealogyRepository implements GenealogyRepository {
   /// Replaces the default kinship answer when a test needs other wording.
   List<KinshipRelation>? kinshipRelations;
+
+  /// The tree's own way of addressing relatives, as BE stores it.
+  String? treeVocabulary, treeJuniorAddress;
 
   static const _sampleGraph = FamilyGraph(
     treeId: 3,
@@ -75,11 +79,13 @@ class _FakeGenealogyRepository implements GenealogyRepository {
   );
 
   @override
-  Future<FamilyTree> tree(int treeId) async => const FamilyTree(
+  Future<FamilyTree> tree(int treeId) async => FamilyTree(
         id: 3,
         clanId: 1,
         name: 'Gia phả Họ Nguyễn',
         description: 'Chi trưởng Nghệ An',
+        kinshipVocabulary: treeVocabulary,
+        kinshipJuniorAddress: treeJuniorAddress,
       );
 
   @override
@@ -121,8 +127,14 @@ class _FakeGenealogyRepository implements GenealogyRepository {
     );
   }
 
+  /// Optional override for member detail tests.
+  FamilyMemberDetail? customMember;
+
   @override
   Future<FamilyMemberDetail> member(int treeId, int memberId) async {
+    if (customMember != null) {
+      return customMember!;
+    }
     return const FamilyMemberDetail(
       id: 3,
       version: 4,
@@ -330,6 +342,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('kinship lookup starts from the tree own way of addressing', () async {
+    // Opened from a tree set to southern wording with "Con" for juniors.
+    final repo = _FakeGenealogyRepository()
+      ..treeVocabulary = 'SOUTHERN'
+      ..treeJuniorAddress = 'CON';
+    final controller = KinshipController(3, repo, initialFromMemberId: 3);
+    addTearDown(controller.dispose);
+    await controller.open();
+    expect(controller.vocabulary, 'SOUTHERN');
+    expect(controller.juniorAddress, 'CON');
+  });
+
+  test('kinship lookup keeps a choice made before the tree loads', () async {
+    final repo = _FakeGenealogyRepository()..treeVocabulary = 'SOUTHERN';
+    final controller = KinshipController(3, repo, initialFromMemberId: 3);
+    addTearDown(controller.dispose);
+    final opening = controller.open();
+    controller.setVocabulary('CENTRAL');
+    await opening;
+    expect(controller.vocabulary, 'CENTRAL');
+  });
+
   testWidgets('kinship lookup calculates bidirectional Vietnamese titles',
       (tester) async {
     final repo = _FakeGenealogyRepository();
@@ -472,6 +506,111 @@ void main() {
     expect(find.text('cha'), findsOneWidget);
     expect(find.text('Cha'), findsNothing);
     expect(find.text('con'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'member detail labels year-only dates as Năm sinh / Năm mất cleanly at 320 dp 2.0x',
+      (tester) async {
+    final repo = _FakeGenealogyRepository()
+      ..customMember = const FamilyMemberDetail(
+        id: 1,
+        version: 2,
+        familyTreeId: 3,
+        fullName: 'Trần Văn Đức',
+        gender: 'MALE',
+        lifeStatus: 'DECEASED',
+        visibility: 'MEMBERS_ONLY',
+        hometown: 'Đà Nẵng',
+        birthDate: GenealogyDateValue(
+          calendar: 'SOLAR',
+          precision: 'YEAR',
+          qualifier: 'EXACT',
+          year: 1950,
+        ),
+        deathDate: GenealogyDateValue(
+          calendar: 'SOLAR',
+          precision: 'YEAR',
+          qualifier: 'EXACT',
+          year: 2020,
+        ),
+      );
+    final controller = MemberDetailController(1, 3, 1, repo)..open();
+    await _pumpSized(
+      tester,
+      ChangeNotifierProvider.value(
+        value: controller,
+        child: const MemberDetailScreen(),
+      ),
+      width: 320,
+      textScale: 2.0,
+    );
+
+    expect(find.text(AppStrings.memberBirthYear), findsOneWidget);
+    expect(find.text(AppStrings.memberDeathYear), findsOneWidget);
+    expect(find.text(AppStrings.memberBirthDate), findsNothing);
+    expect(find.text(AppStrings.memberDeathDate), findsNothing);
+    expect(find.text('1950'), findsOneWidget);
+    expect(find.text('2020'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('member evidence tab catches failed external URL launch cleanly',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MemberEvidenceTab(
+            items: const [
+              SourceEvidence(
+                id: 9,
+                version: 1,
+                title: 'Gia phả chữ Nôm',
+                sourceUrl: 'ftp://unsupported.example.com/file',
+                visibility: 'MEMBERS_ONLY',
+              ),
+            ],
+            hasMore: false,
+            loadingMore: false,
+            onLoadMore: () {},
+            onFetchDownloadUrl: (_) async => null,
+            onRefresh: () async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RefreshIndicator), findsOneWidget);
+    await tester.tap(find.text(AppStrings.evidenceOpenLink));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.evidenceOpenFailed), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('member search clear button resets query and keeps pull refresh',
+      (tester) async {
+    final repo = _FakeGenealogyRepository();
+    final searchController = MemberSearchController(3, repo)..search();
+    await _pumpSized(
+      tester,
+      ChangeNotifierProvider.value(
+        value: searchController,
+        child: const MemberSearchScreen(clanId: 1, treeId: 3),
+      ),
+    );
+
+    expect(find.byType(RefreshIndicator), findsOneWidget);
+    expect(find.byTooltip(AppStrings.clearSearchTooltip), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'Đức');
+    await tester.pump();
+    expect(find.byTooltip(AppStrings.clearSearchTooltip), findsOneWidget);
+
+    await tester.tap(find.byTooltip(AppStrings.clearSearchTooltip));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(AppStrings.clearSearchTooltip), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

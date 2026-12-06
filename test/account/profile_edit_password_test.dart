@@ -5,16 +5,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:vietlineage_mobile/api_client/api_config.dart';
 import 'package:vietlineage_mobile/app/app_routes.dart';
 import 'package:vietlineage_mobile/application/account/profile_controller.dart';
 import 'package:vietlineage_mobile/application/auth/auth_controller.dart';
 import 'package:vietlineage_mobile/data/repositories/rest_account_repository.dart';
 import 'package:vietlineage_mobile/domain/failure.dart';
+import 'package:vietlineage_mobile/domain/models/account.dart';
 import 'package:vietlineage_mobile/domain/repositories/account_repository.dart';
 import 'package:vietlineage_mobile/presentation/profile/screens/change_password_screen.dart';
 import 'package:vietlineage_mobile/presentation/profile/screens/edit_profile_screen.dart';
 import 'package:vietlineage_mobile/presentation/profile/screens/phone_verify_screen.dart';
 import 'package:vietlineage_mobile/presentation/profile/screens/profile_screen.dart';
+import 'package:vietlineage_mobile/shared_ui/constants/app_assets.dart';
 import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
 
 import '../api_client_test.dart' show MemoryStore;
@@ -96,6 +99,18 @@ Future<void> _verifyPhone(
   await _tapButton(tester, FilledButton, AppStrings.confirmPhoneOtp);
 }
 
+class _BrokenAvatarAuthRepo extends FakeAuthRepo {
+  @override
+  Future<Account?> restore() async => const Account(
+        id: 1,
+        email: 'duy@example.com',
+        fullName: 'Bảo Duy',
+        emailVerified: true,
+        phoneVerified: false,
+        avatarUrl: 'https://cdn.example.com/missing.jpg',
+      );
+}
+
 Matcher _failsWith(String message) =>
     throwsA(isA<AppFailure>().having((e) => e.message, 'message', message));
 
@@ -120,6 +135,45 @@ void main() {
     expect(find.byType(EditProfileScreen), findsNothing);
     expect(find.text('Nguyễn Bảo Duy'), findsOneWidget);
     expect(find.text('Bảo Duy'), findsNothing);
+  });
+
+  testWidgets('a broken avatar link still shows the person icon',
+      (tester) async {
+    // Widget tests answer every network image with HTTP 400.
+    await _pumpProfile(tester, FakeAccountRepo(),
+        authRepo: _BrokenAvatarAuthRepo());
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(CircleAvatar),
+        matching: find.byIcon(AppAssets.profileIcon),
+      ),
+      findsWidgets,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('logout asks first and cancel keeps the session', (tester) async {
+    final authRepo = FakeAuthRepo();
+    final auth =
+        await _pumpProfile(tester, FakeAccountRepo(), authRepo: authRepo);
+    final logout = find.byIcon(AppAssets.logoutIcon);
+    // The profile list builds lazily, so scroll until the button exists.
+    await tester.scrollUntilVisible(logout, 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(logout);
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.logoutConfirmTitle), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, AppStrings.cancel));
+    await tester.pumpAndSettle();
+    expect(authRepo.loggedOut, isFalse);
+    expect(auth.status, SessionStatus.signedIn);
+
+    await tester.tap(logout);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, AppStrings.logout));
+    await tester.pumpAndSettle();
+    expect(authRepo.loggedOut, isTrue);
   });
 
   testWidgets('a wrong current password is explained and keeps the session',
@@ -335,6 +389,35 @@ void main() {
       await expectLater(RestAccountRepository(api).uploadAvatar(jpeg),
           _failsWith(AppStrings.storageOriginBlocked));
       expect(requests.map((r) => r.method), ['POST']);
+    });
+
+    test('default storage allowlist accepts R2 and debug MinIO, blocks spoofs',
+        () {
+      expect(
+        ApiConfig.allowsStorageUpload(Uri.parse(
+            'https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com/vietlineage-media/avatar.jpg?X-Amz-Signature=ok')),
+        isTrue,
+      );
+      expect(
+        ApiConfig.allowsStorageUpload(Uri.parse(
+            'https://vietlineage-media.0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com/avatar.jpg?X-Amz-Signature=ok')),
+        isTrue,
+      );
+      expect(
+        ApiConfig.allowsStorageUpload(
+            Uri.parse('http://localhost:19000/vietlineage-media/avatar.jpg')),
+        isTrue,
+      );
+      expect(
+        ApiConfig.allowsStorageUpload(Uri.parse(
+            'https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com.evil.test/avatar.jpg')),
+        isFalse,
+      );
+      expect(
+        ApiConfig.allowsStorageUpload(
+            Uri.parse('https://untrusted.example.test/avatar.jpg')),
+        isFalse,
+      );
     });
 
     test('refuses a ticket that asks for an Authorization header', () async {

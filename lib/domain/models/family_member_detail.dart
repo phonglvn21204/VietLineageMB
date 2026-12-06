@@ -25,6 +25,12 @@ class GenealogyDateValue {
   final String? rangeEnd;
   final String? rawText;
 
+  bool get isYearOnly =>
+      day == null &&
+      month == null &&
+      (year != null ||
+          (rawText != null && RegExp(r'^\d{4}$').hasMatch(rawText!.trim())));
+
   String displayText() {
     if (rawText != null && rawText!.trim().isNotEmpty && year == null) {
       return rawText!.trim();
@@ -122,6 +128,22 @@ class FamilyMemberDetail {
   final bool directIdentifiersRemoved;
   final int? mergedIntoId;
   final List<MemberAlias> names;
+
+  bool get birthDateIsYearOnly {
+    if (birthDate != null) {
+      return birthDate!.isYearOnly;
+    }
+    final raw = dateOfBirth?.trim();
+    return raw != null && RegExp(r'^\d{4}$').hasMatch(raw);
+  }
+
+  bool get deathDateIsYearOnly {
+    if (deathDate != null) {
+      return deathDate!.isYearOnly;
+    }
+    final raw = dateOfDeath?.trim();
+    return raw != null && RegExp(r'^\d{4}$').hasMatch(raw);
+  }
 
   String? get formattedBirthDate {
     final text = birthDate?.displayText();

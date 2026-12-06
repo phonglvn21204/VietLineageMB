@@ -137,8 +137,10 @@ void main() {
 
     await tester.tap(find.text(AppStrings.joinClan));
     await tester.pumpAndSettle();
-    await tester
-        .tap(find.widgetWithText(FilledButton, AppStrings.acceptInvite));
+    final acceptButton =
+        find.widgetWithText(FilledButton, AppStrings.acceptInvite);
+    await tester.ensureVisible(acceptButton);
+    await tester.tap(acceptButton);
     await tester.pumpAndSettle();
 
     const invite = FakeInvitationRepo.pendingInvite;
@@ -156,17 +158,30 @@ void main() {
     expect(find.text(oldClan.name), findsOneWidget);
   });
 
-  testWidgets('declining an invite removes it and stays on the join screen',
+  testWidgets('declining an invite confirms first, then removes it',
       (tester) async {
     final invitations = FakeInvitationRepo();
     await _pumpClanFlow(tester, _FakeClanRepo([oldClan]), invitations);
     await tester.tap(find.text(AppStrings.joinClan));
     await tester.pumpAndSettle();
     const code = 'INVITE123456';
+    final declineButton =
+        find.widgetWithText(OutlinedButton, AppStrings.declineInvite);
+    await tester.ensureVisible(declineButton);
     expect(find.text(AppStrings.inviteCodeDisplay(code)), findsOneWidget);
 
+    await tester.tap(declineButton);
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.declineInviteConfirmTitle), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, AppStrings.cancel));
+    await tester.pumpAndSettle();
+    expect(invitations.declined, isEmpty);
+    expect(find.text(AppStrings.inviteCodeDisplay(code)), findsOneWidget);
+
+    await tester.tap(declineButton);
+    await tester.pumpAndSettle();
     await tester
-        .tap(find.widgetWithText(OutlinedButton, AppStrings.declineInvite));
+        .tap(find.widgetWithText(FilledButton, AppStrings.declineInvite));
     await tester.pumpAndSettle();
 
     expect(invitations.declined, [code]);
@@ -175,6 +190,18 @@ void main() {
     expect(find.text(AppStrings.inviteCodeDisplay(code)), findsNothing);
     expect(find.text(AppStrings.noPendingInvitations), findsOneWidget);
     expect(find.text(AppStrings.inviteDeclined), findsWidgets);
+  });
+
+  testWidgets('join clan supports Done key lookup and pull-to-refresh',
+      (tester) async {
+    final invitations = FakeInvitationRepo();
+    await _pumpJoinScreen(tester, invitations);
+
+    expect(find.byType(RefreshIndicator), findsOneWidget);
+    await tester.enterText(_codeField, 'done1234');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.inviteCodeDisplay('DONE1234')), findsOneWidget);
   });
 
   testWidgets('invite lookup explains 404, 403 and 409 in plain words',
@@ -248,7 +275,12 @@ void main() {
     expect(controller.listError, AppStrings.serverError);
 
     invitations.listError = null;
-    await tester.ensureVisible(find.text(AppStrings.retry));
+    await tester.scrollUntilVisible(
+      find.text(AppStrings.retry),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.retry));
     await tester.pumpAndSettle();
     expect(controller.listError, isNull);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../application/account/profile_controller.dart';
@@ -67,89 +68,103 @@ class _PhoneVerifyScreenState extends State<PhoneVerifyScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.verifyPhoneTitle)),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSizes.page),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSizes.medium),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(AppStrings.verifyPhoneHint),
-                    const SizedBox(height: AppSizes.medium),
-                    Form(
-                      key: _phoneForm,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          TextFormField(
-                            controller: _phone,
-                            enabled: !controller.busy,
-                            keyboardType: TextInputType.phone,
-                            decoration: const InputDecoration(
-                              labelText: AppStrings.phoneLabel,
-                              prefixIcon: Icon(AppAssets.phoneIcon),
-                            ),
-                            validator: ValidationUtils.requiredPhone,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSizes.page),
+            child: Center(
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(AppStrings.verifyPhoneHint),
+                        const SizedBox(height: AppSizes.medium),
+                        Form(
+                          key: _phoneForm,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              TextFormField(
+                                controller: _phone,
+                                enabled: !controller.busy,
+                                keyboardType: TextInputType.phone,
+                                textInputAction: TextInputAction.done,
+                                onFieldSubmitted: (_) => _sendOtp(),
+                                decoration: const InputDecoration(
+                                  labelText: AppStrings.phoneLabel,
+                                  prefixIcon: Icon(AppAssets.phoneIcon),
+                                ),
+                                validator: ValidationUtils.requiredPhone,
+                              ),
+                              const SizedBox(height: AppSizes.gap),
+                              OutlinedButton(
+                                onPressed: controller.busy ? null : _sendOtp,
+                                child: const Text(AppStrings.sendPhoneOtp),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: AppSizes.gap),
-                          OutlinedButton(
-                            onPressed: controller.busy ? null : _sendOtp,
-                            child: const Text(AppStrings.sendPhoneOtp),
+                        ),
+                        if (controller.phoneOtpSent) ...[
+                          const SizedBox(height: AppSizes.medium),
+                          Form(
+                            key: _otpForm,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                TextFormField(
+                                  controller: _otp,
+                                  enabled: !controller.busy,
+                                  keyboardType: TextInputType.number,
+                                  textInputAction: TextInputAction.done,
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                  ],
+                                  onFieldSubmitted: (_) => _verify(),
+                                  maxLength: 6,
+                                  decoration: const InputDecoration(
+                                    labelText: AppStrings.otpCodeLabel,
+                                    prefixIcon: Icon(AppAssets.keyIcon),
+                                    counterText: '',
+                                  ),
+                                  validator: ValidationUtils.otp6,
+                                ),
+                                const SizedBox(height: AppSizes.gap),
+                                AppButton(
+                                  label: AppStrings.confirmPhoneOtp,
+                                  busy: controller.busy,
+                                  onPressed: _verify,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
-                      ),
-                    ),
-                    if (controller.phoneOtpSent) ...[
-                      const SizedBox(height: AppSizes.medium),
-                      Form(
-                        key: _otpForm,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            TextFormField(
-                              controller: _otp,
-                              enabled: !controller.busy,
-                              keyboardType: TextInputType.number,
-                              maxLength: 6,
-                              decoration: const InputDecoration(
-                                labelText: AppStrings.otpCodeLabel,
-                                prefixIcon: Icon(AppAssets.keyIcon),
-                                counterText: '',
-                              ),
-                              validator: ValidationUtils.otp6,
+                        if (controller.message != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: AppSizes.gap),
+                            child: Text(
+                              controller.message!,
+                              style: const TextStyle(color: AppColors.green),
                             ),
-                            const SizedBox(height: AppSizes.gap),
-                            AppButton(
-                              label: AppStrings.confirmPhoneOtp,
-                              busy: controller.busy,
-                              onPressed: _verify,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (controller.message != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSizes.gap),
-                        child: Text(
-                          controller.message!,
-                          style: const TextStyle(color: AppColors.green),
-                        ),
-                      ),
-                    if (controller.error != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSizes.gap),
-                        child: Text(
-                          controller.error!,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
                           ),
-                        ),
-                      ),
-                  ],
+                        if (controller.error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: AppSizes.gap),
+                            child: Text(
+                              controller.error!,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

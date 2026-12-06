@@ -38,6 +38,13 @@ class _MemberSearchScreenState extends State<MemberSearchScreen> {
     controller.search(query: _query.text);
   }
 
+  void _clearQuery(MemberSearchController controller) {
+    _query.clear();
+    setState(() {});
+    FocusScope.of(context).unfocus();
+    controller.search(query: '');
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<MemberSearchController>();
@@ -46,86 +53,102 @@ class _MemberSearchScreenState extends State<MemberSearchScreen> {
         title: const Text(AppStrings.searchMembersTitle),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              color: AppColors.surface,
-              padding: const EdgeInsets.all(AppSizes.medium),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextField(
-                    controller: _query,
-                    textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(
-                      hintText: AppStrings.searchMembersHint,
-                      prefixIcon: const Icon(AppAssets.searchIcon),
-                      suffixIcon: IconButton(
-                        tooltip: AppStrings.searchMembersTitle,
-                        icon: const Icon(AppAssets.nextIcon),
-                        onPressed: () => _runSearch(controller),
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Column(
+            children: [
+              Container(
+                color: AppColors.surface,
+                padding: const EdgeInsets.all(AppSizes.medium),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: _query,
+                      textInputAction: TextInputAction.search,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText: AppStrings.searchMembersHint,
+                        prefixIcon: const Icon(AppAssets.searchIcon),
+                        suffixIcon: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_query.text.isNotEmpty)
+                              IconButton(
+                                tooltip: AppStrings.clearSearchTooltip,
+                                icon: const Icon(AppAssets.closeIcon),
+                                onPressed: () => _clearQuery(controller),
+                              ),
+                            IconButton(
+                              tooltip: AppStrings.searchMembersTitle,
+                              icon: const Icon(AppAssets.nextIcon),
+                              onPressed: () => _runSearch(controller),
+                            ),
+                          ],
+                        ),
+                      ),
+                      onSubmitted: (_) => _runSearch(controller),
+                    ),
+                    const SizedBox(height: AppSizes.small),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          ChoiceChip(
+                            label: const Text(AppStrings.filterAll),
+                            selected: controller.gender == null,
+                            onSelected: (_) => controller.search(
+                              gender: null,
+                              updateGender: true,
+                            ),
+                          ),
+                          const SizedBox(width: AppSizes.small),
+                          ChoiceChip(
+                            label: const Text(AppStrings.genderMale),
+                            selected: controller.gender == 'MALE',
+                            onSelected: (_) => controller.search(
+                              gender: 'MALE',
+                              updateGender: true,
+                            ),
+                          ),
+                          const SizedBox(width: AppSizes.small),
+                          ChoiceChip(
+                            label: const Text(AppStrings.genderFemale),
+                            selected: controller.gender == 'FEMALE',
+                            onSelected: (_) => controller.search(
+                              gender: 'FEMALE',
+                              updateGender: true,
+                            ),
+                          ),
+                          const SizedBox(width: AppSizes.gap),
+                          ChoiceChip(
+                            label: const Text(AppStrings.lifeAlive),
+                            selected: controller.lifeStatus == 'ALIVE',
+                            onSelected: (selected) => controller.search(
+                              lifeStatus: selected ? 'ALIVE' : null,
+                              updateLifeStatus: true,
+                            ),
+                          ),
+                          const SizedBox(width: AppSizes.small),
+                          ChoiceChip(
+                            label: const Text(AppStrings.lifeDeceased),
+                            selected: controller.lifeStatus == 'DECEASED',
+                            onSelected: (selected) => controller.search(
+                              lifeStatus: selected ? 'DECEASED' : null,
+                              updateLifeStatus: true,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    onSubmitted: (_) => _runSearch(controller),
-                  ),
-                  const SizedBox(height: AppSizes.small),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        ChoiceChip(
-                          label: const Text(AppStrings.filterAll),
-                          selected: controller.gender == null,
-                          onSelected: (_) => controller.search(
-                            gender: null,
-                            updateGender: true,
-                          ),
-                        ),
-                        const SizedBox(width: AppSizes.small),
-                        ChoiceChip(
-                          label: const Text(AppStrings.genderMale),
-                          selected: controller.gender == 'MALE',
-                          onSelected: (_) => controller.search(
-                            gender: 'MALE',
-                            updateGender: true,
-                          ),
-                        ),
-                        const SizedBox(width: AppSizes.small),
-                        ChoiceChip(
-                          label: const Text(AppStrings.genderFemale),
-                          selected: controller.gender == 'FEMALE',
-                          onSelected: (_) => controller.search(
-                            gender: 'FEMALE',
-                            updateGender: true,
-                          ),
-                        ),
-                        const SizedBox(width: AppSizes.gap),
-                        ChoiceChip(
-                          label: const Text(AppStrings.lifeAlive),
-                          selected: controller.lifeStatus == 'ALIVE',
-                          onSelected: (selected) => controller.search(
-                            lifeStatus: selected ? 'ALIVE' : null,
-                            updateLifeStatus: true,
-                          ),
-                        ),
-                        const SizedBox(width: AppSizes.small),
-                        ChoiceChip(
-                          label: const Text(AppStrings.lifeDeceased),
-                          selected: controller.lifeStatus == 'DECEASED',
-                          onSelected: (selected) => controller.search(
-                            lifeStatus: selected ? 'DECEASED' : null,
-                            updateLifeStatus: true,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const Divider(height: 1, color: AppColors.border),
-            Expanded(child: _buildResults(context, controller)),
-          ],
+              const Divider(height: 1, color: AppColors.border),
+              Expanded(child: _buildResults(context, controller)),
+            ],
+          ),
         ),
       ),
     );
@@ -156,60 +179,64 @@ class _MemberSearchScreenState extends State<MemberSearchScreen> {
         child: EmptyState(message: AppStrings.searchMembersEmpty),
       );
     }
-    return ListView.builder(
-      padding: const EdgeInsets.all(AppSizes.medium),
-      itemCount: controller.items.length + (controller.hasMore ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index == controller.items.length) {
+    return RefreshIndicator(
+      onRefresh: () => controller.search(),
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSizes.medium),
+        itemCount: controller.items.length + (controller.hasMore ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == controller.items.length) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSizes.small),
+              child: Center(
+                child: controller.loadingMore
+                    ? const LoadingView()
+                    : OutlinedButton(
+                        onPressed: controller.loadMore,
+                        child: const Text(AppStrings.loadMore),
+                      ),
+              ),
+            );
+          }
+          final item = controller.items[index];
+          final subtitleParts = <String>[
+            AppStrings.genderDisplay(item.gender),
+            AppStrings.lifeStatusDisplay(item.lifeStatus),
+            if (item.birthYear != null) '${item.birthYear}',
+            if (item.hometown != null && item.hometown!.trim().isNotEmpty)
+              item.hometown!.trim(),
+          ];
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSizes.small),
-            child: Center(
-              child: controller.loadingMore
-                  ? const LoadingView()
-                  : OutlinedButton(
-                      onPressed: controller.loadMore,
-                      child: const Text(AppStrings.loadMore),
-                    ),
+            padding: const EdgeInsets.only(bottom: AppSizes.small),
+            child: Card(
+              child: ListTile(
+                contentPadding: const EdgeInsets.all(AppSizes.medium),
+                leading: CircleAvatar(
+                  backgroundColor: item.gender == 'FEMALE'
+                      ? AppColors.dangerSoft
+                      : AppColors.greenSoft,
+                  foregroundColor: item.gender == 'FEMALE'
+                      ? AppColors.heritageRed
+                      : AppColors.green,
+                  child: const Icon(AppAssets.profileIcon),
+                ),
+                title: Text(
+                  item.fullName,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                subtitle: Text(subtitleParts.join(' · ')),
+                trailing: const Icon(AppAssets.nextIcon),
+                onTap: () => GoRouter.maybeOf(context)?.push(
+                  AppRoutes.memberDetail(widget.clanId, widget.treeId, item.id),
+                ),
+              ),
             ),
           );
-        }
-        final item = controller.items[index];
-        final subtitleParts = <String>[
-          AppStrings.genderDisplay(item.gender),
-          AppStrings.lifeStatusDisplay(item.lifeStatus),
-          if (item.birthYear != null) '${item.birthYear}',
-          if (item.hometown != null && item.hometown!.trim().isNotEmpty)
-            item.hometown!.trim(),
-        ];
-        return Padding(
-          padding: const EdgeInsets.only(bottom: AppSizes.small),
-          child: Card(
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(AppSizes.medium),
-              leading: CircleAvatar(
-                backgroundColor: item.gender == 'FEMALE'
-                    ? AppColors.dangerSoft
-                    : AppColors.greenSoft,
-                foregroundColor: item.gender == 'FEMALE'
-                    ? AppColors.heritageRed
-                    : AppColors.green,
-                child: const Icon(AppAssets.profileIcon),
-              ),
-              title: Text(
-                item.fullName,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              subtitle: Text(subtitleParts.join(' · ')),
-              trailing: const Icon(AppAssets.nextIcon),
-              onTap: () => GoRouter.maybeOf(context)?.push(
-                AppRoutes.memberDetail(widget.clanId, widget.treeId, item.id),
-              ),
-            ),
-          ),
-        );
-      },
+        },
+      ),
     );
   }
 }

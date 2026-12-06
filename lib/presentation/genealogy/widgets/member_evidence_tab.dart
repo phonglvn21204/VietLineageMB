@@ -16,6 +16,7 @@ class MemberEvidenceTab extends StatefulWidget {
     required this.loadingMore,
     required this.onLoadMore,
     required this.onFetchDownloadUrl,
+    this.onRefresh,
   });
 
   final List<SourceEvidence> items;
@@ -23,6 +24,7 @@ class MemberEvidenceTab extends StatefulWidget {
   final bool loadingMore;
   final VoidCallback onLoadMore;
   final Future<String?> Function(int evidenceId) onFetchDownloadUrl;
+  final Future<void> Function()? onRefresh;
 
   @override
   State<MemberEvidenceTab> createState() => _MemberEvidenceTabState();
@@ -37,9 +39,16 @@ class _MemberEvidenceTabState extends State<MemberEvidenceTab> {
       _showFailed();
       return;
     }
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && mounted) {
-      _showFailed();
+    try {
+      final launched =
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && mounted) {
+        _showFailed();
+      }
+    } catch (_) {
+      if (mounted) {
+        _showFailed();
+      }
     }
   }
 
@@ -73,111 +82,130 @@ class _MemberEvidenceTabState extends State<MemberEvidenceTab> {
 
   @override
   Widget build(BuildContext context) {
+    final Widget content;
     if (widget.items.isEmpty) {
-      return const Center(child: EmptyState(message: AppStrings.evidenceEmpty));
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.all(AppSizes.medium),
-      itemCount: widget.items.length + (widget.hasMore ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index == widget.items.length) {
+      content = ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSizes.large),
+        children: const [
+          SizedBox(height: AppSizes.section),
+          EmptyState(message: AppStrings.evidenceEmpty),
+        ],
+      );
+    } else {
+      content = ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSizes.medium),
+        itemCount: widget.items.length + (widget.hasMore ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == widget.items.length) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSizes.small),
+              child: Center(
+                child: widget.loadingMore
+                    ? const LoadingView()
+                    : OutlinedButton(
+                        onPressed: widget.onLoadMore,
+                        child: const Text(AppStrings.loadMore),
+                      ),
+              ),
+            );
+          }
+          final item = widget.items[index];
+          final hasLink =
+              item.sourceUrl != null && item.sourceUrl!.trim().isNotEmpty;
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSizes.small),
-            child: Center(
-              child: widget.loadingMore
-                  ? const LoadingView()
-                  : OutlinedButton(
-                      onPressed: widget.onLoadMore,
-                      child: const Text(AppStrings.loadMore),
+            padding: const EdgeInsets.only(bottom: AppSizes.gap),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSizes.medium),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(AppAssets.evidenceIcon,
+                            color: AppColors.green),
+                        const SizedBox(width: AppSizes.small),
+                        Expanded(
+                          child: Text(
+                            item.title,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ),
+                      ],
                     ),
-            ),
-          );
-        }
-        final item = widget.items[index];
-        final hasLink =
-            item.sourceUrl != null && item.sourceUrl!.trim().isNotEmpty;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: AppSizes.gap),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSizes.medium),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(AppAssets.evidenceIcon,
-                          color: AppColors.green),
-                      const SizedBox(width: AppSizes.small),
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          style:
-                              Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSizes.small),
-                  Wrap(
-                    spacing: AppSizes.small,
-                    runSpacing: AppSizes.tiny,
-                    children: [
-                      if (item.sourceType != null &&
-                          item.sourceType!.trim().isNotEmpty)
-                        Chip(label: Text(item.sourceType!)),
-                      Chip(
-                        label:
-                            Text(AppStrings.visibilityDisplay(item.visibility)),
-                      ),
-                      if (item.hasVerifiedFile)
-                        const Chip(
-                          avatar: Icon(AppAssets.checkIcon, size: 16),
-                          label: Text(AppStrings.evidenceVerifiedFile),
-                        ),
-                    ],
-                  ),
-                  if (item.description != null &&
-                      item.description!.trim().isNotEmpty) ...[
                     const SizedBox(height: AppSizes.small),
-                    Text(item.description!.trim()),
-                  ],
-                  if (hasLink || item.hasVerifiedFile) ...[
-                    const SizedBox(height: AppSizes.gap),
                     Wrap(
                       spacing: AppSizes.small,
-                      runSpacing: AppSizes.small,
+                      runSpacing: AppSizes.tiny,
                       children: [
-                        if (hasLink)
-                          OutlinedButton.icon(
-                            onPressed: () => _openUrl(item.sourceUrl!.trim()),
-                            icon: const Icon(AppAssets.openExternalIcon),
-                            label: const Text(AppStrings.evidenceOpenLink),
-                          ),
+                        if (item.sourceType != null &&
+                            item.sourceType!.trim().isNotEmpty)
+                          Chip(label: Text(item.sourceType!)),
+                        Chip(
+                          label: Text(
+                              AppStrings.visibilityDisplay(item.visibility)),
+                        ),
                         if (item.hasVerifiedFile)
-                          FilledButton.tonalIcon(
-                            onPressed: _openingId == item.id
-                                ? null
-                                : () => _openEvidenceFile(item),
-                            icon: const Icon(AppAssets.evidenceIcon),
-                            label: Text(
-                              _openingId == item.id
-                                  ? AppStrings.evidenceOpeningFile
-                                  : AppStrings.evidenceDownloadFile,
-                            ),
+                          const Chip(
+                            avatar: Icon(AppAssets.checkIcon, size: 16),
+                            label: Text(AppStrings.evidenceVerifiedFile),
                           ),
                       ],
                     ),
+                    if (item.description != null &&
+                        item.description!.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSizes.small),
+                      Text(item.description!.trim()),
+                    ],
+                    if (hasLink || item.hasVerifiedFile) ...[
+                      const SizedBox(height: AppSizes.gap),
+                      Wrap(
+                        spacing: AppSizes.small,
+                        runSpacing: AppSizes.small,
+                        children: [
+                          if (hasLink)
+                            OutlinedButton.icon(
+                              onPressed: () => _openUrl(item.sourceUrl!.trim()),
+                              icon: const Icon(AppAssets.openExternalIcon),
+                              label: const Text(AppStrings.evidenceOpenLink),
+                            ),
+                          if (item.hasVerifiedFile)
+                            FilledButton.tonalIcon(
+                              onPressed: _openingId == item.id
+                                  ? null
+                                  : () => _openEvidenceFile(item),
+                              icon: const Icon(AppAssets.evidenceIcon),
+                              label: Text(
+                                _openingId == item.id
+                                    ? AppStrings.evidenceOpeningFile
+                                    : AppStrings.evidenceDownloadFile,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      );
+    }
+    if (widget.onRefresh == null) {
+      return content;
+    }
+    return RefreshIndicator(
+      onRefresh: widget.onRefresh!,
+      child: content,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -79,85 +80,97 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         ),
       ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSizes.large),
-            child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSizes.medium),
-                  child: Form(
-                    key: _form,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          AppStrings.verifyEmailTitle,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: AppSizes.small),
-                        Text(AppStrings.verifyEmailIntro(displayEmail)),
-                        const SizedBox(height: AppSizes.medium),
-                        TextFormField(
-                          controller: _email,
-                          enabled: !controller.busy,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(
-                            labelText: AppStrings.email,
-                            prefixIcon: Icon(AppAssets.emailIcon),
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Center(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(AppSizes.large),
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    child: Form(
+                      key: _form,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            AppStrings.verifyEmailTitle,
+                            style: Theme.of(context).textTheme.headlineSmall,
                           ),
-                          validator: ValidationUtils.email,
-                        ),
-                        const SizedBox(height: AppSizes.gap),
-                        TextFormField(
-                          controller: _otp,
-                          enabled: !controller.busy,
-                          keyboardType: TextInputType.number,
-                          maxLength: 6,
-                          decoration: const InputDecoration(
-                            labelText: AppStrings.otpCodeLabel,
-                            prefixIcon: Icon(AppAssets.keyIcon),
-                            counterText: '',
-                          ),
-                          validator: ValidationUtils.otp6,
-                        ),
-                        if (controller.info != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: AppSizes.gap),
-                            child: Text(
-                              controller.info!,
-                              style: const TextStyle(color: AppColors.green),
+                          const SizedBox(height: AppSizes.small),
+                          Text(AppStrings.verifyEmailIntro(displayEmail)),
+                          const SizedBox(height: AppSizes.medium),
+                          TextFormField(
+                            controller: _email,
+                            enabled: !controller.busy,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            decoration: const InputDecoration(
+                              labelText: AppStrings.email,
+                              prefixIcon: Icon(AppAssets.emailIcon),
                             ),
+                            validator: ValidationUtils.email,
                           ),
-                        if (controller.error != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: AppSizes.gap),
-                            child: Text(
-                              controller.error!,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
+                          const SizedBox(height: AppSizes.gap),
+                          TextFormField(
+                            controller: _otp,
+                            enabled: !controller.busy,
+                            keyboardType: TextInputType.number,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) => _submit(),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            maxLength: 6,
+                            decoration: const InputDecoration(
+                              labelText: AppStrings.otpCodeLabel,
+                              prefixIcon: Icon(AppAssets.keyIcon),
+                              counterText: '',
+                            ),
+                            validator: ValidationUtils.otp6,
+                          ),
+                          if (controller.info != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: AppSizes.gap),
+                              child: Text(
+                                controller.info!,
+                                style: const TextStyle(color: AppColors.green),
                               ),
                             ),
+                          if (controller.error != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: AppSizes.gap),
+                              child: Text(
+                                controller.error!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: AppSizes.page),
+                          AppButton(
+                            label: AppStrings.verifyNow,
+                            busy: controller.busy,
+                            onPressed: _submit,
                           ),
-                        const SizedBox(height: AppSizes.page),
-                        AppButton(
-                          label: AppStrings.verifyNow,
-                          busy: controller.busy,
-                          onPressed: _submit,
-                        ),
-                        const SizedBox(height: AppSizes.small),
-                        OutlinedButton(
-                          onPressed:
-                              controller.busy || controller.resendSeconds > 0
-                                  ? null
-                                  : _resend,
-                          child: Text(controller.resendSeconds > 0
-                              ? AppStrings.resendOtpIn(controller.resendSeconds)
-                              : AppStrings.resendOtp),
-                        ),
-                      ],
+                          const SizedBox(height: AppSizes.small),
+                          OutlinedButton(
+                            onPressed:
+                                controller.busy || controller.resendSeconds > 0
+                                    ? null
+                                    : _resend,
+                            child: Text(controller.resendSeconds > 0
+                                ? AppStrings.resendOtpIn(
+                                    controller.resendSeconds)
+                                : AppStrings.resendOtp),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

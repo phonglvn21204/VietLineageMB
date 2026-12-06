@@ -69,162 +69,188 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
       ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSizes.large),
-            child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const BrandHeader(),
-                  const SizedBox(height: AppSizes.section),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSizes.medium),
-                      child: AutofillGroup(
-                        child: Form(
-                          key: _form,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                AppStrings.register,
-                                style:
-                                    Theme.of(context).textTheme.headlineSmall,
-                              ),
-                              const SizedBox(height: AppSizes.small),
-                              const Text(AppStrings.registerSubtitle),
-                              const SizedBox(height: AppSizes.medium),
-                              TextFormField(
-                                controller: _fullName,
-                                enabled: !controller.busy,
-                                textCapitalization: TextCapitalization.words,
-                                autofillHints: const [AutofillHints.name],
-                                decoration: const InputDecoration(
-                                  labelText: AppStrings.fullName,
-                                  prefixIcon: Icon(AppAssets.profileIcon),
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Center(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.large,
+                AppSizes.medium,
+                AppSizes.large,
+                AppSizes.section,
+              ),
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const BrandHeader(),
+                    const SizedBox(height: AppSizes.medium),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSizes.medium),
+                        child: AutofillGroup(
+                          child: Form(
+                            key: _form,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  AppStrings.register,
+                                  style:
+                                      Theme.of(context).textTheme.headlineSmall,
                                 ),
-                                validator: ValidationUtils.fullName,
-                              ),
-                              const SizedBox(height: AppSizes.gap),
-                              TextFormField(
-                                controller: _email,
-                                enabled: !controller.busy,
-                                keyboardType: TextInputType.emailAddress,
-                                autofillHints: const [AutofillHints.email],
-                                decoration: const InputDecoration(
-                                  labelText: AppStrings.email,
-                                  prefixIcon: Icon(AppAssets.emailIcon),
-                                ),
-                                validator: ValidationUtils.email,
-                              ),
-                              const SizedBox(height: AppSizes.gap),
-                              TextFormField(
-                                controller: _phone,
-                                enabled: !controller.busy,
-                                keyboardType: TextInputType.phone,
-                                autofillHints: const [
-                                  AutofillHints.telephoneNumber
-                                ],
-                                decoration: const InputDecoration(
-                                  labelText: AppStrings.phoneOptional,
-                                  prefixIcon: Icon(AppAssets.phoneIcon),
-                                ),
-                                validator: ValidationUtils.optionalPhone,
-                              ),
-                              const SizedBox(height: AppSizes.gap),
-                              TextFormField(
-                                controller: _password,
-                                enabled: !controller.busy,
-                                obscureText: _obscurePassword,
-                                autofillHints: const [
-                                  AutofillHints.newPassword
-                                ],
-                                decoration: InputDecoration(
-                                  labelText: AppStrings.password,
-                                  helperText: AppStrings.passwordRulesHint,
-                                  helperMaxLines: 2,
-                                  prefixIcon:
-                                      const Icon(AppAssets.passwordIcon),
-                                  suffixIcon: IconButton(
-                                    tooltip: AppStrings.togglePassword,
-                                    onPressed: () => setState(() =>
-                                        _obscurePassword = !_obscurePassword),
-                                    icon: Icon(_obscurePassword
-                                        ? AppAssets.showPasswordIcon
-                                        : AppAssets.hidePasswordIcon),
+                                const SizedBox(height: AppSizes.small),
+                                const Text(AppStrings.registerSubtitle),
+                                const SizedBox(height: AppSizes.medium),
+                                TextFormField(
+                                  controller: _fullName,
+                                  enabled: !controller.busy,
+                                  textCapitalization: TextCapitalization.words,
+                                  textInputAction: TextInputAction.next,
+                                  autofillHints: const [AutofillHints.name],
+                                  decoration: const InputDecoration(
+                                    labelText: AppStrings.fullName,
+                                    prefixIcon: Icon(AppAssets.profileIcon),
                                   ),
+                                  validator: ValidationUtils.fullName,
                                 ),
-                                validator: ValidationUtils.strongPassword,
-                              ),
-                              const SizedBox(height: AppSizes.gap),
-                              TextFormField(
-                                controller: _confirm,
-                                enabled: !controller.busy,
-                                obscureText: _obscureConfirm,
-                                decoration: InputDecoration(
-                                  labelText: AppStrings.confirmPassword,
-                                  prefixIcon:
-                                      const Icon(AppAssets.passwordIcon),
-                                  suffixIcon: IconButton(
-                                    tooltip: AppStrings.togglePassword,
-                                    onPressed: () => setState(() =>
-                                        _obscureConfirm = !_obscureConfirm),
-                                    icon: Icon(_obscureConfirm
-                                        ? AppAssets.showPasswordIcon
-                                        : AppAssets.hidePasswordIcon),
+                                const SizedBox(height: AppSizes.gap),
+                                TextFormField(
+                                  controller: _email,
+                                  enabled: !controller.busy,
+                                  keyboardType: TextInputType.emailAddress,
+                                  textInputAction: TextInputAction.next,
+                                  autofillHints: const [AutofillHints.email],
+                                  decoration: const InputDecoration(
+                                    labelText: AppStrings.email,
+                                    prefixIcon: Icon(AppAssets.emailIcon),
                                   ),
+                                  validator: ValidationUtils.email,
                                 ),
-                                validator: (value) =>
-                                    ValidationUtils.confirmPassword(
-                                        value, _password.text),
-                              ),
-                              if (controller.error != null)
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.only(top: AppSizes.gap),
-                                  child: Text(
-                                    controller.error!,
-                                    style: TextStyle(
-                                      color:
-                                          Theme.of(context).colorScheme.error,
+                                const SizedBox(height: AppSizes.gap),
+                                TextFormField(
+                                  controller: _phone,
+                                  enabled: !controller.busy,
+                                  keyboardType: TextInputType.phone,
+                                  textInputAction: TextInputAction.next,
+                                  autofillHints: const [
+                                    AutofillHints.telephoneNumber
+                                  ],
+                                  decoration: const InputDecoration(
+                                    labelText: AppStrings.phoneOptional,
+                                    prefixIcon: Icon(AppAssets.phoneIcon),
+                                  ),
+                                  validator: ValidationUtils.optionalPhone,
+                                ),
+                                const SizedBox(height: AppSizes.gap),
+                                TextFormField(
+                                  controller: _password,
+                                  enabled: !controller.busy,
+                                  obscureText: _obscurePassword,
+                                  textInputAction: TextInputAction.next,
+                                  autofillHints: const [
+                                    AutofillHints.newPassword
+                                  ],
+                                  decoration: InputDecoration(
+                                    labelText: AppStrings.password,
+                                    helperText: AppStrings.passwordRulesHint,
+                                    helperMaxLines: 2,
+                                    prefixIcon:
+                                        const Icon(AppAssets.passwordIcon),
+                                    suffixIcon: Focus(
+                                      canRequestFocus: false,
+                                      descendantsAreFocusable: false,
+                                      child: IconButton(
+                                        tooltip: AppStrings.togglePassword,
+                                        onPressed: () => setState(() =>
+                                            _obscurePassword =
+                                                !_obscurePassword),
+                                        icon: Icon(_obscurePassword
+                                            ? AppAssets.showPasswordIcon
+                                            : AppAssets.hidePasswordIcon),
+                                      ),
                                     ),
                                   ),
+                                  validator: ValidationUtils.strongPassword,
                                 ),
-                              if (controller.error ==
-                                  AppStrings.registerConflict)
+                                const SizedBox(height: AppSizes.gap),
+                                TextFormField(
+                                  controller: _confirm,
+                                  enabled: !controller.busy,
+                                  obscureText: _obscureConfirm,
+                                  textInputAction: TextInputAction.done,
+                                  onFieldSubmitted: (_) => _submit(),
+                                  decoration: InputDecoration(
+                                    labelText: AppStrings.confirmPassword,
+                                    prefixIcon:
+                                        const Icon(AppAssets.passwordIcon),
+                                    suffixIcon: Focus(
+                                      canRequestFocus: false,
+                                      descendantsAreFocusable: false,
+                                      child: IconButton(
+                                        tooltip: AppStrings.togglePassword,
+                                        onPressed: () => setState(() =>
+                                            _obscureConfirm = !_obscureConfirm),
+                                        icon: Icon(_obscureConfirm
+                                            ? AppAssets.showPasswordIcon
+                                            : AppAssets.hidePasswordIcon),
+                                      ),
+                                    ),
+                                  ),
+                                  validator: (value) =>
+                                      ValidationUtils.confirmPassword(
+                                          value, _password.text),
+                                ),
+                                if (controller.error != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                        top: AppSizes.gap),
+                                    child: Text(
+                                      controller.error!,
+                                      style: TextStyle(
+                                        color:
+                                            Theme.of(context).colorScheme.error,
+                                      ),
+                                    ),
+                                  ),
+                                if (controller.error ==
+                                    AppStrings.registerConflict)
+                                  TextButton(
+                                    onPressed: controller.busy
+                                        ? null
+                                        : () => context.go(
+                                            AppRoutes.verifyEmailFor(_email.text
+                                                .trim()
+                                                .toLowerCase())),
+                                    child:
+                                        const Text(AppStrings.verifyEmailTitle),
+                                  ),
+                                const SizedBox(height: AppSizes.page),
+                                AppButton(
+                                  label: AppStrings.registerAction,
+                                  busy: controller.busy,
+                                  onPressed: _submit,
+                                ),
+                                const SizedBox(height: AppSizes.small),
                                 TextButton(
                                   onPressed: controller.busy
                                       ? null
-                                      : () => context.go(
-                                          AppRoutes.verifyEmailFor(_email.text
-                                              .trim()
-                                              .toLowerCase())),
+                                      : () => context.go(AppRoutes.login),
                                   child:
-                                      const Text(AppStrings.verifyEmailTitle),
+                                      const Text(AppStrings.hasAccountPrompt),
                                 ),
-                              const SizedBox(height: AppSizes.page),
-                              AppButton(
-                                label: AppStrings.registerAction,
-                                busy: controller.busy,
-                                onPressed: _submit,
-                              ),
-                              const SizedBox(height: AppSizes.small),
-                              TextButton(
-                                onPressed: controller.busy
-                                    ? null
-                                    : () => context.go(AppRoutes.login),
-                                child: const Text(AppStrings.hasAccountPrompt),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
