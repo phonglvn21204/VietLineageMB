@@ -10,11 +10,12 @@ import '../../shared_ui/constants/app_strings.dart';
 import '../common/paged_controller.dart';
 
 class DonationOperationsController extends ChangeNotifier {
-  DonationOperationsController(this.repository, this.id) {
+  DonationOperationsController(this.repository, this.id, {this.paymentOnly = false}) {
     refunds = PagedController(_refundPage);
   }
   final DonationRepository repository;
   final int id;
+  final bool paymentOnly;
   late final PagedController<RefundRequest> refunds;
   Donation? donation;
   bool owner = false, busy = false, _disposed = false;
@@ -54,6 +55,7 @@ class DonationOperationsController extends ChangeNotifier {
     sandboxPaymentEnabled = false;
     _manualAllowed.clear();
     ownerError = null;
+    if (paymentOnly) return;
     try {
       final allowed = await repository.isOwner();
       if (active) owner = allowed;
@@ -153,7 +155,7 @@ class DonationOperationsController extends ChangeNotifier {
   Future<({Donation donation, RefundRequest? request, SandboxState state})>
       _freshSandbox(RefundRequest? request) async {
     final source = _sandbox;
-    if (!active || source == null) {
+    if (!active || source == null || (paymentOnly && request != null)) {
       throw const AppFailure(AppStrings.sandboxUnavailable);
     }
     final current = await repository.detail(id);
@@ -192,6 +194,7 @@ class DonationOperationsController extends ChangeNotifier {
 
   Future<SandboxState> sandboxState([RefundRequest? request]) async {
     final fresh = await _freshSandbox(request);
+    if (paymentOnly && active) donation = fresh.donation;
     _sandboxReview = (donation: fresh.donation, request: fresh.request);
     return fresh.state;
   }
@@ -295,6 +298,7 @@ class DonationOperationsController extends ChangeNotifier {
       !busy &&
       !uncertain &&
       !sandboxUncertain &&
+      !paymentOnly &&
       donation != null &&
       error == null &&
       (!(action == DonationOperation.releaseRefund ||

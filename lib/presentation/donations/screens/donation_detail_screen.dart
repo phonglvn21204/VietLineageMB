@@ -13,6 +13,8 @@ import '../../../shared_ui/widgets/feedback_views.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 import '../widgets/donation_amount.dart';
 import '../widgets/payment_instructions.dart';
+import '../widgets/sandbox_payment_form.dart';
+import '../../../domain/repositories/donation_sandbox_repository.dart';
 
 class DonationDetailScreen extends StatefulWidget {
   const DonationDetailScreen(
@@ -128,6 +130,19 @@ class _DonationDetailScreenState extends State<DonationDetailScreen>
                       PaymentInstructions(
                           value: controller.instructions!,
                           expired: controller.expired),
+                    if (donation.pending &&
+                        donation.donorId == widget.repository.userId &&
+                        controller.instructions != null &&
+                        widget.repository is DonationSandboxRepository)
+                      SandboxPaymentForm(
+                        key: ValueKey((donation.clanId, donation.id, widget.repository.userId)),
+                        repository: widget.repository,
+                        donationId: donation.id,
+                        version: donation.version,
+                        expired: controller.expired,
+                        unavailable: controller.error != null,
+                        onCheck: _check,
+                      ),
                     if (donation.pending)
                       const Text(AppStrings.donationPendingNotice),
                     if (donation.origin == 'MVP_RECORDED')
