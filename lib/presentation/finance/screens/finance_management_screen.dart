@@ -17,6 +17,8 @@ import '../widgets/finance_command_dialog.dart';
 import '../widgets/finance_record_detail.dart';
 import '../widgets/finance_books.dart';
 import '../widgets/finance_settlement_panel.dart';
+import '../../../domain/repositories/event_finance_repository.dart';
+import 'event_finance_screen.dart';
 import '../../../domain/repositories/donation_repository.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/app_routes.dart';
@@ -28,11 +30,17 @@ class FinanceManagementScreen extends StatefulWidget {
       required this.eventId,
       required this.events,
       required this.repository,
-      this.donations});
+      this.donations,
+      this.reportRepository,
+      this.embeddedTab,
+      this.onTabChanged});
   final int clanId, eventId;
   final EventFeatureRepository events;
   final FinanceManagementRepository repository;
   final DonationRepository? donations;
+  final EventFinanceRepository? reportRepository;
+  final int? embeddedTab;
+  final ValueChanged<int>? onTabChanged;
   @override
   State<FinanceManagementScreen> createState() =>
       _FinanceManagementScreenState();
@@ -43,6 +51,16 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
       widget.clanId, widget.eventId, widget.events, widget.repository,
       donations: widget.donations);
   int _tab = 0;
+  int get _activeTab => widget.embeddedTab ?? _tab;
+
+  void _selectTab(int tab) {
+    if (widget.embeddedTab != null) {
+      widget.onTabChanged?.call(tab);
+    } else {
+      setState(() => _tab = tab);
+    }
+  }
+
   String _settlementReason = '';
   final _progressDrafts = <int, String>{};
   @override
@@ -271,9 +289,9 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
       case 'SETTLE':
         await _action('/plan', 'PLAN', plan.id, plan.version, result.action);
       case 'CASH':
-        setState(() => _tab = 1);
+        _selectTab(1);
       case 'EXPENSE':
-        setState(() => _tab = 2);
+        _selectTab(2);
       case 'CAMPAIGN':
         await context
             .push<void>(AppRoutes.donationCampaign(widget.clanId, result.id!));
@@ -574,61 +592,112 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
                               ]),
                             ]))))),
       ]);
+  Widget _reportView(FinancePlan plan) {
+    final repository = widget.reportRepository;
+    if (repository == null) return _planView(plan);
+    return EventFinanceScreen(
+      repository: repository,
+      embeddedTab: 3,
+      reportActions: [
+        if (const {'FUNDRAISING', 'CLOSED'}.contains(plan.state))
+          OutlinedButton(
+              onPressed: controller.canWrite ? () => _settlement(plan) : null,
+              child: const Text(AppStrings.financeSettlementGuide)),
+        if (controller.reader != null)
+          OutlinedButton(
+              onPressed: () => _books(plan),
+              child: const Text(AppStrings.financeBooks)),
+      ],
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final content = ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        if (controller.busy) return const LoadingView();
+        if (controller.uncertain) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(controller.error ?? AppStrings.donationUncertain),
+                FilledButton(
+                  onPressed: controller.retry,
+                  child: const Text(AppStrings.financeRetryIntent),
+                ),
+              ],
+            ),
+          );
+        }
+        if (controller.error != null || !controller.owner) {
+          return ErrorRetryView(
+            message: controller.error ?? AppStrings.forbidden,
+            onRetry: controller.open,
+          );
+        }
+        final plan = controller.plan;
+        if (plan == null) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(AppStrings.financePlanNotVisible),
+                if (controller.missing &&
+                    controller.event?.status != 'CANCELLED')
+                  FilledButton(
+                    onPressed: !controller.canWrite
+                        ? null
+                        : _activeTab == 0
+                            ? _plan
+                            : () => _selectTab(0),
+                    child: Text(_activeTab == 0
+                        ? AppStrings.financeCreatePlan
+                        : AppStrings.financePlan),
+                  ),
+              ],
+            ),
+          );
+        }
+        return Column(
+          children: [
+            if (widget.embeddedTab == null)
+              Wrap(
+                spacing: AppSizes.small,
+                children: [
+                  for (final entry in [
+                    AppStrings.financePlan,
+                    AppStrings.financeOwnerCash,
+                    AppStrings.financeExpenses,
+                  ].indexed)
+                    ChoiceChip(
+                      label: Text(entry.$2),
+                      selected: _activeTab == entry.$1,
+                      onSelected: (_) => _selectTab(entry.$1),
+                    ),
+                ],
+              ),
+            Expanded(
+              child: switch (_activeTab) {
+                1 => _cashView(plan),
+                2 => _expensesView(plan),
+                3 => _reportView(plan),
+                _ => _planView(plan),
+              },
+            ),
+            TextButton(
+              onPressed: controller.open,
+              child: const Text(AppStrings.donationCheck),
+            ),
+          ],
+        );
+      },
+    );
+    if (widget.embeddedTab != null) return content;
+    return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.financeManage)),
-      body: SafeArea(
-          child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) {
-                if (controller.busy) return const LoadingView();
-                if (controller.uncertain) {
-                  return Center(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(controller.error ?? AppStrings.donationUncertain),
-                    FilledButton(
-                        onPressed: controller.retry,
-                        child: const Text(AppStrings.financeRetryIntent))
-                  ]));
-                }
-                if (controller.error != null || !controller.owner) {
-                  return ErrorRetryView(
-                      message: controller.error ?? AppStrings.forbidden,
-                      onRetry: controller.open);
-                }
-                final plan = controller.plan;
-                if (plan == null) {
-                  return Center(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const Text(AppStrings.financePlanNotVisible),
-                    if (controller.missing &&
-                        controller.event?.status != 'CANCELLED')
-                      FilledButton(
-                          onPressed: controller.canWrite ? _plan : null,
-                          child: const Text(AppStrings.financeCreatePlan)),
-                  ]));
-                }
-                return Column(children: [
-                  Wrap(spacing: AppSizes.small, children: [
-                    for (final entry in [
-                      AppStrings.financePlan,
-                      AppStrings.financeOwnerCash,
-                      AppStrings.financeExpenses
-                    ].indexed)
-                      ChoiceChip(
-                          label: Text(entry.$2),
-                          selected: _tab == entry.$1,
-                          onSelected: (_) => setState(() => _tab = entry.$1))
-                  ]),
-                  Expanded(
-                      child: switch (_tab) {
-                    1 => _cashView(plan),
-                    2 => _expensesView(plan),
-                    _ => _planView(plan)
-                  }),
-                  TextButton(
-                      onPressed: controller.open,
-                      child: const Text(AppStrings.donationCheck)),
-                ]);
-              })));
+      body: SafeArea(child: content),
+    );
+  }
 }
