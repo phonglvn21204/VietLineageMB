@@ -16,7 +16,10 @@ abstract final class AppSizes {
   static const heroTitleSize = 28.0;
   static const heroDecodeWidth = 1200;
   static const accentThickness = 3.0;
-  static const navigationRadius = 36.0;
+  static const navigationRadius = 28.0;
+  static const navigationHeight = 64.0;
+  static const navigationLargeTextHeight = 80.0;
+  static const navigationIconSize = 22.0;
   static const decorationSize = 100.0;
   static const profileCoverHeight = 132.0;
   static const buttonHeight = 48.0;

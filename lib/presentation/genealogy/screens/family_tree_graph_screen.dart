@@ -6,6 +6,9 @@ import '../../../app/app_routes.dart';
 import '../../../application/genealogy/tree_graph_controller.dart';
 import '../../../domain/genealogy/tree_layout_engine.dart';
 import '../../../domain/models/family_graph.dart';
+import '../../../domain/models/request_center.dart';
+import '../../../domain/repositories/request_center_repository.dart';
+import '../../feedback/screens/feedback_action_screen.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
@@ -16,7 +19,8 @@ import '../widgets/generation_directory_view.dart';
 import '../widgets/member_quick_sheet.dart';
 
 class FamilyTreeGraphScreen extends StatelessWidget {
-  const FamilyTreeGraphScreen({super.key});
+  const FamilyTreeGraphScreen({super.key, this.requests});
+  final RequestCenterRepository? requests;
 
   Future<void> _openQuickSheet(
     BuildContext context,
@@ -33,6 +37,29 @@ class FamilyTreeGraphScreen extends StatelessWidget {
       builder: (sheetContext) => MemberQuickSheet(
         node: node,
         graph: graph,
+        onReport: requests == null
+            ? null
+            : () {
+                Navigator.of(sheetContext).pop();
+                openTargetReport(
+                    context,
+                    requests!,
+                    FeedbackTarget.member(
+                        controller.treeId, node.id, node.fullName));
+              },
+        onProposal: requests == null
+            ? null
+            : () {
+                Navigator.of(sheetContext).pop();
+                openMemberSuggestion(
+                    context, requests!, controller.treeId, node.id);
+              },
+        onReportRelationship: requests == null
+            ? null
+            : () {
+                Navigator.of(sheetContext).pop();
+                openRelationshipReport(context, requests!, graph, node.id);
+              },
         onViewDetail: () {
           Navigator.of(sheetContext).pop();
           GoRouter.maybeOf(context)?.push(

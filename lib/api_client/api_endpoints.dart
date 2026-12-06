@@ -9,6 +9,8 @@ abstract final class ApiEndpoints {
       '${clanWebsite(clanId)}/content';
   static const myReports = '/reports/me';
   static String myReport(int id) => '$myReports/$id';
+  static String clanReport(int clanId, int id) => '${clanReports(clanId)}/$id';
+  static String treeProposals(int treeId) => '${familyTree(treeId)}/proposals';
   static String publicAlbums(String slug) =>
       '/public/clan-websites/${Uri.encodeComponent(slug)}/albums';
   static String publicAlbum(String slug, int id) => '${publicAlbums(slug)}/$id';

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../application/member_tools/member_tools_controller.dart';
+import '../../../application/member_tools/request_center_controller.dart';
+import '../widgets/request_center_body.dart';
 import '../../../domain/repositories/member_tools_repository.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
@@ -11,9 +13,10 @@ import '../../../shared_ui/widgets/paged_list.dart';
 import '../../../shared_ui/widgets/workspace_heading.dart';
 
 class MemberReportsScreen extends StatefulWidget {
-  const MemberReportsScreen({super.key, required this.tools});
+  const MemberReportsScreen({super.key, required this.tools, this.center});
 
   final MemberToolsController tools;
+  final RequestCenterController? center;
 
   @override
   State<MemberReportsScreen> createState() => _MemberReportsScreenState();
@@ -21,12 +24,23 @@ class MemberReportsScreen extends StatefulWidget {
 
 class _MemberReportsScreenState extends State<MemberReportsScreen> {
   late final _reports = widget.tools.openReports();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.center?.open();
+  }
+
   bool _checkingTarget = false;
   String? _targetError;
 
   @override
   void dispose() {
-    _reports.dispose();
+    if (widget.center == null) {
+      _reports.dispose();
+    } else {
+      widget.center!.dispose();
+    }
     super.dispose();
   }
 
@@ -51,7 +65,11 @@ class _MemberReportsScreenState extends State<MemberReportsScreen> {
     if (sent == true && mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text(AppStrings.feedbackSent)));
-      await _reports.refresh();
+      if (widget.center case final center?) {
+        await center.open();
+      } else {
+        await _reports.refresh();
+      }
     }
   }
 
@@ -59,42 +77,48 @@ class _MemberReportsScreenState extends State<MemberReportsScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text(AppStrings.feedbackTitle)),
         body: SafeArea(
-          child: PagedList<ReportReceipt>(
-            controller: _reports,
-            emptyText: AppStrings.noReports,
-            header: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const WorkspaceHeading(
-                    title: AppStrings.feedbackTitle,
-                    description: AppStrings.feedbackTracking,
-                    icon: AppAssets.feedbackIcon,
-                  ),
-                  const SizedBox(height: AppSizes.gap),
-                  FilledButton(
-                      onPressed: _checkingTarget ? null : _compose,
-                      child: Text(_checkingTarget
-                          ? AppStrings.loading
-                          : AppStrings.sendFeedback)),
-                  if (_targetError case final String message)
-                    Text(message,
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.error)),
-                  const SizedBox(height: AppSizes.medium),
-                  Text(AppStrings.feedbackMine,
-                      style: Theme.of(context).textTheme.titleMedium),
-                ]),
-            itemBuilder: (context, item) => Card(
-                child: ListTile(
-              title: Text(AppStrings.reportNumber(item.id)),
-              subtitle: Text(AppStrings.reportStatus(item.status)),
-              trailing: const Icon(AppAssets.nextIcon),
-              onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(
-                builder: (_) =>
-                    _ReportDetailScreen(tools: widget.tools, id: item.id),
-              )),
-            )),
-          ),
+          child: widget.center != null
+              ? RequestCenterBody(
+                  center: widget.center!,
+                  onCompose: _checkingTarget ? null : _compose,
+                  targetError: _targetError)
+              : PagedList<ReportReceipt>(
+                  controller: _reports,
+                  emptyText: AppStrings.noReports,
+                  header: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const WorkspaceHeading(
+                          title: AppStrings.feedbackTitle,
+                          description: AppStrings.feedbackTracking,
+                          icon: AppAssets.feedbackIcon,
+                        ),
+                        const SizedBox(height: AppSizes.gap),
+                        FilledButton(
+                            onPressed: _checkingTarget ? null : _compose,
+                            child: Text(_checkingTarget
+                                ? AppStrings.loading
+                                : AppStrings.sendFeedback)),
+                        if (_targetError case final String message)
+                          Text(message,
+                              style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error)),
+                        const SizedBox(height: AppSizes.medium),
+                        Text(AppStrings.feedbackMine,
+                            style: Theme.of(context).textTheme.titleMedium),
+                      ]),
+                  itemBuilder: (context, item) => Card(
+                      child: ListTile(
+                    title: Text(AppStrings.reportNumber(item.id)),
+                    subtitle: Text(AppStrings.reportStatus(item.status)),
+                    trailing: const Icon(AppAssets.nextIcon),
+                    onTap: () =>
+                        Navigator.of(context).push<void>(MaterialPageRoute(
+                      builder: (_) =>
+                          _ReportDetailScreen(tools: widget.tools, id: item.id),
+                    )),
+                  )),
+                ),
         ),
       );
 }

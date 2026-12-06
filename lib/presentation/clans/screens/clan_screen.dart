@@ -13,8 +13,9 @@ import '../../../shared_ui/widgets/paged_list.dart';
 import '../widgets/clan_card.dart';
 
 class ClanScreen extends StatefulWidget {
-  const ClanScreen({super.key, this.selectionNotice});
+  const ClanScreen({super.key, this.selectionNotice, this.openEvents = false});
   final String? selectionNotice;
+  final bool openEvents;
 
   @override
   State<ClanScreen> createState() => _ClanScreenState();
@@ -76,7 +77,10 @@ class _ClanScreenState extends State<ClanScreen> {
           ],
         ),
         itemBuilder: (context, clan) => ClanCard(
-            clan: clan, onTap: () => context.go(AppRoutes.workspace(clan.id))),
+            clan: clan,
+            onTap: () => context.go(widget.openEvents
+                ? AppRoutes.workspaceEvents(clan.id)
+                : AppRoutes.workspace(clan.id))),
       )),
     );
   }

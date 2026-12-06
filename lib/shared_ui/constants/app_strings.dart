@@ -636,6 +636,19 @@ abstract final class AppStrings {
   static const donationNotBankBalance =
       'Số ghi nhận trong sổ, không phải số dư ngân hàng.';
   static const donationCreate = 'Tạo khoản đóng góp';
+  static const donationQuickAdd = 'Thêm đóng góp';
+  static const donationSelectCampaign = 'Chọn đợt đang tiếp nhận đóng góp';
+  static const donationNoOpenCampaign =
+      'Chưa có đợt đang mở và có tài khoản quỹ hợp lệ.';
+  static const storageOriginBlocked =
+      'Địa chỉ kho lưu trữ chưa được phép trong cấu hình ứng dụng. Hãy kiểm tra STORAGE_ALLOWED_ORIGINS.';
+  static const storageTicketExpired =
+      'Liên kết tải ảnh đã hết hạn. Hãy chọn lại ảnh để lấy liên kết mới.';
+  static const storageTicketRejected =
+      'Kho lưu trữ từ chối liên kết đã ký. Hãy thử lại với liên kết mới hoặc kiểm tra cấu hình kho.';
+  static const storageNetworkFailed =
+      'Không kết nối được kho lưu trữ. Hãy kiểm tra mạng và địa chỉ kho.';
+  static const graphFitAll = 'Thu vừa toàn bộ sơ đồ';
   static const donationAmountVnd = 'Số tiền (VND)';
   static const donationAmountInvalid =
       'Nhập số nguyên từ 1 đến 999.999.999.999 đồng.';
@@ -811,6 +824,10 @@ abstract final class AppStrings {
       };
   static String reportReason(String code) => switch (code) {
         'CONTENT_INACCURACY' => 'Nội dung chưa chính xác',
+        'PROFILE_INACCURACY' => 'Thông tin hồ sơ chưa chính xác',
+        'DUPLICATE_PROFILE' => 'Hồ sơ trùng lặp',
+        'RELATIONSHIP_INACCURACY' => 'Quan hệ chưa chính xác',
+        'INVALID_RELATIONSHIP' => 'Quan hệ không hợp lệ',
         'PRIVACY_CONCERN' => 'Vấn đề quyền riêng tư',
         'INAPPROPRIATE_CONTENT' => 'Nội dung không phù hợp',
         _ => 'Lý do khác',
@@ -828,11 +845,91 @@ abstract final class AppStrings {
   static const feedbackTracking =
       'Theo dõi ý kiến bạn đã gửi và kết quả xử lý.';
   static const feedbackMine = 'Phản ánh của tôi';
+  static const feedbackClan = 'Phản ánh về dòng họ';
+  static const feedbackTwoWays = 'Hai cách góp ý, hai luồng xử lý rõ ràng';
+  static const feedbackTwoWaysHelp =
+      'Phản ánh: báo thông tin cần kiểm tra, không tự sửa hồ sơ. Đề xuất chỉnh sửa: gia phả chỉ cập nhật khi quản trị viên duyệt.';
+  static const feedbackWaiting = 'Ý kiến đang chờ';
+  static const feedbackResolved = 'Đã có kết quả';
+  static const feedbackSearch = 'Tìm theo tên hồ sơ hoặc nội dung...';
+  static const feedbackAllStatuses = 'Tất cả trạng thái';
+  static const feedbackNoMatch = 'Không có yêu cầu phù hợp.';
+  static const feedbackNoProposals = 'Bạn chưa có đề xuất chỉnh sửa.';
+  static const feedbackNoClanReports = 'Chưa có phản ánh về dòng họ.';
+  static const feedbackRedacted =
+      'Nội dung không khả dụng theo quyền hiện tại.';
+  static const feedbackResultsIncomplete =
+      'Một số dữ liệu chưa tải được. Số lượng chưa đầy đủ.';
+  static const feedbackTree = 'Cây gia phả';
+  static const feedbackAllTrees = 'Tất cả cây gia phả';
+  static const feedbackMemberReport = 'Phản ánh hồ sơ';
+  static const feedbackRelationshipReport = 'Phản ánh quan hệ';
+  static const feedbackChooseRelation = 'Chọn quan hệ cần phản ánh';
+  static const feedbackProposalTitle = 'Đề xuất chỉnh sửa hồ sơ';
+  static const feedbackProposalSent =
+      'Đã gửi đề xuất, chờ quản trị viên duyệt.';
+  static const feedbackProposalNoChange = 'Hãy thay đổi ít nhất một nội dung.';
+  static const feedbackCurrentValue = 'Hiện tại';
+  static const feedbackProposedValue = 'Đề xuất';
+  static const feedbackProposalReason = 'Lý do đề xuất';
+  static const feedbackProposalPendingHelp =
+      'Chỉ gửi đề xuất. Hồ sơ hiện tại không bị thay đổi.';
+  static const feedbackProposalHistoricalHelp =
+      'Nội dung được đề xuất; API không trả bản gốc lịch sử.';
+  static const feedbackSelectReason = 'Chọn lý do';
+  static const feedbackPreviewChanges = 'Kiểm tra thay đổi trước khi gửi';
+  static const feedbackSubmitProposal = 'Gửi đề xuất';
+  static const feedbackRequired = 'Thông tin bắt buộc hoặc vượt giới hạn.';
+  static const feedbackSubmitUncertain =
+      'Chưa xác định được yêu cầu đã ghi nhận hay chưa. Kiểm tra danh sách trước khi gửi lại.';
+  static const feedbackProposalNotAvailable =
+      'Không thể gửi đề xuất cho hồ sơ này.';
+  static String feedbackProposalNumber(int id) => 'Đề xuất #$id';
+  static String feedbackMemberTarget(String name) => 'Hồ sơ: $name';
+  static String feedbackRelationTarget(String from, String to) => '$from – $to';
+  static String feedbackTargetType(String type) => switch (type) {
+        'CLAN_WEBSITE' => 'Trang dòng họ',
+        'FAMILY_MEMBER' => 'Hồ sơ thành viên',
+        'FAMILY_RELATIONSHIP' => 'Quan hệ gia phả',
+        'POST' => 'Bài viết',
+        _ => memberUnknown,
+      };
+  static String feedbackProposalStatus(String status) => switch (status) {
+        'PENDING' => 'Chờ duyệt',
+        'APPROVED' => 'Đã duyệt',
+        'REJECTED' => 'Từ chối',
+        'CANCELLED' => 'Đã hủy',
+        'DRAFT' => 'Bản nháp',
+        _ => unknownStatus,
+      };
+  static String feedbackField(String name) => switch (name) {
+        'fullName' => fullName,
+        'hometown' => memberHometown,
+        'biography' => memberBiography,
+        _ => memberPersonalInfo,
+      };
   static const feedbackProposals = 'Đề xuất chỉnh sửa';
   static const feedbackProposalHelp =
       'Gửi đề xuất từ hồ sơ thành viên khi chức năng được kết nối.';
   static const feedbackPreview = 'Soạn phản ánh';
-  static const notificationSearch = 'Tìm thông báo';
+  static const notificationSearch = 'Tìm theo tên sự kiện...';
+  static const notificationAllClans = 'Tất cả dòng họ';
+  static const notificationNewest = 'Mới nhất trước';
+  static const notificationOldest = 'Cũ nhất trước';
+  static const notificationMarkLoaded = 'Đánh dấu thông báo đã tải là đã đọc';
+  static const notificationMarkAll = 'Đánh dấu tất cả đã đọc';
+  static const notificationEmptyTitle = 'Bạn chưa có thông báo';
+  static const notificationEmptyHint =
+      'Lời nhắc sự kiện của dòng họ sẽ xuất hiện ở đây khi tới lịch.';
+  static const notificationViewCalendar = 'Xem lịch sự kiện';
+  static const notificationLookupFailed =
+      'Một số sự kiện không còn truy cập được hoặc chưa tải được thông tin. Hãy làm mới.';
+  static const notificationPartial =
+      'Chỉ đếm và lọc thông báo đã tải. Tải thêm để xem các kết quả còn lại.';
+  static String notificationCount(String label, int count, bool complete) =>
+      '$label ($count${complete ? '' : '+'})';
+  static String notificationShown(int shown, int total) =>
+      'Hiển thị $shown trong $total thông báo đã tải';
   static const notificationAll = 'Tất cả';
   static const notificationUnread = 'Chưa đọc';
   static const notificationNoMatch = 'Không có thông báo phù hợp.';

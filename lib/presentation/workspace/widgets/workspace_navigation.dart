@@ -16,9 +16,9 @@ class WorkspaceNavigation extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSizes.gap,
-            AppSizes.small,
+            AppSizes.tiny,
             AppSizes.gap,
-            AppSizes.small,
+            AppSizes.tiny,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppSizes.navigationRadius),
@@ -28,6 +28,10 @@ class WorkspaceNavigation extends StatelessWidget {
       );
 
   Widget _navigation(BuildContext context) => NavigationBar(
+        height: MediaQuery.textScalerOf(context).scale(AppSizes.labelSize) >
+                AppSizes.bodySize
+            ? AppSizes.navigationLargeTextHeight
+            : AppSizes.navigationHeight,
         labelBehavior:
             MediaQuery.textScalerOf(context).scale(AppSizes.labelSize) >
                     AppSizes.bodySize
@@ -37,13 +41,19 @@ class WorkspaceNavigation extends StatelessWidget {
         onDestinationSelected: (index) => onSelect(WorkspaceTab.values[index]),
         destinations: const [
           NavigationDestination(
-              icon: Icon(AppAssets.homeIcon), label: AppStrings.home),
+              icon: Icon(AppAssets.homeIcon, size: AppSizes.navigationIconSize),
+              label: AppStrings.home),
           NavigationDestination(
-              icon: Icon(AppAssets.treeIcon), label: AppStrings.genealogy),
+              icon: Icon(AppAssets.treeIcon, size: AppSizes.navigationIconSize),
+              label: AppStrings.genealogy),
           NavigationDestination(
-              icon: Icon(AppAssets.eventIcon), label: AppStrings.events),
+              icon:
+                  Icon(AppAssets.eventIcon, size: AppSizes.navigationIconSize),
+              label: AppStrings.events),
           NavigationDestination(
-              icon: Icon(AppAssets.profileIcon), label: AppStrings.profile),
+              icon: Icon(AppAssets.profileIcon,
+                  size: AppSizes.navigationIconSize),
+              label: AppStrings.profile),
         ],
       );
 }

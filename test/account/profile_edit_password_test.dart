@@ -309,6 +309,34 @@ void main() {
       expect(requests.map((r) => r.method), ['POST']);
     });
 
+    test('expired avatar ticket fails before uploading', () async {
+      final requests = <RequestOptions>[];
+      final api = await stubApi(
+          requests,
+          backend({
+            'expiresAt': DateTime.now()
+                .subtract(const Duration(minutes: 1))
+                .toUtc()
+                .toIso8601String(),
+          }));
+      await expectLater(RestAccountRepository(api).uploadAvatar(jpeg),
+          _failsWith(AppStrings.storageTicketExpired));
+      expect(requests.map((r) => r.method), ['POST']);
+    });
+
+    test('unconfigured storage origin is rejected before sending photo',
+        () async {
+      final requests = <RequestOptions>[];
+      final api = await stubApi(
+          requests,
+          backend({
+            'uploadUrl': 'https://untrusted.example.test/path?signature=fake',
+          }));
+      await expectLater(RestAccountRepository(api).uploadAvatar(jpeg),
+          _failsWith(AppStrings.storageOriginBlocked));
+      expect(requests.map((r) => r.method), ['POST']);
+    });
+
     test('refuses a ticket that asks for an Authorization header', () async {
       final requests = <RequestOptions>[];
       final api = await stubApi(

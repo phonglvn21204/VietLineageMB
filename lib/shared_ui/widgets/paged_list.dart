@@ -12,6 +12,10 @@ class PagedList<T> extends StatelessWidget {
       required this.emptyText,
       this.header,
       this.matches,
+      this.compare,
+      this.emptyBuilder,
+      this.groupKey,
+      this.groupHeader,
       this.adaptiveGrid = false});
   final PagedController<T> controller;
   final Widget Function(BuildContext, T) itemBuilder;
@@ -19,15 +23,21 @@ class PagedList<T> extends StatelessWidget {
   final Widget? header;
   final bool Function(T)? matches;
   final bool adaptiveGrid;
+  final int Function(T, T)? compare;
+  final WidgetBuilder? emptyBuilder;
+  final String Function(T)? groupKey;
+  final Widget Function(BuildContext, String)? groupHeader;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
           final filter = matches;
-          final items = filter == null
-              ? controller.items
-              : controller.items.where(filter).toList();
+          final items = (filter == null
+                  ? controller.items
+                  : controller.items.where(filter))
+              .toList();
+          if (compare case final comparator?) items.sort(comparator);
           final headerCount = header == null ? 0 : 1;
           return LayoutBuilder(
             builder: (context, constraints) {
@@ -47,7 +57,18 @@ class PagedList<T> extends StatelessWidget {
                     if (header != null && index == 0) return header!;
                     final row = index - headerCount;
                     if (row < rows) {
-                      if (!grid) return itemBuilder(context, items[row]);
+                      if (!grid) {
+                        final key = groupKey?.call(items[row]);
+                        final child = itemBuilder(context, items[row]);
+                        if (key != null &&
+                            groupHeader != null &&
+                            (row == 0 || groupKey!(items[row - 1]) != key)) {
+                          return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [groupHeader!(context, key), child]);
+                        }
+                        return child;
+                      }
                       final first = row * 2;
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +83,7 @@ class PagedList<T> extends StatelessWidget {
                         ],
                       );
                     }
-                    return _footer();
+                    return _footer(context);
                   },
                 ),
               );
@@ -71,7 +92,7 @@ class PagedList<T> extends StatelessWidget {
         },
       );
 
-  Widget _footer() {
+  Widget _footer(BuildContext context) {
     if (controller.loading) return const LoadingView();
     if (controller.error != null) {
       return ErrorRetryView(
@@ -82,7 +103,7 @@ class PagedList<T> extends StatelessWidget {
         ? controller.items.isEmpty
         : !controller.items.any(filter);
     if (empty && controller.last) {
-      return EmptyState(message: emptyText);
+      return emptyBuilder?.call(context) ?? EmptyState(message: emptyText);
     }
     if (!controller.last) {
       return OutlinedButton(

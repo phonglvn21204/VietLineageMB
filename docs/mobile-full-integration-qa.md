@@ -38,3 +38,19 @@ Base Mobile 5fd6410, BE bf4e967 (PR #32). Work on fix/mobile-full-integration-qa
 | APK | Build debug and release; install on emulator/physical Android, verify API origin and HTTPS, Google SHA-1 matches actual signing key. |
 
 Do not label acceptance complete until evidence exists. CI tests use fixtures/stubs except the opt-in live suite. Production deployment has not been changed.
+
+## Storage / OAuth launch profiles (no secrets)
+
+Use `flutter run --dart-define-from-file=config/local.example.json` after verifying the local presigner/public URL really use `http://10.0.2.2:19000`. Copy the example to an untracked file to set the real Google Web client ID and exact Storage origins. For deploy use HTTPS only; replace the example storage origin with the actual presigner origin before use. Do not rewrite a signed URL. Origin errors are distinct from expired avatar tickets, rejected signed PUTs and network failures. Verify with real BE and storage before declaring fixed.
+
+### Default Docker MinIO and Android
+
+BE `4261789` compose.yaml uses localhost:19000 in both signed URLs and public image URLs, with the storage service bound to Windows loopback. Keep the signed host unchanged. For an emulator on port 8080:
+
+```powershell
+adb devices
+adb -s emulator-5554 reverse tcp:19000 tcp:19000
+flutter run -d emulator-5554 --dart-define-from-file=config/local.example.json
+```
+
+Replace emulator-5554 with the device ID. For a USB phone, also run `adb -s DEVICE reverse tcp:8080 tcp:8080` and use `config/local-usb.example.json`. This only works while connected; a standalone APK must use the deployed HTTPS API and the exact deployed HTTPS storage origin. If BE uses another port or presigner, align both the backend and configuration rather than editing signed URLs. Never commit real keys or signed URL query strings. Test select/upload/save/read after restart; use fresh tickets. No successful live upload has yet been verified on the user's device.

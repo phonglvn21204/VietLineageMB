@@ -46,7 +46,7 @@ class _FamilyGraphCanvasState extends State<FamilyGraphCanvas> {
     super.dispose();
   }
 
-  void _centerOnTarget(Size viewport) {
+  void _centerOnTarget(Size viewport, {bool fitAll = false}) {
     final target = widget.layout.focusNode ??
         (widget.layout.nodes.isNotEmpty ? widget.layout.nodes.first : null);
     if (target == null) {
@@ -59,19 +59,21 @@ class _FamilyGraphCanvasState extends State<FamilyGraphCanvas> {
         viewport.height / math.max(widget.layout.height, 1),
       ),
     );
-    final scale = math.max(0.55, math.min(1.0, fitScale));
-    final dx = viewport.width / 2 - target.centerX * scale;
-    final dy = math.min(
-      viewport.height * 0.28 - target.y * scale,
-      AppSizes.medium,
-    );
+    final scale = fitAll
+        ? fitScale.clamp(0.15, 1.0).toDouble()
+        : fitScale.clamp(0.85, 1.0).toDouble();
+    final dx = viewport.width / 2 -
+        (fitAll ? widget.layout.width / 2 : target.centerX) * scale;
+    final dy = fitAll
+        ? (viewport.height - widget.layout.height * scale) / 2
+        : viewport.height * 0.18 - target.y * scale;
     _currentScale = scale;
     _transform.value = Matrix4.translationValues(dx, dy, 0)
       ..multiply(Matrix4.diagonal3Values(scale, scale, 1));
   }
 
   void _zoomBy(double factor) {
-    final nextScale = (_currentScale * factor).clamp(0.35, 2.2);
+    final nextScale = (_currentScale * factor).clamp(0.15, 2.2);
     final viewport = _lastViewport ?? const Size(360, 480);
     final current = _transform.value;
     final currentTx = current.storage[12];
@@ -113,7 +115,7 @@ class _FamilyGraphCanvasState extends State<FamilyGraphCanvas> {
               child: InteractiveViewer(
                 transformationController: _transform,
                 constrained: false,
-                minScale: 0.35,
+                minScale: 0.15,
                 maxScale: 2.2,
                 boundaryMargin: const EdgeInsets.all(140),
                 onInteractionEnd: (_) {
@@ -165,11 +167,11 @@ class _FamilyGraphCanvasState extends State<FamilyGraphCanvas> {
                       onPressed: () => _zoomBy(0.8),
                     ),
                     IconButton(
-                      tooltip: AppStrings.resetZoomTooltip,
+                      tooltip: AppStrings.graphFitAll,
                       icon: const Icon(AppAssets.fitScreenIcon),
                       onPressed: () {
                         setState(() {
-                          _centerOnTarget(viewport);
+                          _centerOnTarget(viewport, fitAll: true);
                         });
                       },
                     ),

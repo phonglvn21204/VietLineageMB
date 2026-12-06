@@ -14,7 +14,9 @@ class WorkspaceController extends ChangeNotifier {
     FamilyTreeRepository trees,
     EventRepository events, {
     Future<void> Function(Clan clan)? onVerified,
+    WorkspaceTab initialTab = WorkspaceTab.home,
   })  : _onVerified = onVerified,
+        _tab = initialTab,
         trees =
             PagedController<FamilyTree>((page) => trees.trees(clanId, page)),
         events =
@@ -29,7 +31,7 @@ class WorkspaceController extends ChangeNotifier {
   bool _loading = false;
   bool _disposed = false;
   String? _error;
-  WorkspaceTab _tab = WorkspaceTab.home;
+  WorkspaceTab _tab;
 
   Clan? get clan => _clan;
   bool get loading => _loading;

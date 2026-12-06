@@ -93,10 +93,15 @@ class RestAccountRepository implements AccountRepository {
     if (publicUrl.length > 255) {
       throw const AppFailure(AppStrings.avatarUrlTooLong);
     }
+    if (expiry != null && !expiry.isAfter(DateTime.now())) {
+      throw const AppFailure(AppStrings.storageTicketExpired);
+    }
+    if (uploadUrl != null && !ApiConfig.allowsStorageUpload(uploadUrl)) {
+      throw const AppFailure(AppStrings.storageOriginBlocked);
+    }
     if (uploadUrl == null ||
         _safeMediaUrl(publicUrl) == null ||
         expiry == null ||
-        !expiry.isAfter(DateTime.now()) ||
         ticket['httpMethod'] != 'PUT') {
       throw const AppFailure(AppStrings.mediaStorageUnavailable);
     }

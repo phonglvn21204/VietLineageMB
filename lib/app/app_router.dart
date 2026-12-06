@@ -13,6 +13,7 @@ import '../presentation/donations/screens/donation_ledger_screen.dart';
 import '../presentation/donations/screens/campaign_screen.dart';
 import '../presentation/donations/screens/donation_detail_screen.dart';
 import '../application/member_tools/member_tools_controller.dart';
+import '../application/member_tools/request_center_controller.dart';
 import '../presentation/feedback/screens/member_reports_screen.dart';
 import '../presentation/heritage/screens/member_library_screen.dart';
 import '../presentation/heritage/screens/public_library_screen.dart';
@@ -256,8 +257,9 @@ GoRouter createRouter(AppDependencies dependencies) {
       GoRoute(
           path: AppRoutes.notifications,
           builder: (_, __) => ChangeNotifierProvider(
-              create: (_) =>
-                  EventInboxController(dependencies.eventFeatures)..open(),
+              create: (_) => EventInboxController(dependencies.eventFeatures,
+                  clans: dependencies.clans)
+                ..open(),
               child: const EventInboxScreen())),
       GoRoute(
         path: AppRoutes.clans,
@@ -267,6 +269,9 @@ GoRouter createRouter(AppDependencies dependencies) {
           child: ClanScreen(
             selectionNotice:
                 state.uri.queryParameters[AppRoutes.selectionParam],
+            openEvents:
+                state.uri.queryParameters[AppRoutes.workspaceTabParam] ==
+                    AppRoutes.eventsTab,
           ),
         ),
         routes: [
@@ -289,15 +294,20 @@ GoRouter createRouter(AppDependencies dependencies) {
               final id =
                   int.parse(state.pathParameters[AppRoutes.clanIdParam]!);
               return ChangeNotifierProvider(
-                key: ValueKey(id),
+                key: ValueKey((
+                  id,
+                  state.uri.queryParameters[AppRoutes.workspaceTabParam]
+                )),
                 create: (_) {
                   final accountId = auth.account!.id;
                   final epoch = dependencies.api.sessionEpoch;
-                  return WorkspaceController(
-                      id,
-                      dependencies.clans,
-                      dependencies.trees,
-                      dependencies.events, onVerified: (clan) async {
+                  return WorkspaceController(id, dependencies.clans,
+                      dependencies.trees, dependencies.events,
+                      initialTab: state.uri.queryParameters[
+                                  AppRoutes.workspaceTabParam] ==
+                              AppRoutes.eventsTab
+                          ? WorkspaceTab.events
+                          : WorkspaceTab.home, onVerified: (clan) async {
                     if (auth.account?.id != accountId ||
                         dependencies.api.sessionEpoch != epoch) {
                       return;
@@ -329,7 +339,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                       dependencies.genealogy,
                       initialFocusMemberId: focus,
                     )..open(),
-                    child: const FamilyTreeGraphScreen(),
+                    child: FamilyTreeGraphScreen(
+                        requests: dependencies.requests(clanId)),
                   );
                 },
                 routes: [
@@ -388,7 +399,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                         _memberId(state),
                         dependencies.genealogy,
                       )..open(),
-                      child: const MemberDetailScreen(),
+                      child: MemberDetailScreen(
+                          requests: dependencies.requests(_clanId(state))),
                     ),
                   ),
                 ],
@@ -504,7 +516,10 @@ GoRouter createRouter(AppDependencies dependencies) {
                   path: AppRoutes.feedbackChild,
                   builder: (_, state) => MemberReportsScreen(
                       tools: MemberToolsController(
-                          _clanId(state), dependencies.memberTools))),
+                          _clanId(state), dependencies.memberTools),
+                      center: RequestCenterController(
+                          dependencies.requests(_clanId(state)),
+                          userId: auth.account!.id))),
               GoRoute(
                   path: AppRoutes.locationsChild,
                   builder: (_, state) => LocationManagementScreen(

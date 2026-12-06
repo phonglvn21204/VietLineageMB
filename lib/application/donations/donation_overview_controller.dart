@@ -79,6 +79,12 @@ class DonationOverviewController extends ChangeNotifier {
           .where((d) => d.pending)
           .fold<int>(0, (total, d) => total + d.declaredAmount);
 
+  List<DonationCampaign> get acceptingCampaigns => loading || error != null
+      ? const []
+      : List.unmodifiable(campaigns
+          .map((row) => row.campaign)
+          .where((campaign) => campaign.acceptsDonation));
+
   String? campaignName(int? id) {
     for (final item in campaigns) {
       if (item.campaign.id == id) return item.campaign.name;
