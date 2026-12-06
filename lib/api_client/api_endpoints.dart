@@ -120,6 +120,16 @@ abstract final class ApiEndpoints {
       '${invitationByCode(code)}/decline';
   static const clans = '/clans';
   static const trees = '/family-trees';
+  static String familyTree(int treeId) => '$trees/$treeId';
+  static String familyTreeGraph(int treeId) => '${familyTree(treeId)}/graph';
+  static String familyTreeSearch(int treeId) =>
+      '${familyTree(treeId)}/members/search';
+  static String familyTreeKinship(int treeId) =>
+      '${familyTree(treeId)}/kinship';
+  static String familyTreeEvidence(int treeId) =>
+      '${familyTree(treeId)}/evidence';
+  static String familyTreeEvidenceDownload(int treeId, int evidenceId) =>
+      '${familyTreeEvidence(treeId)}/$evidenceId/download-url';
 
   static String clan(int id) => '$clans/$id';
   static String eventMedia(int clanId, int eventId) =>
