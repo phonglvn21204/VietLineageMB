@@ -17,8 +17,15 @@ import '../../../shared_ui/utils/date_formatter.dart';
 enum _FinanceTab { plan, cash, expenses, report }
 
 class EventFinanceScreen extends StatefulWidget {
-  const EventFinanceScreen({super.key, required this.repository});
+  const EventFinanceScreen({
+    super.key,
+    required this.repository,
+    this.embeddedTab,
+    this.reportActions = const [],
+  });
   final EventFinanceRepository repository;
+  final int? embeddedTab;
+  final List<Widget> reportActions;
 
   @override
   State<EventFinanceScreen> createState() => _EventFinanceScreenState();
@@ -27,6 +34,9 @@ class EventFinanceScreen extends StatefulWidget {
 class _EventFinanceScreenState extends State<EventFinanceScreen> {
   late final EventFinanceController controller;
   _FinanceTab _tab = _FinanceTab.plan;
+  _FinanceTab get _activeTab => widget.embeddedTab == null
+      ? _tab
+      : _FinanceTab.values[widget.embeddedTab!];
   @override
   void initState() {
     super.initState();
@@ -124,6 +134,10 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
           ]),
           if (report.state != 'DRAFT')
             FinanceBudgetCoverageCard(report: report),
+          if (widget.reportActions.isNotEmpty)
+            AppSection(
+                title: AppStrings.financeSettlementGuide,
+                children: widget.reportActions),
           FinanceTotalsCard(title: AppStrings.financeBank, totals: report.bank),
           FinanceTotalsCard(title: AppStrings.financeCash, totals: report.cash),
           AppSection(title: AppStrings.financeBudgetComparison, children: [
@@ -162,7 +176,7 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
         ],
       );
 
-  Widget _content(FinancePlan plan, FinanceReport report) => switch (_tab) {
+  Widget _content(FinancePlan plan, FinanceReport report) => switch (_activeTab) {
         _FinanceTab.plan => _plan(plan),
         _FinanceTab.report => _report(report),
         _FinanceTab.cash => PagedList<FinanceCashReceipt>(
@@ -231,44 +245,57 @@ class _EventFinanceScreenState extends State<EventFinanceScreen> {
       };
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text(AppStrings.donationFinance)),
-        body: SafeArea(
-            child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            if (controller.busy) return const LoadingView();
-            if (controller.planUnavailable) {
-              return ListView(
-                padding: const EdgeInsets.all(AppSizes.medium),
-                children: [
-                  const EmptyState(message: AppStrings.financePlanNotVisible),
-                  OutlinedButton(
-                      onPressed: controller.open,
-                      child: const Text(AppStrings.donationCheck)),
-                ],
-              );
-            }
-            final plan = controller.plan;
-            final report = controller.report;
-            if (plan == null || report == null) {
-              return ErrorRetryView(
-                  message: controller.error ?? AppStrings.financeUnavailable,
-                  onRetry: controller.open);
-            }
-            return Column(children: [
+  Widget build(BuildContext context) {
+    final content = ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        if (controller.busy) return const LoadingView();
+        if (controller.planUnavailable) {
+          return ListView(
+            padding: const EdgeInsets.all(AppSizes.medium),
+            children: [
+              const EmptyState(message: AppStrings.financePlanNotVisible),
+              OutlinedButton(
+                onPressed: controller.open,
+                child: const Text(AppStrings.donationCheck),
+              ),
+            ],
+          );
+        }
+        final plan = controller.plan;
+        final report = controller.report;
+        if (plan == null || report == null) {
+          return ErrorRetryView(
+            message: controller.error ?? AppStrings.financeUnavailable,
+            onRetry: controller.open,
+          );
+        }
+        return Column(
+          children: [
+            if (widget.embeddedTab == null)
               Padding(
-                  padding: const EdgeInsets.all(AppSizes.small),
-                  child: Wrap(spacing: AppSizes.small, children: [
+                padding: const EdgeInsets.all(AppSizes.small),
+                child: Wrap(
+                  spacing: AppSizes.small,
+                  children: [
                     for (final tab in _FinanceTab.values)
                       ChoiceChip(
-                          label: Text(_label(tab)),
-                          selected: _tab == tab,
-                          onSelected: (_) => setState(() => _tab = tab)),
-                  ])),
-              Expanded(child: _content(plan, report)),
-            ]);
-          },
-        )),
-      );
+                        label: Text(_label(tab)),
+                        selected: _tab == tab,
+                        onSelected: (_) => setState(() => _tab = tab),
+                      ),
+                  ],
+                ),
+              ),
+            Expanded(child: _content(plan, report)),
+          ],
+        );
+      },
+    );
+    if (widget.embeddedTab != null) return content;
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.donationFinance)),
+      body: SafeArea(child: content),
+    );
+  }
 }

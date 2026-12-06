@@ -564,7 +564,32 @@ GoRouter createRouter(AppDependencies dependencies) {
                         financeRepository: dependencies.eventFinance(
                             _clanId(state), _eventId(state), auth.account!.id))
                       ..open(),
-                    child: const EventDetailScreen()),
+                    child: EventDetailScreen(
+                      financeBuilder: (owner, tab, onTabChanged) {
+                        final clanId = _clanId(state);
+                        final eventId = _eventId(state);
+                        final userId = auth.account!.id;
+                        final report = dependencies.eventFinance(
+                            clanId, eventId, userId);
+                        if (owner) {
+                          return FinanceManagementScreen(
+                            clanId: clanId,
+                            eventId: eventId,
+                            events: dependencies.eventFeatures,
+                            donations: dependencies.donations(clanId, userId),
+                            repository: dependencies.financeManagement(
+                                clanId, eventId, userId),
+                            reportRepository: report,
+                            embeddedTab: tab,
+                            onTabChanged: onTabChanged,
+                          );
+                        }
+                        return EventFinanceScreen(
+                          repository: report,
+                          embeddedTab: tab,
+                        );
+                      },
+                    )),
                 routes: [
                   GoRoute(
                       path: AppRoutes.eventMediaChild,

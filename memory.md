@@ -557,3 +557,10 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 ## Khôi phục kiểm tra CI sau khi nhánh review được cập nhật — 2026-12-07
 - Worktree fix/mobile-review-ci-format dựa trên origin/fix/mobile-review 04a028c, GitHub Actions 47682454285. Định dạng lại finance_management_screen.dart và finance_budget_coverage_widget_test.dart bằng Dart 3.7.2. Bỏ finder formScroll không dùng trong campaign_date_picker_test.dart.
 - Format theo CI 301 file đạt. Suite chạy 236/236 đạt; sau khi bỏ finder thừa, analyzer sạch và 2/2 test chọn ngày chạy lại đạt. Checkout thiếu Android runner nên chưa build APK. Bốn commit local của fix/mobile-review được giữ nguyên; sửa đổi trong worktree riêng chưa commit/push.
+
+### 07/12: Hợp nhất điều hướng sự kiện và tài chính
+- Tiếp tục nhánh feat/mobile-event-finance-premium-ui, fast-forward từ PR #24 đã merge đến main fac032d. Thêm 5 tab cuộn ngang trong chi tiết sự kiện: thông tin, dự toán, tiền mặt, khoản chi, báo cáo.
+- Dùng lại FinanceManagementScreen cho chủ họ (controller xác minh quyền độc lập), EventFinanceScreen cho thành viên; giữ route cũ, không đổi contract/command. Tab báo cáo chủ họ mở sổ sách và quyết toán; checklist chuyển đúng tab xử lý. Giữ finance widget khi chuyển sang thông tin và refresh riêng kế hoạch cho timeline.
+- Chưa có Flutter SDK trong môi trường này; format/analyze/test/build và smoke chưa được xác minh. PR #24 đã merge, cần PR mới cho commit tiếp theo.
+
+- Bổ sung widget tests điều hướng owner, chuyển tab từ quyết toán và nhãn tiền mặt riêng cho member. Thêm generation guard cho refresh timeline; không tạo dự toán trực tiếp từ tab sai; vẫn giữ strict CI. Chưa thực thi test tại môi trường này.
