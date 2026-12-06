@@ -636,6 +636,14 @@ abstract final class AppStrings {
   static const donationNotBankBalance =
       'Số ghi nhận trong sổ, không phải số dư ngân hàng.';
   static const donationCreate = 'Tạo khoản đóng góp';
+  static const donationQuickAdd = 'Thêm đóng góp';
+  static const donationSelectCampaign = 'Chọn đợt đang tiếp nhận đóng góp';
+  static const donationNoOpenCampaign = 'Chưa có đợt đang mở và có tài khoản quỹ hợp lệ.';
+  static const storageOriginBlocked = 'Địa chỉ kho lưu trữ chưa được phép trong cấu hình ứng dụng. Hãy kiểm tra STORAGE_ALLOWED_ORIGINS.';
+  static const storageTicketExpired = 'Liên kết tải ảnh đã hết hạn. Hãy chọn lại ảnh để lấy liên kết mới.';
+  static const storageTicketRejected = 'Kho lưu trữ từ chối liên kết đã ký. Hãy thử lại với liên kết mới hoặc kiểm tra cấu hình kho.';
+  static const storageNetworkFailed = 'Không kết nối được kho lưu trữ. Hãy kiểm tra mạng và địa chỉ kho.';
+  static const graphFitAll = 'Thu vừa toàn bộ sơ đồ';
   static const donationAmountVnd = 'Số tiền (VND)';
   static const donationAmountInvalid =
       'Nhập số nguyên từ 1 đến 999.999.999.999 đồng.';

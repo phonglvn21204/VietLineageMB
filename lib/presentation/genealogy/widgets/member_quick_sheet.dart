@@ -105,15 +105,15 @@ class MemberQuickSheet extends StatelessWidget {
               label: const Text(AppStrings.viewMemberDetail),
             ),
             const SizedBox(height: AppSizes.small),
-            Wrap(
-              spacing: AppSizes.small,
-              runSpacing: AppSizes.small,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 OutlinedButton.icon(
                   onPressed: onFocus,
                   icon: const Icon(AppAssets.fitScreenIcon),
                   label: const Text(AppStrings.focusOnMember),
                 ),
+                const SizedBox(height: AppSizes.tiny),
                 OutlinedButton.icon(
                   onPressed: onKinship,
                   icon: const Icon(AppAssets.kinshipIcon),

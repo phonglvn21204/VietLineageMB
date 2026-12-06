@@ -38,3 +38,7 @@ Base Mobile 5fd6410, BE bf4e967 (PR #32). Work on fix/mobile-full-integration-qa
 | APK | Build debug and release; install on emulator/physical Android, verify API origin and HTTPS, Google SHA-1 matches actual signing key. |
 
 Do not label acceptance complete until evidence exists. CI tests use fixtures/stubs except the opt-in live suite. Production deployment has not been changed.
+
+## Storage / OAuth launch profiles (no secrets)
+
+Use `flutter run --dart-define-from-file=config/local.example.json` after verifying the local presigner/public URL really use `http://10.0.2.2:19000`. Copy the example to an untracked file to set the real Google Web client ID and exact Storage origins. For deploy use HTTPS only; replace the example storage origin with the actual presigner origin before use. Do not rewrite a signed URL. Origin errors are distinct from expired avatar tickets, rejected signed PUTs and network failures. Verify with real BE and storage before declaring fixed.

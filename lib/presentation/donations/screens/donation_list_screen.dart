@@ -55,6 +55,46 @@ class _DonationListScreenState extends State<DonationListScreen> {
     if (mounted && widget.repository.sessionActive) await _refresh();
   }
 
+  Future<void> _quickAdd() async {
+    final choices = controller.acceptingCampaigns;
+    if (choices.isEmpty) return;
+    final id = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.medium),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(AppStrings.donationSelectCampaign,
+                  style: Theme.of(sheetContext).textTheme.titleLarge),
+              const SizedBox(height: AppSizes.gap),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: choices.length,
+                  itemBuilder: (_, index) {
+                    final campaign = choices[index];
+                    return ListTile(
+                      title: Text(campaign.name ?? AppStrings.optionId(campaign.id)),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.pop(sheetContext, campaign.id),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || id == null || !widget.repository.sessionActive ||
+        !controller.acceptingCampaigns.any((campaign) => campaign.id == id)) return;
+    await _open(AppRoutes.donationCampaign(widget.repository.clanId, id));
+  }
+
   bool _matches(Donation item) =>
       (_campaignFilter == 0 || item.campaignId == _campaignFilter) &&
       (_filter.isEmpty || donationStatus(item) == _filter);
@@ -222,7 +262,17 @@ class _DonationListScreenState extends State<DonationListScreen> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (!controller.loading) _overview(),
+                          if (!controller.loading) ...[
+                            _overview(),
+                            const SizedBox(height: AppSizes.small),
+                            FilledButton.icon(
+                              onPressed: controller.acceptingCampaigns.isEmpty ? null : _quickAdd,
+                              icon: const Icon(Icons.add),
+                              label: const Text(AppStrings.donationQuickAdd),
+                            ),
+                            if (controller.error == null && controller.acceptingCampaigns.isEmpty)
+                              const Text(AppStrings.donationNoOpenCampaign),
+                          ],
                           const SizedBox(height: AppSizes.gap),
                           if (controller.owner)
                             DonationManagementPanel(

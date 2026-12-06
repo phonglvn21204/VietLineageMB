@@ -1,5 +1,10 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
+## Đồng bộ Web/Mobile vòng 2 (2026-12-06)
+
+- Tiếp tục `fix/mobile-full-integration-qa` sau PR #19, base `8eb1514`. Web tham khảo `01a5109`, BE `4261789`. Thu gọn navigation, cải thiện zoom/căn cây và quick sheet, thêm lối tắt đóng góp chọn đợt OPEN có quỹ, phân biệt lỗi Storage và thêm cấu hình chạy mẫu. Chưa xác minh origin thực tế hay provider trên máy người dùng; không nới allowlist, không sửa BE/Web.
+- CI và nghiệm thu thực tế chưa xác nhận ở commit này.
+
 ## Rà soát tích hợp 2026-12-06
 
 - Nhánh `fix/mobile-full-integration-qa` từ Mobile `5fd6410`; đối chiếu BE `bf4e967`. Sửa thông báo lỗi đăng ký/OTP/phản ánh, tránh báo gửi OTP chắc chắn khi API chỉ trả chấp nhận, xóa OTP cũ khi gửi lại, kiểm tra avatar URL theo giới hạn 255 và allowlist HTTP debug. Thêm command điều chỉnh dự toán và hạn đóng thu theo BE PR #32; giữ ID dòng cũ, version/idempotency và phân quyền BE.
