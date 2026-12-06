@@ -978,12 +978,22 @@ abstract final class AppStrings {
       };
 
   // Nhóm 1: Tài khoản, OTP, Quên/Đổi mật khẩu, Hồ sơ & Tham gia dòng họ
+  static const register = 'Đăng ký tài khoản';
+  static const registerSubtitle =
+      'Tạo tài khoản VietLineage để kết nối với dòng họ và gìn giữ gia phả.';
+  static const registerAction = 'Tạo tài khoản';
+  static const hasAccountPrompt = 'Đã có tài khoản? Đăng nhập';
+  static const fullName = 'Họ và tên';
+  static const phoneOptional = 'Số điện thoại (tùy chọn)';
+  static const confirmPassword = 'Nhập lại mật khẩu';
   static const currentPasswordIncorrect = 'Mật khẩu hiện tại chưa đúng.';
   static const requiredFullName = 'Nhập họ và tên (từ 2 đến 100 ký tự).';
   static const invalidPhone = 'Nhập số điện thoại hợp lệ (9–15 chữ số).';
   static const weakPassword =
       'Mật khẩu cần 8–100 ký tự, gồm chữ hoa, chữ thường và chữ số.';
   static const passwordMismatch = 'Mật khẩu nhập lại chưa khớp.';
+  static const passwordRulesHint =
+      'Từ 8–100 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số.';
   static const invalidOtp = 'Nhập đúng mã OTP gồm 6 chữ số.';
   static const otpSentAgain = 'Đã gửi lại mã OTP mới tới email của bạn.';
   static const avatarInvalidPhoto = 'Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.';

@@ -65,4 +65,5 @@ abstract final class AppAssets {
   static const lacquerPendant = 'assets/website-themes/co-trang/ngoc-boi.webp';
   static const lacquerFan = 'assets/website-themes/co-trang/quat.webp';
   static const backIcon = Icons.arrow_back;
+  static const phoneIcon = Icons.phone_outlined;
 }
