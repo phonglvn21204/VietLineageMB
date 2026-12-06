@@ -1,4 +1,5 @@
 import '../api_client/api_client.dart';
+import '../data/repositories/native_google_identity_provider.dart';
 import '../domain/repositories/account_repository.dart';
 import '../domain/repositories/auth_flow_repository.dart';
 import '../domain/repositories/genealogy_repository.dart';
@@ -38,8 +39,9 @@ class AppDependencies {
   AppDependencies({SessionStore? store, ClanSelectionStore? selectionStore})
       : clanSelection = selectionStore ?? const SecureClanSelectionStore() {
     api = ApiClient(store ?? SecureSessionStore());
-    auth = AuthController(RestAuthRepository(api));
     authFlow = RestAuthFlowRepository(api);
+    auth = AuthController(RestAuthRepository(api),
+        authFlow: authFlow, googleProvider: NativeGoogleIdentityProvider());
     account = RestAccountRepository(api);
     invitations = RestInvitationRepository(api);
     api.onExpired = auth.expired;

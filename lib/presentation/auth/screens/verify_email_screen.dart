@@ -58,7 +58,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       _form.currentState?.validate();
       return;
     }
-    await context.read<RegisterController>().resendOtp(_email.text);
+    final sent = await context.read<RegisterController>().resendOtp(_email.text);
+    if (mounted && sent) _otp.clear();
   }
 
   @override

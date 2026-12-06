@@ -3,6 +3,7 @@ import '../../api_client/api_endpoints.dart';
 import '../../api_client/api_error.dart';
 import '../../shared_ui/constants/app_strings.dart';
 import '../../domain/models/account.dart';
+import '../../domain/repositories/google_identity_provider.dart';
 import '../../domain/models/invitation.dart';
 import '../../domain/models/token_pair.dart';
 import '../../domain/repositories/auth_flow_repository.dart';
@@ -100,12 +101,19 @@ class RestAuthFlowRepository implements AuthFlowRepository {
 
   @override
   Future<Account> loginWithGoogle(String idToken) async {
-    final data = jsonObject(await api.publicPost(ApiEndpoints.googleLogin, {
-      'idToken': idToken,
-    }));
-    final account = decodeAccount(jsonObject(data['user']));
-    await api.setSession(TokenPair.fromJson(data));
-    return account;
+    try {
+      final data = jsonObject(await api.publicPost(ApiEndpoints.googleLogin, {
+        'idToken': idToken,
+      }));
+      final account = decodeAccount(jsonObject(data['user']));
+      await api.setSession(TokenPair.fromJson(data));
+      return account;
+    } on ApiError catch (error) {
+      if (error.code == 'GOOGLE_ACCOUNT_LINK_REQUIRED') {
+        throw const GoogleAccountLinkRequired();
+      }
+      throw ApiError(AppStrings.googleSignInFailed, status: error.status, code: error.code);
+    }
   }
 
   @override
@@ -113,12 +121,16 @@ class RestAuthFlowRepository implements AuthFlowRepository {
     required String idToken,
     required String currentPassword,
   }) async {
-    final data = jsonObject(await api.publicPost(ApiEndpoints.googleLink, {
-      'idToken': idToken,
-      'currentPassword': currentPassword,
-    }));
-    final account = decodeAccount(jsonObject(data['user']));
-    await api.setSession(TokenPair.fromJson(data));
-    return account;
+    try {
+      final data = jsonObject(await api.publicPost(ApiEndpoints.googleLink, {
+        'idToken': idToken,
+        'currentPassword': currentPassword,
+      }));
+      final account = decodeAccount(jsonObject(data['user']));
+      await api.setSession(TokenPair.fromJson(data));
+      return account;
+    } on ApiError catch (error) {
+      throw ApiError(AppStrings.googleLinkFailed, status: error.status, code: error.code);
+    }
   }
 }

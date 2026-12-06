@@ -87,10 +87,7 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         clear ? AppStrings.financeClearDeadline : AppStrings.financeCollectionDeadline, [
       if (!clear)
         FinanceField('closesAt', AppStrings.financeDeadlineFormat,
-            value: plan.collectionClosesAt == null
-                ? EventCalendar.wire(EventCalendar.vietnamNow())
-                : EventCalendar.wire(EventCalendar.parse(plan.collectionClosesAt!) ??
-                    EventCalendar.vietnamNow()),
+            value: plan.collectionClosesAt ?? '',
             max: 19),
       const FinanceField('reason', AppStrings.bankReviewReason, max: 2000),
     ]);

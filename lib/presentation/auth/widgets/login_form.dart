@@ -33,6 +33,41 @@ class _LoginFormState extends State<LoginForm> {
     context.read<AuthController>().login(_email.text, _password.text);
   }
 
+  Future<void> _showGoogleLink(BuildContext context, AuthController auth) async {
+    final password = TextEditingController();
+    try {
+      final value = await showDialog<String>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+                title: const Text(AppStrings.googleLinkAction),
+                content: TextField(
+                  controller: password,
+                  obscureText: true,
+                  decoration: const InputDecoration(labelText: AppStrings.googleLinkPassword),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: const Text(AppStrings.cancel),
+                  ),
+                  FilledButton(
+                    onPressed: () {
+                      if (password.text.isNotEmpty) Navigator.pop(dialogContext, password.text);
+                    },
+                    child: const Text(AppStrings.googleLinkAction),
+                  ),
+                ],
+              ));
+      if (!context.mounted || value == null) {
+        auth.cancelGoogleLink();
+        return;
+      }
+      await auth.linkGoogle(value);
+    } finally {
+      password.dispose();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
@@ -89,12 +124,16 @@ class _LoginFormState extends State<LoginForm> {
                 OutlinedButton(
                   onPressed: auth.busy
                       ? null
-                      : () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(AppStrings.googleLoginNotice),
-                            ),
-                          );
+                      : () async {
+                          if (!auth.googleAvailable) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text(AppStrings.googleLoginNotice)),
+                            );
+                            return;
+                          }
+                          await auth.loginGoogle();
+                          if (!context.mounted || !auth.googleLinkPending) return;
+                          await _showGoogleLink(context, auth);
                         },
                   child: const Text(AppStrings.googleLoginLabel),
                 ),

@@ -22,7 +22,7 @@ jobs:
           git diff --name-only --diff-filter=ACM 5fd64107290959f903514a04a98108157cb65aef HEAD -- '*.dart' > "$RUNNER_TEMP/files"
           mapfile -t files < "$RUNNER_TEMP/files"
           dart format "${files[@]}"
-          git diff -- lib test
+          git diff -- lib test pubspec.lock
       - run: flutter analyze
       - run: flutter test --coverage
       - uses: actions/upload-artifact@v4

@@ -1050,7 +1050,15 @@ abstract final class AppStrings {
       'Đổi mật khẩu thành công. Vui lòng đăng nhập lại trên thiết bị này.';
   static const googleLoginLabel = 'Tiếp tục với Google';
   static const googleLoginNotice =
-      'Đăng nhập bằng Google trên ứng dụng đang hoàn thiện. Bạn vui lòng đăng nhập bằng email và mật khẩu.';
+      'Google chưa được cấu hình cho bản cài đặt này. Hãy đăng nhập bằng email và mật khẩu.';
+  static const googleSignInFailed =
+      'Không thể đăng nhập Google. Kiểm tra kết nối và cấu hình tài khoản rồi thử lại.';
+  static const googleLinkRequired =
+      'Email đã có tài khoản VietLineage. Nhập mật khẩu hiện tại để liên kết tài khoản Google.';
+  static const googleLinkFailed =
+      'Không thể liên kết tài khoản Google. Kiểm tra mật khẩu hoặc tài khoản liên kết hiện tại.';
+  static const googleLinkAction = 'Liên kết Google';
+  static const googleLinkPassword = 'Mật khẩu VietLineage hiện tại';
   static const editProfile = 'Chỉnh sửa hồ sơ';
   static const changePasswordTitle = 'Đổi mật khẩu';
   static const changePasswordNotice =
