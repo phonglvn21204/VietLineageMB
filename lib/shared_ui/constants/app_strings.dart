@@ -1029,7 +1029,7 @@ abstract final class AppStrings {
       'Đổi mật khẩu thành công. Vui lòng đăng nhập lại trên thiết bị này.';
   static const googleLoginLabel = 'Tiếp tục với Google';
   static const googleLoginNotice =
-      'Đăng nhập Google yêu cầu cấu hình chứng chỉ Android SHA-1 và Web Client ID của máy chủ.';
+      'Đăng nhập bằng Google trên ứng dụng đang hoàn thiện. Bạn vui lòng đăng nhập bằng email và mật khẩu.';
   static const editProfile = 'Chỉnh sửa hồ sơ';
   static const changePasswordTitle = 'Đổi mật khẩu';
   static const changePasswordNotice =
