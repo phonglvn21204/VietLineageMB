@@ -1056,6 +1056,7 @@ abstract final class AppStrings {
       'Số điện thoại này đã được xác minh cho một tài khoản khác.';
   static const accountSecuritySection = 'Bảo mật & thông tin';
   static const notUpdated = 'Chưa cập nhật';
+  static const invalidInviteCode = 'Nhập mã mời hợp lệ (6–32 ký tự chữ/số).';
   static const inviteCodeNotFound =
       'Không tìm thấy lời mời với mã này. Hãy kiểm tra lại từng ký tự.';
   static const inviteNotForAccount =
