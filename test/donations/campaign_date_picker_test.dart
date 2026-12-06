@@ -126,12 +126,6 @@ void main() {
     await _tap(tester, find.text('Open'));
     final start = find.byKey(_startKey);
     final end = find.byKey(_endKey);
-    final formScroll = find
-        .descendant(
-          of: find.byType(ListView),
-          matching: find.byType(Scrollable),
-        )
-        .first;
     EventDateField field(Finder finder) {
       return tester.widget<EventDateField>(finder);
     }

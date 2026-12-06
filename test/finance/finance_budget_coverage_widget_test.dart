@@ -48,8 +48,8 @@ void main() {
     await tester.pumpWidget(const MaterialApp(
         home: Scaffold(body: FinanceBudgetCoverageCard(report: report))));
     expect(find.textContaining('Thiếu 15'), findsOneWidget);
-    final progress = tester.widget<LinearProgressIndicator>(
-        find.byType(LinearProgressIndicator));
+    final progress = tester
+        .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
     expect(progress.value, closeTo(0.85, 0.001));
   });
 }

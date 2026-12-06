@@ -497,10 +497,9 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
                     const Text(AppStrings.financeRecordedOnly),
                     if (const {'FUNDRAISING', 'CLOSED'}.contains(plan.state))
                       FilledButton(
-                        onPressed:
-                            controller.canWrite && plan.items.isNotEmpty
-                                ? () => _expense()
-                                : null,
+                        onPressed: controller.canWrite && plan.items.isNotEmpty
+                            ? () => _expense()
+                            : null,
                         child: const Text(AppStrings.financeCreateExpense),
                       ),
                   ],

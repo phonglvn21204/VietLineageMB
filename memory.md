@@ -553,3 +553,7 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Bước tiếp: đối chiếu Web `src/features/backend-event-finance/budget-status.ts` và bổ sung thẻ thực thu ròng/dự toán, tính điều chuyển vào/ra, màu thiếu/đủ. Đưa tiêu đề và nút tạo vào header cuộn của PagedList để giảm nguy cơ overflow; tổng dự toán preview trả chưa biết nếu số nhập không hợp lệ; tô màu thu/hoàn trong sổ sách. Chưa chạy kiểm thử Flutter.
 
 - CI push 47680981626 dừng ở strict format (4 file: event_timeline, finance_management_screen, finance_settlement_panel, finance_budget_coverage_widget_test); analyze/test/build chưa chạy. Chỉnh định dạng theo log, không đổi gate; không có SDK và mạng tải SDK trong môi trường hiện tại, cần xác nhận lại bằng CI.
+
+## Khôi phục kiểm tra CI sau khi nhánh review được cập nhật — 2026-12-07
+- Worktree fix/mobile-review-ci-format dựa trên origin/fix/mobile-review 04a028c, GitHub Actions 47682454285. Định dạng lại finance_management_screen.dart và finance_budget_coverage_widget_test.dart bằng Dart 3.7.2. Bỏ finder formScroll không dùng trong campaign_date_picker_test.dart.
+- Format theo CI 301 file đạt. Suite chạy 236/236 đạt; sau khi bỏ finder thừa, analyzer sạch và 2/2 test chọn ngày chạy lại đạt. Checkout thiếu Android runner nên chưa build APK. Bốn commit local của fix/mobile-review được giữ nguyên; sửa đổi trong worktree riêng chưa commit/push.
