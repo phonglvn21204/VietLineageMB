@@ -26,9 +26,11 @@ import '../application/account/profile_controller.dart';
 import '../application/auth/auth_controller.dart';
 import '../application/auth/forgot_password_controller.dart';
 import '../application/auth/register_controller.dart';
+import '../application/clans/join_clan_controller.dart';
 import '../presentation/auth/screens/forgot_password_screen.dart';
 import '../presentation/auth/screens/register_screen.dart';
 import '../presentation/auth/screens/verify_email_screen.dart';
+import '../presentation/clans/screens/join_clan_screen.dart';
 import '../presentation/profile/screens/change_password_screen.dart';
 import '../presentation/profile/screens/edit_profile_screen.dart';
 import '../presentation/profile/screens/phone_verify_screen.dart';
@@ -260,6 +262,14 @@ GoRouter createRouter(AppDependencies dependencies) {
           ),
         ),
         routes: [
+          GoRoute(
+            path: AppRoutes.joinClanChild,
+            builder: (_, __) => ChangeNotifierProvider(
+              create: (_) => JoinClanController(dependencies.invitations)
+                ..loadInvitations(),
+              child: const JoinClanScreen(),
+            ),
+          ),
           GoRoute(
             path: AppRoutes.clanChild,
             redirect: (_, state) {

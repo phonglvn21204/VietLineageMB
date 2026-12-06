@@ -14,6 +14,8 @@ abstract final class AppRoutes {
   static const changePassword = '/profile/password';
   static const phoneVerify = '/profile/phone';
   static const clans = '/clans';
+  static const joinClan = '/clans/join';
+  static const joinClanChild = 'join';
   static const selectionParam = 'selection';
   static const clansUnavailable = '$clans?$selectionParam=unavailable';
   static const clansRetry = '$clans?$selectionParam=retry';
