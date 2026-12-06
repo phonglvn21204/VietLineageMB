@@ -30,8 +30,9 @@ class PagedList<T> extends StatelessWidget {
         builder: (context, _) {
           final filter = matches;
           final items = (filter == null
-              ? controller.items
-              : controller.items.where(filter)).toList();
+                  ? controller.items
+                  : controller.items.where(filter))
+              .toList();
           if (compare case final comparator?) items.sort(comparator);
           final headerCount = header == null ? 0 : 1;
           return LayoutBuilder(

@@ -37,18 +37,29 @@ class FamilyTreeGraphScreen extends StatelessWidget {
       builder: (sheetContext) => MemberQuickSheet(
         node: node,
         graph: graph,
-        onReport: requests == null ? null : () {
-          Navigator.of(sheetContext).pop();
-          openTargetReport(context, requests!, FeedbackTarget.member(controller.treeId, node.id, node.fullName));
-        },
-        onProposal: requests == null ? null : () {
-          Navigator.of(sheetContext).pop();
-          openMemberSuggestion(context, requests!, controller.treeId, node.id);
-        },
-        onReportRelationship: requests == null ? null : () {
-          Navigator.of(sheetContext).pop();
-          openRelationshipReport(context, requests!, graph, node.id);
-        },
+        onReport: requests == null
+            ? null
+            : () {
+                Navigator.of(sheetContext).pop();
+                openTargetReport(
+                    context,
+                    requests!,
+                    FeedbackTarget.member(
+                        controller.treeId, node.id, node.fullName));
+              },
+        onProposal: requests == null
+            ? null
+            : () {
+                Navigator.of(sheetContext).pop();
+                openMemberSuggestion(
+                    context, requests!, controller.treeId, node.id);
+              },
+        onReportRelationship: requests == null
+            ? null
+            : () {
+                Navigator.of(sheetContext).pop();
+                openRelationshipReport(context, requests!, graph, node.id);
+              },
         onViewDetail: () {
           Navigator.of(sheetContext).pop();
           GoRouter.maybeOf(context)?.push(

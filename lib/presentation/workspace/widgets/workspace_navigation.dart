@@ -28,7 +28,8 @@ class WorkspaceNavigation extends StatelessWidget {
       );
 
   Widget _navigation(BuildContext context) => NavigationBar(
-        height: MediaQuery.textScalerOf(context).scale(AppSizes.labelSize) > AppSizes.bodySize
+        height: MediaQuery.textScalerOf(context).scale(AppSizes.labelSize) >
+                AppSizes.bodySize
             ? AppSizes.navigationLargeTextHeight
             : AppSizes.navigationHeight,
         labelBehavior:
@@ -40,13 +41,19 @@ class WorkspaceNavigation extends StatelessWidget {
         onDestinationSelected: (index) => onSelect(WorkspaceTab.values[index]),
         destinations: const [
           NavigationDestination(
-              icon: Icon(AppAssets.homeIcon, size: AppSizes.navigationIconSize), label: AppStrings.home),
+              icon: Icon(AppAssets.homeIcon, size: AppSizes.navigationIconSize),
+              label: AppStrings.home),
           NavigationDestination(
-              icon: Icon(AppAssets.treeIcon, size: AppSizes.navigationIconSize), label: AppStrings.genealogy),
+              icon: Icon(AppAssets.treeIcon, size: AppSizes.navigationIconSize),
+              label: AppStrings.genealogy),
           NavigationDestination(
-              icon: Icon(AppAssets.eventIcon, size: AppSizes.navigationIconSize), label: AppStrings.events),
+              icon:
+                  Icon(AppAssets.eventIcon, size: AppSizes.navigationIconSize),
+              label: AppStrings.events),
           NavigationDestination(
-              icon: Icon(AppAssets.profileIcon, size: AppSizes.navigationIconSize), label: AppStrings.profile),
+              icon: Icon(AppAssets.profileIcon,
+                  size: AppSizes.navigationIconSize),
+              label: AppStrings.profile),
         ],
       );
 }

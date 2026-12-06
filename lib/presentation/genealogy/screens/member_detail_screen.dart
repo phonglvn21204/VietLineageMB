@@ -81,7 +81,8 @@ class MemberDetailScreen extends StatelessWidget {
 
     return TabBarView(
       children: [
-        _OverviewTab(member: member, controller: controller, requests: requests),
+        _OverviewTab(
+            member: member, controller: controller, requests: requests),
         MemberEvidenceTab(
           items: controller.evidence,
           hasMore: controller.hasMoreEvidence,
@@ -95,7 +96,8 @@ class MemberDetailScreen extends StatelessWidget {
 }
 
 class _OverviewTab extends StatelessWidget {
-  const _OverviewTab({required this.member, required this.controller, this.requests});
+  const _OverviewTab(
+      {required this.member, required this.controller, this.requests});
 
   final FamilyMemberDetail member;
   final MemberDetailController controller;
@@ -222,21 +224,31 @@ class _OverviewTab extends StatelessWidget {
                       ),
                       if (requests != null) ...[
                         OutlinedButton.icon(
-                          onPressed: () => openTargetReport(context, requests!, FeedbackTarget.member(controller.treeId, member.id, member.fullName)),
+                          onPressed: () => openTargetReport(
+                              context,
+                              requests!,
+                              FeedbackTarget.member(controller.treeId,
+                                  member.id, member.fullName)),
                           icon: const Icon(Icons.flag_outlined),
                           label: const Text(AppStrings.feedbackMemberReport),
                         ),
                         if (!member.archived && !member.erasurePending)
                           OutlinedButton.icon(
-                            onPressed: () => openMemberSuggestion(context, requests!, controller.treeId, member.id),
+                            onPressed: () => openMemberSuggestion(context,
+                                requests!, controller.treeId, member.id),
                             icon: const Icon(Icons.edit_note),
                             label: const Text(AppStrings.feedbackProposals),
                           ),
-                        if (controller.neighborhood?.edges.any((edge) => edge.fromMemberId == member.id || edge.toMemberId == member.id) == true)
+                        if (controller.neighborhood?.edges.any((edge) =>
+                                edge.fromMemberId == member.id ||
+                                edge.toMemberId == member.id) ==
+                            true)
                           OutlinedButton.icon(
-                            onPressed: () => openRelationshipReport(context, requests!, controller.neighborhood!, member.id),
+                            onPressed: () => openRelationshipReport(context,
+                                requests!, controller.neighborhood!, member.id),
                             icon: const Icon(Icons.flag_outlined),
-                            label: const Text(AppStrings.feedbackRelationshipReport),
+                            label: const Text(
+                                AppStrings.feedbackRelationshipReport),
                           ),
                       ],
                     ],

@@ -30,6 +30,7 @@ class _MemberReportsScreenState extends State<MemberReportsScreen> {
     super.initState();
     widget.center?.open();
   }
+
   bool _checkingTarget = false;
   String? _targetError;
 
@@ -77,43 +78,47 @@ class _MemberReportsScreenState extends State<MemberReportsScreen> {
         appBar: AppBar(title: const Text(AppStrings.feedbackTitle)),
         body: SafeArea(
           child: widget.center != null
-              ? RequestCenterBody(center: widget.center!, onCompose: _checkingTarget ? null : _compose, targetError: _targetError)
+              ? RequestCenterBody(
+                  center: widget.center!,
+                  onCompose: _checkingTarget ? null : _compose,
+                  targetError: _targetError)
               : PagedList<ReportReceipt>(
-            controller: _reports,
-            emptyText: AppStrings.noReports,
-            header: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const WorkspaceHeading(
-                    title: AppStrings.feedbackTitle,
-                    description: AppStrings.feedbackTracking,
-                    icon: AppAssets.feedbackIcon,
-                  ),
-                  const SizedBox(height: AppSizes.gap),
-                  FilledButton(
-                      onPressed: _checkingTarget ? null : _compose,
-                      child: Text(_checkingTarget
-                          ? AppStrings.loading
-                          : AppStrings.sendFeedback)),
-                  if (_targetError case final String message)
-                    Text(message,
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.error)),
-                  const SizedBox(height: AppSizes.medium),
-                  Text(AppStrings.feedbackMine,
-                      style: Theme.of(context).textTheme.titleMedium),
-                ]),
-            itemBuilder: (context, item) => Card(
-                child: ListTile(
-              title: Text(AppStrings.reportNumber(item.id)),
-              subtitle: Text(AppStrings.reportStatus(item.status)),
-              trailing: const Icon(AppAssets.nextIcon),
-              onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(
-                builder: (_) =>
-                    _ReportDetailScreen(tools: widget.tools, id: item.id),
-              )),
-            )),
-          ),
+                  controller: _reports,
+                  emptyText: AppStrings.noReports,
+                  header: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const WorkspaceHeading(
+                          title: AppStrings.feedbackTitle,
+                          description: AppStrings.feedbackTracking,
+                          icon: AppAssets.feedbackIcon,
+                        ),
+                        const SizedBox(height: AppSizes.gap),
+                        FilledButton(
+                            onPressed: _checkingTarget ? null : _compose,
+                            child: Text(_checkingTarget
+                                ? AppStrings.loading
+                                : AppStrings.sendFeedback)),
+                        if (_targetError case final String message)
+                          Text(message,
+                              style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error)),
+                        const SizedBox(height: AppSizes.medium),
+                        Text(AppStrings.feedbackMine,
+                            style: Theme.of(context).textTheme.titleMedium),
+                      ]),
+                  itemBuilder: (context, item) => Card(
+                      child: ListTile(
+                    title: Text(AppStrings.reportNumber(item.id)),
+                    subtitle: Text(AppStrings.reportStatus(item.status)),
+                    trailing: const Icon(AppAssets.nextIcon),
+                    onTap: () =>
+                        Navigator.of(context).push<void>(MaterialPageRoute(
+                      builder: (_) =>
+                          _ReportDetailScreen(tools: widget.tools, id: item.id),
+                    )),
+                  )),
+                ),
         ),
       );
 }
