@@ -90,8 +90,10 @@ class _RequestCenterBodyState extends State<RequestCenterBody> {
                                 AppStrings.feedbackClan,
                                 c.loading || c.queueError != null
                                     ? null
-                                    : c.queue.length),
+                                    : c.queue.where((item) => item.waiting).length),
                         ]),
+                        if (c.queueError != null && !c.queueAllowed)
+                          Text(c.queueError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                         const SizedBox(height: AppSizes.small),
                         Wrap(spacing: AppSizes.small, children: [
                           for (final item in [

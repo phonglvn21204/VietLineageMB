@@ -26,6 +26,12 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
   String _filter = '';
   int _clanId = 0;
   bool _oldest = false;
+  String _noticeDay(String value) {
+    final date = DateTime.tryParse(value);
+    if (date == null) return AppStrings.unknownStatus;
+    final day = date.isUtc ? date.toUtc().add(const Duration(hours: 7)) : date;
+    return '${day.day.toString().padLeft(2, '0')}/${day.month.toString().padLeft(2, '0')}/${day.year}';
+  }
   Future<void> _open(BuildContext context, EventInboxController controller,
       EventNotice notice) async {
     final event = await controller.resolve(notice);
@@ -65,9 +71,17 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                   ? AppStrings.notificationNoMatch
                   : AppStrings.noNotices,
               matches: matches,
-              compare: (a, b) => _oldest
-                  ? a.createdAt.compareTo(b.createdAt)
-                  : b.createdAt.compareTo(a.createdAt),
+              compare: (a, b) {
+                final first = DateTime.tryParse(a.createdAt);
+                final second = DateTime.tryParse(b.createdAt);
+                final result = first != null && second != null ? first.compareTo(second) : a.createdAt.compareTo(b.createdAt);
+                return _oldest ? result : -result;
+              },
+              groupKey: (notice) => _noticeDay(notice.createdAt),
+              groupHeader: (context, day) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSizes.small),
+                child: Text(day, style: Theme.of(context).textTheme.titleSmall),
+              ),
               emptyBuilder: pages.items.isEmpty &&
                       _filter.isEmpty &&
                       _query.isEmpty &&
@@ -86,7 +100,7 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                           const Text(AppStrings.notificationEmptyHint,
                               textAlign: TextAlign.center),
                           OutlinedButton(
-                              onPressed: () => context.go(AppRoutes.clans),
+                              onPressed: () => context.go(AppRoutes.clansForEvents),
                               child: const Text(
                                   AppStrings.notificationViewCalendar)),
                         ]),

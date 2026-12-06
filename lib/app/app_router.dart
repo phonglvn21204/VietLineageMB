@@ -269,6 +269,7 @@ GoRouter createRouter(AppDependencies dependencies) {
           child: ClanScreen(
             selectionNotice:
                 state.uri.queryParameters[AppRoutes.selectionParam],
+            openEvents: state.uri.queryParameters[AppRoutes.workspaceTabParam] == AppRoutes.eventsTab,
           ),
         ),
         routes: [
@@ -291,7 +292,7 @@ GoRouter createRouter(AppDependencies dependencies) {
               final id =
                   int.parse(state.pathParameters[AppRoutes.clanIdParam]!);
               return ChangeNotifierProvider(
-                key: ValueKey(id),
+                key: ValueKey((id, state.uri.queryParameters[AppRoutes.workspaceTabParam])),
                 create: (_) {
                   final accountId = auth.account!.id;
                   final epoch = dependencies.api.sessionEpoch;
@@ -299,7 +300,9 @@ GoRouter createRouter(AppDependencies dependencies) {
                       id,
                       dependencies.clans,
                       dependencies.trees,
-                      dependencies.events, onVerified: (clan) async {
+                      dependencies.events,
+                      initialTab: state.uri.queryParameters[AppRoutes.workspaceTabParam] == AppRoutes.eventsTab ? WorkspaceTab.events : WorkspaceTab.home,
+                      onVerified: (clan) async {
                     if (auth.account?.id != accountId ||
                         dependencies.api.sessionEpoch != epoch) {
                       return;
@@ -510,7 +513,7 @@ GoRouter createRouter(AppDependencies dependencies) {
                       tools: MemberToolsController(
                           _clanId(state), dependencies.memberTools),
                       center: RequestCenterController(
-                          dependencies.requests(_clanId(state))))),
+                          dependencies.requests(_clanId(state)), userId: auth.account!.id))),
               GoRoute(
                   path: AppRoutes.locationsChild,
                   builder: (_, state) => LocationManagementScreen(

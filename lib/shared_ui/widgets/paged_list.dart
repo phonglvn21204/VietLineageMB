@@ -14,6 +14,8 @@ class PagedList<T> extends StatelessWidget {
       this.matches,
       this.compare,
       this.emptyBuilder,
+      this.groupKey,
+      this.groupHeader,
       this.adaptiveGrid = false});
   final PagedController<T> controller;
   final Widget Function(BuildContext, T) itemBuilder;
@@ -23,6 +25,8 @@ class PagedList<T> extends StatelessWidget {
   final bool adaptiveGrid;
   final int Function(T, T)? compare;
   final WidgetBuilder? emptyBuilder;
+  final String Function(T)? groupKey;
+  final Widget Function(BuildContext, String)? groupHeader;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -53,7 +57,14 @@ class PagedList<T> extends StatelessWidget {
                     if (header != null && index == 0) return header!;
                     final row = index - headerCount;
                     if (row < rows) {
-                      if (!grid) return itemBuilder(context, items[row]);
+                      if (!grid) {
+                        final key = groupKey?.call(items[row]);
+                        final child = itemBuilder(context, items[row]);
+                        if (key != null && groupHeader != null && (row == 0 || groupKey!(items[row - 1]) != key)) {
+                          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [groupHeader!(context, key), child]);
+                        }
+                        return child;
+                      }
                       final first = row * 2;
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,

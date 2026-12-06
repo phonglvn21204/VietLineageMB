@@ -9,7 +9,8 @@ import '../../domain/utils/vietnamese_search.dart';
 import '../../shared_ui/constants/app_strings.dart';
 
 class RequestCenterController extends ChangeNotifier {
-  RequestCenterController(this.repository);
+  RequestCenterController(this.repository, {required this.userId});
+  final int userId;
   final RequestCenterRepository repository;
   bool loading = false, queueAllowed = false, _disposed = false;
   int _generation = 0;
@@ -91,7 +92,7 @@ class RequestCenterController extends ChangeNotifier {
           }
           if (_current(generation)) {
             trees = available;
-            proposals = List.unmodifiable(values);
+            proposals = List.unmodifiable(values.where((item) => item.proposerId == userId));
           }
         } catch (error) {
           if (_current(generation)) proposalsError = displayError(error);
