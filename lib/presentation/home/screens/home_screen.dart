@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/app_routes.dart';
-import '../../subscription/subscription_strings.dart';
+import '../../../shared_ui/constants/subscription_strings.dart';
 import '../../../application/clans/workspace_controller.dart';
 import '../../../domain/models/clan.dart';
 import '../../../shared_ui/constants/app_assets.dart';

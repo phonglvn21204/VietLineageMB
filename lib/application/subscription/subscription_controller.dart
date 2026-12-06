@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../domain/models/subscription.dart';
 import '../../domain/repositories/subscription_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
-import '../../presentation/subscription/subscription_strings.dart';
+import '../../shared_ui/constants/subscription_strings.dart';
 
 class SubscriptionController extends ChangeNotifier {
   SubscriptionController(this.repository);
