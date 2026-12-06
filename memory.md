@@ -539,3 +539,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Tiếp tục nhánh feat/mobile-event-finance-premium-ui, fast-forward từ PR #24 đã merge đến main fac032d. Thêm 5 tab cuộn ngang trong chi tiết sự kiện: thông tin, dự toán, tiền mặt, khoản chi, báo cáo.
 - Dùng lại FinanceManagementScreen cho chủ họ (controller xác minh quyền độc lập), EventFinanceScreen cho thành viên; giữ route cũ, không đổi contract/command. Tab báo cáo chủ họ mở sổ sách và quyết toán; checklist chuyển đúng tab xử lý. Giữ finance widget khi chuyển sang thông tin và refresh riêng kế hoạch cho timeline.
 - Chưa có Flutter SDK trong môi trường này; format/analyze/test/build và smoke chưa được xác minh. PR #24 đã merge, cần PR mới cho commit tiếp theo.
+
+- Bổ sung widget tests điều hướng owner, chuyển tab từ quyết toán và nhãn tiền mặt riêng cho member. Thêm generation guard cho refresh timeline; không tạo dự toán trực tiếp từ tab sai; vẫn giữ strict CI. Chưa thực thi test tại môi trường này.

@@ -16,6 +16,7 @@ class EventDetailController extends EventState {
   final EventFinanceRepository? financeRepository;
   FinancePlan? financePlan;
   String? financeError;
+  int _financeReadGeneration = 0;
   final int clanId, eventId;
   final EventFeatureRepository repository;
   EventDetail? event;
@@ -97,8 +98,12 @@ class EventDetailController extends EventState {
   Future<void> _readFinance(EventDetail current) async {
     final finance = financeRepository;
     if (finance == null || !active || !finance.sessionActive) return;
+    final generation = ++_financeReadGeneration;
     bool isCurrent() =>
-        active && finance.sessionActive && identical(current, event);
+        active &&
+        finance.sessionActive &&
+        generation == _financeReadGeneration &&
+        identical(current, event);
     try {
       final next = await finance.plan();
       if (isCurrent()) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_strings.dart';
@@ -36,7 +38,7 @@ class _EventDetailTabsState extends State<EventDetailTabs>
       if (index != 0) _financeTab = index - 1;
     });
     if (_tabs.index != index) _tabs.animateTo(index);
-    if (index == 0) widget.onReturnToInformation();
+    if (index == 0) unawaited(widget.onReturnToInformation());
   }
 
   @override
@@ -74,8 +76,13 @@ class _EventDetailTabsState extends State<EventDetailTabs>
                 if (_financeTab != null)
                   KeyedSubtree(
                     key: ValueKey(widget.owner),
-                    child: widget.financeBuilder(
-                        widget.owner, _financeTab!, (tab) => _select(tab + 1)),
+                    child: PrimaryScrollController.none(
+                      child: widget.financeBuilder(
+                        widget.owner,
+                        _financeTab!,
+                        (tab) => _select(tab + 1),
+                      ),
+                    ),
                   ),
               ],
             ),
