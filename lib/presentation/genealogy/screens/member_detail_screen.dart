@@ -35,6 +35,12 @@ class MemberDetailScreen extends StatelessWidget {
           bottom: member == null
               ? null
               : const TabBar(
+                  // The app bar is dark green, so the default primary label
+                  // colour would make the selected tab invisible.
+                  labelColor: Colors.white,
+                  unselectedLabelColor: Colors.white70,
+                  indicatorColor: AppColors.gold,
+                  dividerColor: Colors.transparent,
                   tabs: [
                     Tab(text: AppStrings.memberTabOverview),
                     Tab(text: AppStrings.memberTabEvidence),

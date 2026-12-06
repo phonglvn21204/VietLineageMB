@@ -365,4 +365,31 @@ void main() {
     expect(find.text('Nguyễn Văn Hậu'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('member detail tabs stay readable on the green app bar',
+      (tester) async {
+    final repo = _FakeGenealogyRepository();
+    final controller = MemberDetailController(1, 3, 3, repo)..open();
+    await _pumpSized(
+      tester,
+      ChangeNotifierProvider.value(
+        value: controller,
+        child: const MemberDetailScreen(),
+      ),
+    );
+
+    Color? labelColor(String label) => tester
+        .widget<RichText>(
+          find.descendant(
+            of: find.widgetWithText(Tab, label),
+            matching: find.byType(RichText),
+          ),
+        )
+        .text
+        .style
+        ?.color;
+
+    expect(labelColor(AppStrings.memberTabOverview), Colors.white);
+    expect(labelColor(AppStrings.memberTabEvidence), Colors.white70);
+  });
 }
