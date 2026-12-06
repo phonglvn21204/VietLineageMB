@@ -330,6 +330,19 @@ abstract final class AppStrings {
   static const refundRecordedTransfer = 'Đã ghi nhận hoàn tiền';
   static const financeSandboxLabel = 'Mô phỏng Sandbox';
   static const sandboxPayment = 'Mô phỏng thanh toán Sandbox';
+  static const sandboxQuickPayment =
+      'Chuyển khoản nhanh qua SePay (chế độ kiểm thử)';
+  static const sandboxQuickHint =
+      'Nhập 6–32 chữ số, ví dụ 0000123456. Chỉ dùng số giả lập. Số tiền, tài khoản nhận và mã đóng góp giữ nguyên như trên.';
+  static const sandboxQuickSubmit = 'Gửi giao dịch chuyển khoản';
+  static const sandboxChecking = 'Đang kiểm tra cổng thanh toán SePay…';
+  static const sandboxCheckStatus = 'Kiểm tra trạng thái giao dịch';
+  static const sandboxExpired =
+      'Mã đóng góp đã hết hạn, không thể gửi giao dịch mới.';
+  static const sandboxAwaiting =
+      'Đang chờ đối soát từ máy chủ. Không gửi thêm giao dịch cho khoản đóng góp này.';
+  static const sandboxSenderInvalid =
+      'Số tài khoản giả lập phải gồm 6–32 chữ số.';
   static const sandboxRefund = 'Mô phỏng hoàn tiền Sandbox';
   static const sandboxNotice =
       'Đây là mô phỏng, không chuyển tiền thật. Chỉ trạng thái do máy chủ trả về mới được ghi nhận.';
@@ -509,6 +522,8 @@ abstract final class AppStrings {
   static const campaignPurpose = 'Mục đích';
   static const campaignStart = 'Ngày mở (giờ Việt Nam)';
   static const campaignEnd = 'Ngày đóng (giờ Việt Nam)';
+  static const campaignStartRequired = 'Chọn ngày mở trước khi đặt ngày đóng.';
+  static const campaignEndAfterStart = 'Ngày đóng phải sau ngày mở.';
   static const configDateHint = 'YYYY-MM-DDTHH:mm:ss';
   static const configKeep = 'Giữ nguyên cấu hình đang gắn';
   static const configReload =

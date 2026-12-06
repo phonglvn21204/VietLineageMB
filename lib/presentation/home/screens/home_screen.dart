@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/app_routes.dart';
+import '../../../shared_ui/constants/subscription_strings.dart';
 import '../../../application/clans/workspace_controller.dart';
 import '../../../domain/models/clan.dart';
 import '../../../shared_ui/constants/app_assets.dart';
@@ -148,6 +149,12 @@ class HomeScreen extends StatelessWidget {
                   : const SizedBox.shrink(),
             ),
           for (final (icon, title, subtitle, route) in [
+            (
+              Icons.workspace_premium_outlined,
+              SubscriptionStrings.title,
+              SubscriptionStrings.intro,
+              AppRoutes.subscription(clan.id)
+            ),
             (
               AppAssets.noticesIcon,
               AppStrings.noticesTitle,

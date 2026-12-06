@@ -10,15 +10,18 @@ class EventDateField extends StatelessWidget {
       required this.value,
       required this.onChanged,
       required this.enabled,
-      this.error});
+      this.error,
+      this.initialValue,
+      this.alwaysUse24HourFormat = false});
   final String label;
   final String? error;
-  final DateTime? value;
+  final DateTime? value, initialValue;
+  final bool alwaysUse24HourFormat;
   final ValueChanged<DateTime?> onChanged;
   final bool enabled;
 
   Future<void> _pick(BuildContext context) async {
-    final current = value ?? EventCalendar.vietnamNow();
+    final current = value ?? initialValue ?? EventCalendar.vietnamNow();
     final first = DateTime(1900);
     final last = DateTime(2098, 12, 31);
     final candidate = DateTime(current.year, current.month, current.day);
@@ -35,7 +38,14 @@ class EventDateField extends StatelessWidget {
     if (date == null || !context.mounted) return;
     final time = await showTimePicker(
         context: context,
-        initialTime: TimeOfDay(hour: current.hour, minute: current.minute));
+        initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
+        builder: alwaysUse24HourFormat
+            ? (context, child) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(alwaysUse24HourFormat: true),
+                  child: child!,
+                )
+            : null);
     if (time == null || !context.mounted) return;
     onChanged(
         DateTime.utc(date.year, date.month, date.day, time.hour, time.minute));
