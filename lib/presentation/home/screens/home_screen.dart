@@ -9,8 +9,13 @@ import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.clan, required this.onSelect});
+  const HomeScreen(
+      {super.key,
+      required this.clan,
+      required this.onSelect,
+      this.restorationAccess});
   final Clan clan;
+  final Future<bool>? restorationAccess;
   final ValueChanged<WorkspaceTab> onSelect;
 
   @override
@@ -96,6 +101,21 @@ class HomeScreen extends StatelessWidget {
           Text(AppStrings.workspaceTools,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSizes.small),
+          if (restorationAccess != null)
+            FutureBuilder<bool>(
+              future: restorationAccess,
+              builder: (context, snapshot) => snapshot.connectionState ==
+                          ConnectionState.done &&
+                      snapshot.data == true
+                  ? _QuickAccess(
+                      icon: AppAssets.restorePhotoIcon,
+                      title: AppStrings.restorePhoto,
+                      description: AppStrings.restorePhotoSubtitle,
+                      onTap: () =>
+                          context.push<void>(AppRoutes.restoration(clan.id)),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           for (final (icon, title, subtitle, route) in [
             (
               Icons.volunteer_activism_outlined,
@@ -108,12 +128,6 @@ class HomeScreen extends StatelessWidget {
               AppStrings.photoLibrary,
               AppStrings.memberLibraryIntro,
               AppRoutes.photoLibrary(clan.id)
-            ),
-            (
-              AppAssets.restorePhotoIcon,
-              AppStrings.restorePhoto,
-              AppStrings.restorePhotoSubtitle,
-              AppRoutes.restoration(clan.id)
             ),
             (
               AppAssets.noticesIcon,

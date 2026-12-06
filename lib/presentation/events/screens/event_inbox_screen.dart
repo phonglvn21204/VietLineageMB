@@ -9,6 +9,7 @@ import '../widgets/event_preferences.dart';
 import 'package:provider/provider.dart';
 import '../../../application/events/event_inbox_controller.dart';
 import '../../../domain/models/event_reminder.dart';
+import '../../../domain/models/vietnamese_search.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/utils/date_formatter.dart';
@@ -21,9 +22,19 @@ class EventInboxScreen extends StatefulWidget {
   State<EventInboxScreen> createState() => _EventInboxScreenState();
 }
 
+enum _InboxFilter { all, unread, read }
+
 class _EventInboxScreenState extends State<EventInboxScreen> {
+  final _searchField = TextEditingController();
   String _query = '';
-  bool _unread = false;
+
+  @override
+  void dispose() {
+    _searchField.dispose();
+    super.dispose();
+  }
+
+  _InboxFilter _filter = _InboxFilter.all;
 
   String _title(EventNotice notice) => notice.title.trim() == 'Event reminder'
       ? AppStrings.genericReminder
@@ -48,17 +59,26 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
       body: SafeArea(
           child: Column(children: [
         if (controller.error != null)
-          Text(controller.error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          Padding(
+            padding: const EdgeInsets.all(AppSizes.medium),
+            child: Text(controller.error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
         Expanded(
             child: PagedList<EventNotice>(
           controller: controller.pages,
-          emptyText: _unread || _query.isNotEmpty
+          emptyText: _filter != _InboxFilter.all || _query.isNotEmpty
               ? AppStrings.notificationNoMatch
               : AppStrings.noNotices,
-          matches: (notice) =>
-              (!_unread || notice.status == 'SENT') &&
-              _title(notice).toLowerCase().contains(_query),
+          matches: (notice) {
+            final statusMatches = switch (_filter) {
+              _InboxFilter.all => true,
+              _InboxFilter.unread => notice.status == 'SENT',
+              _InboxFilter.read => notice.status == 'READ',
+            };
+            return statusMatches &&
+                VietnameseSearch.fold(_title(notice)).contains(_query);
+          },
           header: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -69,26 +89,53 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
               ),
               const SizedBox(height: AppSizes.gap),
               TextField(
+                controller: _searchField,
                 onChanged: (text) =>
-                    setState(() => _query = text.trim().toLowerCase()),
-                decoration: const InputDecoration(
+                    setState(() => _query = VietnameseSearch.fold(text)),
+                decoration: InputDecoration(
                   hintText: AppStrings.notificationSearch,
-                  prefixIcon: Icon(AppAssets.searchIcon),
+                  prefixIcon: const Icon(AppAssets.searchIcon),
+                  suffixIcon: _searchField.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: AppStrings.clearSearch,
+                          icon: const Icon(AppAssets.clearSearchIcon),
+                          onPressed: () {
+                            _searchField.clear();
+                            setState(() => _query = '');
+                          },
+                        ),
                 ),
               ),
               const SizedBox(height: AppSizes.small),
+              ListenableBuilder(
+                listenable: controller.pages,
+                builder: (_, __) => Text(
+                  AppStrings.notificationLoadedUnread(controller.pages.items
+                      .where((notice) => notice.status == 'SENT')
+                      .length),
+                ),
+              ),
               Wrap(
                 spacing: AppSizes.small,
                 children: [
                   ChoiceChip(
                     label: const Text(AppStrings.notificationAll),
-                    selected: !_unread,
-                    onSelected: (_) => setState(() => _unread = false),
+                    selected: _filter == _InboxFilter.all,
+                    onSelected: (_) =>
+                        setState(() => _filter = _InboxFilter.all),
                   ),
                   ChoiceChip(
                     label: const Text(AppStrings.notificationUnread),
-                    selected: _unread,
-                    onSelected: (_) => setState(() => _unread = true),
+                    selected: _filter == _InboxFilter.unread,
+                    onSelected: (_) =>
+                        setState(() => _filter = _InboxFilter.unread),
+                  ),
+                  ChoiceChip(
+                    label: const Text(AppStrings.notificationRead),
+                    selected: _filter == _InboxFilter.read,
+                    onSelected: (_) =>
+                        setState(() => _filter = _InboxFilter.read),
                   ),
                 ],
               ),
@@ -107,8 +154,8 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                     ? null
                     : () => _open(context, controller, notice),
                 leading: Icon(notice.status == 'READ'
-                    ? Icons.mark_email_read_outlined
-                    : Icons.notifications_outlined),
+                    ? AppAssets.noticeReadIcon
+                    : AppAssets.notificationsIcon),
                 title: Text(
                   _title(notice),
                   style: notice.status == 'SENT'
@@ -117,7 +164,9 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                 ),
                 subtitle: Text([
                   DateFormatter.eventTime(notice.createdAt),
-                  AppStrings.noticeStatus(notice.status)
+                  notice.status == 'SENT'
+                      ? AppStrings.notificationUnread
+                      : AppStrings.noticeStatus(notice.status)
                 ].whereType<String>().join(' · ')),
                 trailing: notice.status == 'SENT'
                     ? IconButton(
@@ -126,7 +175,7 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                             controller.busy || controller.marking(notice.id)
                                 ? null
                                 : () => controller.read(notice.id),
-                        icon: const Icon(Icons.done))
+                        icon: const Icon(AppAssets.markNoticeReadIcon))
                     : null,
               )),
         )),

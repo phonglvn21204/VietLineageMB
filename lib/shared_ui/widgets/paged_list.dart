@@ -11,12 +11,31 @@ class PagedList<T> extends StatelessWidget {
       required this.itemBuilder,
       required this.emptyText,
       this.header,
-      this.matches});
+      this.matches,
+      this.onRefresh,
+      this.gridDelegate});
   final PagedController<T> controller;
   final Widget Function(BuildContext, T) itemBuilder;
   final String emptyText;
   final Widget? header;
   final bool Function(T)? matches;
+  final Future<void> Function()? onRefresh;
+  final SliverGridDelegate? gridDelegate;
+
+  Widget _footer(bool empty) {
+    if (controller.loading) return const LoadingView();
+    if (controller.error case final String error) {
+      return ErrorRetryView(message: error, onRetry: controller.loadNext);
+    }
+    if (empty && controller.last) return EmptyState(message: emptyText);
+    if (!controller.last) {
+      return OutlinedButton(
+        onPressed: controller.loadNext,
+        child: const Text(AppStrings.loadMore),
+      );
+    }
+    return const SizedBox.shrink();
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -27,8 +46,37 @@ class PagedList<T> extends StatelessWidget {
               ? controller.items
               : controller.items.where(filter).toList();
           final headerCount = header == null ? 0 : 1;
+          if (gridDelegate case final SliverGridDelegate grid) {
+            return RefreshIndicator(
+              onRefresh: onRefresh ?? controller.refresh,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  if (header case final Widget content)
+                    SliverPadding(
+                      padding: const EdgeInsets.all(AppSizes.medium),
+                      sliver: SliverToBoxAdapter(child: content),
+                    ),
+                  SliverPadding(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    sliver: SliverGrid(
+                      gridDelegate: grid,
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) => itemBuilder(context, items[index]),
+                        childCount: items.length,
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    sliver: SliverToBoxAdapter(child: _footer(items.isEmpty)),
+                  ),
+                ],
+              ),
+            );
+          }
           return RefreshIndicator(
-            onRefresh: controller.refresh,
+            onRefresh: onRefresh ?? controller.refresh,
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppSizes.medium),
@@ -39,20 +87,7 @@ class PagedList<T> extends StatelessWidget {
                 if (itemIndex < items.length) {
                   return itemBuilder(context, items[itemIndex]);
                 }
-                if (controller.loading) return const LoadingView();
-                if (controller.error != null) {
-                  return ErrorRetryView(
-                      message: controller.error!, onRetry: controller.loadNext);
-                }
-                if (items.isEmpty && controller.last) {
-                  return EmptyState(message: emptyText);
-                }
-                if (!controller.last) {
-                  return OutlinedButton(
-                      onPressed: controller.loadNext,
-                      child: const Text(AppStrings.loadMore));
-                }
-                return const SizedBox.shrink();
+                return _footer(items.isEmpty);
               },
             ),
           );

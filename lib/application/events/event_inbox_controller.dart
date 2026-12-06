@@ -8,7 +8,8 @@ import 'event_state.dart';
 /// Account-wide inbox; never infer a clan from the current workspace.
 class EventInboxController extends EventState {
   EventInboxController(this.repository)
-      : pages = PagedController<EventNotice>(repository.inbox);
+      : pages = PagedController<EventNotice>(repository.inbox,
+            identity: (notice) => notice.id);
   final EventFeatureRepository repository;
   final PagedController<EventNotice> pages;
   List<EventPreference> preferences = const [];
@@ -69,7 +70,18 @@ class EventInboxController extends EventState {
     changed();
     try {
       await repository.markRead(id);
-      if (active) await pages.refresh();
+      if (!active) return;
+      final updated = pages.replaceFirst(
+        (notice) => notice.id == id,
+        (notice) => EventNotice(
+          id: notice.id,
+          eventId: notice.eventId,
+          title: notice.title,
+          status: 'READ',
+          createdAt: notice.createdAt,
+        ),
+      );
+      if (!updated) await pages.refresh();
     } catch (cause) {
       if (active) error = displayError(cause);
     } finally {

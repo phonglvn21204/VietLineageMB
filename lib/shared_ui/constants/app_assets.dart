@@ -29,6 +29,9 @@ abstract final class AppAssets {
   static const noticesIcon = Icons.notifications_outlined;
   static const feedbackIcon = Icons.rate_review_outlined;
   static const searchIcon = Icons.search;
+  static const clearSearchIcon = Icons.close;
+  static const noticeReadIcon = Icons.mark_email_read_outlined;
+  static const markNoticeReadIcon = Icons.done;
   static const photoIcon = Icons.image_outlined;
   static const familyMemoryPhoto = 'assets/heritage/ceremony-01.jpg';
   static const templePhoto = 'assets/heritage/stitch-hero-temple.jpg';

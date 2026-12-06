@@ -28,6 +28,15 @@ class PagedController<T> extends ChangeNotifier {
   Future<void> refresh() => _load(reset: true);
   Future<void> loadNext() => _load();
 
+  bool replaceFirst(bool Function(T item) matches, T Function(T item) replace) {
+    if (_disposed) return false;
+    final index = _items.indexWhere(matches);
+    if (index < 0) return false;
+    _items[index] = replace(_items[index]);
+    notifyListeners();
+    return true;
+  }
+
   Future<void> _load({bool reset = false}) async {
     if (_disposed || (!reset && (_loading || _last))) return;
     _started = true;

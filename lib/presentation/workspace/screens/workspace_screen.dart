@@ -92,7 +92,11 @@ class _WorkspaceBodyState extends State<_WorkspaceBody> {
                   onRetry: workspace.open)));
     }
     return IndexedStack(index: workspace.tab.index, children: [
-      HomeScreen(clan: clan, onSelect: workspace.selectTab),
+      HomeScreen(
+        clan: clan,
+        onSelect: workspace.selectTab,
+        restorationAccess: workspace.restorationAccess,
+      ),
       FamilyTreesScreen(controller: workspace.trees),
       if (_eventsVisited)
         EventsScreen(clanId: workspace.clanId)

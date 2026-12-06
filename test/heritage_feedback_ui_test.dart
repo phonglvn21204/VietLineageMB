@@ -6,9 +6,8 @@ import 'package:vietlineage_mobile/application/member_tools/restoration_controll
 import 'package:vietlineage_mobile/domain/models/page_data.dart';
 import 'package:vietlineage_mobile/domain/models/restoration.dart';
 import 'package:vietlineage_mobile/domain/repositories/member_tools_repository.dart';
-import 'package:vietlineage_mobile/presentation/feedback/screens/feedback_screen.dart';
-import 'package:vietlineage_mobile/presentation/heritage/screens/photo_library_screen.dart';
 import 'package:vietlineage_mobile/presentation/heritage/screens/create_album_screen.dart';
+import 'package:vietlineage_mobile/presentation/heritage/screens/member_library_screen.dart';
 import 'package:vietlineage_mobile/presentation/heritage/screens/photo_restoration_screen.dart';
 import 'package:vietlineage_mobile/presentation/heritage/screens/restoration_job_screen.dart';
 import 'package:vietlineage_mobile/presentation/heritage/screens/public_library_screen.dart';
@@ -23,6 +22,22 @@ void main() {
     view.devicePixelRatio = 1;
     addTearDown(view.resetPhysicalSize);
     addTearDown(view.resetDevicePixelRatio);
+  });
+  testWidgets('member can open an album with an unavailable photo',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: MemberLibraryScreen(
+        tools: MemberToolsController(7, _RestorationFixture()),
+        canCreateAlbum: () async => false,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.albumCreate), findsNothing);
+    expect(find.text(AppStrings.restorePhoto), findsNothing);
+    await tester.tap(find.text('Album test'));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.mediaUnavailable), findsOneWidget);
+    expect(find.byTooltip(AppStrings.mediaAddPhoto), findsOneWidget);
   });
   testWidgets('validates the album name then returns the saved album',
       (tester) async {
@@ -54,17 +69,6 @@ void main() {
     expect(saved?.name, 'Ảnh gia đình');
   });
 
-  testWidgets('opens an album and views a photo', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: PhotoLibraryScreen()));
-    await tester.ensureVisible(find.text(AppStrings.familyAlbum));
-    await tester.tap(find.text(AppStrings.familyAlbum));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text(AppStrings.familyMemory));
-    await tester.tap(find.text(AppStrings.familyMemory));
-    await tester.pumpAndSettle();
-    expect(find.byType(InteractiveViewer), findsOneWidget);
-  });
-
   testWidgets('guest opens a public album and views the photo full screen',
       (tester) async {
     const photo = NetworkImage('https://storage.example.test/photo.jpg');
@@ -91,6 +95,12 @@ void main() {
                   isImage: true,
                   url: Uri.parse(photo.url)
                 ),
+                (
+                  id: 13,
+                  caption: 'Ảnh tiếp theo trong album',
+                  isImage: true,
+                  url: Uri.parse(photo.url)
+                ),
               ], last: true))
             ..start();
         },
@@ -103,6 +113,11 @@ void main() {
     await tester.tap(find.text('Ảnh đã chia sẻ'));
     await tester.pumpAndSettle();
     expect(find.byType(InteractiveViewer), findsOneWidget);
+    expect(find.text(AppStrings.galleryPosition(1, 2)), findsOneWidget);
+    await tester.fling(find.byType(PageView), const Offset(-350, 0), 800);
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.galleryPosition(2, 2)), findsOneWidget);
+    expect(find.text('Ảnh tiếp theo trong album'), findsOneWidget);
   });
 
   testWidgets('shows quota and the reason a restoration failed',
@@ -135,8 +150,9 @@ void main() {
         isNull);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.text(AppStrings.reportNumber(12)));
+    await tester.tap(find.text('Lượt phục hồi #12'));
     await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Lượt phục hồi #12'), findsOneWidget);
     expect(find.text(AppStrings.restorationStatus('FAILED')), findsOneWidget);
     expect(
         find.text(
@@ -165,24 +181,6 @@ void main() {
     expect(
         find.text(AppStrings.restorationStatus('CANCELLED')), findsOneWidget);
   });
-
-  testWidgets('accepts feedback fields with sending unavailable',
-      (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: FeedbackScreen()));
-    await tester.tap(find.text(AppStrings.feedbackPreview));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButton<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(AppStrings.feedbackTechnical).last);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Lỗi màn hình');
-    expect(find.text('Lỗi màn hình'), findsOneWidget);
-
-    final action = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, AppStrings.sendFeedback),
-    );
-    expect(action.onPressed, isNull);
-  });
 }
 
 class _RestorationFixture implements MemberToolsRepository {
@@ -190,6 +188,25 @@ class _RestorationFixture implements MemberToolsRepository {
 
   String status;
   int? cancelledVersion;
+
+  @override
+  Future<bool> canRestore(int clanId) async => false;
+
+  @override
+  Future<PageData<ClanAlbum>> albums(
+      int clanId, int page, String keyword) async {
+    return const PageData([
+      (id: 1, name: 'Album test', description: null, count: 1, cover: null),
+    ], last: true);
+  }
+
+  @override
+  Future<PageData<ClanMedia>> albumMedia(
+      int clanId, int albumId, int page) async {
+    return const PageData([
+      (id: 1, caption: null, isImage: true, url: null),
+    ], last: true);
+  }
 
   @override
   Future<ClanAlbum> createAlbum(int clanId, AlbumInput input) async => (

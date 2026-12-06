@@ -13,6 +13,9 @@ typedef ClanAlbum = ({
 typedef ClanMedia = ({int id, String? caption, bool isImage, Uri? url});
 typedef PublicAlbum = ({int id, String name, String? description});
 typedef ReportReceipt = ({int id, String status, String submittedAt});
+
+enum ReportFilter { pending, reviewing, resolved, rejected }
+
 typedef ReportDetail = ({
   ReportReceipt receipt,
   String? description,
@@ -58,7 +61,7 @@ abstract interface class MemberToolsRepository {
   Future<void> uploadPhoto(int clanId, int albumId, AlbumPhotoInput photo);
   Future<PageData<ClanAlbum>> albums(int clanId, int page, String keyword);
   Future<PageData<ClanMedia>> albumMedia(int clanId, int albumId, int page);
-  Future<PageData<ReportReceipt>> reports(int page);
+  Future<PageData<ReportReceipt>> reports(int page, {ReportFilter? filter});
   Future<ReportDetail> report(int id);
   Future<ReportReceipt> submit(int clanId, WebsiteReport input);
   Future<bool> canRestore(int clanId);

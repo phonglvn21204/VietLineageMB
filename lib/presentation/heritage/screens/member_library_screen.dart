@@ -8,17 +8,21 @@ import '../../../application/member_tools/member_tools_controller.dart';
 import '../../../domain/repositories/member_tools_repository.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
+import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 import '../../../shared_ui/widgets/heritage_banner.dart';
 import '../../../shared_ui/widgets/workspace_heading.dart';
 import 'add_album_photo_screen.dart';
+import 'album_gallery_screen.dart';
 import 'create_album_screen.dart';
 
 class MemberLibraryScreen extends StatefulWidget {
-  const MemberLibraryScreen({super.key, required this.tools});
+  const MemberLibraryScreen(
+      {super.key, required this.tools, required this.canCreateAlbum});
 
   final MemberToolsController tools;
+  final Future<bool> Function() canCreateAlbum;
 
   @override
   State<MemberLibraryScreen> createState() => _MemberLibraryScreenState();
@@ -26,6 +30,8 @@ class MemberLibraryScreen extends StatefulWidget {
 
 class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
   String _keyword = '';
+  late Future<bool> _albumAccess = widget.canCreateAlbum();
+  late Future<bool> _restorationAccess = widget.tools.canRestore();
   final _searchField = TextEditingController();
   late final _albums = PagedController<ClanAlbum>(
     (page) => widget.tools.albums(page, _keyword),
@@ -43,6 +49,14 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
     if (keyword == _keyword) return;
     setState(() => _keyword = keyword);
     _albums.refresh();
+  }
+
+  Future<void> _refresh() async {
+    setState(() {
+      _albumAccess = widget.canCreateAlbum();
+      _restorationAccess = widget.tools.canRestore();
+    });
+    await _albums.refresh();
   }
 
   Future<void> _createAlbum() async {
@@ -75,6 +89,7 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
         body: SafeArea(
           child: PagedList<ClanAlbum>(
             controller: _albums,
+            onRefresh: _refresh,
             emptyText: _keyword.isEmpty
                 ? AppStrings.noAlbums
                 : AppStrings.noMatchingAlbums,
@@ -94,26 +109,51 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
                   const SizedBox(height: AppSizes.small),
                   const Text(AppStrings.heritageIllustration),
                   const SizedBox(height: AppSizes.gap),
-                  FilledButton(
-                    onPressed: _createAlbum,
-                    child: const Text(AppStrings.albumCreate),
+                  FutureBuilder<bool>(
+                    future: _albumAccess,
+                    builder: (context, snapshot) =>
+                        snapshot.connectionState == ConnectionState.done &&
+                                snapshot.data == true
+                            ? FilledButton(
+                                onPressed: _createAlbum,
+                                child: const Text(AppStrings.albumCreate),
+                              )
+                            : const SizedBox.shrink(),
                   ),
-                  const SizedBox(height: AppSizes.small),
-                  OutlinedButton.icon(
-                    icon: const Icon(AppAssets.restorePhotoIcon),
-                    label: const Text(AppStrings.restorePhoto),
-                    onPressed: () => context
-                        .push<void>(AppRoutes.restoration(widget.tools.clanId)),
+                  FutureBuilder<bool>(
+                    future: _restorationAccess,
+                    builder: (context, snapshot) =>
+                        snapshot.connectionState == ConnectionState.done &&
+                                snapshot.data == true
+                            ? OutlinedButton.icon(
+                                icon: const Icon(AppAssets.restorePhotoIcon),
+                                label: const Text(AppStrings.restorePhoto),
+                                onPressed: () => context.push<void>(
+                                    AppRoutes.restoration(widget.tools.clanId)),
+                              )
+                            : const SizedBox.shrink(),
                   ),
-                  const SizedBox(height: AppSizes.gap),
                   TextField(
                     controller: _searchField,
                     maxLength: 100,
                     textInputAction: TextInputAction.search,
                     onSubmitted: _search,
-                    decoration: const InputDecoration(
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
                       hintText: AppStrings.albumSearch,
-                      prefixIcon: Icon(AppAssets.searchIcon),
+                      counterText: '',
+                      prefixIcon: const Icon(AppAssets.searchIcon),
+                      suffixIcon: _searchField.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: AppStrings.clearSearch,
+                              icon: const Icon(AppAssets.clearSearchIcon),
+                              onPressed: () {
+                                _searchField.clear();
+                                _search('');
+                                setState(() {});
+                              },
+                            ),
                     ),
                   ),
                 ]),
@@ -185,17 +225,22 @@ class _AlbumScreenState extends State<AlbumScreen> {
     final uri = item.url;
     if (uri == null) return;
     if (item.isImage) {
+      final photos = _media.items
+          .where((asset) => asset.isImage && asset.url != null)
+          .toList();
+      final initialIndex = photos.indexWhere((asset) => asset.id == item.id);
+      if (initialIndex < 0) return;
       await Navigator.of(context).push<void>(MaterialPageRoute(
-          builder: (_) => Scaffold(
-                appBar: AppBar(
-                    title: Text(item.caption ?? AppStrings.photoLibrary)),
-                body: SafeArea(
-                    child: InteractiveViewer(
-                        child: Center(child: _NetworkPhoto(uri: uri)))),
-              )));
+        builder: (_) =>
+            AlbumGalleryScreen(photos: photos, initialIndex: initialIndex),
+      ));
     } else {
-      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!opened && mounted) {
+      try {
+        if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
+      } catch (_) {
+        // Opening an external app can fail even for a valid URL.
+      }
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text(AppStrings.mediaUnavailable)));
       }
@@ -203,35 +248,65 @@ class _AlbumScreenState extends State<AlbumScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.album.name), actions: [
-          if (widget.tools != null)
-            IconButton(
-              tooltip: AppStrings.mediaAddPhoto,
-              icon: const Icon(AppAssets.photoIcon),
-              onPressed: _addPhoto,
-            ),
-        ]),
-        body: SafeArea(
-          child: PagedList<ClanMedia>(
-            controller: _media,
-            emptyText: AppStrings.emptyAlbum,
-            header: widget.album.description == null
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.only(bottom: AppSizes.gap),
-                    child: Text(widget.album.description!),
-                  ),
-            itemBuilder: (context, item) => Card(
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: item.url == null ? null : () => _open(item),
-                child: Column(children: [
-                  if (item.isImage && item.url != null)
-                    AspectRatio(
-                        aspectRatio: 4 / 3,
-                        child:
-                            _NetworkPhoto(uri: item.url!, fit: BoxFit.cover)),
+  Widget build(BuildContext context) {
+    final grid = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.album.name), actions: [
+        if (widget.tools != null)
+          IconButton(
+            tooltip: AppStrings.mediaAddPhoto,
+            icon: const Icon(AppAssets.photoIcon),
+            onPressed: _addPhoto,
+          ),
+      ]),
+      body: SafeArea(
+        child: PagedList<ClanMedia>(
+          controller: _media,
+          emptyText: AppStrings.emptyAlbum,
+          gridDelegate: grid
+              ? const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: AppSizes.albumTileMaxWidth,
+                  mainAxisExtent: AppSizes.albumTileHeight,
+                  crossAxisSpacing: AppSizes.small,
+                  mainAxisSpacing: AppSizes.small,
+                )
+              : null,
+          header: widget.album.description == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(bottom: AppSizes.gap),
+                  child: Text(widget.album.description!),
+                ),
+          itemBuilder: (context, item) => Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: item.url == null ? null : () => _open(item),
+              child: Column(children: [
+                if (grid)
+                  Expanded(
+                    child: SizedBox.expand(
+                      child: item.isImage
+                          ? _NetworkPhoto(uri: item.url, fit: BoxFit.cover)
+                          : const Center(child: Icon(AppAssets.libraryIcon)),
+                    ),
+                  )
+                else if (item.isImage)
+                  AspectRatio(
+                      aspectRatio: 4 / 3,
+                      child: _NetworkPhoto(uri: item.url, fit: BoxFit.cover)),
+                if (grid)
+                  Padding(
+                    padding: const EdgeInsets.all(AppSizes.small),
+                    child: Text(
+                      item.caption ??
+                          (item.isImage
+                              ? AppStrings.originalPhoto
+                              : AppStrings.mediaFile),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  )
+                else
                   ListTile(
                     title: Text(item.caption ??
                         (item.isImage
@@ -241,25 +316,35 @@ class _AlbumScreenState extends State<AlbumScreen> {
                         ? null
                         : const Icon(AppAssets.nextIcon),
                   ),
-                ]),
-              ),
+              ]),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _NetworkPhoto extends StatelessWidget {
   const _NetworkPhoto({required this.uri, this.fit = BoxFit.contain});
 
-  final Uri uri;
+  final Uri? uri;
   final BoxFit fit;
 
-  @override
-  Widget build(BuildContext context) => Image.network(
-        uri.toString(),
-        fit: fit,
-        errorBuilder: (_, __, ___) =>
-            const Center(child: Text(AppStrings.mediaUnavailable)),
+  Widget _unavailable() => const ColoredBox(
+        color: AppColors.greenSoft,
+        child: Center(
+            child: Padding(
+          padding: EdgeInsets.all(AppSizes.small),
+          child: Text(AppStrings.mediaUnavailable, textAlign: TextAlign.center),
+        )),
       );
+
+  @override
+  Widget build(BuildContext context) {
+    final source = uri;
+    if (source == null) return _unavailable();
+    return Image.network(source.toString(),
+        fit: fit, errorBuilder: (_, __, ___) => _unavailable());
+  }
 }

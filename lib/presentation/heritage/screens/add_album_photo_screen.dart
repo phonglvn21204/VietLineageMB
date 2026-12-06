@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
 
 import '../../../application/member_tools/member_tools_controller.dart';
@@ -41,8 +42,13 @@ class _AddAlbumPhotoScreenState extends State<AddAlbumPhotoScreen> {
       _error = null;
     });
     try {
-      final file = await ImagePicker()
-          .pickImage(source: ImageSource.gallery, requestFullMetadata: false);
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: AppSizes.uploadPhotoMaxDimension,
+        maxHeight: AppSizes.uploadPhotoMaxDimension,
+        imageQuality: AppSizes.uploadPhotoQuality,
+        requestFullMetadata: false,
+      );
       if (file == null || !mounted) return;
       setState(() {
         _bytes = null;
@@ -69,6 +75,14 @@ class _AddAlbumPhotoScreenState extends State<AddAlbumPhotoScreen> {
         _bytes = bytes;
         _filename = file.name;
       });
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      setState(() => _error = switch (error.code) {
+            'photo_access_denied' ||
+            'photo_access_restricted' =>
+              AppStrings.photoLibraryPermission,
+            _ => AppStrings.photoPickerUnavailable,
+          });
     } catch (_) {
       if (mounted) setState(() => _error = AppStrings.mediaInvalidPhoto);
     } finally {

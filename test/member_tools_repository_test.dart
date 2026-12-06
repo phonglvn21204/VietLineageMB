@@ -283,6 +283,17 @@ void main() {
     await expectLater(repo.albumMedia(7, 99, 0), throwsA(isA<AppFailure>()));
   });
 
+  test('filters account-wide reports on the backend before paging', () async {
+    final requests = <RequestOptions>[];
+    final repo = await _repo(requests, (_) => {'content': [], 'last': true});
+    final filtered = await repo.reports(1, filter: ReportFilter.reviewing);
+    expect(filtered.items, isEmpty);
+    expect(requests.single.path, '/reports/me');
+    expect(
+        requests.single.queryParameters, containsPair('status', 'REVIEWING'));
+    expect(requests.single.queryParameters, containsPair('page', 1));
+  });
+
   test('submits a website report with the web payload and stable request ID',
       () async {
     final requests = <RequestOptions>[];

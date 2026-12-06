@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
 
 import '../../../application/member_tools/member_tools_controller.dart';
@@ -13,6 +14,8 @@ import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../../../shared_ui/widgets/heritage_banner.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
+import '../../../shared_ui/widgets/workspace_heading.dart';
+import '../widgets/restoration_status_badge.dart';
 import 'restoration_job_screen.dart';
 
 class PhotoRestorationScreen extends StatefulWidget {
@@ -80,6 +83,7 @@ class _PhotoRestorationScreenState extends State<PhotoRestorationScreen> {
         body: SafeArea(
             child: PagedList<RestorationJob>(
           controller: _jobs,
+          onRefresh: _refresh,
           emptyText: AppStrings.restorationNoJobs,
           header:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -101,9 +105,14 @@ class _PhotoRestorationScreenState extends State<PhotoRestorationScreen> {
                 return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(AppStrings.restorationRemaining(usage.remaining)),
-                      Text(AppStrings.restorationQuota(
-                          usage.limit, usage.consumed, usage.reserved)),
+                      const WorkspaceHeading(
+                        title: AppStrings.restorePhoto,
+                        description: AppStrings.restorePhotoSubtitle,
+                        icon: AppAssets.restorePhotoIcon,
+                      ),
+                      const SizedBox(height: AppSizes.gap),
+                      _QuotaCard(usage: usage),
+                      const SizedBox(height: AppSizes.gap),
                       FilledButton(
                           onPressed: () => _create(usage),
                           child: const Text(AppStrings.restorationChoosePhoto)),
@@ -126,14 +135,54 @@ class _PhotoRestorationScreenState extends State<PhotoRestorationScreen> {
               onChanged: _changeFilter,
             ),
           ]),
-          itemBuilder: (context, job) => ListTile(
-            title: Text(AppStrings.reportNumber(job.id)),
-            subtitle: Text(AppStrings.restorationStatus(job.status)),
+          itemBuilder: (context, job) => Card(
+              child: ListTile(
+            title: Text(AppStrings.restorationJobNumber(job.id)),
+            subtitle: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: restorationStatusBadge(job.status),
+            ),
             trailing: const Icon(AppAssets.nextIcon),
             onTap: () => _open(job),
-          ),
+          )),
         )),
       );
+}
+
+class _QuotaCard extends StatelessWidget {
+  const _QuotaCard({required this.usage});
+
+  final RestorationUsage usage;
+
+  @override
+  Widget build(BuildContext context) {
+    final remaining = AppStrings.restorationRemaining(usage.remaining);
+    final quota = AppStrings.restorationQuota(
+        usage.limit, usage.consumed, usage.reserved);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSizes.medium),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(AppStrings.restorationQuotaTitle,
+                style: Theme.of(context).textTheme.titleMedium),
+            Text(remaining, style: Theme.of(context).textTheme.titleLarge),
+            if (usage.limit > 0) ...[
+              const SizedBox(height: AppSizes.gap),
+              LinearProgressIndicator(
+                value: ((usage.consumed + usage.reserved) / usage.limit)
+                    .clamp(0.0, 1.0),
+                semanticsLabel: quota,
+              ),
+            ],
+            const SizedBox(height: AppSizes.small),
+            Text(quota),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _RestorationForm extends StatefulWidget {
@@ -161,8 +210,13 @@ class _RestorationFormState extends State<_RestorationForm> {
       _error = null;
     });
     try {
-      final file = await ImagePicker()
-          .pickImage(source: ImageSource.gallery, requestFullMetadata: false);
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: AppSizes.uploadPhotoMaxDimension,
+        maxHeight: AppSizes.uploadPhotoMaxDimension,
+        imageQuality: AppSizes.uploadPhotoQuality,
+        requestFullMetadata: false,
+      );
       if (file == null || !mounted) return;
       final size = await file.length();
       if (size < 1 || size > restorationMaxBytes) {
@@ -203,7 +257,15 @@ class _RestorationFormState extends State<_RestorationForm> {
           _consent = false;
         });
       }
-    } catch (error) {
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      setState(() => _error = switch (error.code) {
+            'photo_access_denied' ||
+            'photo_access_restricted' =>
+              AppStrings.photoLibraryPermission,
+            _ => AppStrings.photoPickerUnavailable,
+          });
+    } catch (_) {
       if (mounted) setState(() => _error = AppStrings.restorationInvalidPhoto);
     } finally {
       if (mounted) setState(() => _busy = false);
