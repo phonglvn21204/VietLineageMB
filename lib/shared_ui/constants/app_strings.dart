@@ -349,6 +349,11 @@ abstract final class AppStrings {
   static const financeManage = 'Quản lý thu chi';
   static const financeCreatePlan = 'Lập dự toán';
   static const financeEditPlan = 'Sửa dự toán';
+  static const financeReviseBudget = 'Điều chỉnh dự toán đã duyệt';
+  static const financeCollectionDeadline = 'Hạn đóng thu (giờ Việt Nam)';
+  static const financeClearDeadline = 'Bỏ hạn đóng thu';
+  static const financeDeadlineUnset = 'Chưa đặt hạn đóng thu';
+  static const financeDeadlineFormat = 'Hạn đóng thu (yyyy-MM-ddTHH:mm:ss)';
   static const financeOwnerCash = 'Phiếu thu tiền mặt';
   static const financeCreateCash = 'Lập phiếu thu';
   static const financeCreateExpense = 'Lập khoản chi';
