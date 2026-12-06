@@ -13,6 +13,9 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
+    final account = auth.account;
+    final avatar = account?.avatarUrl;
+    final hasAvatar = avatar != null && avatar.trim().isNotEmpty;
     return ListView(
       padding: const EdgeInsets.all(AppSizes.medium),
       children: [
@@ -39,17 +42,20 @@ class ProfileScreen extends StatelessWidget {
                       excludeFromSemantics: true,
                     ),
                   ),
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: AppSizes.avatarRadius + AppSizes.small,
                     backgroundColor: AppColors.surface,
                     child: CircleAvatar(
                       radius: AppSizes.avatarRadius,
                       backgroundColor: AppColors.goldSoft,
                       foregroundColor: AppColors.green,
-                      child: Icon(
-                        AppAssets.profileIcon,
-                        size: AppSizes.avatarRadius,
-                      ),
+                      backgroundImage: hasAvatar ? NetworkImage(avatar) : null,
+                      child: hasAvatar
+                          ? null
+                          : const Icon(
+                              AppAssets.profileIcon,
+                              size: AppSizes.avatarRadius,
+                            ),
                     ),
                   ),
                 ],
@@ -59,13 +65,13 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      auth.account?.fullName ?? '',
+                      account?.fullName ?? '',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: AppSizes.small),
                     Text(
-                      auth.account?.email ?? '',
+                      account?.email ?? '',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: AppColors.secondaryText),
                     ),
