@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared_ui/widgets/app_section.dart';
 import '../../../application/finance/finance_management_controller.dart';
 import '../../../application/events/event_calendar.dart';
 import '../../../domain/models/event_finance.dart';
@@ -333,12 +334,17 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
       child: Text(AppStrings.financeAction(action)));
   Widget _planView(FinancePlan plan) =>
       ListView(padding: const EdgeInsets.all(AppSizes.medium), children: [
-        Text(plan.name, style: Theme.of(context).textTheme.titleLarge),
-        Text(plan.purpose),
-        Text(AppStrings.financeEnvironment(plan.environment)),
-        Text(AppStrings.financeState(plan.state)),
-        DonationAmount(
-            label: AppStrings.financeBudget, amount: plan.budgetTotal),
+        AppSection(title: plan.name, children: [
+          Text(plan.purpose),
+          Text(AppStrings.financeEnvironment(plan.environment)),
+          Text(AppStrings.financeState(plan.state)),
+          const SizedBox(height: AppSizes.gap),
+          DonationAmount(
+              label: AppStrings.financeBudget,
+              amount: plan.budgetTotal,
+              prominent: true,
+              dark: true),
+        ]),
         for (final item in plan.items)
           Card(
               child: Padding(
@@ -397,6 +403,13 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
               child: const Text(AppStrings.financeSettlementGuide)),
       ]);
   Widget _cashView(FinancePlan plan) => Column(children: [
+        Padding(
+          padding: const EdgeInsets.all(AppSizes.small),
+          child: AppSection(title: AppStrings.financeOwnerCash, children: [
+            Text(AppStrings.financeState(plan.state)),
+            const Text(AppStrings.financeCashGuide),
+          ]),
+        ),
         if (plan.state == 'FUNDRAISING')
           FilledButton(
               onPressed: controller.canWrite && controller.accounts.isNotEmpty
@@ -472,6 +485,13 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
                             ]))))),
       ]);
   Widget _expensesView(FinancePlan plan) => Column(children: [
+        Padding(
+          padding: const EdgeInsets.all(AppSizes.small),
+          child: AppSection(title: AppStrings.financeExpenses, children: [
+            Text(AppStrings.financeState(plan.state)),
+            const Text(AppStrings.financeRecordedOnly),
+          ]),
+        ),
         if (const {'FUNDRAISING', 'CLOSED'}.contains(plan.state))
           FilledButton(
               onPressed: controller.canWrite && plan.items.isNotEmpty

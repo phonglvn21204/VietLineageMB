@@ -523,3 +523,9 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
   - `flutter analyze`: 0 lỗi/cảnh báo trong toàn bộ tệp thay đổi (chỉ còn 11 info `deprecated_member_use` sẵn có từ `origin/main` ở `event_inbox`, `feedback`, `finance`).
   - `flutter test --reporter compact`: **220/220 PASS** (gồm toàn bộ test PR #19/#20 + test mới cho layout cây gia phả, tỉ lệ mở cây ban đầu, đăng nhập 403/Google link dialog, xác nhận đăng xuất, avatar lỗi, từ chối lời mời, làm mới token trước khi ghi).
   - Không thay đổi `pubspec.lock` và trả nguyên `android/gradle.properties` sau khi build APK debug; chưa push lên remote, chờ Duy duyệt.
+
+
+### 07/12: Event finance premium UI — bước đầu
+- Nhánh feat/mobile-event-finance-premium-ui từ main 3058dc6. Chỉ sửa presentation và chuỗi UI: timeline 5 mốc khi chưa có kế hoạch hiển thị, nhóm số liệu báo cáo, tổng dự toán nhập liệu, tiêu đề quản lý tiền mặt/khoản chi, icon checklist quyết toán. Giữ API, controller nghiệp vụ, quyền và điều kiện thao tác.
+- Chưa hợp nhất 5 tab, chưa bổ sung tổng quan quản lý theo báo cáo đầy đủ, banner thiếu dự toán, form fullscreen hoặc thiết kế lại sổ sách. Cần tiếp tục và bổ sung regression test.
+- Môi trường hiện tại không có Flutter/Dart SDK, chưa chạy format/analyze/test/build hay smoke. CI cần kiểm tra trước merge; không sửa workflow.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../donations/widgets/donation_amount.dart';
 import '../../../domain/models/event_finance.dart';
 import '../../../domain/models/event_options.dart';
 import '../../../domain/models/finance_management.dart';
@@ -54,6 +55,7 @@ class _FinancePlanDialogState extends State<FinancePlanDialog> {
           readOnly: readOnly,
           decoration: InputDecoration(labelText: label),
           maxLength: max,
+          onChanged: number ? (_) => setState(() {}) : null,
           keyboardType: number ? TextInputType.number : TextInputType.text,
           validator: (v) => !optional && (v ?? '').trim().isEmpty
               ? AppStrings.financeInvalid
@@ -147,6 +149,16 @@ class _FinancePlanDialogState extends State<FinancePlanDialog> {
                             ? null
                             : () => setState(() => _rows.add(_BudgetRow(null))),
                         child: const Text(AppStrings.financeAddItem)),
+                    DonationAmount(
+                      label: AppStrings.financeBudget,
+                      amount: _rows.fold<int>(
+                          0,
+                          (total, row) =>
+                              total +
+                              (int.tryParse(row.quantity.text) ?? 0) *
+                                  (int.tryParse(row.cost.text) ?? 0)),
+                      prominent: true,
+                    ),
                     if (_error != null) Text(_error!),
                   ])))),
           actions: [
