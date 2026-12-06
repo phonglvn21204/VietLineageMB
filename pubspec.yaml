@@ -27,11 +27,6 @@ flutter:
   assets:
     - assets/brand/
     - assets/heritage/
-    - assets/website-themes/shared/
-    - assets/website-themes/rong-phuong/
-    - assets/website-themes/rong-may/
-    - assets/website-themes/co-trang/
-    - assets/website-themes/fonts/OFL-DancingScript.txt
     - assets/fonts/OFL-BeVietnamPro.txt
   fonts:
     - family: Be Vietnam Pro
@@ -44,6 +39,3 @@ flutter:
           weight: 600
         - asset: assets/fonts/be-vietnam-pro-700.ttf
           weight: 700
-    - family: Dancing Script
-      fonts:
-        - asset: assets/website-themes/fonts/dancing-script.ttf

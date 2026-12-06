@@ -20,7 +20,7 @@ clan website decorations. Asset preparation does not change screen layouts.
 
 | Path | Purpose |
 | --- | --- |
-| `brand/stitch-logo.png` | Primary VietLineage logo, already used in BrandHeader. |
+| `brand/stitch-logo.png` | Primary VietLineage logo, rasterized from logo.svg with transparent corners. |
 | `brand/logo.svg` | Secondary Web vector reference; do not replace the main logo. |
 | `heritage/stitch-hero-temple.jpg` | Decorative temple banner; already on Mobile home. |
 | `heritage/stitch-login-house.jpg` | Decorative login house image, ready for the login layout. |
@@ -43,10 +43,9 @@ Five reconstructed dragon files described in the source `co-trang/README.md`
 have unknown original provenance and are deliberately not included:
 `song-long-trai.webp`, `song-long-phai.webp`, `long-phung.webp`,
 `luong-long.webp`, `kim-long.webp`. The retained README describes the complete Web
-theme; it is not a list of files shipped by Mobile. See the manifest for the
-actual package.
+theme. Mobile retains the website-theme references in source and excludes them from the APK.
 
-Flutter decodes PNG/JPG/WebP with `Image.asset`. SVG files are bundled references;
+Flutter decodes PNG/JPG/WebP with `Image.asset`. The brand SVG is a bundled reference;
 there is currently no SVG renderer dependency. Do not pass an SVG to
 `Image.asset` or add a dependency just to display the secondary logo.
 
@@ -59,9 +58,7 @@ match the current source. See `fonts/OFL-BeVietnamPro.txt`, SIL Open Font Licens
 `9e2c1177b1e7b9b2f63e122d37f8c21bc5dddc65`). No font modifications.
 
 Optional Dancing Script is copied from Web with its source README and complete
-`website-themes/fonts/OFL-DancingScript.txt` license, SIL OFL 1.1. It is registered
-as `Dancing Script` for selected decorative headings only. Body text and inputs
-keep Be Vietnam Pro. No runtime font-service request is needed.
+`website-themes/fonts/OFL-DancingScript.txt` license, SIL OFL 1.1. The font remains in the reference assets outside the APK. Body text and inputs use Be Vietnam Pro. No runtime font-service request is needed.
 
 ## Data images
 

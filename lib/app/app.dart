@@ -47,6 +47,12 @@ class _VietLineageAppState extends State<VietLineageApp> {
             debugShowCheckedModeBanner: false,
             theme: appTheme(),
             routerConfig: router,
+            builder: (_, child) => GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  excludeFromSemantics: true,
+                  onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                  child: child,
+                ),
             locale: const Locale('vi'),
             supportedLocales: const [Locale('vi'), Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates),
