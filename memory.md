@@ -1,6 +1,6 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-06 — phần của Duy (tài khoản, tham gia dòng họ, xem cây gia phả; mobile chỉ xem, tra cứu, tham gia). Xem mục cuối file. Trước đó: sửa cách tìm banner đăng nhập trong widget test cho PR #15.
+Cập nhật lần cuối: 2026-12-06 — phần của Duy (tài khoản, tham gia dòng họ, xem cây gia phả; mobile chỉ xem, tra cứu, tham gia) ghép lên `main` `57a3a6a`, xem tận mắt trên emulator, sửa 4 lỗi giao diện; chia 88 commit trên nhánh `feat/mobile-account-clan-tree` để mở PR vào `main`. Xem mục cuối file. Trước đó: sửa cách tìm banner đăng nhập trong widget test cho PR #15.
 
 - CI dùng Flutter 3.29.3. Widget test tìm banner bằng key của widget để xác minh banner hiện khi mở màn hình và ẩn khi hiện bàn phím. Cả 5 bài kiểm thử màn đăng nhập đạt trên Flutter 3.41.6; hai tệp Dart liên quan đạt kiểm tra định dạng.
 
@@ -451,3 +451,24 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
   - Chọn ảnh thật bằng `image_picker` trên màn sửa hồ sơ.
   - Chưa chạy emulator hay BE thật, chưa có CI 3.29.3.
   - Tài khoản bị khoá mà đổi mật khẩu cũng nhận 401 `UNAUTHORIZED`, nên cũng thấy "Mật khẩu hiện tại chưa đúng." (giống web).
+
+### 06/12: ghép lên main, xem trên emulator, chia commit (Claude Code)
+- Ghép lên `main` `57a3a6a` (PR #15 của Phong làm lại giao diện). 4 tệp đụng nhau: `login_screen`, `profile_screen`, `family_trees_screen`, `memory.md`. Giữ giao diện của Phong, gắn chức năng của Duy (thông báo sau đổi mật khẩu/xác minh email, ảnh đại diện, các mục hồ sơ, mở cây). Bỏ một dòng `refreshIcon` bị trùng trong `AppAssets`.
+- Xem tận mắt trên emulator Pixel 6a với Docker BE `44effb8`, chỉ đọc (đăng nhập, đăng xuất, tìm, tra xưng hô là GET): đăng nhập, đăng ký, quên mật khẩu, chọn dòng họ, tham gia dòng họ, hồ sơ và 3 màn con, danh sách cây, sơ đồ, theo đời, tổ tiên, chi tiết thành viên, tư liệu, tìm thành viên, tra xưng hô.
+- Lỗi thấy khi xem và đã sửa:
+  - E. Chi tiết thành viên: chữ tab đang chọn cùng màu nền thanh tiêu đề (xanh `#012D1D`) nên không thấy. TabBar giờ chữ trắng, gạch vàng.
+  - F. Chip "Tổ tiên", "Hậu duệ" và độ sâu bấm không có tác dụng khi chưa chọn người trung tâm: BE chỉ lọc quanh `focusMemberId`, không có thì trả cả cây. Giờ khóa các chip đó kèm câu gợi ý, bỏ người trung tâm thì về "Toàn gia đình" (giống web `ApiTreePage`).
+  - G. Tra xưng hô lặp chữ khi BE trả mô tả trùng danh xưng ("cha" rồi "cha"): chỉ hiện mô tả khi khác danh xưng.
+  - H. Nhỏ: chip chế độ xem có vòng xám (dấu tích đè lên biểu tượng); "↔" hiện thành emoji, đổi thành "Đổi vai A và B"; nút làm mới ở màn cây ghi "Làm mới" thay vì "Thử lại"; câu báo nút Google bỏ chữ kỹ thuật (SHA-1, Web Client ID), ghi "đang hoàn thiện".
+- Test mới trong `test/genealogy/genealogy_screens_test.dart` (3): màu chữ tab, chip lọc chờ người trung tâm, không lặp mô tả xưng hô. Cả 3 đỏ trên bản cũ, xanh sau khi sửa.
+- Kiểm thật (Flutter 3.44.1): strict format 64 tệp PASS; `flutter analyze` chỉ còn 6 info đã biết; `flutter test` 181/181 PASS; build APK debug bằng lệnh CI PASS, cài lên emulator xem lại các chỗ đã sửa.
+- CI GitHub (Flutter 3.29.3) đã chạy đạt trên đúng phần code này: định dạng, analyze, test, build APK debug.
+- Chưa kiểm:
+  - Gửi đăng ký, mã OTP, nhận lời mời, lưu hồ sơ trên BE thật (đều ghi dữ liệu); đã có widget test.
+  - Danh sách "Lời mời dành cho bạn": Docker `44effb8` chưa có `GET /invitations/me` nên báo lỗi kèm nút thử lại, ô nhập mã vẫn dùng được. BE `main` `96fc04a` đã có API này.
+- Có sẵn từ trước, không thuộc phần này: logo `assets/brand/stitch-logo.png` là ảnh 24-bit có nền ô caro in sẵn (không có kênh trong suốt), web dùng đúng tệp đó. Cần ảnh logo nền trong suốt.
+- Commit: nhánh `feat/mobile-account-clan-tree` cắt từ `main` `57a3a6a`, 88 commit theo từng bước (dữ liệu, controller, màn hình, nối router, test, sửa lỗi sau khi xem trên emulator, bàn giao); commit cuối có code giống hệt bản đã qua CI và đã kiểm lại analyze, test, định dạng. Nhánh cũ `feat/mobile-account-family-tree` (11 commit, cùng nội dung) chờ Duy cho xóa. Không commit `pubspec.lock` và 2 dòng Flutter 3.44 tự thêm vào `android/gradle.properties`.
+- Bước tiếp theo:
+  1. Merge PR bằng "Create a merge commit" (không squash) để giữ từng commit.
+  2. Cập nhật Docker BE lên bản có `/invitations/me` rồi thử nhận lời mời bằng tài khoản thử.
+  3. Làm Google Sign-In khi nhóm có Web Client ID và SHA-1.
