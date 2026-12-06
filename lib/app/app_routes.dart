@@ -1,7 +1,9 @@
 abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
+  static const register = '/register';
   static const verifyEmail = '/verify-email';
+  static const forgotPassword = '/forgot-password';
   static const emailParam = 'email';
   static const noticeParam = 'notice';
   static String verifyEmailFor(String email) =>

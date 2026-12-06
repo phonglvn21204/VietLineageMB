@@ -23,6 +23,11 @@ import '../presentation/events/screens/guest_events_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../application/auth/auth_controller.dart';
+import '../application/auth/forgot_password_controller.dart';
+import '../application/auth/register_controller.dart';
+import '../presentation/auth/screens/forgot_password_screen.dart';
+import '../presentation/auth/screens/register_screen.dart';
+import '../presentation/auth/screens/verify_email_screen.dart';
 import '../application/events/event_detail_controller.dart';
 import '../application/events/event_form_controller.dart';
 import '../application/events/event_inbox_controller.dart';
@@ -62,9 +67,21 @@ GoRouter createRouter(AppDependencies dependencies) {
           return path == AppRoutes.splash ? null : AppRoutes.splash;
         case SessionStatus.signedOut:
           pendingDeepLink = null;
-          return path == AppRoutes.login ? null : AppRoutes.login;
+          if (path == AppRoutes.login ||
+              path == AppRoutes.register ||
+              path == AppRoutes.verifyEmail ||
+              path == AppRoutes.forgotPassword) {
+            return null;
+          }
+          return AppRoutes.login;
         case SessionStatus.signedIn:
-          if (path != AppRoutes.login && path != AppRoutes.splash) return null;
+          if (path != AppRoutes.login &&
+              path != AppRoutes.splash &&
+              path != AppRoutes.register &&
+              path != AppRoutes.verifyEmail &&
+              path != AppRoutes.forgotPassword) {
+            return null;
+          }
           final deepLink = pendingDeepLink;
           pendingDeepLink = null;
           if (deepLink != null) return deepLink;
@@ -139,7 +156,36 @@ GoRouter createRouter(AppDependencies dependencies) {
                 }),
           ]),
       GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashScreen()),
-      GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (_, state) => LoginScreen(
+          notice: state.uri.queryParameters[AppRoutes.noticeParam],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (_, __) => ChangeNotifierProvider(
+          create: (_) => RegisterController(dependencies.authFlow),
+          child: const RegisterScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmail,
+        builder: (_, state) => ChangeNotifierProvider(
+          create: (_) => RegisterController(dependencies.authFlow)
+            ..seedEmail(state.uri.queryParameters[AppRoutes.emailParam] ?? ''),
+          child: VerifyEmailScreen(
+            initialEmail: state.uri.queryParameters[AppRoutes.emailParam],
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (_, __) => ChangeNotifierProvider(
+          create: (_) => ForgotPasswordController(dependencies.authFlow),
+          child: const ForgotPasswordScreen(),
+        ),
+      ),
       GoRoute(
         path: AppRoutes.donationOperationsRoute,
         redirect: (_, state) => _validId(state, AppRoutes.clanIdParam) &&
