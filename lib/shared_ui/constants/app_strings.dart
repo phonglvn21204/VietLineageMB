@@ -1039,7 +1039,7 @@ abstract final class AppStrings {
       'Nhập email tài khoản để nhận mã OTP đặt lại mật khẩu.';
   static const sendResetOtp = 'Gửi mã xác minh';
   static const resetOtpStepHint =
-      'Nhập mã OTP 6 chữ số được gửi tới email của bạn.';
+      'Nhập mã OTP 6 chữ số nếu bạn nhận được email xác minh.';
   static const verifyResetOtp = 'Xác nhận mã OTP';
   static const resetPasswordStepHint =
       'Đặt mật khẩu mới cho tài khoản của bạn.';

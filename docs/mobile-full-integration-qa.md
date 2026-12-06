@@ -33,7 +33,7 @@ Base Mobile 5fd6410, BE bf4e967 (PR #32). Work on fix/mobile-full-integration-qa
 | Finance | Create/approve/open test plan; revise quantity and cost, append item without changing IDs, reject under-spend, set/clear collection deadline, check scheduler close and settlement blockers. Verify Flyway migration and ledger; no fake receipts. |
 | Donations | Sandbox campaign and linked account; member contributes using real Sandbox provider, verify webhook/polling, notice and ledger exactly once, duplicate/conflict/late/mismatch, refund and close. No LIVE money. |
 | Library/restoration | Album creation, upload/readback/public selection, invalid/expired signed URL; AI quota, queued/failed/success/cancel with test provider. |
-| Reports | Active member with published readable website: submit, stable request ID on retry, read own status; reviewer concludes on web; unavailable/foreign target fails without leaking existence. |
+| Reports | Active member with published readable website: preflight content access, submit, stable request ID on retry, read own status; reviewer concludes on web; unavailable/foreign target fails without leaking existence. Owner preflight allows existing draft website only if BE authorizes the read. |
 | Resilience | Airplane mode, slow response, expired tokens, cross-account/clan switch, double taps, process restart, 320dp and 2.5 text scale. |
 | APK | Build debug and release; install on emulator/physical Android, verify API origin and HTTPS, Google SHA-1 matches actual signing key. |
 

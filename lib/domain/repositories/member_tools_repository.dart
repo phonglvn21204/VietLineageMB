@@ -60,6 +60,7 @@ abstract interface class MemberToolsRepository {
   Future<PageData<ClanMedia>> albumMedia(int clanId, int albumId, int page);
   Future<PageData<ReportReceipt>> reports(int page);
   Future<ReportDetail> report(int id);
+  Future<void> checkReportTarget(int clanId);
   Future<ReportReceipt> submit(int clanId, WebsiteReport input);
   Future<bool> canRestore(int clanId);
   Future<RestorationUsage?> restorationUsage(int clanId);

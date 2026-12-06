@@ -221,6 +221,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               ),
                             ),
                           ),
+                        if (controller.step == ForgotPasswordStep.newPassword &&
+                            controller.error == AppStrings.resetTokenRejected)
+                          TextButton(
+                            onPressed: controller.busy ? null : () {
+                              _otp.clear();
+                              _newPassword.clear();
+                              _confirm.clear();
+                              controller.backToEmail();
+                            },
+                            child: const Text(AppStrings.sendResetOtp),
+                          ),
                         const SizedBox(height: AppSizes.page),
                         AppButton(
                           label: actionLabel,
