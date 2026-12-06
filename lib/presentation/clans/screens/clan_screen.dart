@@ -12,11 +12,39 @@ import '../widgets/clan_header.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 import '../widgets/clan_card.dart';
 
-class ClanScreen extends StatelessWidget {
+class ClanScreen extends StatefulWidget {
   const ClanScreen({super.key, this.selectionNotice});
   final String? selectionNotice;
+
+  @override
+  State<ClanScreen> createState() => _ClanScreenState();
+}
+
+class _ClanScreenState extends State<ClanScreen> {
+  bool _covered = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The /clans page outlives the join screen and every clan workspace, so
+    // its list is reloaded each time it is shown again: a clan joined in the
+    // meantime must appear.
+    final current = ModalRoute.of(context)?.isCurrent ?? true;
+    if (!current) {
+      _covered = true;
+    } else if (_covered) {
+      _covered = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          context.read<PagedController<Clan>>().refresh();
+        }
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final selectionNotice = widget.selectionNotice;
     final auth = context.watch<AuthController>();
     final controller = context.read<PagedController<Clan>>();
     return Scaffold(
