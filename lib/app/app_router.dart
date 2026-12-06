@@ -27,9 +27,11 @@ import '../application/auth/auth_controller.dart';
 import '../application/auth/forgot_password_controller.dart';
 import '../application/auth/register_controller.dart';
 import '../application/clans/join_clan_controller.dart';
+import '../application/genealogy/kinship_controller.dart';
 import '../application/genealogy/member_search_controller.dart';
 import '../application/genealogy/tree_graph_controller.dart';
 import '../presentation/genealogy/screens/family_tree_graph_screen.dart';
+import '../presentation/genealogy/screens/kinship_lookup_screen.dart';
 import '../presentation/genealogy/screens/member_search_screen.dart';
 import '../presentation/auth/screens/forgot_password_screen.dart';
 import '../presentation/auth/screens/register_screen.dart';
@@ -344,6 +346,25 @@ GoRouter createRouter(AppDependencies dependencies) {
                           clanId: clanId,
                           treeId: treeId,
                         ),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: AppRoutes.treeKinshipChild,
+                    builder: (_, state) {
+                      final treeId = _treeId(state);
+                      final fromId = int.tryParse(
+                        state.uri.queryParameters[AppRoutes.fromMemberParam] ??
+                            '',
+                      );
+                      return ChangeNotifierProvider(
+                        key: ValueKey((treeId, fromId, state.pageKey)),
+                        create: (_) => KinshipController(
+                          treeId,
+                          dependencies.genealogy,
+                          initialFromMemberId: fromId,
+                        )..open(),
+                        child: const KinshipLookupScreen(),
                       );
                     },
                   ),
