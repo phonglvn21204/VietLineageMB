@@ -1088,9 +1088,31 @@ abstract final class AppStrings {
 
   // Nhóm 2: Cây gia phả, Thành viên, Xưng hô, Tư liệu & Chia sẻ hồ sơ
   static String generationTitle(int generation) => 'Đời $generation';
+  static String generationCount(int count) => '$count thành viên';
   static const zoomInTooltip = 'Phóng to';
   static const zoomOutTooltip = 'Thu nhỏ';
   static const resetZoomTooltip = 'Căn giữa sơ đồ';
+  static const genderLabel = 'Giới tính';
+  static const genderMale = 'Nam';
+  static const genderFemale = 'Nữ';
+  static const genderOther = 'Khác';
+  static const genderUnknown = 'Chưa rõ';
+  static String genderDisplay(String? value) => switch (value) {
+        'MALE' => genderMale,
+        'FEMALE' => genderFemale,
+        'OTHER' => genderOther,
+        _ => genderUnknown,
+      };
+  static const lifeAlive = 'Còn sống';
+  static const lifeDeceased = 'Đã mất';
+  static const lifeMissing = 'Mất tích';
+  static const lifeUnknown = 'Chưa rõ';
+  static String lifeStatusDisplay(String? value) => switch (value) {
+        'ALIVE' => lifeAlive,
+        'DECEASED' => lifeDeceased,
+        'MISSING' => lifeMissing,
+        _ => lifeUnknown,
+      };
 }
 
 String displayError(Object error) =>
