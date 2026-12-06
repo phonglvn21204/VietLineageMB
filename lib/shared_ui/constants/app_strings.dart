@@ -1087,6 +1087,7 @@ abstract final class AppStrings {
       };
 
   // Nhóm 2: Cây gia phả, Thành viên, Xưng hô, Tư liệu & Chia sẻ hồ sơ
+  static const openFamilyTreeHint = 'Nhấn để mở sơ đồ gia phả & tra cứu';
   static const graphModeDiagram = 'Sơ đồ cây';
   static const graphModeList = 'Theo đời';
   static const graphDirectionFamily = 'Toàn gia đình';

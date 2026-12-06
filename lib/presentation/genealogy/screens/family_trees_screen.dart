@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/app_routes.dart';
 import '../../../application/common/paged_controller.dart';
 import '../../../domain/models/family_tree.dart';
 import '../../../shared_ui/constants/app_assets.dart';
@@ -36,7 +39,13 @@ class FamilyTreesScreen extends StatelessWidget {
               tree.name,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            subtitle: Text(tree.description ?? AppStrings.treeNumber(tree.id)),
+            subtitle: Text(
+              tree.description ?? AppStrings.openFamilyTreeHint,
+            ),
+            trailing: const Icon(AppAssets.nextIcon),
+            onTap: () => GoRouter.maybeOf(context)?.push(
+              AppRoutes.familyTree(tree.clanId, tree.id),
+            ),
           ),
         ),
       );
