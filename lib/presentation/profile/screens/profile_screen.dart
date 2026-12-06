@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
+import '../../../app/app_routes.dart';
 import '../../../application/auth/auth_controller.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_colors.dart';
@@ -13,6 +16,9 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
+    final account = auth.account;
+    final avatar = account?.avatarUrl;
+    final hasAvatar = avatar != null && avatar.trim().isNotEmpty;
     return ListView(
       padding: const EdgeInsets.all(AppSizes.medium),
       children: [
@@ -39,17 +45,20 @@ class ProfileScreen extends StatelessWidget {
                       excludeFromSemantics: true,
                     ),
                   ),
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: AppSizes.avatarRadius + AppSizes.small,
                     backgroundColor: AppColors.surface,
                     child: CircleAvatar(
                       radius: AppSizes.avatarRadius,
                       backgroundColor: AppColors.goldSoft,
                       foregroundColor: AppColors.green,
-                      child: Icon(
-                        AppAssets.profileIcon,
-                        size: AppSizes.avatarRadius,
-                      ),
+                      backgroundImage: hasAvatar ? NetworkImage(avatar) : null,
+                      child: hasAvatar
+                          ? null
+                          : const Icon(
+                              AppAssets.profileIcon,
+                              size: AppSizes.avatarRadius,
+                            ),
                     ),
                   ),
                 ],
@@ -59,18 +68,83 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      auth.account?.fullName ?? '',
+                      account?.fullName ?? '',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: AppSizes.small),
                     Text(
-                      auth.account?.email ?? '',
+                      account?.email ?? '',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: AppColors.secondaryText),
                     ),
+                    if (account != null) ...[
+                      const SizedBox(height: AppSizes.small),
+                      Wrap(
+                        spacing: AppSizes.small,
+                        runSpacing: AppSizes.tiny,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          _StatusPill(
+                            label: account.emailVerified
+                                ? AppStrings.emailVerifiedBadge
+                                : AppStrings.emailUnverifiedBadge,
+                            verified: account.emailVerified,
+                          ),
+                          _StatusPill(
+                            label: account.phoneVerified
+                                ? AppStrings.phoneVerifiedBadge
+                                : AppStrings.phoneUnverifiedBadge,
+                            verified: account.phoneVerified,
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSizes.gap),
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(AppAssets.editIcon),
+                title: const Text(AppStrings.editProfile),
+                trailing: const Icon(AppAssets.nextIcon),
+                onTap: () =>
+                    GoRouter.maybeOf(context)?.push(AppRoutes.editProfile),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(AppAssets.passwordIcon),
+                title: const Text(AppStrings.changePasswordTitle),
+                trailing: const Icon(AppAssets.nextIcon),
+                onTap: () =>
+                    GoRouter.maybeOf(context)?.push(AppRoutes.changePassword),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(AppAssets.phoneIcon),
+                title: const Text(AppStrings.verifyPhoneTitle),
+                subtitle: Text(
+                  account?.phone?.trim().isNotEmpty == true
+                      ? account!.phone!
+                      : AppStrings.notUpdated,
+                ),
+                trailing: const Icon(AppAssets.nextIcon),
+                onTap: () =>
+                    GoRouter.maybeOf(context)?.push(AppRoutes.phoneVerify),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(AppAssets.clanIcon),
+                title: const Text(AppStrings.joinClan),
+                trailing: const Icon(AppAssets.nextIcon),
+                onTap: () =>
+                    GoRouter.maybeOf(context)?.push(AppRoutes.joinClan),
               ),
             ],
           ),
@@ -103,4 +177,29 @@ class ProfileScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.label, required this.verified});
+
+  final String label;
+  final bool verified;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.small,
+          vertical: AppSizes.tiny,
+        ),
+        decoration: BoxDecoration(
+          color: verified ? AppColors.greenSoft : AppColors.goldSoft,
+          borderRadius: BorderRadius.circular(AppSizes.radius),
+        ),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: verified ? AppColors.green : AppColors.goldText,
+              ),
+        ),
+      );
 }

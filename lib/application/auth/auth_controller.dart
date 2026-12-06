@@ -29,7 +29,8 @@ class AuthController extends ChangeNotifier {
     _notify();
     try {
       _account = await repository.restore();
-      _status = _account == null ? SessionStatus.signedOut : SessionStatus.signedIn;
+      _status =
+          _account == null ? SessionStatus.signedOut : SessionStatus.signedIn;
     } catch (e) {
       _error = displayError(e);
       _status = SessionStatus.restoreFailed;
@@ -52,6 +53,42 @@ class AuthController extends ChangeNotifier {
       _error = displayError(e);
     } finally {
       _busy = false;
+      _notify();
+    }
+  }
+
+  void updateAccount(Account account) {
+    if (_disposed || _status != SessionStatus.signedIn) {
+      return;
+    }
+    _account = account;
+    _notify();
+  }
+
+  void applySignedIn(Account account) {
+    if (_disposed) {
+      return;
+    }
+    _account = account;
+    _status = SessionStatus.signedIn;
+    _error = null;
+    _logoutWarning = null;
+    _notify();
+  }
+
+  Future<void> completePasswordChanged() async {
+    if (_disposed) {
+      return;
+    }
+    try {
+      await repository.logout();
+    } catch (_) {
+      // Server already invalidated every session on password change.
+    } finally {
+      _account = null;
+      _status = SessionStatus.signedOut;
+      _error = null;
+      _logoutWarning = null;
       _notify();
     }
   }
@@ -80,6 +117,7 @@ class AuthController extends ChangeNotifier {
       _notify();
     }
   }
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }

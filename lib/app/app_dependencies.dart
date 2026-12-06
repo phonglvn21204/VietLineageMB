@@ -1,4 +1,12 @@
 import '../api_client/api_client.dart';
+import '../domain/repositories/account_repository.dart';
+import '../domain/repositories/auth_flow_repository.dart';
+import '../domain/repositories/genealogy_repository.dart';
+import '../domain/repositories/invitation_repository.dart';
+import '../data/repositories/rest_account_repository.dart';
+import '../data/repositories/rest_auth_flow_repository.dart';
+import '../data/repositories/rest_genealogy_repository.dart';
+import '../data/repositories/rest_invitation_repository.dart';
 import '../domain/repositories/event_media_repository.dart';
 import '../data/repositories/rest_event_media_repository.dart';
 import '../domain/repositories/finance_management_repository.dart';
@@ -31,9 +39,13 @@ class AppDependencies {
       : clanSelection = selectionStore ?? const SecureClanSelectionStore() {
     api = ApiClient(store ?? SecureSessionStore());
     auth = AuthController(RestAuthRepository(api));
+    authFlow = RestAuthFlowRepository(api);
+    account = RestAccountRepository(api);
+    invitations = RestInvitationRepository(api);
     api.onExpired = auth.expired;
     clans = RestClanRepository(api);
     trees = RestFamilyTreeRepository(api);
+    genealogy = RestGenealogyRepository(api);
     events = RestEventRepository(api);
     eventFeatures = RestEventFeatureRepository(api);
     memberTools = RestMemberToolsRepository(api);
@@ -68,8 +80,12 @@ class AppDependencies {
   late final ApiClient api;
   late final MemberToolsRepository memberTools;
   late final AuthController auth;
+  late final AuthFlowRepository authFlow;
+  late final AccountRepository account;
+  late final InvitationRepository invitations;
   late final ClanRepository clans;
   late final FamilyTreeRepository trees;
+  late final GenealogyRepository genealogy;
   late final EventRepository events;
   late final EventFeatureRepository eventFeatures;
   late final GuestEventRepository guestEvents;

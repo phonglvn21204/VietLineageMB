@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../app/app_routes.dart';
 import '../../../application/auth/auth_controller.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
@@ -61,6 +63,16 @@ class _LoginFormState extends State<LoginForm> {
                     validator: ValidationUtils.email),
                 const SizedBox(height: AppSizes.gap),
                 _PasswordField(controller: _password, enabled: !auth.busy),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: auth.busy
+                        ? null
+                        : () => GoRouter.maybeOf(context)
+                            ?.push(AppRoutes.forgotPassword),
+                    child: const Text(AppStrings.forgotPassword),
+                  ),
+                ),
                 if (auth.error != null)
                   Padding(
                       padding: const EdgeInsets.only(top: AppSizes.gap),
@@ -68,11 +80,32 @@ class _LoginFormState extends State<LoginForm> {
                           style: TextStyle(
                               color: Theme.of(context).colorScheme.error))),
                 if (auth.logoutWarning != null) Text(auth.logoutWarning!),
-                const SizedBox(height: AppSizes.page),
+                const SizedBox(height: AppSizes.medium),
                 AppButton(
                     label: AppStrings.login,
                     busy: auth.busy,
                     onPressed: _submit),
+                const SizedBox(height: AppSizes.small),
+                OutlinedButton(
+                  onPressed: auth.busy
+                      ? null
+                      : () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(AppStrings.googleLoginNotice),
+                            ),
+                          );
+                        },
+                  child: const Text(AppStrings.googleLoginLabel),
+                ),
+                const SizedBox(height: AppSizes.small),
+                TextButton(
+                  onPressed: auth.busy
+                      ? null
+                      : () =>
+                          GoRouter.maybeOf(context)?.push(AppRoutes.register),
+                  child: const Text(AppStrings.noAccountPrompt),
+                ),
               ],
             )));
   }

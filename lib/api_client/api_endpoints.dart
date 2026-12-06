@@ -96,11 +96,40 @@ abstract final class ApiEndpoints {
       '${bankHubAccounts(clanId)}/$id/refresh';
 
   static const login = '/auth/login';
+  static const register = '/auth/register';
+  static const verifyEmail = '/auth/verify-email';
+  static const resendVerificationOtp = '/auth/resend-verification-otp';
+  static const forgotPassword = '/auth/forgot-password';
+  static const verifyResetOtp = '/auth/verify-reset-otp';
+  static const resetPassword = '/auth/reset-password';
+  static const googleLogin = '/auth/google';
+  static const googleLink = '/auth/google/link';
   static const refresh = '/auth/refresh';
   static const logout = '/auth/logout';
   static const account = '/users/me';
+  static const changePassword = '/users/me/password';
+  static const phoneOtp = '/users/me/phone/otp';
+  static const phoneVerify = '/users/me/phone/verify';
+  static const invitations = '/invitations';
+  static const myInvitations = '/invitations/me';
+  static String invitationByCode(String code) =>
+      '$invitations/code/${Uri.encodeComponent(code)}';
+  static String acceptInvitation(String code) =>
+      '${invitationByCode(code)}/accept';
+  static String declineInvitation(String code) =>
+      '${invitationByCode(code)}/decline';
   static const clans = '/clans';
   static const trees = '/family-trees';
+  static String familyTree(int treeId) => '$trees/$treeId';
+  static String familyTreeGraph(int treeId) => '${familyTree(treeId)}/graph';
+  static String familyTreeSearch(int treeId) =>
+      '${familyTree(treeId)}/members/search';
+  static String familyTreeKinship(int treeId) =>
+      '${familyTree(treeId)}/kinship';
+  static String familyTreeEvidence(int treeId) =>
+      '${familyTree(treeId)}/evidence';
+  static String familyTreeEvidenceDownload(int treeId, int evidenceId) =>
+      '${familyTreeEvidence(treeId)}/$evidenceId/download-url';
 
   static String clan(int id) => '$clans/$id';
   static String eventMedia(int clanId, int eventId) =>

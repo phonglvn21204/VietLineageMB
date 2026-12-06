@@ -22,7 +22,26 @@ import '../domain/models/guest_event.dart';
 import '../presentation/events/screens/guest_events_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../application/account/profile_controller.dart';
 import '../application/auth/auth_controller.dart';
+import '../application/auth/forgot_password_controller.dart';
+import '../application/auth/register_controller.dart';
+import '../application/clans/join_clan_controller.dart';
+import '../application/genealogy/kinship_controller.dart';
+import '../application/genealogy/member_detail_controller.dart';
+import '../application/genealogy/member_search_controller.dart';
+import '../application/genealogy/tree_graph_controller.dart';
+import '../presentation/genealogy/screens/family_tree_graph_screen.dart';
+import '../presentation/genealogy/screens/kinship_lookup_screen.dart';
+import '../presentation/genealogy/screens/member_detail_screen.dart';
+import '../presentation/genealogy/screens/member_search_screen.dart';
+import '../presentation/auth/screens/forgot_password_screen.dart';
+import '../presentation/auth/screens/register_screen.dart';
+import '../presentation/auth/screens/verify_email_screen.dart';
+import '../presentation/clans/screens/join_clan_screen.dart';
+import '../presentation/profile/screens/change_password_screen.dart';
+import '../presentation/profile/screens/edit_profile_screen.dart';
+import '../presentation/profile/screens/phone_verify_screen.dart';
 import '../application/events/event_detail_controller.dart';
 import '../application/events/event_form_controller.dart';
 import '../application/events/event_inbox_controller.dart';
@@ -62,9 +81,21 @@ GoRouter createRouter(AppDependencies dependencies) {
           return path == AppRoutes.splash ? null : AppRoutes.splash;
         case SessionStatus.signedOut:
           pendingDeepLink = null;
-          return path == AppRoutes.login ? null : AppRoutes.login;
+          if (path == AppRoutes.login ||
+              path == AppRoutes.register ||
+              path == AppRoutes.verifyEmail ||
+              path == AppRoutes.forgotPassword) {
+            return null;
+          }
+          return AppRoutes.login;
         case SessionStatus.signedIn:
-          if (path != AppRoutes.login && path != AppRoutes.splash) return null;
+          if (path != AppRoutes.login &&
+              path != AppRoutes.splash &&
+              path != AppRoutes.register &&
+              path != AppRoutes.verifyEmail &&
+              path != AppRoutes.forgotPassword) {
+            return null;
+          }
           final deepLink = pendingDeepLink;
           pendingDeepLink = null;
           if (deepLink != null) return deepLink;
@@ -139,7 +170,57 @@ GoRouter createRouter(AppDependencies dependencies) {
                 }),
           ]),
       GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashScreen()),
-      GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (_, state) => LoginScreen(
+          notice: state.uri.queryParameters[AppRoutes.noticeParam],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (_, __) => ChangeNotifierProvider(
+          create: (_) => RegisterController(dependencies.authFlow),
+          child: const RegisterScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmail,
+        builder: (_, state) => ChangeNotifierProvider(
+          create: (_) => RegisterController(dependencies.authFlow)
+            ..seedEmail(state.uri.queryParameters[AppRoutes.emailParam] ?? ''),
+          child: VerifyEmailScreen(
+            initialEmail: state.uri.queryParameters[AppRoutes.emailParam],
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (_, __) => ChangeNotifierProvider(
+          create: (_) => ForgotPasswordController(dependencies.authFlow),
+          child: const ForgotPasswordScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (_, __) => ChangeNotifierProvider(
+          create: (_) => ProfileController(dependencies.account, auth),
+          child: const EditProfileScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.changePassword,
+        builder: (_, __) => ChangeNotifierProvider(
+          create: (_) => ProfileController(dependencies.account, auth),
+          child: const ChangePasswordScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.phoneVerify,
+        builder: (_, __) => ChangeNotifierProvider(
+          create: (_) => ProfileController(dependencies.account, auth),
+          child: const PhoneVerifyScreen(),
+        ),
+      ),
       GoRoute(
         path: AppRoutes.donationOperationsRoute,
         redirect: (_, state) => _validId(state, AppRoutes.clanIdParam) &&
@@ -190,6 +271,14 @@ GoRouter createRouter(AppDependencies dependencies) {
         ),
         routes: [
           GoRoute(
+            path: AppRoutes.joinClanChild,
+            builder: (_, __) => ChangeNotifierProvider(
+              create: (_) => JoinClanController(dependencies.invitations)
+                ..loadInvitations(),
+              child: const JoinClanScreen(),
+            ),
+          ),
+          GoRoute(
             path: AppRoutes.clanChild,
             redirect: (_, state) {
               final id = int.tryParse(
@@ -221,6 +310,89 @@ GoRouter createRouter(AppDependencies dependencies) {
               );
             },
             routes: [
+              GoRoute(
+                path: AppRoutes.treeDetailChild,
+                redirect: (_, state) => _validId(state, AppRoutes.treeIdParam)
+                    ? null
+                    : AppRoutes.workspace(_clanId(state)),
+                builder: (_, state) {
+                  final clanId = _clanId(state);
+                  final treeId = _treeId(state);
+                  final focus = int.tryParse(
+                    state.uri.queryParameters[AppRoutes.focusMemberParam] ?? '',
+                  );
+                  return ChangeNotifierProvider(
+                    key: ValueKey((treeId, focus, state.pageKey)),
+                    create: (_) => TreeGraphController(
+                      clanId,
+                      treeId,
+                      dependencies.genealogy,
+                      initialFocusMemberId: focus,
+                    )..open(),
+                    child: const FamilyTreeGraphScreen(),
+                  );
+                },
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.treeSearchChild,
+                    builder: (_, state) {
+                      final clanId = _clanId(state);
+                      final treeId = _treeId(state);
+                      return ChangeNotifierProvider(
+                        key: ValueKey((treeId, state.pageKey)),
+                        create: (_) => MemberSearchController(
+                          treeId,
+                          dependencies.genealogy,
+                        )..search(),
+                        child: MemberSearchScreen(
+                          clanId: clanId,
+                          treeId: treeId,
+                        ),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: AppRoutes.treeKinshipChild,
+                    builder: (_, state) {
+                      final treeId = _treeId(state);
+                      final fromId = int.tryParse(
+                        state.uri.queryParameters[AppRoutes.fromMemberParam] ??
+                            '',
+                      );
+                      return ChangeNotifierProvider(
+                        key: ValueKey((treeId, fromId, state.pageKey)),
+                        create: (_) => KinshipController(
+                          treeId,
+                          dependencies.genealogy,
+                          initialFromMemberId: fromId,
+                        )..open(),
+                        child: const KinshipLookupScreen(),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: AppRoutes.treeMemberDetailChild,
+                    redirect: (_, state) =>
+                        _validId(state, AppRoutes.memberIdParam)
+                            ? null
+                            : AppRoutes.familyTree(
+                                _clanId(state),
+                                _treeId(state),
+                              ),
+                    builder: (_, state) => ChangeNotifierProvider(
+                      key: ValueKey(
+                          (_treeId(state), _memberId(state), state.pageKey)),
+                      create: (_) => MemberDetailController(
+                        _clanId(state),
+                        _treeId(state),
+                        _memberId(state),
+                        dependencies.genealogy,
+                      )..open(),
+                      child: const MemberDetailScreen(),
+                    ),
+                  ),
+                ],
+              ),
               GoRoute(
                 path: AppRoutes.donationListChild,
                 builder: (_, state) => DonationListScreen(
@@ -424,6 +596,10 @@ int _clanId(GoRouterState state) =>
     int.parse(state.pathParameters[AppRoutes.clanIdParam]!);
 int _eventId(GoRouterState state) =>
     int.parse(state.pathParameters[AppRoutes.eventIdParam]!);
+int _treeId(GoRouterState state) =>
+    int.parse(state.pathParameters[AppRoutes.treeIdParam]!);
+int _memberId(GoRouterState state) =>
+    int.parse(state.pathParameters[AppRoutes.memberIdParam]!);
 
 bool _validId(GoRouterState state, String key) =>
     (int.tryParse(state.pathParameters[key] ?? '') ?? 0) > 0;
