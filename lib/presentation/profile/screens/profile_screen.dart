@@ -9,6 +9,7 @@ import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/heritage_section_title.dart';
+import '../../auth/widgets/confirm_logout.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -52,13 +53,14 @@ class ProfileScreen extends StatelessWidget {
                       radius: AppSizes.avatarRadius,
                       backgroundColor: AppColors.goldSoft,
                       foregroundColor: AppColors.green,
-                      backgroundImage: hasAvatar ? NetworkImage(avatar) : null,
-                      child: hasAvatar
-                          ? null
-                          : const Icon(
-                              AppAssets.profileIcon,
-                              size: AppSizes.avatarRadius,
-                            ),
+                      // The icon stays underneath the photo, so a broken
+                      // link still shows a person instead of a blank disc.
+                      foregroundImage: hasAvatar ? NetworkImage(avatar) : null,
+                      onForegroundImageError: hasAvatar ? (_, __) {} : null,
+                      child: const Icon(
+                        AppAssets.profileIcon,
+                        size: AppSizes.avatarRadius,
+                      ),
                     ),
                   ),
                 ],
@@ -158,7 +160,7 @@ class ProfileScreen extends StatelessWidget {
                 foregroundColor: AppColors.danger,
                 side: const BorderSide(color: AppColors.danger),
               ),
-              onPressed: auth.busy ? null : auth.logout,
+              onPressed: auth.busy ? null : () => confirmLogout(context),
               icon: const Icon(AppAssets.logoutIcon),
               label: const Text(AppStrings.logout),
             ),

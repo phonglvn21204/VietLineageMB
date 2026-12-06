@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/models/family_graph.dart';
 import '../../domain/models/family_member_detail.dart';
+import '../../domain/models/family_tree.dart';
 import '../../domain/repositories/genealogy_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
 
@@ -21,6 +22,7 @@ class KinshipController extends ChangeNotifier {
   FamilyGraphNode? _personB;
   String _vocabulary = 'NORTHERN';
   String _juniorAddress = 'CHAU';
+  bool _wordingChosen = false;
   KinshipResult? _result;
   bool _loadingMembers = false;
   bool _loadingKinship = false;
@@ -41,6 +43,7 @@ class KinshipController extends ChangeNotifier {
     _loadingMembers = true;
     _error = null;
     _notify();
+    final tree = _treeOrNull();
     try {
       final graph = await repository.graph(treeId, depth: 8, maxNodes: 500);
       if (_disposed) {
@@ -50,6 +53,7 @@ class KinshipController extends ChangeNotifier {
       if (initialFromMemberId != null) {
         _personA = graph.nodeById(initialFromMemberId!);
       }
+      _startFromTreeWording(await tree);
     } catch (err) {
       if (_disposed) {
         return;
@@ -60,6 +64,34 @@ class KinshipController extends ChangeNotifier {
         _loadingMembers = false;
         _notify();
       }
+    }
+  }
+
+  /// The tree's settings only pick the starting wording, so a failed read
+  /// keeps the defaults instead of blocking the lookup.
+  Future<FamilyTree?> _treeOrNull() async {
+    try {
+      return await repository.tree(treeId);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Start from the tree's own wording (e.g. a southern tree), unless the
+  /// reader already chose one while the screen was loading.
+  void _startFromTreeWording(FamilyTree? tree) {
+    if (tree == null || _disposed || _wordingChosen) {
+      return;
+    }
+    const vocabularies = {'NORTHERN', 'CENTRAL', 'SOUTHERN'};
+    const juniorAddresses = {'CHAU', 'CON'};
+    final vocabulary = tree.kinshipVocabulary;
+    final juniorAddress = tree.kinshipJuniorAddress;
+    if (vocabularies.contains(vocabulary)) {
+      _vocabulary = vocabulary!;
+    }
+    if (juniorAddresses.contains(juniorAddress)) {
+      _juniorAddress = juniorAddress!;
     }
   }
 
@@ -87,6 +119,7 @@ class KinshipController extends ChangeNotifier {
   }
 
   void setVocabulary(String value) {
+    _wordingChosen = true;
     if (_vocabulary == value) {
       return;
     }
@@ -95,6 +128,7 @@ class KinshipController extends ChangeNotifier {
   }
 
   void setJuniorAddress(String value) {
+    _wordingChosen = true;
     if (_juniorAddress == value) {
       return;
     }

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../domain/failure.dart';
 import '../../shared_ui/constants/app_strings.dart';
 import '../../domain/models.dart';
 import '../../domain/repositories.dart';
@@ -22,12 +23,14 @@ class AuthController extends ChangeNotifier {
   bool _disposed = false;
   String? _error;
   String? _logoutWarning;
+  bool _loginNeedsVerification = false;
 
   SessionStatus get status => _status;
   Account? get account => _account;
   bool get busy => _busy;
   String? get error => _error;
   String? get logoutWarning => _logoutWarning;
+  bool get loginNeedsVerification => _loginNeedsVerification;
 
   Future<void> restore() async {
     if (_disposed || _busy) return;
@@ -54,10 +57,14 @@ class AuthController extends ChangeNotifier {
     _error = null;
     _logoutWarning = null;
     _pendingGoogleToken = null;
+    _loginNeedsVerification = false;
     _notify();
     try {
       _account = await repository.login(email, password);
       _status = SessionStatus.signedIn;
+    } on EmailVerificationRequiredFailure catch (e) {
+      _loginNeedsVerification = true;
+      _error = e.message;
     } catch (e) {
       _error = displayError(e);
     } finally {
@@ -72,6 +79,7 @@ class AuthController extends ChangeNotifier {
     _error = null;
     _pendingGoogleToken = null;
     _logoutWarning = null;
+    _loginNeedsVerification = false;
     _notify();
     try {
       final token = await googleProvider!.requestIdToken();
@@ -134,6 +142,7 @@ class AuthController extends ChangeNotifier {
     _status = SessionStatus.signedIn;
     _error = null;
     _logoutWarning = null;
+    _loginNeedsVerification = false;
     _notify();
   }
 

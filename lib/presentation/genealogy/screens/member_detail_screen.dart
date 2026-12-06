@@ -89,6 +89,7 @@ class MemberDetailScreen extends StatelessWidget {
           loadingMore: controller.loadingMoreEvidence,
           onLoadMore: controller.loadMoreEvidence,
           onFetchDownloadUrl: controller.fetchEvidenceDownloadUrl,
+          onRefresh: controller.open,
         ),
       ],
     );
@@ -133,13 +134,14 @@ class _OverviewTab extends StatelessWidget {
                         foregroundColor: member.gender == 'FEMALE'
                             ? AppColors.heritageRed
                             : AppColors.green,
-                        backgroundImage: hasAvatar
+                        // The icon stays underneath the photo, so a broken
+                        // link still shows a person instead of a blank disc.
+                        foregroundImage: hasAvatar
                             ? NetworkImage(member.avatarUrl!.trim())
                             : null,
-                        onBackgroundImageError: hasAvatar ? (_, __) {} : null,
-                        child: hasAvatar
-                            ? null
-                            : const Icon(AppAssets.profileIcon, size: 32),
+                        onForegroundImageError: hasAvatar ? (_, __) {} : null,
+                        child: const Icon(AppAssets.profileIcon,
+                            size: AppSizes.avatarRadius),
                       ),
                       const SizedBox(width: AppSizes.medium),
                       Expanded(
@@ -272,13 +274,17 @@ class _OverviewTab extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSizes.small),
                   _InfoRow(
-                    label: AppStrings.memberBirthDate,
+                    label: member.birthDateIsYearOnly
+                        ? AppStrings.memberBirthYear
+                        : AppStrings.memberBirthDate,
                     value: member.formattedBirthDate ?? AppStrings.notUpdated,
                   ),
                   if (member.formattedDeathDate != null ||
                       member.lifeStatus == 'DECEASED')
                     _InfoRow(
-                      label: AppStrings.memberDeathDate,
+                      label: member.deathDateIsYearOnly
+                          ? AppStrings.memberDeathYear
+                          : AppStrings.memberDeathDate,
                       value: member.formattedDeathDate ?? AppStrings.notUpdated,
                     ),
                   if (member.formattedDeathAnniversary != null)
@@ -395,22 +401,35 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final labelStyle = Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: AppColors.secondaryText,
+        );
+    final valueStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w500,
+        );
+    if (stacked) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSizes.tiny),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: labelStyle),
+            Text(value, style: valueStyle),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSizes.tiny),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.secondaryText,
-                ),
-          ),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
+          Expanded(flex: 2, child: Text(label, style: labelStyle)),
+          const SizedBox(width: AppSizes.small),
+          Expanded(
+            flex: 3,
+            child: Text(value, style: valueStyle, textAlign: TextAlign.end),
           ),
         ],
       ),

@@ -46,7 +46,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _pickError = null;
     });
     try {
-      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: AppSizes.uploadImageMaxSide,
+        maxHeight: AppSizes.uploadImageMaxSide,
+        imageQuality: AppSizes.uploadImageQuality,
+      );
       if (picked == null || !mounted) return;
       if (await picked.length() > 5 * 1024 * 1024) {
         if (mounted) setState(() => _pickError = AppStrings.avatarInvalidPhoto);
@@ -97,85 +102,95 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.editProfile)),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSizes.page),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSizes.medium),
-                child: Form(
-                  key: _form,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: CircleAvatar(
-                          radius: AppSizes.avatarRadius,
-                          backgroundColor: AppColors.greenSoft,
-                          foregroundColor: AppColors.green,
-                          backgroundImage:
-                              hasAvatar ? NetworkImage(_avatarUrl!) : null,
-                          child: hasAvatar
-                              ? null
-                              : const Icon(
-                                  AppAssets.profileIcon,
-                                  size: AppSizes.avatarRadius,
-                                ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSizes.small),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: AppSizes.small,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Center(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(AppSizes.page),
+              child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: AppSizes.formMaxWidth),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    child: Form(
+                      key: _form,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          OutlinedButton.icon(
-                            onPressed: busy ? null : _pickAvatar,
-                            icon: const Icon(AppAssets.cameraIcon),
-                            label: Text(controller.uploadingAvatar
-                                ? AppStrings.loading
-                                : AppStrings.changeAvatar),
-                          ),
-                          if (hasAvatar)
-                            TextButton(
-                              onPressed: busy
-                                  ? null
-                                  : () => setState(() {
-                                        _avatarUrl = null;
-                                        _avatarTouched = true;
-                                      }),
-                              child: const Text(AppStrings.removeAvatar),
+                          Center(
+                            child: CircleAvatar(
+                              radius: AppSizes.avatarRadius,
+                              backgroundColor: AppColors.greenSoft,
+                              foregroundColor: AppColors.green,
+                              foregroundImage:
+                                  hasAvatar ? NetworkImage(_avatarUrl!) : null,
+                              onForegroundImageError:
+                                  hasAvatar ? (_, __) {} : null,
+                              child: const Icon(
+                                AppAssets.profileIcon,
+                                size: AppSizes.avatarRadius,
+                              ),
                             ),
+                          ),
+                          const SizedBox(height: AppSizes.small),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: AppSizes.small,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: busy ? null : _pickAvatar,
+                                icon: const Icon(AppAssets.cameraIcon),
+                                label: Text(controller.uploadingAvatar
+                                    ? AppStrings.loading
+                                    : AppStrings.changeAvatar),
+                              ),
+                              if (hasAvatar)
+                                TextButton(
+                                  onPressed: busy
+                                      ? null
+                                      : () => setState(() {
+                                            _avatarUrl = null;
+                                            _avatarTouched = true;
+                                          }),
+                                  child: const Text(AppStrings.removeAvatar),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSizes.medium),
+                          TextFormField(
+                            controller: _fullName,
+                            enabled: !busy,
+                            textCapitalization: TextCapitalization.words,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) => _submit(),
+                            decoration: const InputDecoration(
+                              labelText: AppStrings.fullName,
+                              prefixIcon: Icon(AppAssets.profileIcon),
+                            ),
+                            validator: ValidationUtils.fullName,
+                          ),
+                          if (_pickError != null || controller.error != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: AppSizes.gap),
+                              child: Text(
+                                _pickError ?? controller.error!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: AppSizes.page),
+                          AppButton(
+                            label: AppStrings.saveProfile,
+                            busy: busy,
+                            onPressed: _submit,
+                          ),
                         ],
                       ),
-                      const SizedBox(height: AppSizes.medium),
-                      TextFormField(
-                        controller: _fullName,
-                        enabled: !busy,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          labelText: AppStrings.fullName,
-                          prefixIcon: Icon(AppAssets.profileIcon),
-                        ),
-                        validator: ValidationUtils.fullName,
-                      ),
-                      if (_pickError != null || controller.error != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSizes.gap),
-                          child: Text(
-                            _pickError ?? controller.error!,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: AppSizes.page),
-                      AppButton(
-                        label: AppStrings.saveProfile,
-                        busy: busy,
-                        onPressed: _submit,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),

@@ -22,6 +22,7 @@ class GenerationDirectoryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSizes.medium),
       itemCount: layout.generations.length,
       itemBuilder: (context, index) {
