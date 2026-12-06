@@ -1063,6 +1063,8 @@ abstract final class AppStrings {
       'Lời mời này không dành cho tài khoản hiện tại.';
   static const inviteAlreadyHandled =
       'Bạn đã thuộc dòng họ này hoặc lời mời đã được xử lý/hết hạn.';
+  static const inviteDeclined = 'Đã từ chối lời mời.';
+  static const inviteAccepted = 'Đã tham gia dòng họ thành công.';
 }
 
 String displayError(Object error) =>
