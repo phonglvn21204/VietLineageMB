@@ -976,6 +976,14 @@ abstract final class AppStrings {
         'CANCELLED' => cancelled,
         _ => unknownStatus,
       };
+
+  // Nhóm 1: Tài khoản, OTP, Quên/Đổi mật khẩu, Hồ sơ & Tham gia dòng họ
+  static const currentPasswordIncorrect = 'Mật khẩu hiện tại chưa đúng.';
+  static const avatarInvalidPhoto = 'Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.';
+  static const phoneVerificationUnavailable =
+      'Dịch vụ gửi tin nhắn SMS xác minh chưa được kích hoạt trên máy chủ.';
+  static const phoneAlreadyUsed =
+      'Số điện thoại này đã được xác minh cho một tài khoản khác.';
 }
 
 String displayError(Object error) =>

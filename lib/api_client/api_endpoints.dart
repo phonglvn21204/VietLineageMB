@@ -107,6 +107,9 @@ abstract final class ApiEndpoints {
   static const refresh = '/auth/refresh';
   static const logout = '/auth/logout';
   static const account = '/users/me';
+  static const changePassword = '/users/me/password';
+  static const phoneOtp = '/users/me/phone/otp';
+  static const phoneVerify = '/users/me/phone/verify';
   static const clans = '/clans';
   static const trees = '/family-trees';
 
