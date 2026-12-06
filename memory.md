@@ -1,5 +1,16 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
+## Chọn ngày giờ đợt đóng góp (2026-12-06)
+
+- Tiếp tục `fix/mobile-full-integration-qa` từ `d02539a`. Thay hai trường text ngày mở/đóng của CampaignConfigurationForm bằng EventDateField hiện có; lịch + giờ 24h, mặc định giờ Việt Nam, giữ ngày/giờ cũ khi hủy picker, có bỏ chọn. Ngày đóng cần ngày mở và phải sau ngày mở. Giữ contract LocalDateTime `yyyy-MM-ddTHH:mm:ss`, không đổi quyền hay payload, chỉ sửa draft.
+- CI SePay trước đó: run 47675632371 analyze sạch, 206 test đạt; CI chuẩn 47675632342 đã qua format/analyze/test, build chưa xác nhận. Đợt ngày giờ: chưa xác nhận CI tại thời điểm ghi. Không sửa BE/Web, không merge main.
+
+## Chuyển khoản SePay ngay tại chi tiết đóng góp (2026-12-06)
+
+- Tiếp tục nhánh `fix/mobile-full-integration-qa` từ main `446665e` sau PR #20. Đối chiếu BE `277302f` (DonationSandboxPaymentController, DonationSandboxPaymentServiceImpl, DTO) và Web `f085f03` (SandboxPaymentForm). Không đổi endpoint: GET/POST /donations/{id}/sandbox-payments; donor-only, enabled + SANDBOX, sender 6–32 chữ số, expectedVersion, idempotency key.
+- Đưa form ngay dưới QR ở DonationDetailScreen, tái sử dụng DonationOperationsController ở chế độ paymentOnly (không đọc quyền owner/hoàn tiền), giữ guard hiện có. Không cho gửi thêm khi đã có attempt, không báo thành công trước khi BE đối soát. Có lỗi/retry đọc, hết hạn, kiểm tra lại và làm mới chi tiết; giữ màn hoàn tiền cũ tương thích.
+- Kiểm thử/CI và giao dịch Sandbox trên thiết bị thật chưa xác nhận ở commit này. Không sửa BE/Web, không push main.
+
 ## Đồng bộ Web/Mobile vòng 2 (2026-12-06)
 
 - Tiếp tục `fix/mobile-full-integration-qa` sau PR #19, base `8eb1514`. Web tham khảo `01a5109`, BE `4261789`. Thu gọn navigation, cải thiện zoom/căn cây và quick sheet, thêm lối tắt đóng góp chọn đợt OPEN có quỹ, phân biệt lỗi Storage và thêm cấu hình chạy mẫu. Chưa xác minh origin thực tế hay provider trên máy người dùng; không nới allowlist, không sửa BE/Web.

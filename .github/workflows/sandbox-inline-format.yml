@@ -1,0 +1,27 @@
+name: Campaign date format diagnostic
+on:
+  push:
+    branches: ['fix/mobile-full-integration-qa']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+      - run: flutter pub get
+      - name: Formatter patch
+        run: |
+          git diff --name-only --diff-filter=ACM 446665e69920e3ed1f1cff2ff10c61787252ff12 HEAD -- '*.dart' > "$RUNNER_TEMP/files"
+          mapfile -t files < "$RUNNER_TEMP/files"
+          dart format "${files[@]}"
+          git diff -- lib test
+      - run: flutter analyze
+      - run: flutter test
