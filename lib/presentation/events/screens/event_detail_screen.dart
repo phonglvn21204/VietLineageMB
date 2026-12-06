@@ -13,10 +13,13 @@ import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../widgets/event_location_card.dart';
 import '../widgets/event_timeline.dart';
+import '../widgets/event_detail_tabs.dart';
 import '../widgets/reminder_card.dart';
 
 class EventDetailScreen extends StatelessWidget {
-  const EventDetailScreen({super.key});
+  const EventDetailScreen({super.key, this.financeBuilder});
+
+  final EventDetailFinanceBuilder? financeBuilder;
 
   Future<void> _publish(
       BuildContext context, EventDetailController controller) async {
@@ -92,10 +95,7 @@ class EventDetailScreen extends StatelessWidget {
             controller.owner != true
         ? null
         : raw;
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.eventDetail)),
-      body: SafeArea(
-          child: event == null
+    final information = event == null
               ? controller.busy
                   ? const Center(child: LoadingView())
                   : Center(
@@ -257,7 +257,8 @@ class EventDetailScreen extends StatelessWidget {
                           icon: const Icon(Icons.volunteer_activism_outlined),
                           label: const Text(AppStrings.donationCampaigns),
                         ),
-                        OutlinedButton.icon(
+                        if (financeBuilder == null)
+                          OutlinedButton.icon(
                           onPressed: () async {
                             await context.push<void>(
                                 AppRoutes.eventFinance(event.clanId, event.id));
@@ -269,7 +270,7 @@ class EventDetailScreen extends StatelessWidget {
                               const Icon(Icons.account_balance_wallet_outlined),
                           label: const Text(AppStrings.financeEvent),
                         ),
-                        if (controller.owner == true)
+                        if (financeBuilder == null && controller.owner == true)
                           OutlinedButton.icon(
                               onPressed: () async {
                                 await context.push<void>(
@@ -288,7 +289,21 @@ class EventDetailScreen extends StatelessWidget {
                             label: const Text(AppStrings.eventMedia)),
                         ReminderCard(controller: controller),
                       ]),
-                )),
+                );
+    final buildFinance = financeBuilder;
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.eventDetail)),
+      body: SafeArea(
+        child: event == null || buildFinance == null
+            ? information
+            : EventDetailTabs(
+                key: ValueKey(event.id),
+                owner: controller.owner == true,
+                information: information,
+                financeBuilder: buildFinance,
+                onReturnToInformation: controller.refreshFinancePlan,
+              ),
+      ),
     );
   }
 }

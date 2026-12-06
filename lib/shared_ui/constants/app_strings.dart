@@ -112,6 +112,9 @@ abstract final class AppStrings {
   static const newEvent = 'Tạo sự kiện';
   static const editEvent = 'Sửa sự kiện';
   static const eventDetail = 'Chi tiết sự kiện';
+  static const eventInformationTab = 'Thông tin sự kiện';
+  static const financeCashTab = 'Thu tiền mặt';
+  static const financeReportTab = 'Báo cáo';
   static const eventName = 'Tên sự kiện';
   static const eventTypeLabel = 'Loại sự kiện';
   static const eventDescription = 'Nội dung';

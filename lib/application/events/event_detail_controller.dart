@@ -82,19 +82,39 @@ class EventDetailController extends EventState {
         reminderError = displayError(cause);
       }
     }
-    final finance = financeRepository;
     financePlan = null;
     financeError = null;
-    if (finance != null && active && finance.sessionActive) {
-      try {
-        final next = await finance.plan();
-        if (active && finance.sessionActive && identical(current, event)) {
-          financePlan = next;
-        }
-      } on FinancePlanUnavailable {
+    await _readFinance(current);
+  }
+
+  Future<void> refreshFinancePlan() async {
+    final current = event;
+    if (!active || busy || current == null) return;
+    await _readFinance(current);
+    if (active && identical(current, event)) changed();
+  }
+
+  Future<void> _readFinance(EventDetail current) async {
+    final finance = financeRepository;
+    if (finance == null || !active || !finance.sessionActive) return;
+    bool isCurrent() =>
+        active && finance.sessionActive && identical(current, event);
+    try {
+      final next = await finance.plan();
+      if (isCurrent()) {
+        financePlan = next;
+        financeError = null;
+      }
+    } on FinancePlanUnavailable {
+      if (isCurrent()) {
         // The server masks missing and unauthorized plans identically.
-      } catch (cause) {
-        if (active && finance.sessionActive) financeError = displayError(cause);
+        financePlan = null;
+        financeError = null;
+      }
+    } catch (cause) {
+      if (isCurrent()) {
+        financePlan = null;
+        financeError = displayError(cause);
       }
     }
   }

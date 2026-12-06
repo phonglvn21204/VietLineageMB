@@ -533,3 +533,9 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Bước tiếp: đối chiếu Web `src/features/backend-event-finance/budget-status.ts` và bổ sung thẻ thực thu ròng/dự toán, tính điều chuyển vào/ra, màu thiếu/đủ. Đưa tiêu đề và nút tạo vào header cuộn của PagedList để giảm nguy cơ overflow; tổng dự toán preview trả chưa biết nếu số nhập không hợp lệ; tô màu thu/hoàn trong sổ sách. Chưa chạy kiểm thử Flutter.
 
 - CI push 47680981626 dừng ở strict format (4 file: event_timeline, finance_management_screen, finance_settlement_panel, finance_budget_coverage_widget_test); analyze/test/build chưa chạy. Chỉnh định dạng theo log, không đổi gate; không có SDK và mạng tải SDK trong môi trường hiện tại, cần xác nhận lại bằng CI.
+
+
+### 07/12: Hợp nhất điều hướng sự kiện và tài chính
+- Tiếp tục nhánh feat/mobile-event-finance-premium-ui, fast-forward từ PR #24 đã merge đến main fac032d. Thêm 5 tab cuộn ngang trong chi tiết sự kiện: thông tin, dự toán, tiền mặt, khoản chi, báo cáo.
+- Dùng lại FinanceManagementScreen cho chủ họ (controller xác minh quyền độc lập), EventFinanceScreen cho thành viên; giữ route cũ, không đổi contract/command. Tab báo cáo chủ họ mở sổ sách và quyết toán; checklist chuyển đúng tab xử lý. Giữ finance widget khi chuyển sang thông tin và refresh riêng kế hoạch cho timeline.
+- Chưa có Flutter SDK trong môi trường này; format/analyze/test/build và smoke chưa được xác minh. PR #24 đã merge, cần PR mới cho commit tiếp theo.
