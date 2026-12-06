@@ -18,6 +18,9 @@ import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
 import 'package:vietlineage_mobile/shared_ui/theme.dart';
 
 class _FakeGenealogyRepository implements GenealogyRepository {
+  /// Replaces the default kinship answer when a test needs other wording.
+  List<KinshipRelation>? kinshipRelations;
+
   static const _sampleGraph = FamilyGraph(
     treeId: 3,
     version: 2,
@@ -159,23 +162,24 @@ class _FakeGenealogyRepository implements GenealogyRepository {
       status: 'FOUND',
       kinshipVocabulary: vocabulary ?? 'NORTHERN',
       kinshipJuniorAddress: juniorAddress ?? 'CHAU',
-      relations: const [
-        KinshipRelation(
-          type: 'PARENT_CHILD',
-          fromCallsTo: 'Bố',
-          toCallsFrom: 'Con trai',
-          fromToDescription: 'Cha ruột',
-          toFromDescription: 'Con trai ruột',
-          paths: [
-            KinshipPath(
-              fromMembers: [3, 1],
-              toMembers: [1],
-              edgeIds: [11],
-              temporalState: 'DEFINITELY_ACTIVE',
+      relations: kinshipRelations ??
+          const [
+            KinshipRelation(
+              type: 'PARENT_CHILD',
+              fromCallsTo: 'Bố',
+              toCallsFrom: 'Con trai',
+              fromToDescription: 'Cha ruột',
+              toFromDescription: 'Con trai ruột',
+              paths: [
+                KinshipPath(
+                  fromMembers: [3, 1],
+                  toMembers: [1],
+                  edgeIds: [11],
+                  temporalState: 'DEFINITELY_ACTIVE',
+                ),
+              ],
             ),
           ],
-        ),
-      ],
       pathNodes: _sampleGraph.nodes,
       limitReached: false,
     );
@@ -234,6 +238,23 @@ Future<void> _pumpSized(
       ),
     ),
   );
+  await tester.pumpAndSettle();
+}
+
+/// Picks the founder as person B and runs the lookup; person A is preset.
+Future<void> _lookUpKinshipWithFounder(WidgetTester tester) async {
+  await tester.tap(find.text(AppStrings.selectMemberPrompt));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Nguyễn Văn Tổ'));
+  await tester.pumpAndSettle();
+
+  final lookupBtn = find.descendant(
+    of: find.byType(Card),
+    matching: find.text(AppStrings.kinshipLookupAction),
+  );
+  await tester.ensureVisible(lookupBtn);
+  await tester.pumpAndSettle();
+  await tester.tap(lookupBtn);
   await tester.pumpAndSettle();
 }
 
@@ -322,19 +343,7 @@ void main() {
       ),
     );
     expect(find.text('Nguyễn Văn Hậu'), findsOneWidget);
-    await tester.tap(find.text(AppStrings.selectMemberPrompt));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Nguyễn Văn Tổ'));
-    await tester.pumpAndSettle();
-
-    final lookupBtn = find.descendant(
-      of: find.byType(Card),
-      matching: find.text(AppStrings.kinshipLookupAction),
-    );
-    await tester.ensureVisible(lookupBtn);
-    await tester.pumpAndSettle();
-    await tester.tap(lookupBtn);
-    await tester.pumpAndSettle();
+    await _lookUpKinshipWithFounder(tester);
 
     await tester.scrollUntilVisible(
       find.text('Bố'),
@@ -429,6 +438,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.direction, GraphDirection.family);
     expect(chip(AppStrings.graphDirectionAncestors).onSelected, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('kinship result does not repeat a title as its description',
+      (tester) async {
+    final repo = _FakeGenealogyRepository()
+      ..kinshipRelations = const [
+        KinshipRelation(
+          type: 'PARENT_CHILD',
+          fromCallsTo: 'cha',
+          toCallsFrom: 'con',
+          fromToDescription: 'Cha',
+          toFromDescription: 'con',
+        ),
+      ];
+    final controller = KinshipController(3, repo, initialFromMemberId: 3)
+      ..open();
+    await _pumpSized(
+      tester,
+      ChangeNotifierProvider.value(
+        value: controller,
+        child: const KinshipLookupScreen(),
+      ),
+    );
+    await _lookUpKinshipWithFounder(tester);
+
+    await tester.scrollUntilVisible(
+      find.text('con'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('cha'), findsOneWidget);
+    expect(find.text('Cha'), findsNothing);
+    expect(find.text('con'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

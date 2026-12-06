@@ -295,9 +295,12 @@ class _KinshipResultView extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                 ),
                       ),
-                      if (relation.fromToDescription != null &&
-                          relation.fromToDescription!.trim().isNotEmpty)
-                        Text(relation.fromToDescription!.trim()),
+                      if (_extraDescription(
+                        relation.fromCallsTo!,
+                        relation.fromToDescription,
+                      )
+                          case final description?)
+                        Text(description),
                       const SizedBox(height: AppSizes.gap),
                     ],
                     if (relation.toCallsFrom != null &&
@@ -316,9 +319,12 @@ class _KinshipResultView extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                       ),
-                      if (relation.toFromDescription != null &&
-                          relation.toFromDescription!.trim().isNotEmpty)
-                        Text(relation.toFromDescription!.trim()),
+                      if (_extraDescription(
+                        relation.toCallsFrom!,
+                        relation.toFromDescription,
+                      )
+                          case final description?)
+                        Text(description),
                     ],
                     if (relation.paths.isNotEmpty) ...[
                       const Divider(
@@ -391,4 +397,14 @@ class _PathChain extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The backend sometimes repeats the title as its description ("cha" and
+/// "cha"); show the description only when it adds something.
+String? _extraDescription(String title, String? description) {
+  final text = description?.trim();
+  if (text == null || text.isEmpty) {
+    return null;
+  }
+  return text.toLowerCase() == title.trim().toLowerCase() ? null : text;
 }
