@@ -840,7 +840,21 @@ abstract final class AppStrings {
   static const feedbackProposalHelp =
       'Gửi đề xuất từ hồ sơ thành viên khi chức năng được kết nối.';
   static const feedbackPreview = 'Soạn phản ánh';
-  static const notificationSearch = 'Tìm thông báo';
+  static const notificationSearch = 'Tìm theo tên sự kiện...';
+  static const notificationAllClans = 'Tất cả dòng họ';
+  static const notificationNewest = 'Mới nhất trước';
+  static const notificationOldest = 'Cũ nhất trước';
+  static const notificationMarkLoaded = 'Đánh dấu thông báo đã tải là đã đọc';
+  static const notificationMarkAll = 'Đánh dấu tất cả đã đọc';
+  static const notificationEmptyTitle = 'Bạn chưa có thông báo';
+  static const notificationEmptyHint = 'Lời nhắc sự kiện của dòng họ sẽ xuất hiện ở đây khi tới lịch.';
+  static const notificationViewCalendar = 'Xem lịch sự kiện';
+  static const notificationLookupFailed = 'Một số sự kiện không còn truy cập được hoặc chưa tải được thông tin. Hãy làm mới.';
+  static const notificationPartial = 'Chỉ đếm và lọc thông báo đã tải. Tải thêm để xem các kết quả còn lại.';
+  static String notificationCount(String label, int count, bool complete) =>
+      '$label ($count${complete ? '' : '+'})';
+  static String notificationShown(int shown, int total) =>
+      'Hiển thị $shown trong $total thông báo đã tải';
   static const notificationAll = 'Tất cả';
   static const notificationUnread = 'Chưa đọc';
   static const notificationNoMatch = 'Không có thông báo phù hợp.';

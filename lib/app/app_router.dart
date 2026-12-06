@@ -257,7 +257,7 @@ GoRouter createRouter(AppDependencies dependencies) {
           path: AppRoutes.notifications,
           builder: (_, __) => ChangeNotifierProvider(
               create: (_) =>
-                  EventInboxController(dependencies.eventFeatures)..open(),
+                  EventInboxController(dependencies.eventFeatures, clans: dependencies.clans)..open(),
               child: const EventInboxScreen())),
       GoRoute(
         path: AppRoutes.clans,

@@ -12,6 +12,8 @@ class PagedList<T> extends StatelessWidget {
       required this.emptyText,
       this.header,
       this.matches,
+      this.compare,
+      this.emptyBuilder,
       this.adaptiveGrid = false});
   final PagedController<T> controller;
   final Widget Function(BuildContext, T) itemBuilder;
@@ -19,15 +21,18 @@ class PagedList<T> extends StatelessWidget {
   final Widget? header;
   final bool Function(T)? matches;
   final bool adaptiveGrid;
+  final int Function(T, T)? compare;
+  final WidgetBuilder? emptyBuilder;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
           final filter = matches;
-          final items = filter == null
+          final items = (filter == null
               ? controller.items
-              : controller.items.where(filter).toList();
+              : controller.items.where(filter)).toList();
+          if (compare case final comparator?) items.sort(comparator);
           final headerCount = header == null ? 0 : 1;
           return LayoutBuilder(
             builder: (context, constraints) {
@@ -62,7 +67,7 @@ class PagedList<T> extends StatelessWidget {
                         ],
                       );
                     }
-                    return _footer();
+                    return _footer(context);
                   },
                 ),
               );
@@ -71,7 +76,7 @@ class PagedList<T> extends StatelessWidget {
         },
       );
 
-  Widget _footer() {
+  Widget _footer(BuildContext context) {
     if (controller.loading) return const LoadingView();
     if (controller.error != null) {
       return ErrorRetryView(
@@ -82,7 +87,7 @@ class PagedList<T> extends StatelessWidget {
         ? controller.items.isEmpty
         : !controller.items.any(filter);
     if (empty && controller.last) {
-      return EmptyState(message: emptyText);
+      return emptyBuilder?.call(context) ?? EmptyState(message: emptyText);
     }
     if (!controller.last) {
       return OutlinedButton(

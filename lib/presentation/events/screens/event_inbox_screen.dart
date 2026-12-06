@@ -23,11 +23,9 @@ class EventInboxScreen extends StatefulWidget {
 
 class _EventInboxScreenState extends State<EventInboxScreen> {
   String _query = '';
-  bool _unread = false;
-
-  String _title(EventNotice notice) => notice.title.trim() == 'Event reminder'
-      ? AppStrings.genericReminder
-      : notice.title;
+  String _filter = '';
+  int _clanId = 0;
+  bool _oldest = false;
   Future<void> _open(BuildContext context, EventInboxController controller,
       EventNotice notice) async {
     final event = await controller.resolve(notice);
@@ -51,14 +49,32 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
           Text(controller.error!,
               style: TextStyle(color: Theme.of(context).colorScheme.error)),
         Expanded(
-            child: PagedList<EventNotice>(
+            child: ListenableBuilder(
+              listenable: controller.pages,
+              builder: (context, _) {
+                final pages = controller.pages;
+                final clanId = controller.availableClans.any((clan) => clan.id == _clanId) ? _clanId : 0;
+                bool matches(EventNotice notice) => controller.matches(notice, query: _query, filter: _filter, clanId: clanId);
+                return PagedList<EventNotice>(
           controller: controller.pages,
-          emptyText: _unread || _query.isNotEmpty
+          emptyText: _filter.isNotEmpty || _query.isNotEmpty || clanId != 0
               ? AppStrings.notificationNoMatch
               : AppStrings.noNotices,
-          matches: (notice) =>
-              (!_unread || notice.status == 'SENT') &&
-              _title(notice).toLowerCase().contains(_query),
+          matches: matches,
+          compare: (a, b) => _oldest ? a.createdAt.compareTo(b.createdAt) : b.createdAt.compareTo(a.createdAt),
+          emptyBuilder: pages.items.isEmpty && _filter.isEmpty && _query.isEmpty && clanId == 0
+              ? (_) => Card(child: Padding(
+                  padding: const EdgeInsets.all(AppSizes.large),
+                  child: Column(children: [
+                    const Icon(Icons.notifications_off_outlined, size: 40),
+                    const SizedBox(height: AppSizes.gap),
+                    Text(AppStrings.notificationEmptyTitle, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+                    const SizedBox(height: AppSizes.small),
+                    const Text(AppStrings.notificationEmptyHint, textAlign: TextAlign.center),
+                    OutlinedButton(onPressed: () => context.go(AppRoutes.clans), child: const Text(AppStrings.notificationViewCalendar)),
+                  ]),
+                ))
+              : null,
           header: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -68,6 +84,26 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                 icon: AppAssets.noticesIcon,
               ),
               const SizedBox(height: AppSizes.gap),
+              DropdownButtonFormField<int>(
+                value: clanId,
+                isExpanded: true,
+                items: [
+                  const DropdownMenuItem(value: 0, child: Text(AppStrings.notificationAllClans)),
+                  for (final clan in controller.availableClans)
+                    DropdownMenuItem(value: clan.id, child: Text(clan.name, overflow: TextOverflow.ellipsis)),
+                ],
+                onChanged: (value) => setState(() => _clanId = value ?? 0),
+              ),
+              const SizedBox(height: AppSizes.small),
+              DropdownButtonFormField<bool>(
+                value: _oldest,
+                items: const [
+                  DropdownMenuItem(value: false, child: Text(AppStrings.notificationNewest)),
+                  DropdownMenuItem(value: true, child: Text(AppStrings.notificationOldest)),
+                ],
+                onChanged: (value) => setState(() => _oldest = value ?? false),
+              ),
+              const SizedBox(height: AppSizes.small),
               TextField(
                 onChanged: (text) =>
                     setState(() => _query = text.trim().toLowerCase()),
@@ -80,18 +116,29 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
               Wrap(
                 spacing: AppSizes.small,
                 children: [
-                  ChoiceChip(
-                    label: const Text(AppStrings.notificationAll),
-                    selected: !_unread,
-                    onSelected: (_) => setState(() => _unread = false),
-                  ),
-                  ChoiceChip(
-                    label: const Text(AppStrings.notificationUnread),
-                    selected: _unread,
-                    onSelected: (_) => setState(() => _unread = true),
-                  ),
+                  for (final entry in [
+                    ('', AppStrings.notificationCount(AppStrings.notificationAll, pages.items.length, pages.last)),
+                    ('unread', AppStrings.notificationCount(AppStrings.notificationUnread, controller.unreadCount, pages.last)),
+                    for (final type in EventPreference.types) (type, AppStrings.eventType(type)),
+                  ])
+                    ChoiceChip(
+                      label: Text(entry.$2),
+                      selected: _filter == entry.$1,
+                      onSelected: (_) => setState(() => _filter = entry.$1),
+                    ),
                 ],
               ),
+              Text(AppStrings.notificationShown(pages.items.where(matches).length, pages.items.length)),
+              if (!pages.last && !pages.loading)
+                const Text(AppStrings.notificationPartial),
+              if (controller.lookupFailed)
+                const Text(AppStrings.notificationLookupFailed),
+              if (controller.unreadCount > 0)
+                TextButton.icon(
+                  onPressed: controller.busy || pages.loading ? null : controller.readLoaded,
+                  icon: const Icon(Icons.done_all),
+                  label: Text(pages.last ? AppStrings.notificationMarkAll : AppStrings.notificationMarkLoaded),
+                ),
               Card(
                 child: ExpansionTile(
                   title: const Text(AppStrings.notificationPreferences),
@@ -110,12 +157,14 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                     ? Icons.mark_email_read_outlined
                     : Icons.notifications_outlined),
                 title: Text(
-                  _title(notice),
+                  controller.titleFor(notice),
                   style: notice.status == 'SENT'
                       ? const TextStyle(fontWeight: FontWeight.w700)
                       : null,
                 ),
                 subtitle: Text([
+                  controller.clanName(notice),
+                  if (controller.eventFor(notice) case final event?) AppStrings.eventType(event.type),
                   DateFormatter.eventTime(notice.createdAt),
                   AppStrings.noticeStatus(notice.status)
                 ].whereType<String>().join(' · ')),
@@ -129,7 +178,9 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                         icon: const Icon(Icons.done))
                     : null,
               )),
-        )),
+        );
+              },
+            )),
       ])),
     );
   }
