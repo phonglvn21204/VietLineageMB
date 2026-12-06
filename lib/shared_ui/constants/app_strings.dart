@@ -1056,7 +1056,19 @@ abstract final class AppStrings {
       'Số điện thoại này đã được xác minh cho một tài khoản khác.';
   static const accountSecuritySection = 'Bảo mật & thông tin';
   static const notUpdated = 'Chưa cập nhật';
+  static const joinClan = 'Tham gia dòng họ';
+  static const joinByInviteTitle = 'Tham gia bằng mã mời';
+  static const joinByInviteHint =
+      'Nhập mã mời do Chủ dòng họ gửi tới email của bạn.';
+  static const inviteCodeLabel = 'Mã mời dòng họ';
   static const invalidInviteCode = 'Nhập mã mời hợp lệ (6–32 ký tự chữ/số).';
+  static const lookupInvite = 'Kiểm tra mã mời';
+  static const acceptInvite = 'Chấp nhận lời mời';
+  static const declineInvite = 'Từ chối';
+  static const myPendingInvitations = 'Lời mời dành cho bạn';
+  static const noPendingInvitations = 'Hiện chưa có lời mời nào đang chờ.';
+  static String inviteClanLabel(int clanId) => 'Dòng họ #$clanId';
+  static String inviteCodeDisplay(String code) => 'Mã mời: $code';
   static const inviteCodeNotFound =
       'Không tìm thấy lời mời với mã này. Hãy kiểm tra lại từng ký tự.';
   static const inviteNotForAccount =
@@ -1065,6 +1077,14 @@ abstract final class AppStrings {
       'Bạn đã thuộc dòng họ này hoặc lời mời đã được xử lý/hết hạn.';
   static const inviteDeclined = 'Đã từ chối lời mời.';
   static const inviteAccepted = 'Đã tham gia dòng họ thành công.';
+  static String invitationStatus(String value) => switch (value) {
+        'PENDING' => 'Đang chờ phản hồi',
+        'ACCEPTED' => 'Đã tham gia',
+        'DECLINED' => 'Đã từ chối',
+        'EXPIRED' => 'Đã hết hạn',
+        'CANCELLED' => 'Đã thu hồi',
+        _ => unknownStatus,
+      };
 }
 
 String displayError(Object error) =>
