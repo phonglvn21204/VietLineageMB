@@ -165,15 +165,19 @@ void main() {
                 const StubReply(200, data: _usage),
               '/clans/7/subscription-orders/10' =>
                 const StubReply(200, data: _order),
-              '/clans/7/subscription-orders/10/cancel' => StubReply(200,
-                  data: Map.of(_order)
+              '/clans/7/subscription-orders/10/cancel' => StubReply(
+                  200,
+                  data: Map<String, Object?>.of(_order)
                     ..['state'] = 'CANCELLED'
-                    ..['version'] = 2),
-              '/clans/7/subscription/cancel' => StubReply(200,
-                  data: Map.of(_current)
+                    ..['version'] = 2,
+                ),
+              '/clans/7/subscription/cancel' => StubReply(
+                  200,
+                  data: Map<String, Object?>.of(_current)
                     ..['planCode'] = 'FAMILY'
                     ..['lastPeriodId'] = 3
-                    ..['cancellationRequestedAt'] = '2026-12-07T00:00:00Z'),
+                    ..['cancellationRequestedAt'] = '2026-12-07T00:00:00Z',
+                ),
               _ => const StubReply(404),
             });
     final repo = RestSubscriptionRepository(
