@@ -60,7 +60,8 @@ abstract final class AppRoutes {
       '${donations(clanId)}/receipt/$id';
 
   static const subscriptionChild = 'subscription';
-  static String subscription(int clanId) => '${workspace(clanId)}/$subscriptionChild';
+  static String subscription(int clanId) =>
+      '${workspace(clanId)}/$subscriptionChild';
 
   static const photoLibraryChild = 'photos';
   static const restorationChild = 'photo-restoration';

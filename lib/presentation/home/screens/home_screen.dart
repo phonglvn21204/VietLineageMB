@@ -132,8 +132,12 @@ class HomeScreen extends StatelessWidget {
           const HeritageSectionTitle(AppStrings.workspaceTools),
           const SizedBox(height: AppSizes.small),
           for (final (icon, title, subtitle, route) in [
-            (Icons.workspace_premium_outlined, SubscriptionStrings.title,
-              SubscriptionStrings.intro, AppRoutes.subscription(clan.id)),
+            (
+              Icons.workspace_premium_outlined,
+              SubscriptionStrings.title,
+              SubscriptionStrings.intro,
+              AppRoutes.subscription(clan.id)
+            ),
             (
               AppAssets.restorePhotoIcon,
               AppStrings.restorePhoto,

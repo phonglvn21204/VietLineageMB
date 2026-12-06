@@ -507,7 +507,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                   path: AppRoutes.subscriptionChild,
                   builder: (_, state) => SubscriptionScreen(
                       key: ValueKey((_clanId(state), auth.account!.id)),
-                      repository: dependencies.subscription(_clanId(state), auth.account!.id))),
+                      repository: dependencies.subscription(
+                          _clanId(state), auth.account!.id))),
               GoRoute(
                   path: AppRoutes.photoLibraryChild,
                   builder: (_, state) => MemberLibraryScreen(
