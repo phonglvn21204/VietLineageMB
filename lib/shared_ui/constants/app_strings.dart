@@ -54,6 +54,9 @@ abstract final class AppStrings {
   static const invalidEmail = 'Nhập email hợp lệ';
   static const requiredPassword = 'Nhập mật khẩu';
   static const logout = 'Đăng xuất';
+  static const logoutConfirmTitle = 'Đăng xuất khỏi VietLineage?';
+  static const logoutConfirmBody =
+      'Lần sau bạn cần đăng nhập lại bằng email và mật khẩu.';
   static const restoreFailed = 'Không thể khôi phục phiên.';
   static const logoutWarning =
       'Không xác nhận được đăng xuất với máy chủ hoặc bộ nhớ thiết bị.';
@@ -1145,6 +1148,11 @@ abstract final class AppStrings {
       'Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.';
   static const passwordChangedRelogin =
       'Đổi mật khẩu thành công. Vui lòng đăng nhập lại trên thiết bị này.';
+  static const emailNotVerifiedLogin =
+      'Tài khoản chưa xác minh email. Vui lòng nhập mã OTP đã gửi tới email của bạn.';
+  static const verifyEmailAction = 'Xác minh email ngay';
+  static const googleAndroidNotRegistered =
+      'Chưa đăng ký SHA-1 Android cho ứng dụng trên Google Cloud Console. Hãy kiểm tra lại OAuth Client ID cho Android.';
   static const googleLoginLabel = 'Tiếp tục với Google';
   static const googleLoginNotice =
       'Google chưa được cấu hình cho bản cài đặt này. Hãy đăng nhập bằng email và mật khẩu.';
@@ -1191,6 +1199,9 @@ abstract final class AppStrings {
   static const lookupInvite = 'Kiểm tra mã mời';
   static const acceptInvite = 'Chấp nhận lời mời';
   static const declineInvite = 'Từ chối';
+  static const declineInviteConfirmTitle = 'Từ chối lời mời dòng họ?';
+  static const declineInviteConfirmBody =
+      'Bạn sẽ không tham gia dòng họ này. Nếu đổi ý sau, Chủ dòng họ sẽ cần gửi lời mời mới.';
   static const myPendingInvitations = 'Lời mời dành cho bạn';
   static const noPendingInvitations = 'Hiện chưa có lời mời nào đang chờ.';
   static String inviteClanLabel(int clanId) => 'Dòng họ #$clanId';
@@ -1224,9 +1235,29 @@ abstract final class AppStrings {
       'Chạm vào một người, chọn "Đặt làm trung tâm" để xem tổ tiên hoặc hậu duệ.';
   static String graphDepthValue(int depth) => '$depth đời';
   static String generationTitle(int generation) => 'Đời $generation';
+  static String generationOrdinal(int generation) => 'Đời thứ $generation';
   static String generationCount(int count) => '$count thành viên';
   static String treeMemberCount(int nodes, int edges) =>
       '$nodes thành viên · $edges liên kết';
+  static const graphLegendToggle = 'Chú thích sơ đồ gia phả';
+  static const graphLegendBloodline = 'Huyết thống';
+  static const graphLegendAdoptive = 'Con nuôi';
+  static const graphLegendMarriage = 'Hôn nhân';
+  static const graphLegendReference = 'Thẻ tham chiếu';
+  static const referenceOtherBranch = 'Thẻ đầy đủ ở nhánh khác';
+  static const referenceTapHint = 'Chạm để về thẻ chính';
+  static String referenceSpouseOf(String? gender, String name) {
+    final role = switch (gender) {
+      'FEMALE' => 'Vợ',
+      'MALE' => 'Chồng',
+      _ => 'Bạn đời',
+    };
+    return '$role của $name';
+  }
+
+  static String referenceChildOf(String name) => 'Con của $name';
+  static String referenceBeside(String name) => 'Ở cạnh $name';
+  static const archivedShortBadge = 'Lưu trữ';
   static const emptyTreeGraph =
       'Cây gia phả này chưa có thành viên nào để hiển thị.';
   static const graphLimitNotice =
@@ -1239,6 +1270,7 @@ abstract final class AppStrings {
   static const resetZoomTooltip = 'Căn giữa sơ đồ';
   static const searchMembersTitle = 'Tìm thành viên gia phả';
   static const searchMembersHint = 'Nhập tên, tên thường gọi hoặc quê quán';
+  static const clearSearchTooltip = 'Xóa nội dung tìm kiếm';
   static const searchMembersEmpty =
       'Không tìm thấy thành viên nào phù hợp trong cây gia phả này.';
   static const searchMembersStart =
@@ -1282,7 +1314,9 @@ abstract final class AppStrings {
   static const memberChildren = 'Con cái';
   static const memberNoLinks = 'Chưa ghi nhận liên kết trong sơ đồ hiện tại.';
   static const memberBirthDate = 'Ngày sinh';
+  static const memberBirthYear = 'Năm sinh';
   static const memberDeathDate = 'Ngày mất';
+  static const memberDeathYear = 'Năm mất';
   static const memberDeathAnniversary = 'Ngày giỗ';
   static const memberHometown = 'Quê quán';
   static const memberBiography = 'Tiểu sử';

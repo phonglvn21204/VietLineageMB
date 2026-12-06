@@ -15,6 +15,11 @@ abstract final class AppSizes {
   static const compactHeroHeight = 148.0;
   static const heroTitleSize = 28.0;
   static const heroDecodeWidth = 1200;
+
+  /// Longest side (px) and JPEG quality for photos picked before upload:
+  /// phone cameras shoot 4000+ px images that upload slowly and hit size caps.
+  static const uploadImageMaxSide = 2048.0;
+  static const uploadImageQuality = 85;
   static const accentThickness = 3.0;
   static const navigationRadius = 28.0;
   static const navigationHeight = 64.0;
@@ -38,6 +43,7 @@ abstract final class AppSizes {
   static const dateBadgeWidth = 68.0;
   static const filterBreakpoint = 600.0;
   static const titleSize = 24.0;
+  static const compactTitleSize = 18.0;
   static const bodySize = 16.0;
   static const labelSize = 12.0;
   static const mapPreviewHeight = 220.0;

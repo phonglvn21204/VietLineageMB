@@ -83,4 +83,10 @@ abstract final class AppAssets {
   static const swapIcon = Icons.swap_horiz;
   static const deleteIcon = Icons.delete_outline;
   static const openExternalIcon = Icons.open_in_new;
+  static const heartIcon = Icons.favorite;
+  static const brokenHeartIcon = Icons.heart_broken_outlined;
+  static const referenceLinkIcon = Icons.subdirectory_arrow_right;
+  static const legendIcon = Icons.info_outline;
+  static const expandMoreIcon = Icons.expand_more;
+  static const expandLessIcon = Icons.expand_less;
 }
