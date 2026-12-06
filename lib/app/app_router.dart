@@ -27,8 +27,10 @@ import '../application/auth/auth_controller.dart';
 import '../application/auth/forgot_password_controller.dart';
 import '../application/auth/register_controller.dart';
 import '../application/clans/join_clan_controller.dart';
+import '../application/genealogy/member_search_controller.dart';
 import '../application/genealogy/tree_graph_controller.dart';
 import '../presentation/genealogy/screens/family_tree_graph_screen.dart';
+import '../presentation/genealogy/screens/member_search_screen.dart';
 import '../presentation/auth/screens/forgot_password_screen.dart';
 import '../presentation/auth/screens/register_screen.dart';
 import '../presentation/auth/screens/verify_email_screen.dart';
@@ -326,6 +328,26 @@ GoRouter createRouter(AppDependencies dependencies) {
                     child: const FamilyTreeGraphScreen(),
                   );
                 },
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.treeSearchChild,
+                    builder: (_, state) {
+                      final clanId = _clanId(state);
+                      final treeId = _treeId(state);
+                      return ChangeNotifierProvider(
+                        key: ValueKey((treeId, state.pageKey)),
+                        create: (_) => MemberSearchController(
+                          treeId,
+                          dependencies.genealogy,
+                        )..search(),
+                        child: MemberSearchScreen(
+                          clanId: clanId,
+                          treeId: treeId,
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
               GoRoute(
                 path: AppRoutes.donationListChild,
