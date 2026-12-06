@@ -82,18 +82,23 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         FinanceCommand.reviseBudget(plan, draft, result['reason'] as String));
   }
 
-  Future<void> _collectionDeadline(FinancePlan plan, {bool clear = false}) async {
+  Future<void> _collectionDeadline(FinancePlan plan,
+      {bool clear = false}) async {
     final result = await _form(
-        clear ? AppStrings.financeClearDeadline : AppStrings.financeCollectionDeadline, [
-      if (!clear)
-        FinanceField('closesAt', AppStrings.financeDeadlineFormat,
-            value: plan.collectionClosesAt ?? '',
-            max: 19),
-      const FinanceField('reason', AppStrings.bankReviewReason, max: 2000),
-    ]);
+        clear
+            ? AppStrings.financeClearDeadline
+            : AppStrings.financeCollectionDeadline,
+        [
+          if (!clear)
+            FinanceField('closesAt', AppStrings.financeDeadlineFormat,
+                value: plan.collectionClosesAt ?? '', max: 19),
+          const FinanceField('reason', AppStrings.bankReviewReason, max: 2000),
+        ]);
     if (!mounted || result == null || !identical(plan, controller.plan)) return;
     await controller.submit(FinanceCommand.collectionDeadline(
-        plan, clear ? null : result['closesAt'] as String, result['reason'] as String));
+        plan,
+        clear ? null : result['closesAt'] as String,
+        result['reason'] as String));
   }
 
   Future<Map<String, dynamic>?> _form(String title, List<FinanceField> fields,
@@ -361,7 +366,8 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
         if (const {'DRAFT', 'APPROVED', 'FUNDRAISING'}.contains(plan.state) &&
             controller.event?.status != 'CANCELLED') ...[
           OutlinedButton(
-              onPressed: controller.canWrite ? () => _collectionDeadline(plan) : null,
+              onPressed:
+                  controller.canWrite ? () => _collectionDeadline(plan) : null,
               child: const Text(AppStrings.financeCollectionDeadline)),
           if (plan.collectionClosesAt != null)
             OutlinedButton(

@@ -69,33 +69,48 @@ class FinanceCommand {
           id: plan?.id);
   factory FinanceCommand.reviseBudget(
       FinancePlan plan, FinancePlanDraft draft, String reason) {
-    if (!draft.valid || draft.items.length < plan.items.length ||
-        reason.trim().isEmpty || reason.trim().length > 2000) {
+    if (!draft.valid ||
+        draft.items.length < plan.items.length ||
+        reason.trim().isEmpty ||
+        reason.trim().length > 2000) {
       throw ArgumentError('Invalid budget revision');
     }
-    return FinanceCommand('/plan/budget', 'PATCH', {
-      'expectedVersion': plan.version,
-      'reason': reason.trim(),
-      'items': [
-        for (var i = 0; i < plan.items.length; i++)
-          {
-            'id': plan.items[i].id,
-            'quantity': draft.items[i].quantity,
-            'unitCost': draft.items[i].unitCost,
-          },
-      ],
-      if (draft.items.length > plan.items.length)
-        'newItems': draft.items.skip(plan.items.length).map((i) => i.toJson()).toList(),
-    }, 'PLAN', id: plan.id);
+    return FinanceCommand(
+        '/plan/budget',
+        'PATCH',
+        {
+          'expectedVersion': plan.version,
+          'reason': reason.trim(),
+          'items': [
+            for (var i = 0; i < plan.items.length; i++)
+              {
+                'id': plan.items[i].id,
+                'quantity': draft.items[i].quantity,
+                'unitCost': draft.items[i].unitCost,
+              },
+          ],
+          if (draft.items.length > plan.items.length)
+            'newItems': draft.items
+                .skip(plan.items.length)
+                .map((i) => i.toJson())
+                .toList(),
+        },
+        'PLAN',
+        id: plan.id);
   }
 
   factory FinanceCommand.collectionDeadline(
-      FinancePlan plan, String? closesAt, String reason) =>
-      FinanceCommand('/plan/collection-deadline', 'PATCH', {
-        'expectedVersion': plan.version,
-        'reason': reason.trim(),
-        'closesAt': closesAt,
-      }, 'PLAN', id: plan.id);
+          FinancePlan plan, String? closesAt, String reason) =>
+      FinanceCommand(
+          '/plan/collection-deadline',
+          'PATCH',
+          {
+            'expectedVersion': plan.version,
+            'reason': reason.trim(),
+            'closesAt': closesAt,
+          },
+          'PLAN',
+          id: plan.id);
 
   factory FinanceCommand.progress(FinanceBudgetItem item, String workState) =>
       FinanceCommand(

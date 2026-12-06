@@ -141,7 +141,9 @@ class _FinanceCommandDialogState extends State<FinanceCommandDialog> {
     if (field.options.isNotEmpty && !field.options.containsKey(value)) {
       return AppStrings.financeInvalid;
     }
-    if (field.key == 'receivedAt' || field.key == 'occurredAt' || field.key == 'closesAt') {
+    if (field.key == 'receivedAt' ||
+        field.key == 'occurredAt' ||
+        field.key == 'closesAt') {
       final date = EventCalendar.parse(value);
       if (date == null || EventCalendar.wire(date) != value) {
         return AppStrings.financeInvalid;

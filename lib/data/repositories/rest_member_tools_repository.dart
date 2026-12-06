@@ -198,7 +198,8 @@ class RestMemberToolsRepository implements MemberToolsRepository {
   @override
   Future<ReportReceipt> submit(int clanId, WebsiteReport input) async {
     try {
-      return _receipt(jsonObject(await api.post(ApiEndpoints.clanReports(clanId), {
+      return _receipt(
+          jsonObject(await api.post(ApiEndpoints.clanReports(clanId), {
         'requestId': input.requestId,
         'target': {'type': 'CLAN_WEBSITE'},
         'reasonCode': input.reason.code,

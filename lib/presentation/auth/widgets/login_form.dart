@@ -33,7 +33,8 @@ class _LoginFormState extends State<LoginForm> {
     context.read<AuthController>().login(_email.text, _password.text);
   }
 
-  Future<void> _showGoogleLink(BuildContext context, AuthController auth) async {
+  Future<void> _showGoogleLink(
+      BuildContext context, AuthController auth) async {
     final password = TextEditingController();
     try {
       final value = await showDialog<String>(
@@ -43,7 +44,8 @@ class _LoginFormState extends State<LoginForm> {
                 content: TextField(
                   controller: password,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: AppStrings.googleLinkPassword),
+                  decoration: const InputDecoration(
+                      labelText: AppStrings.googleLinkPassword),
                 ),
                 actions: [
                   TextButton(
@@ -52,7 +54,9 @@ class _LoginFormState extends State<LoginForm> {
                   ),
                   FilledButton(
                     onPressed: () {
-                      if (password.text.isNotEmpty) Navigator.pop(dialogContext, password.text);
+                      if (password.text.isNotEmpty) {
+                        Navigator.pop(dialogContext, password.text);
+                      }
                     },
                     child: const Text(AppStrings.googleLinkAction),
                   ),
@@ -127,12 +131,15 @@ class _LoginFormState extends State<LoginForm> {
                       : () async {
                           if (!auth.googleAvailable) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text(AppStrings.googleLoginNotice)),
+                              const SnackBar(
+                                  content: Text(AppStrings.googleLoginNotice)),
                             );
                             return;
                           }
                           await auth.loginGoogle();
-                          if (!context.mounted || !auth.googleLinkPending) return;
+                          if (!context.mounted || !auth.googleLinkPending) {
+                            return;
+                          }
                           await _showGoogleLink(context, auth);
                         },
                   child: const Text(AppStrings.googleLoginLabel),

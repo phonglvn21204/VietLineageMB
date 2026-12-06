@@ -23,7 +23,8 @@ class RestAuthFlowRepository implements AuthFlowRepository {
       final message = switch ((path, error.status)) {
         (ApiEndpoints.register, 409) => AppStrings.registerConflict,
         (ApiEndpoints.verifyEmail, 400) ||
-        (ApiEndpoints.verifyResetOtp, 400) => AppStrings.emailOtpRejected,
+        (ApiEndpoints.verifyResetOtp, 400) =>
+          AppStrings.emailOtpRejected,
         (ApiEndpoints.resetPassword, 400) => AppStrings.resetTokenRejected,
         (_, 503) => AppStrings.emailServiceUnavailable,
         _ => null,
@@ -112,7 +113,8 @@ class RestAuthFlowRepository implements AuthFlowRepository {
       if (error.code == 'GOOGLE_ACCOUNT_LINK_REQUIRED') {
         throw const GoogleAccountLinkRequired();
       }
-      throw ApiError(AppStrings.googleSignInFailed, status: error.status, code: error.code);
+      throw ApiError(AppStrings.googleSignInFailed,
+          status: error.status, code: error.code);
     }
   }
 
@@ -130,7 +132,8 @@ class RestAuthFlowRepository implements AuthFlowRepository {
       await api.setSession(TokenPair.fromJson(data));
       return account;
     } on ApiError catch (error) {
-      throw ApiError(AppStrings.googleLinkFailed, status: error.status, code: error.code);
+      throw ApiError(AppStrings.googleLinkFailed,
+          status: error.status, code: error.code);
     }
   }
 }

@@ -147,7 +147,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                         controller.resendSeconds > 0
                                     ? null
                                     : () async {
-                                        final sent = await controller.resendOtp();
+                                        final sent =
+                                            await controller.resendOtp();
                                         if (mounted && sent) _otp.clear();
                                       },
                                 child: Text(controller.resendSeconds > 0

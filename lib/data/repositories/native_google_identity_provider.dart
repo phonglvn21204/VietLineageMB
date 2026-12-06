@@ -9,7 +9,8 @@ class NativeGoogleIdentityProvider implements GoogleIdentityProvider {
   static const _clientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
 
   @override
-  bool get available => !kIsWeb &&
+  bool get available =>
+      !kIsWeb &&
       defaultTargetPlatform == TargetPlatform.android &&
       _clientId.trim().isNotEmpty;
 

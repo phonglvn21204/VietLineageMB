@@ -13,7 +13,8 @@ class AuthController extends ChangeNotifier {
   final GoogleIdentityProvider? googleProvider;
   final AuthFlowRepository? authFlow;
   String? _pendingGoogleToken;
-  bool get googleAvailable => googleProvider?.available == true && authFlow != null;
+  bool get googleAvailable =>
+      googleProvider?.available == true && authFlow != null;
   bool get googleLinkPending => _pendingGoogleToken != null;
   SessionStatus _status = SessionStatus.loading;
   Account? _account;
@@ -97,8 +98,8 @@ class AuthController extends ChangeNotifier {
     _error = null;
     _notify();
     try {
-      final account = await authFlow!.linkGoogleAccount(
-          idToken: token, currentPassword: password);
+      final account = await authFlow!
+          .linkGoogleAccount(idToken: token, currentPassword: password);
       _pendingGoogleToken = null;
       if (!_disposed) applySignedIn(account);
     } catch (e) {

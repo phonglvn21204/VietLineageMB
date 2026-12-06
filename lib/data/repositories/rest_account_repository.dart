@@ -26,8 +26,7 @@ class RestAccountRepository implements AccountRepository {
         !['https', 'http'].contains(uri.scheme)) {
       return null;
     }
-    if (uri.scheme == 'https' ||
-        ApiConfig.allowsStorageUpload(uri)) {
+    if (uri.scheme == 'https' || ApiConfig.allowsStorageUpload(uri)) {
       return uri;
     }
     return null;

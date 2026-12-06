@@ -68,7 +68,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _submit() async {
-    if (_pickingAvatar || context.read<ProfileController>().uploadingAvatar ||
+    if (_pickingAvatar ||
+        context.read<ProfileController>().uploadingAvatar ||
         _form.currentState?.validate() != true) {
       return;
     }
@@ -90,7 +91,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ProfileController>();
-    final busy = controller.busy || controller.uploadingAvatar || _pickingAvatar;
+    final busy =
+        controller.busy || controller.uploadingAvatar || _pickingAvatar;
     final hasAvatar = _avatarUrl != null && _avatarUrl!.trim().isNotEmpty;
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.editProfile)),
