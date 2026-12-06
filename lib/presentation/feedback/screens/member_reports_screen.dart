@@ -21,6 +21,8 @@ class MemberReportsScreen extends StatefulWidget {
 
 class _MemberReportsScreenState extends State<MemberReportsScreen> {
   late final _reports = widget.tools.openReports();
+  bool _checkingTarget = false;
+  String? _targetError;
 
   @override
   void dispose() {
@@ -29,6 +31,20 @@ class _MemberReportsScreenState extends State<MemberReportsScreen> {
   }
 
   Future<void> _compose() async {
+    if (_checkingTarget) return;
+    setState(() {
+      _checkingTarget = true;
+      _targetError = null;
+    });
+    try {
+      await widget.tools.checkReportTarget();
+    } catch (error) {
+      if (mounted) setState(() => _targetError = displayError(error));
+      return;
+    } finally {
+      if (mounted) setState(() => _checkingTarget = false);
+    }
+    if (!mounted) return;
     final sent = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => _ReportForm(tools: widget.tools)),
     );
@@ -56,8 +72,14 @@ class _MemberReportsScreenState extends State<MemberReportsScreen> {
                   ),
                   const SizedBox(height: AppSizes.gap),
                   FilledButton(
-                      onPressed: _compose,
-                      child: const Text(AppStrings.sendFeedback)),
+                      onPressed: _checkingTarget ? null : _compose,
+                      child: Text(_checkingTarget
+                          ? AppStrings.loading
+                          : AppStrings.sendFeedback)),
+                  if (_targetError case final String message)
+                    Text(message,
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.error)),
                   const SizedBox(height: AppSizes.medium),
                   Text(AppStrings.feedbackMine,
                       style: Theme.of(context).textTheme.titleMedium),

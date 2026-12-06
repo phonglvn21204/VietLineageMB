@@ -30,11 +30,12 @@ class FinancePlan {
       required this.budgetTotal,
       required this.items,
       this.approvedAt,
-      this.settledAt});
+      this.settledAt,
+      this.collectionClosesAt});
   final int id, clanId, eventId, version, budgetRevision, budgetTotal;
   final String name, purpose, environment, state;
   final List<FinanceBudgetItem> items;
-  final String? approvedAt, settledAt;
+  final String? approvedAt, settledAt, collectionClosesAt;
 }
 
 class FinanceTotals {

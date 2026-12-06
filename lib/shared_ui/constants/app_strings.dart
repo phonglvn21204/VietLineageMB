@@ -349,6 +349,11 @@ abstract final class AppStrings {
   static const financeManage = 'Quản lý thu chi';
   static const financeCreatePlan = 'Lập dự toán';
   static const financeEditPlan = 'Sửa dự toán';
+  static const financeReviseBudget = 'Điều chỉnh dự toán đã duyệt';
+  static const financeCollectionDeadline = 'Hạn đóng thu (giờ Việt Nam)';
+  static const financeClearDeadline = 'Bỏ hạn đóng thu';
+  static const financeDeadlineUnset = 'Chưa đặt hạn đóng thu';
+  static const financeDeadlineFormat = 'Hạn đóng thu (yyyy-MM-ddTHH:mm:ss)';
   static const financeOwnerCash = 'Phiếu thu tiền mặt';
   static const financeCreateCash = 'Lập phiếu thu';
   static const financeCreateExpense = 'Lập khoản chi';
@@ -982,6 +987,22 @@ abstract final class AppStrings {
   static const registerSubtitle =
       'Tạo tài khoản VietLineage để kết nối với dòng họ và gìn giữ gia phả.';
   static const registerAction = 'Tạo tài khoản';
+  static const registerConflict =
+      'Không thể đăng ký với thông tin này. Hãy thử đăng nhập, xác minh email hoặc khôi phục mật khẩu.';
+  static const emailServiceUnavailable =
+      'Dịch vụ gửi email tạm thời không khả dụng. Vui lòng thử lại sau.';
+  static const emailOtpRejected =
+      'Mã OTP không hợp lệ, đã hết hạn hoặc đã được sử dụng. Hãy kiểm tra email và yêu cầu mã mới.';
+  static const resetTokenRejected =
+      'Phiên đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Hãy yêu cầu mã OTP mới.';
+  static const otpRequestAccepted =
+      'Nếu email hợp lệ và đủ điều kiện, mã OTP sẽ được gửi. Hãy kiểm tra hộp thư và thư rác.';
+  static const reportTargetUnavailable =
+      'Không thể phản ánh trang dòng họ này. Trang có thể chưa tồn tại, chưa được công bố hoặc bạn không có quyền truy cập.';
+  static const avatarUrlTooLong =
+      'Đường dẫn ảnh đại diện vượt giới hạn 255 ký tự của hệ thống.';
+  static const avatarPickFailed =
+      'Không thể đọc ảnh đã chọn. Hãy thử chọn lại ảnh khác.';
   static const noAccountPrompt = 'Chưa có tài khoản? Đăng ký ngay';
   static const hasAccountPrompt = 'Đã có tài khoản? Đăng nhập';
   static const fullName = 'Họ và tên';
@@ -1018,7 +1039,7 @@ abstract final class AppStrings {
       'Nhập email tài khoản để nhận mã OTP đặt lại mật khẩu.';
   static const sendResetOtp = 'Gửi mã xác minh';
   static const resetOtpStepHint =
-      'Nhập mã OTP 6 chữ số được gửi tới email của bạn.';
+      'Nhập mã OTP 6 chữ số nếu bạn nhận được email xác minh.';
   static const verifyResetOtp = 'Xác nhận mã OTP';
   static const resetPasswordStepHint =
       'Đặt mật khẩu mới cho tài khoản của bạn.';
@@ -1029,7 +1050,15 @@ abstract final class AppStrings {
       'Đổi mật khẩu thành công. Vui lòng đăng nhập lại trên thiết bị này.';
   static const googleLoginLabel = 'Tiếp tục với Google';
   static const googleLoginNotice =
-      'Đăng nhập bằng Google trên ứng dụng đang hoàn thiện. Bạn vui lòng đăng nhập bằng email và mật khẩu.';
+      'Google chưa được cấu hình cho bản cài đặt này. Hãy đăng nhập bằng email và mật khẩu.';
+  static const googleSignInFailed =
+      'Không thể đăng nhập Google. Kiểm tra kết nối và cấu hình tài khoản rồi thử lại.';
+  static const googleLinkRequired =
+      'Email đã có tài khoản VietLineage. Nhập mật khẩu hiện tại để liên kết tài khoản Google.';
+  static const googleLinkFailed =
+      'Không thể liên kết tài khoản Google. Kiểm tra mật khẩu hoặc tài khoản liên kết hiện tại.';
+  static const googleLinkAction = 'Liên kết Google';
+  static const googleLinkPassword = 'Mật khẩu VietLineage hiện tại';
   static const editProfile = 'Chỉnh sửa hồ sơ';
   static const changePasswordTitle = 'Đổi mật khẩu';
   static const changePasswordNotice =

@@ -193,6 +193,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     ),
                                   ),
                                 ),
+                              if (controller.error ==
+                                  AppStrings.registerConflict)
+                                TextButton(
+                                  onPressed: controller.busy
+                                      ? null
+                                      : () => context.go(
+                                          AppRoutes.verifyEmailFor(_email.text
+                                              .trim()
+                                              .toLowerCase())),
+                                  child:
+                                      const Text(AppStrings.verifyEmailTitle),
+                                ),
                               const SizedBox(height: AppSizes.page),
                               AppButton(
                                 label: AppStrings.registerAction,

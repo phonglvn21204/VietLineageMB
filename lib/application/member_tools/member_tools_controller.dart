@@ -28,6 +28,7 @@ class MemberToolsController {
 
   Future<ReportDetail> report(int id) => _repository.report(id);
   Future<bool> canRestore() => _repository.canRestore(clanId);
+  Future<void> checkReportTarget() => _repository.checkReportTarget(clanId);
   Future<ReportReceipt> submit(WebsiteReport input) =>
       _repository.submit(clanId, input);
 

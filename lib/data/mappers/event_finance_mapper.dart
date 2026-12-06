@@ -45,6 +45,7 @@ FinancePlan decodeFinancePlan(Map<String, dynamic> j) => FinancePlan(
     budgetTotal: _integer(j, 'budgetTotal'),
     approvedAt: optionalText(j, 'approvedAt'),
     settledAt: optionalText(j, 'settledAt'),
+    collectionClosesAt: optionalText(j, 'collectionClosesAt'),
     items: List.unmodifiable(requiredField<List<dynamic>>(j, 'items')
         .map((i) => _item(jsonObject(i)))));
 

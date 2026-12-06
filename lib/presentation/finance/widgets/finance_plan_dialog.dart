@@ -6,8 +6,10 @@ import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 
 class FinancePlanDialog extends StatefulWidget {
-  const FinancePlanDialog({super.key, this.plan, required this.accounts});
+  const FinancePlanDialog(
+      {super.key, this.plan, required this.accounts, this.revision = false});
   final FinancePlan? plan;
+  final bool revision;
   final List<EventOption> accounts;
   @override
   State<FinancePlanDialog> createState() => _FinancePlanDialogState();
@@ -43,9 +45,13 @@ class _FinancePlanDialogState extends State<FinancePlanDialog> {
   }
 
   Widget _text(TextEditingController c, String label,
-          {bool number = false, int max = 255, bool optional = false}) =>
+          {bool number = false,
+          int max = 255,
+          bool optional = false,
+          bool readOnly = false}) =>
       TextFormField(
           controller: c,
+          readOnly: readOnly,
           decoration: InputDecoration(labelText: label),
           maxLength: max,
           keyboardType: number ? TextInputType.number : TextInputType.text,
@@ -54,17 +60,21 @@ class _FinancePlanDialogState extends State<FinancePlanDialog> {
               : null);
   @override
   Widget build(BuildContext context) => AlertDialog(
-          title: Text(widget.plan == null
-              ? AppStrings.financeCreatePlan
-              : AppStrings.financeEditPlan),
+          title: Text(widget.revision
+              ? AppStrings.financeReviseBudget
+              : widget.plan == null
+                  ? AppStrings.financeCreatePlan
+                  : AppStrings.financeEditPlan),
           content: SizedBox(
               width: 480,
               child: Form(
                   key: _form,
                   child: SingleChildScrollView(
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    _text(_name, AppStrings.financePlanName),
-                    _text(_purpose, AppStrings.financePurpose, max: 2000),
+                    _text(_name, AppStrings.financePlanName,
+                        readOnly: widget.revision),
+                    _text(_purpose, AppStrings.financePurpose,
+                        max: 2000, readOnly: widget.revision),
                     DropdownButtonFormField<String>(
                         value: _environment,
                         decoration: const InputDecoration(
@@ -75,19 +85,24 @@ class _FinancePlanDialogState extends State<FinancePlanDialog> {
                                 value: env,
                                 child: Text(AppStrings.financeEnvironment(env)))
                         ],
-                        onChanged: (v) {
-                          if (v != null) setState(() => _environment = v);
-                        }),
+                        onChanged: widget.revision
+                            ? null
+                            : (v) {
+                                if (v != null) setState(() => _environment = v);
+                              }),
                     for (final row in _rows)
                       Card(
                           key: ObjectKey(row),
                           child: Padding(
                               padding: const EdgeInsets.all(AppSizes.small),
                               child: Column(children: [
-                                _text(row.name, AppStrings.financeItemName),
+                                _text(row.name, AppStrings.financeItemName,
+                                    readOnly: widget.revision && row.existing),
                                 _text(row.description,
                                     AppStrings.financeDescription,
-                                    optional: true, max: 2000),
+                                    optional: true,
+                                    max: 2000,
+                                    readOnly: widget.revision && row.existing),
                                 _text(row.quantity,
                                     AppStrings.financeQuantityInput,
                                     number: true, max: 7),
@@ -113,9 +128,12 @@ class _FinancePlanDialogState extends State<FinancePlanDialog> {
                                         DropdownMenuItem(
                                             value: a.id, child: Text(a.name))
                                     ],
-                                    onChanged: (v) =>
-                                        setState(() => row.assignee = v ?? 0)),
-                                if (_rows.length > 1)
+                                    onChanged: widget.revision && row.existing
+                                        ? null
+                                        : (v) => setState(
+                                            () => row.assignee = v ?? 0)),
+                                if (_rows.length > 1 &&
+                                    (!widget.revision || !row.existing))
                                   IconButton(
                                       onPressed: () => setState(() {
                                             _rows.remove(row);
@@ -142,11 +160,13 @@ class _FinancePlanDialogState extends State<FinancePlanDialog> {
 
 class _BudgetRow {
   _BudgetRow(FinanceBudgetItem? item)
-      : name = TextEditingController(text: item?.name ?? ''),
+      : existing = item != null,
+        name = TextEditingController(text: item?.name ?? ''),
         description = TextEditingController(text: item?.description ?? ''),
         quantity = TextEditingController(text: '${item?.quantity ?? 1}'),
         cost = TextEditingController(text: '${item?.unitCost ?? 0}'),
         assignee = item?.assigneeId ?? 0;
+  final bool existing;
   final TextEditingController name, description, quantity, cost;
   int assignee;
   BudgetDraft get draft => BudgetDraft(name.text,

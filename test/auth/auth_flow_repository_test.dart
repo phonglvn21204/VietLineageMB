@@ -63,6 +63,40 @@ Map<String, dynamic> _envelope(Object? data, {int status = 200}) => {
     };
 
 void main() {
+  test('auth errors explain conflict, OTP and email outage without raw data',
+      () async {
+    final adapter = _StubAdapter((options) {
+      final status = options.path.endsWith('/register')
+          ? 409
+          : options.path.endsWith('/forgot-password')
+              ? 503
+              : 400;
+      return (status: status, body: _envelope(null, status: status));
+    });
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com/api/v1'))
+      ..httpClientAdapter = adapter;
+    final repo = RestAuthFlowRepository(ApiClient(_MemoryStore(), dio: dio));
+    Matcher failure(String message) =>
+        throwsA(isA<AppFailure>().having((e) => e.message, 'message', message));
+    await expectLater(
+        repo.register(
+            fullName: 'Test User',
+            email: 'test@example.test',
+            password: 'TestPass1'),
+        failure(AppStrings.registerConflict));
+    await expectLater(
+        repo.verifyResetOtp(email: 'test@example.test', otp: '123456'),
+        failure(AppStrings.emailOtpRejected));
+    await expectLater(
+        repo.verifyEmail(email: 'test@example.test', otp: '123456'),
+        failure(AppStrings.emailOtpRejected));
+    await expectLater(repo.forgotPassword(email: 'test@example.test'),
+        failure(AppStrings.emailServiceUnavailable));
+    await expectLater(
+        repo.resetPassword(resetToken: 'invalid', newPassword: 'TestPass2'),
+        failure(AppStrings.resetTokenRejected));
+  });
+
   test('auth flow sends exact register, verifyEmail, and 3-step reset payloads',
       () async {
     final store = _MemoryStore();

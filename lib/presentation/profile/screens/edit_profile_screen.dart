@@ -22,6 +22,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _fullName;
   String? _avatarUrl;
   bool _avatarTouched = false;
+  bool _pickingAvatar = false;
+  String? _pickError;
 
   @override
   void initState() {
@@ -38,27 +40,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _pickAvatar() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
-    if (picked == null || !mounted) {
-      return;
-    }
-    final bytes = await picked.readAsBytes();
-    if (!mounted) {
-      return;
-    }
-    final url = await context.read<ProfileController>().uploadAvatar(bytes);
-    if (!mounted || url == null) {
-      return;
-    }
+    if (_pickingAvatar) return;
     setState(() {
-      _avatarUrl = url;
-      _avatarTouched = true;
+      _pickingAvatar = true;
+      _pickError = null;
     });
+    try {
+      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if (picked == null || !mounted) return;
+      if (await picked.length() > 5 * 1024 * 1024) {
+        if (mounted) setState(() => _pickError = AppStrings.avatarInvalidPhoto);
+        return;
+      }
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      final url = await context.read<ProfileController>().uploadAvatar(bytes);
+      if (!mounted || url == null) return;
+      setState(() {
+        _avatarUrl = url;
+        _avatarTouched = true;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _pickError = AppStrings.avatarPickFailed);
+    } finally {
+      if (mounted) setState(() => _pickingAvatar = false);
+    }
   }
 
   Future<void> _submit() async {
-    if (_form.currentState?.validate() != true) {
+    if (_pickingAvatar ||
+        context.read<ProfileController>().uploadingAvatar ||
+        _form.currentState?.validate() != true) {
       return;
     }
     FocusScope.of(context).unfocus();
@@ -79,7 +91,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ProfileController>();
-    final busy = controller.busy || controller.uploadingAvatar;
+    final busy =
+        controller.busy || controller.uploadingAvatar || _pickingAvatar;
     final hasAvatar = _avatarUrl != null && _avatarUrl!.trim().isNotEmpty;
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.editProfile)),
@@ -146,11 +159,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                         validator: ValidationUtils.fullName,
                       ),
-                      if (controller.error != null)
+                      if (_pickError != null || controller.error != null)
                         Padding(
                           padding: const EdgeInsets.only(top: AppSizes.gap),
                           child: Text(
-                            controller.error!,
+                            _pickError ?? controller.error!,
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.error,
                             ),
@@ -159,7 +172,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       const SizedBox(height: AppSizes.page),
                       AppButton(
                         label: AppStrings.saveProfile,
-                        busy: controller.busy,
+                        busy: busy,
                         onPressed: _submit,
                       ),
                     ],

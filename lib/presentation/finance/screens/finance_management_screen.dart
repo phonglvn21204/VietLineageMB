@@ -68,6 +68,39 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
     await controller.submit(FinanceCommand.plan(draft, original));
   }
 
+  Future<void> _reviseBudget(FinancePlan plan) async {
+    final draft = await showDialog<FinancePlanDraft>(
+        context: context,
+        builder: (_) => FinancePlanDialog(
+            plan: plan, accounts: controller.accounts, revision: true));
+    if (!mounted || draft == null || !identical(plan, controller.plan)) return;
+    final result = await _form(AppStrings.financeReviseBudget, [
+      const FinanceField('reason', AppStrings.bankReviewReason, max: 2000),
+    ]);
+    if (!mounted || result == null || !identical(plan, controller.plan)) return;
+    await controller.submit(
+        FinanceCommand.reviseBudget(plan, draft, result['reason'] as String));
+  }
+
+  Future<void> _collectionDeadline(FinancePlan plan,
+      {bool clear = false}) async {
+    final result = await _form(
+        clear
+            ? AppStrings.financeClearDeadline
+            : AppStrings.financeCollectionDeadline,
+        [
+          if (!clear)
+            FinanceField('closesAt', AppStrings.financeDeadlineFormat,
+                value: plan.collectionClosesAt ?? '', max: 19),
+          const FinanceField('reason', AppStrings.bankReviewReason, max: 2000),
+        ]);
+    if (!mounted || result == null || !identical(plan, controller.plan)) return;
+    await controller.submit(FinanceCommand.collectionDeadline(
+        plan,
+        clear ? null : result['closesAt'] as String,
+        result['reason'] as String));
+  }
+
   Future<Map<String, dynamic>?> _form(String title, List<FinanceField> fields,
           {Future<int> Function(PrivatePhoto, {required bool restart})?
               upload}) =>
@@ -329,6 +362,25 @@ class _FinanceManagementScreenState extends State<FinanceManagementScreen> {
           OutlinedButton(
               onPressed: () => _books(plan),
               child: const Text(AppStrings.financeBooks)),
+        Text(plan.collectionClosesAt ?? AppStrings.financeDeadlineUnset),
+        if (const {'DRAFT', 'APPROVED', 'FUNDRAISING'}.contains(plan.state) &&
+            controller.event?.status != 'CANCELLED') ...[
+          OutlinedButton(
+              onPressed:
+                  controller.canWrite ? () => _collectionDeadline(plan) : null,
+              child: const Text(AppStrings.financeCollectionDeadline)),
+          if (plan.collectionClosesAt != null)
+            OutlinedButton(
+                onPressed: controller.canWrite
+                    ? () => _collectionDeadline(plan, clear: true)
+                    : null,
+                child: const Text(AppStrings.financeClearDeadline)),
+        ],
+        if (const {'APPROVED', 'FUNDRAISING', 'CLOSED'}.contains(plan.state) &&
+            controller.event?.status != 'CANCELLED')
+          OutlinedButton(
+              onPressed: controller.canWrite ? () => _reviseBudget(plan) : null,
+              child: const Text(AppStrings.financeReviseBudget)),
         if (plan.state == 'DRAFT') ...[
           OutlinedButton(
               onPressed: controller.canWrite ? _plan : null,

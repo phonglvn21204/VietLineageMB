@@ -1,6 +1,9 @@
 import '../../api_client/api_client.dart';
 import '../../api_client/api_endpoints.dart';
+import '../../api_client/api_error.dart';
+import '../../shared_ui/constants/app_strings.dart';
 import '../../domain/models/account.dart';
+import '../../domain/repositories/google_identity_provider.dart';
 import '../../domain/models/invitation.dart';
 import '../../domain/models/token_pair.dart';
 import '../../domain/repositories/auth_flow_repository.dart';
@@ -13,6 +16,24 @@ class RestAuthFlowRepository implements AuthFlowRepository {
 
   final ApiClient api;
 
+  Future<dynamic> _authPost(String path, Map<String, dynamic> body) async {
+    try {
+      return await api.publicPost(path, body);
+    } on ApiError catch (error) {
+      final message = switch ((path, error.status)) {
+        (ApiEndpoints.register, 409) => AppStrings.registerConflict,
+        (ApiEndpoints.verifyEmail, 400) ||
+        (ApiEndpoints.verifyResetOtp, 400) =>
+          AppStrings.emailOtpRejected,
+        (ApiEndpoints.resetPassword, 400) => AppStrings.resetTokenRejected,
+        (_, 503) => AppStrings.emailServiceUnavailable,
+        _ => null,
+      };
+      if (message == null) rethrow;
+      throw ApiError(message, status: error.status, code: error.code);
+    }
+  }
+
   @override
   Future<Account> register({
     required String fullName,
@@ -21,7 +42,7 @@ class RestAuthFlowRepository implements AuthFlowRepository {
     String? phone,
   }) async {
     final trimmedPhone = phone?.trim();
-    final data = jsonObject(await api.publicPost(ApiEndpoints.register, {
+    final data = jsonObject(await _authPost(ApiEndpoints.register, {
       'fullName': fullName.trim(),
       'email': email.trim().toLowerCase(),
       'password': password,
@@ -36,7 +57,7 @@ class RestAuthFlowRepository implements AuthFlowRepository {
     required String email,
     required String otp,
   }) async {
-    await api.publicPost(ApiEndpoints.verifyEmail, {
+    await _authPost(ApiEndpoints.verifyEmail, {
       'email': email.trim().toLowerCase(),
       'otp': otp.trim(),
     });
@@ -44,14 +65,14 @@ class RestAuthFlowRepository implements AuthFlowRepository {
 
   @override
   Future<void> resendVerificationOtp({required String email}) async {
-    await api.publicPost(ApiEndpoints.resendVerificationOtp, {
+    await _authPost(ApiEndpoints.resendVerificationOtp, {
       'email': email.trim().toLowerCase(),
     });
   }
 
   @override
   Future<void> forgotPassword({required String email}) async {
-    await api.publicPost(ApiEndpoints.forgotPassword, {
+    await _authPost(ApiEndpoints.forgotPassword, {
       'email': email.trim().toLowerCase(),
     });
   }
@@ -61,7 +82,7 @@ class RestAuthFlowRepository implements AuthFlowRepository {
     required String email,
     required String otp,
   }) async {
-    final data = jsonObject(await api.publicPost(ApiEndpoints.verifyResetOtp, {
+    final data = jsonObject(await _authPost(ApiEndpoints.verifyResetOtp, {
       'email': email.trim().toLowerCase(),
       'otp': otp.trim(),
     }));
@@ -73,7 +94,7 @@ class RestAuthFlowRepository implements AuthFlowRepository {
     required String resetToken,
     required String newPassword,
   }) async {
-    await api.publicPost(ApiEndpoints.resetPassword, {
+    await _authPost(ApiEndpoints.resetPassword, {
       'resetToken': resetToken,
       'newPassword': newPassword,
     });
@@ -81,12 +102,20 @@ class RestAuthFlowRepository implements AuthFlowRepository {
 
   @override
   Future<Account> loginWithGoogle(String idToken) async {
-    final data = jsonObject(await api.publicPost(ApiEndpoints.googleLogin, {
-      'idToken': idToken,
-    }));
-    final account = decodeAccount(jsonObject(data['user']));
-    await api.setSession(TokenPair.fromJson(data));
-    return account;
+    try {
+      final data = jsonObject(await api.publicPost(ApiEndpoints.googleLogin, {
+        'idToken': idToken,
+      }));
+      final account = decodeAccount(jsonObject(data['user']));
+      await api.setSession(TokenPair.fromJson(data));
+      return account;
+    } on ApiError catch (error) {
+      if (error.code == 'GOOGLE_ACCOUNT_LINK_REQUIRED') {
+        throw const GoogleAccountLinkRequired();
+      }
+      throw ApiError(AppStrings.googleSignInFailed,
+          status: error.status, code: error.code);
+    }
   }
 
   @override
@@ -94,12 +123,17 @@ class RestAuthFlowRepository implements AuthFlowRepository {
     required String idToken,
     required String currentPassword,
   }) async {
-    final data = jsonObject(await api.publicPost(ApiEndpoints.googleLink, {
-      'idToken': idToken,
-      'currentPassword': currentPassword,
-    }));
-    final account = decodeAccount(jsonObject(data['user']));
-    await api.setSession(TokenPair.fromJson(data));
-    return account;
+    try {
+      final data = jsonObject(await api.publicPost(ApiEndpoints.googleLink, {
+        'idToken': idToken,
+        'currentPassword': currentPassword,
+      }));
+      final account = decodeAccount(jsonObject(data['user']));
+      await api.setSession(TokenPair.fromJson(data));
+      return account;
+    } on ApiError catch (error) {
+      throw ApiError(AppStrings.googleLinkFailed,
+          status: error.status, code: error.code);
+    }
   }
 }

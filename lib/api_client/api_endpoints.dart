@@ -4,6 +4,9 @@ abstract final class ApiEndpoints {
   static String mediaAlbums(int clanId) => '${clan(clanId)}/media-albums';
   static String mediaAlbum(int clanId, int id) => '${mediaAlbums(clanId)}/$id';
   static String clanReports(int clanId) => '${clan(clanId)}/reports';
+  static String clanWebsite(int clanId) => '${clan(clanId)}/website';
+  static String clanWebsiteContent(int clanId) =>
+      '${clanWebsite(clanId)}/content';
   static const myReports = '/reports/me';
   static String myReport(int id) => '$myReports/$id';
   static String publicAlbums(String slug) =>

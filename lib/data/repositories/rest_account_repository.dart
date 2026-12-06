@@ -26,8 +26,7 @@ class RestAccountRepository implements AccountRepository {
         !['https', 'http'].contains(uri.scheme)) {
       return null;
     }
-    if (uri.scheme == 'https' ||
-        uri.origin == Uri.parse(ApiConfig.baseUrl).origin) {
+    if (uri.scheme == 'https' || ApiConfig.allowsStorageUpload(uri)) {
       return uri;
     }
     return null;
@@ -48,6 +47,9 @@ class RestAccountRepository implements AccountRepository {
       body['fullName'] = fullName.trim();
     }
     if (updateAvatar) {
+      if (avatarUrl != null && avatarUrl.trim().length > 255) {
+        throw const AppFailure(AppStrings.avatarUrlTooLong);
+      }
       body['avatarUrl'] =
           avatarUrl == null || avatarUrl.trim().isEmpty ? null : avatarUrl;
     }
@@ -88,9 +90,11 @@ class RestAccountRepository implements AccountRepository {
     final publicUrl = requiredField<String>(ticket, 'publicUrl');
     final expiry =
         DateTime.tryParse(requiredField<String>(ticket, 'expiresAt'));
+    if (publicUrl.length > 255) {
+      throw const AppFailure(AppStrings.avatarUrlTooLong);
+    }
     if (uploadUrl == null ||
         _safeMediaUrl(publicUrl) == null ||
-        publicUrl.length > 512 ||
         expiry == null ||
         !expiry.isAfter(DateTime.now()) ||
         ticket['httpMethod'] != 'PUT') {
