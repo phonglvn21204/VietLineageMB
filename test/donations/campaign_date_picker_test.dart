@@ -81,7 +81,11 @@ void main() {
     await tester.tap(find.text('19'));
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('CANCEL'));
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+    await tester.tap(find.descendant(
+      of: find.byType(TimePickerDialog),
+      matching: find.textContaining(RegExp(r'^cancel$', caseSensitive: false)),
+    ));
     await tester.pumpAndSettle();
     expect(value, DateTime.utc(2027, 3, 18, 14, 30));
     await _tap(tester, find.byTooltip(AppStrings.clear));
@@ -131,10 +135,12 @@ void main() {
     field(end).onChanged(DateTime.utc(2027, 3, 17, 13));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.campaignEndAfterStart), findsOneWidget);
+    await tester.scrollUntilVisible(find.text(AppStrings.saveEvent), 200);
     await _tap(tester, find.text(AppStrings.saveEvent));
     expect(repo.saved, isNull);
     expect(find.byType(AlertDialog), findsNothing);
 
+    await tester.scrollUntilVisible(start, -200);
     field(start).onChanged(null);
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.campaignStartRequired), findsOneWidget);
@@ -142,6 +148,7 @@ void main() {
     await tester.pumpAndSettle();
     field(end).onChanged(DateTime.utc(2027, 3, 20, 17, 15));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(AppStrings.saveEvent), 200);
     await _tap(tester, find.text(AppStrings.saveEvent));
     await tester.tap(find.widgetWithText(FilledButton, AppStrings.confirm));
     await tester.pumpAndSettle();

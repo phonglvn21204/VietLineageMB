@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../presentation/subscription/screens/subscription_screen.dart';
 import '../api_client/api_error.dart';
 import '../presentation/donations/screens/bank_hub_screen.dart';
 import '../presentation/donations/screens/bank_transactions_screen.dart';
@@ -502,6 +503,12 @@ GoRouter createRouter(AppDependencies dependencies) {
                   ),
                 ],
               ),
+              GoRoute(
+                  path: AppRoutes.subscriptionChild,
+                  builder: (_, state) => SubscriptionScreen(
+                      key: ValueKey((_clanId(state), auth.account!.id)),
+                      repository: dependencies.subscription(
+                          _clanId(state), auth.account!.id))),
               GoRoute(
                   path: AppRoutes.photoLibraryChild,
                   builder: (_, state) => MemberLibraryScreen(

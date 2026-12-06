@@ -1,4 +1,6 @@
 import '../api_client/api_client.dart';
+import '../data/repositories/rest_subscription_repository.dart';
+import '../domain/repositories/subscription_repository.dart';
 import '../data/repositories/native_google_identity_provider.dart';
 import '../domain/repositories/account_repository.dart';
 import '../domain/repositories/auth_flow_repository.dart';
@@ -62,6 +64,9 @@ class AppDependencies {
       FinancialIntentGuard(const SecureFinancialIntentStore());
   RequestCenterRepository requests(int clanId) =>
       RestRequestCenterRepository(api, clanId);
+
+  SubscriptionRepository subscription(int clanId, int userId) =>
+      RestSubscriptionRepository(api, _financialGuard, clanId, userId);
 
   DonationRepository donations(int clanId, int userId) =>
       RestDonationRepository(api, _financialGuard, clanId, userId);

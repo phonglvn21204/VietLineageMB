@@ -1,5 +1,9 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
+## Gói dịch vụ (2026-12-07)
+
+- Nhánh `fix/mobile-full-integration-qa` đồng bộ main `953f72a` sau PR #21. BE `277302f`, Web `b0fe691`. Thêm màn gói dịch vụ theo clan: gói hiệu lực, hạn mức, catalog, lịch sử 20 đơn, mua/gia hạn, hủy đơn/cancel cuối kỳ, thông tin chuyển khoản hoặc VNPay qua allowlist. Giá và trạng thái từ BE, dùng FinancialIntentGuard, không tự ghi nhận PAID. Owner được kiểm tra qua usage, member chỉ xem gói/catalog. Chưa nghiệm thu thanh toán thật. Sửa hai fixture date picker fail từ PR #21, không đổi logic ngày giờ. CI chưa xác nhận.
+
 ## Chọn ngày giờ đợt đóng góp (2026-12-06)
 
 - Tiếp tục `fix/mobile-full-integration-qa` từ `d02539a`. Thay hai trường text ngày mở/đóng của CampaignConfigurationForm bằng EventDateField hiện có; lịch + giờ 24h, mặc định giờ Việt Nam, giữ ngày/giờ cũ khi hủy picker, có bỏ chọn. Ngày đóng cần ngày mở và phải sau ngày mở. Giữ contract LocalDateTime `yyyy-MM-ddTHH:mm:ss`, không đổi quyền hay payload, chỉ sửa draft.
