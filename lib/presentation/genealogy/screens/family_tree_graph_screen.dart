@@ -101,7 +101,7 @@ class FamilyTreeGraphScreen extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: AppStrings.retry,
+            tooltip: AppStrings.refresh,
             icon: const Icon(AppAssets.refreshIcon),
             onPressed: controller.refresh,
           ),
