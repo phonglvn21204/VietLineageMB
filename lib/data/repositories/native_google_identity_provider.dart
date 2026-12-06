@@ -10,11 +10,13 @@ class NativeGoogleIdentityProvider implements GoogleIdentityProvider {
   /// Public Web OAuth Client ID configured in the VietLineage backend
   /// (`GOOGLE_CLIENT_ID`). Can be overridden per build via
   /// `--dart-define=GOOGLE_CLIENT_ID=...` (not a secret).
-  static const _clientId = String.fromEnvironment(
-    'GOOGLE_CLIENT_ID',
-    defaultValue:
-        '79344295238-044r7f3tgfhjnhiqplhh4fn6pgir94ar.apps.googleusercontent.com',
-  );
+  static const _defaultClientId =
+      '79344295238-044r7f3tgfhjnhiqplhh4fn6pgir94ar.apps.googleusercontent.com';
+  static const _configuredClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
+
+  static String get _clientId => _configuredClientId.trim().isNotEmpty
+      ? _configuredClientId.trim()
+      : _defaultClientId;
 
   @override
   bool get available =>

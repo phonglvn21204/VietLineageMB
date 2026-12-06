@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:vietlineage_mobile/api_client/api_config.dart';
 import 'package:vietlineage_mobile/app/app_routes.dart';
 import 'package:vietlineage_mobile/application/account/profile_controller.dart';
 import 'package:vietlineage_mobile/application/auth/auth_controller.dart';
@@ -388,6 +389,35 @@ void main() {
       await expectLater(RestAccountRepository(api).uploadAvatar(jpeg),
           _failsWith(AppStrings.storageOriginBlocked));
       expect(requests.map((r) => r.method), ['POST']);
+    });
+
+    test('default storage allowlist accepts R2 and debug MinIO, blocks spoofs',
+        () {
+      expect(
+        ApiConfig.allowsStorageUpload(Uri.parse(
+            'https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com/vietlineage-media/avatar.jpg?X-Amz-Signature=ok')),
+        isTrue,
+      );
+      expect(
+        ApiConfig.allowsStorageUpload(Uri.parse(
+            'https://vietlineage-media.0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com/avatar.jpg?X-Amz-Signature=ok')),
+        isTrue,
+      );
+      expect(
+        ApiConfig.allowsStorageUpload(
+            Uri.parse('http://localhost:19000/vietlineage-media/avatar.jpg')),
+        isTrue,
+      );
+      expect(
+        ApiConfig.allowsStorageUpload(Uri.parse(
+            'https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com.evil.test/avatar.jpg')),
+        isFalse,
+      );
+      expect(
+        ApiConfig.allowsStorageUpload(
+            Uri.parse('https://untrusted.example.test/avatar.jpg')),
+        isFalse,
+      );
     });
 
     test('refuses a ticket that asks for an Authorization header', () async {
