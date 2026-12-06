@@ -1089,6 +1089,8 @@ abstract final class AppStrings {
   // Nhóm 2: Cây gia phả, Thành viên, Xưng hô, Tư liệu & Chia sẻ hồ sơ
   static String generationTitle(int generation) => 'Đời $generation';
   static String generationCount(int count) => '$count thành viên';
+  static const focusOnMember = 'Đặt làm trung tâm';
+  static const viewMemberDetail = 'Xem hồ sơ chi tiết';
   static const zoomInTooltip = 'Phóng to';
   static const zoomOutTooltip = 'Thu nhỏ';
   static const resetZoomTooltip = 'Căn giữa sơ đồ';
@@ -1113,6 +1115,10 @@ abstract final class AppStrings {
         'MISSING' => lifeMissing,
         _ => lifeUnknown,
       };
+  static const memberParents = 'Cha / Mẹ';
+  static const memberPartners = 'Vợ / Chồng / Bạn đời';
+  static const memberChildren = 'Con cái';
+  static const kinshipTitle = 'Tra cứu xưng hô';
 }
 
 String displayError(Object error) =>

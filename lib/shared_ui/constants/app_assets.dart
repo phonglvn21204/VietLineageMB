@@ -72,6 +72,7 @@ abstract final class AppAssets {
   static const addCircleIcon = Icons.add_circle_outline;
   static const verifiedIcon = Icons.verified_outlined;
   static const cameraIcon = Icons.camera_alt_outlined;
+  static const kinshipIcon = Icons.compare_arrows;
   static const zoomInIcon = Icons.zoom_in;
   static const zoomOutIcon = Icons.zoom_out;
   static const fitScreenIcon = Icons.fit_screen_outlined;
