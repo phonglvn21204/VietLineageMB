@@ -79,7 +79,9 @@ void main() {
     Matcher failure(String message) =>
         throwsA(isA<AppFailure>().having((e) => e.message, 'message', message));
     await expectLater(
-        repo.register(fullName: 'Test User', email: 'test@example.test',
+        repo.register(
+            fullName: 'Test User',
+            email: 'test@example.test',
             password: 'TestPass1'),
         failure(AppStrings.registerConflict));
     await expectLater(
@@ -88,8 +90,7 @@ void main() {
     await expectLater(
         repo.verifyEmail(email: 'test@example.test', otp: '123456'),
         failure(AppStrings.emailOtpRejected));
-    await expectLater(
-        repo.forgotPassword(email: 'test@example.test'),
+    await expectLater(repo.forgotPassword(email: 'test@example.test'),
         failure(AppStrings.emailServiceUnavailable));
     await expectLater(
         repo.resetPassword(resetToken: 'invalid', newPassword: 'TestPass2'),

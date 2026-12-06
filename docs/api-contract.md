@@ -3,6 +3,8 @@
 Sources: [BE](https://github.com/phonglvn21204/VietLineage), [FE workspace repository](https://github.com/dbao3175/VietLineage---FrontEnd/blob/main/src/features/backend-workspace/repository.ts).
 Static inspection of main branch, not live integration testing.
 
+2026-12-06 update: BE `bf4e967` confirms approved budget revision (`PATCH /plan/budget`, existing items {id,quantity,unitCost}, optional newItems) and collection deadline (`PATCH /plan/collection-deadline`, closesAt nullable, expectedVersion and reason), under `/clans/{clanId}/events/{eventId}/finance`. See [integration QA](mobile-full-integration-qa.md) for real-device requirements.
+
 | Method | Path (after /api/v1) | Request / response data |
 |---|---|---|
 | POST | /auth/login | email, password → accessToken, refreshToken, user |

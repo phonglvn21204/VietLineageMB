@@ -84,3 +84,5 @@ jobs:
         with:
           name: vietlineage-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+      - name: Android release compile check (non-production signing)
+        run: flutter build apk --release --dart-define=API_BASE_URL=https://example.invalid

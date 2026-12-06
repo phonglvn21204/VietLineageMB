@@ -4,7 +4,8 @@
 
 - Nhánh `fix/mobile-full-integration-qa` từ Mobile `5fd6410`; đối chiếu BE `bf4e967`. Sửa thông báo lỗi đăng ký/OTP/phản ánh, tránh báo gửi OTP chắc chắn khi API chỉ trả chấp nhận, xóa OTP cũ khi gửi lại, kiểm tra avatar URL theo giới hạn 255 và allowlist HTTP debug. Thêm command điều chỉnh dự toán và hạn đóng thu theo BE PR #32; giữ ID dòng cũ, version/idempotency và phân quyền BE.
 - Thêm regression tests và xuất LCOV trong CI. Chưa nghiệm thu dịch vụ OTP/Storage/SePay thật, OAuth Google, APK release hoặc E2E trên thiết bị; cần BE test và dữ liệu cô lập. Không sửa Backend/Web, không merge main.
-- Kết quả CI cho bản sửa: chưa xác nhận tại thời điểm ghi mục này.
+- Android Google login nối SDK 6.2.2 và API xác nhận liên kết bằng mật khẩu khi BE yêu cầu, chỉ bật khi có GOOGLE_CLIENT_ID. Thêm test hồi quy Google, màn phản ánh thật và smoke integration opt-in hai tài khoản trên BE local. Hướng dẫn [mobile-full-integration-qa.md](docs/mobile-full-integration-qa.md).
+- Diagnostic run 47664473783 trên b78cb30: analyze sạch, 185 test đạt sau format; bản Google/E2E mới chưa xác nhận CI tại thời điểm ghi mục này.
 
 Cập nhật lần cuối: 2026-12-06 — phần của Duy (tài khoản, tham gia dòng họ, xem cây gia phả; mobile chỉ xem, tra cứu, tham gia) ghép lên `main` `57a3a6a`, xem tận mắt trên emulator, sửa 4 lỗi giao diện; chia 88 commit trên nhánh `feat/mobile-account-clan-tree` để mở PR vào `main`. Xem mục cuối file. Trước đó: sửa cách tìm banner đăng nhập trong widget test cho PR #15.
 

@@ -298,9 +298,12 @@ void main() {
     test('rejects public avatar URL longer than backend limit before upload',
         () async {
       final requests = <RequestOptions>[];
-      final api = await stubApi(requests, backend({
-        'publicUrl': 'https://cdn.example.com/${List.filled(256, 'a').join()}',
-      }));
+      final api = await stubApi(
+          requests,
+          backend({
+            'publicUrl':
+                'https://cdn.example.com/${List.filled(256, 'a').join()}',
+          }));
       await expectLater(RestAccountRepository(api).uploadAvatar(jpeg),
           _failsWith(AppStrings.avatarUrlTooLong));
       expect(requests.map((r) => r.method), ['POST']);

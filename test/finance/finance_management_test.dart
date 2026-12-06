@@ -4,11 +4,25 @@ import 'package:vietlineage_mobile/domain/models/event_finance.dart';
 
 void main() {
   test('budget revision preserves IDs and sends additions separately', () {
-    const item = FinanceBudgetItem(id: 12, version: 2, name: 'Meals',
-        quantity: 2, unitCost: 50000, plannedAmount: 100000, workState: 'TODO');
-    const plan = FinancePlan(id: 4, clanId: 1, eventId: 2, version: 7,
-        budgetRevision: 2, name: 'Event', purpose: 'Meals',
-        environment: 'SANDBOX', state: 'APPROVED', budgetTotal: 100000,
+    const item = FinanceBudgetItem(
+        id: 12,
+        version: 2,
+        name: 'Meals',
+        quantity: 2,
+        unitCost: 50000,
+        plannedAmount: 100000,
+        workState: 'TODO');
+    const plan = FinancePlan(
+        id: 4,
+        clanId: 1,
+        eventId: 2,
+        version: 7,
+        budgetRevision: 2,
+        name: 'Event',
+        purpose: 'Meals',
+        environment: 'SANDBOX',
+        state: 'APPROVED',
+        budgetTotal: 100000,
         items: [item]);
     const draft = FinancePlanDraft('Event', 'Meals', 'SANDBOX', [
       BudgetDraft('Meals', 3, 50000),
@@ -21,12 +35,17 @@ void main() {
     expect(revision.body, {
       'expectedVersion': 7,
       'reason': 'reason',
-      'items': [{'id': 12, 'quantity': 3, 'unitCost': 50000}],
-      'newItems': [{'name': 'Water', 'quantity': 1, 'unitCost': 10000}],
+      'items': [
+        {'id': 12, 'quantity': 3, 'unitCost': 50000}
+      ],
+      'newItems': [
+        {'name': 'Water', 'quantity': 1, 'unitCost': 10000}
+      ],
     });
     final clear = FinanceCommand.collectionDeadline(plan, null, 'reason');
     expect(clear.path, '/plan/collection-deadline');
-    expect(clear.body, {'expectedVersion': 7, 'reason': 'reason', 'closesAt': null});
+    expect(clear.body,
+        {'expectedVersion': 7, 'reason': 'reason', 'closesAt': null});
   });
 
   test('budget validation bounds quantities, total and environment', () {
