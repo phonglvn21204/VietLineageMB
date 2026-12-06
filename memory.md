@@ -2,6 +2,13 @@
 
 Cập nhật lần cuối: 2026-12-05 — tích hợp UI/branding; pub get, format, analyze và unit/widget test CI đạt; xem trạng thái APK cuối file.
 
+## Cải thiện bốn luồng di sản theo Web (2026-12-05)
+
+- Nhánh `feat/mobile-heritage-web-refinement` từ `a289143`. Đối chiếu Web `f8f73b9` và BE `21889c2`. Chi tiết album chuyển sang lưới ở cỡ chữ thông thường, dùng danh sách khi chữ lớn; ảnh đã tải lướt toàn màn hình, có bộ đếm, nút chuyển và thu phóng. Hộp thư thêm bộ lọc Đã đọc và đếm chưa đọc theo dữ liệu đã tải; chỉ đổi trạng thái sau khi BE xác nhận, giữ các trang đã tải.
+- Phản ánh lọc trạng thái tại GET `/reports/me`, hiển thị ngày gửi và nhãn trạng thái, cập nhật danh sách sau khi xem chi tiết. Phục hồi AI có thẻ hạn mức, thanh tiến độ lượt đã dùng/đang giữ và nhãn trạng thái nhất quán. API và đối chiếu nguồn tại [API contract](docs/api-contract.md).
+- Flutter 3.29.3 analyze sạch, 143/143 test đạt, format gate 208 file sạch, APK debug build thành công. Trên `emulator-5554`, lướt từ ảnh 1 sang ảnh 2 trên tổng 3 ảnh; lọc thông báo đã đọc và mở đúng chi tiết sự kiện demo; đổi bộ lọc phản ánh và thấy trạng thái trống tương ứng; thấy thẻ hạn mức AI và nút chọn ảnh khi còn 0 lượt. Qua API local, bộ lọc REJECTED của tài khoản đã gửi phản ánh trả một mục có kết luận.
+- Backend local vẫn trả 503 cho demo album công khai và dòng họ demo có 0 lượt AI. Phần khách đã được kiểm tra bằng widget test; chưa xác minh đầu cuối album khách và ảnh kết quả AI với cấu hình local hiện tại.
+
 ## Tạo album và thêm ảnh trên Mobile (2026-12-05)
 
 - Nhánh `feat/mobile-album-management` từ `dcef181`. Form tạo album cho nhập tên và mô tả tùy chọn, xử lý tên trùng/403 và tải lại danh sách sau khi BE xác nhận. Form thêm ảnh chọn JPG/PNG/WebP từ máy, xem trước, nhập chú thích, tải lên kho theo URL ký sẵn rồi đăng ký ảnh vào đúng album. Số ảnh làm mới khi quay lại danh sách.
