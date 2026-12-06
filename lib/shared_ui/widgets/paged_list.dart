@@ -12,6 +12,8 @@ class PagedList<T> extends StatelessWidget {
       required this.emptyText,
       this.header,
       this.matches,
+      this.onRefresh,
+      this.gridDelegate,
       this.compare,
       this.emptyBuilder,
       this.groupKey,
@@ -22,6 +24,8 @@ class PagedList<T> extends StatelessWidget {
   final String emptyText;
   final Widget? header;
   final bool Function(T)? matches;
+  final Future<void> Function()? onRefresh;
+  final SliverGridDelegate? gridDelegate;
   final bool adaptiveGrid;
   final int Function(T, T)? compare;
   final WidgetBuilder? emptyBuilder;
@@ -39,6 +43,35 @@ class PagedList<T> extends StatelessWidget {
               .toList();
           if (compare case final comparator?) items.sort(comparator);
           final headerCount = header == null ? 0 : 1;
+          if (gridDelegate case final SliverGridDelegate grid) {
+            return RefreshIndicator(
+              onRefresh: onRefresh ?? controller.refresh,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  if (header case final Widget content)
+                    SliverPadding(
+                      padding: const EdgeInsets.all(AppSizes.medium),
+                      sliver: SliverToBoxAdapter(child: content),
+                    ),
+                  SliverPadding(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    sliver: SliverGrid(
+                      gridDelegate: grid,
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) => itemBuilder(context, items[index]),
+                        childCount: items.length,
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.all(AppSizes.medium),
+                    sliver: SliverToBoxAdapter(child: _footer(context)),
+                  ),
+                ],
+              ),
+            );
+          }
           return LayoutBuilder(
             builder: (context, constraints) {
               final grid = adaptiveGrid &&
@@ -48,7 +81,7 @@ class PagedList<T> extends StatelessWidget {
                       AppSizes.bentoTextScaleLimit;
               final rows = grid ? (items.length + 1) ~/ 2 : items.length;
               return RefreshIndicator(
-                onRefresh: controller.refresh,
+                onRefresh: onRefresh ?? controller.refresh,
                 child: ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(AppSizes.medium),

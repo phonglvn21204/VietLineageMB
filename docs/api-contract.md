@@ -55,7 +55,15 @@ Phần phục hồi ảnh được đối chiếu với BE `21889c2` (`Restorati
 Đối chiếu BE `21889c2` (`ClanMediaAlbumController`, `CreateMediaAlbumRequest`, `MediaAlbumServiceImpl`, `MediaAssetServiceImpl`, `MediaAuthorization`, `ImageUploadPolicy`) và Web `f8f73b9` (`backend-heritage/repository.ts`, `model.ts`).
 
 - Tạo album qua POST `/clans/{clanId}/media-albums` với `name`, `description` tùy chọn và `coverUrl: null`. Mobile dùng giới hạn tên 100 ký tự của Web và mô tả tối đa 255 ký tự. Backend quyết định quyền tạo và trả 403 khi từ chối, 409 `DUPLICATE_ALBUM_NAME` khi tên trùng trong cùng dòng họ. Mobile xác minh `clanId` trước khi báo thành công.
-- Thêm ảnh vào album sẵn có qua POST `/storage/presigned-upload-url` với `targetType: MEDIA_ASSET`, PUT trực tiếp vào kho theo vé ký sẵn, sau đó POST `/clans/{clanId}/media-assets` với `albumId`, `fileUrl`, `mediaType: IMAGE`, `mimeType`, `fileSize` và chú thích tùy chọn. Mobile chọn JPG/PNG/WebP tối đa 20 MB. Bearer chỉ gửi tới API backend. Sau khi backend xác nhận album đích, Mobile tải lại ảnh và số ảnh trong danh sách album.
+- Mobile hiện nút tạo album sau khi GET `/clans/{clanId}/members?page=0&size=1` xác nhận chủ dòng họ (`ClanController.getMembers`, `ClanServiceImpl.getMembers` tại BE `21889c2`). BE còn cấp quyền tạo cho quản trị viên và quản lý đang hoạt động qua `MediaAuthorization.requireAlbumManage`. Hợp đồng hiện hành thiếu trường hoặc API đọc quyền quản lý album của tài khoản hiện tại, nên Mobile chưa hiện nút tạo cho hai nhóm này.
+- Thành viên đang hoạt động và chủ dòng họ có thể thêm ảnh vào album sẵn có (`MediaAssetServiceImpl.createAsset` gọi `MediaAuthorization.requireMember`). Thêm ảnh qua POST `/storage/presigned-upload-url` với `targetType: MEDIA_ASSET`, PUT trực tiếp vào kho theo vé ký sẵn, sau đó POST `/clans/{clanId}/media-assets` với `albumId`, `fileUrl`, `mediaType: IMAGE`, `mimeType`, `fileSize` và chú thích tùy chọn. Mobile chọn JPG/PNG/WebP tối đa 20 MB. Bearer chỉ gửi tới API backend. Sau khi backend xác nhận album đích, Mobile tải lại ảnh và số ảnh trong danh sách album.
+
+### Bộ lọc và trạng thái theo Web
+
+Đối chiếu BE `21889c2` (`ReportController`, `ReportInput`, `EventNotificationController`, `EventReminderJobRepository`) và Web `f8f73b9` (`ApiRequestsPage`, `ApiNotificationsPage`, `ApiHeritageAlbumPage`, `ApiRestorationPage`).
+
+- GET `/reports/me?page=0` nhận bộ lọc `status` tùy chọn với `PENDING`, `REVIEWING`, `RESOLVED` hoặc `REJECTED`. Mỗi lần đổi bộ lọc bắt đầu lại từ trang 0.
+- GET `/notifications` dùng phân trang hiện có. Bộ lọc và số thông báo chưa đọc tính trên các trang đã tải. Sau khi POST đánh dấu đã đọc được xác nhận, Mobile cập nhật mục tương ứng trong danh sách hiện tại.
 
 Để chạy trên BE test, truyền `--dart-define=API_BASE_URL=https://<origin-be-staging>` khi chạy Flutter. Nếu kho ký sẵn khác origin API, thêm `--dart-define=STORAGE_ALLOWED_ORIGINS=https://<origin-kho>`. API chỉ nhận origin và ứng dụng tự thêm `/api/v1`. Lời gọi xuống kho nhận URL và header ký sẵn từ BE. Mobile kiểm tra hạn, HTTP method và origin trước khi gửi, giữ Bearer ở API app và giữ lại idempotency key khi thử gửi lại cùng ảnh và chế độ.
 

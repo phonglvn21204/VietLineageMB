@@ -18,9 +18,11 @@ class HomeScreen extends StatelessWidget {
     required this.clan,
     required this.onSelect,
     this.accountName,
+    this.restorationAccess,
   });
   final Clan clan;
   final String? accountName;
+  final Future<bool>? restorationAccess;
   final ValueChanged<WorkspaceTab> onSelect;
 
   @override
@@ -131,18 +133,27 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: AppSizes.large),
           const HeritageSectionTitle(AppStrings.workspaceTools),
           const SizedBox(height: AppSizes.small),
+          if (restorationAccess != null)
+            FutureBuilder<bool>(
+              future: restorationAccess,
+              builder: (context, snapshot) => snapshot.connectionState ==
+                          ConnectionState.done &&
+                      snapshot.data == true
+                  ? _QuickAccess(
+                      icon: AppAssets.restorePhotoIcon,
+                      title: AppStrings.restorePhoto,
+                      description: AppStrings.restorePhotoSubtitle,
+                      onTap: () =>
+                          context.push<void>(AppRoutes.restoration(clan.id)),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           for (final (icon, title, subtitle, route) in [
             (
               Icons.workspace_premium_outlined,
               SubscriptionStrings.title,
               SubscriptionStrings.intro,
               AppRoutes.subscription(clan.id)
-            ),
-            (
-              AppAssets.restorePhotoIcon,
-              AppStrings.restorePhoto,
-              AppStrings.restorePhotoSubtitle,
-              AppRoutes.restoration(clan.id)
             ),
             (
               AppAssets.noticesIcon,

@@ -304,17 +304,20 @@ GoRouter createRouter(AppDependencies dependencies) {
                   final epoch = dependencies.api.sessionEpoch;
                   return WorkspaceController(id, dependencies.clans,
                       dependencies.trees, dependencies.events,
+                      canRestore: () => dependencies.memberTools.canRestore(id),
                       initialTab: state.uri.queryParameters[
                                   AppRoutes.workspaceTabParam] ==
                               AppRoutes.eventsTab
                           ? WorkspaceTab.events
-                          : WorkspaceTab.home, onVerified: (clan) async {
-                    if (auth.account?.id != accountId ||
-                        dependencies.api.sessionEpoch != epoch) {
-                      return;
-                    }
-                    await dependencies.clanSelection.write(accountId, clan.id);
-                  })
+                          : WorkspaceTab.home,
+                      onVerified: (clan) async {
+                        if (auth.account?.id != accountId ||
+                            dependencies.api.sessionEpoch != epoch) {
+                          return;
+                        }
+                        await dependencies.clanSelection
+                            .write(accountId, clan.id);
+                      })
                     ..open();
                 },
                 child: const WorkspaceScreen(),
@@ -512,6 +515,9 @@ GoRouter createRouter(AppDependencies dependencies) {
               GoRoute(
                   path: AppRoutes.photoLibraryChild,
                   builder: (_, state) => MemberLibraryScreen(
+                      key: state.pageKey,
+                      canCreateAlbum: () =>
+                          dependencies.eventFeatures.isOwner(_clanId(state)),
                       tools: MemberToolsController(
                           _clanId(state), dependencies.memberTools))),
               GoRoute(

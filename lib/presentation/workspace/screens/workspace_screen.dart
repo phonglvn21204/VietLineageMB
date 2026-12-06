@@ -100,6 +100,7 @@ class _WorkspaceBodyState extends State<_WorkspaceBody> {
         clan: clan,
         accountName: context.watch<AuthController>().account?.fullName,
         onSelect: workspace.selectTab,
+        restorationAccess: workspace.restorationAccess,
       ),
       FamilyTreesScreen(controller: workspace.trees),
       if (_eventsVisited)

@@ -1,4 +1,6 @@
 abstract final class AppSizes {
+  static const double uploadPhotoMaxDimension = 1600;
+  static const int uploadPhotoQuality = 85;
   static const tiny = 4.0;
   static const small = 8.0;
   static const medium = 16.0;
@@ -42,4 +44,6 @@ abstract final class AppSizes {
   static const labelSize = 12.0;
   static const mapPreviewHeight = 220.0;
   static const progressSize = 20.0;
+  static const albumTileMaxWidth = 240.0;
+  static const albumTileHeight = 166.0;
 }

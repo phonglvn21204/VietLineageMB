@@ -22,7 +22,15 @@ class EventInboxScreen extends StatefulWidget {
 }
 
 class _EventInboxScreenState extends State<EventInboxScreen> {
+  final _searchField = TextEditingController();
   String _query = '';
+
+  @override
+  void dispose() {
+    _searchField.dispose();
+    super.dispose();
+  }
+
   String _filter = '';
   int _clanId = 0;
   bool _oldest = false;
@@ -53,8 +61,11 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
       body: SafeArea(
           child: Column(children: [
         if (controller.error != null)
-          Text(controller.error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          Padding(
+            padding: const EdgeInsets.all(AppSizes.medium),
+            child: Text(controller.error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
         Expanded(
             child: ListenableBuilder(
           listenable: controller.pages,
@@ -150,11 +161,21 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                   ),
                   const SizedBox(height: AppSizes.small),
                   TextField(
-                    onChanged: (text) =>
-                        setState(() => _query = text.trim().toLowerCase()),
-                    decoration: const InputDecoration(
+                    controller: _searchField,
+                    onChanged: (text) => setState(() => _query = text),
+                    decoration: InputDecoration(
                       hintText: AppStrings.notificationSearch,
-                      prefixIcon: Icon(AppAssets.searchIcon),
+                      prefixIcon: const Icon(AppAssets.searchIcon),
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: AppStrings.clearSearch,
+                              icon: const Icon(AppAssets.clearSearchIcon),
+                              onPressed: () {
+                                _searchField.clear();
+                                setState(() => _query = '');
+                              },
+                            ),
                     ),
                   ),
                   const SizedBox(height: AppSizes.small),
@@ -176,6 +197,7 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                               controller.unreadCount,
                               pages.last)
                         ),
+                        ('read', AppStrings.notificationRead),
                         for (final type in EventPreference.types)
                           (type, AppStrings.eventType(type)),
                       ])
@@ -217,8 +239,8 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                         ? null
                         : () => _open(context, controller, notice),
                     leading: Icon(notice.status == 'READ'
-                        ? Icons.mark_email_read_outlined
-                        : Icons.notifications_outlined),
+                        ? AppAssets.noticeReadIcon
+                        : AppAssets.notificationsIcon),
                     title: Text(
                       controller.titleFor(notice),
                       style: notice.status == 'SENT'
@@ -239,7 +261,7 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                                 controller.busy || controller.marking(notice.id)
                                     ? null
                                     : () => controller.read(notice.id),
-                            icon: const Icon(Icons.done))
+                            icon: const Icon(AppAssets.markNoticeReadIcon))
                         : null,
                   )),
             );

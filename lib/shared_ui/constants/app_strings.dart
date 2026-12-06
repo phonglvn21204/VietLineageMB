@@ -728,6 +728,16 @@ abstract final class AppStrings {
   static const noAlbums = 'Thư viện chưa có album nào.';
   static const emptyAlbum = 'Album chưa có tư liệu.';
   static const mediaAddPhoto = 'Thêm ảnh';
+  static String galleryPosition(int current, int total) =>
+      'Ảnh $current / $total';
+  static const galleryPrevious = 'Ảnh trước';
+  static const galleryNext = 'Ảnh tiếp theo';
+  static const reportAllStatuses = 'Tất cả trạng thái';
+  static const reportNoMatch = 'Không có phản ánh ở trạng thái đã chọn.';
+  static String notificationLoadedUnread(int count) =>
+      '$count chưa đọc trong danh sách đã tải';
+  static const restorationQuotaTitle = 'Lượt phục hồi';
+  static String restorationJobNumber(int id) => 'Lượt phục hồi #$id';
   static const albumCreate = 'Tạo album';
   static const albumName = 'Tên album';
   static const albumDescription = 'Mô tả (không bắt buộc)';
@@ -746,6 +756,10 @@ abstract final class AppStrings {
   static const mediaUploadFailed = 'Không tải được ảnh lên kho lưu trữ.';
   static const mediaUploaded = 'Đã thêm ảnh vào album.';
   static const mediaFile = 'Tệp tư liệu';
+  static const photoLibraryPermission =
+      'Hãy cấp quyền truy cập thư viện ảnh trong cài đặt rồi thử lại.';
+  static const photoPickerUnavailable =
+      'Không mở được thư viện ảnh. Vui lòng thử lại.';
   static const mediaUnavailable = 'Không mở được tư liệu này.';
   static const publicPhotoLibrary = 'Album công khai';
   static const refresh = 'Làm mới';
@@ -805,7 +819,7 @@ abstract final class AppStrings {
         _
             when code != null &&
                 RegExp(r'^PROVIDER_HTTP_\d{3}$').hasMatch(code) =>
-          'Dịch vụ AI trả lỗi ${code.substring('PROVIDER_HTTP_'.length)}.',
+          'Dịch vụ AI chưa xử lý được ảnh. Vui lòng thử lại sau.',
         _ when status == 'FAILED' || status == 'REJECTED' =>
           'Máy chủ chưa cung cấp lý do chi tiết.',
         _ => null,
@@ -814,13 +828,14 @@ abstract final class AppStrings {
   static const restorationOwnerOnly =
       'Chỉ chủ dòng họ được sử dụng phục hồi ảnh AI.';
   static const noReports = 'Bạn chưa gửi phản ánh nào.';
-  static const reportWebsiteTarget = 'Đối tượng phản ánh: Trang dòng họ';
+  static const reportWebsiteTarget =
+      'Bạn đang gửi phản ánh về trang web của dòng họ.';
   static const reportMinDescription = 'Nhập ít nhất 10 ký tự.';
   static const reportConcernsOwner = 'Phản ánh liên quan đến chủ dòng họ';
   static const feedbackSent = 'Đã gửi phản ánh.';
   static const reportContentUnavailable =
       'Nội dung phản ánh không còn khả dụng.';
-  static const reportReviewNote = 'Kết quả xử lý';
+  static const reportReviewNote = 'Ghi chú xử lý';
   static String reportNumber(int id) => 'Phản ánh #$id';
   static const reportOutcomeTitle = 'Kết quả xử lý';
   static String reportOutcome(String code) => switch (code) {

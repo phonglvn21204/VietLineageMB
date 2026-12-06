@@ -36,9 +36,11 @@ class EventInboxController extends EventState {
     final event = eventFor(notice);
     return (clanId == 0 || event?.clanId == clanId) &&
         (filter.isEmpty ||
-            (filter == 'unread'
-                ? notice.status == 'SENT'
-                : event?.type == filter)) &&
+            (switch (filter) {
+              'unread' => notice.status == 'SENT',
+              'read' => notice.status == 'READ',
+              _ => event?.type == filter,
+            })) &&
         foldVietnamese(titleFor(notice)).contains(foldVietnamese(query.trim()));
   }
 
@@ -158,7 +160,18 @@ class EventInboxController extends EventState {
     changed();
     try {
       await repository.markRead(id);
-      if (active) await pages.refresh();
+      if (!active) return;
+      final updated = pages.replaceFirst(
+        (notice) => notice.id == id,
+        (notice) => EventNotice(
+          id: notice.id,
+          eventId: notice.eventId,
+          title: notice.title,
+          status: 'READ',
+          createdAt: notice.createdAt,
+        ),
+      );
+      if (!updated) await pages.refresh();
     } catch (cause) {
       if (active) error = displayError(cause);
     } finally {

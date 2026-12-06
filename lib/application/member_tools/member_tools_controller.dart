@@ -21,8 +21,10 @@ class MemberToolsController {
   PagedController<ClanMedia> openAlbum(int id) =>
       PagedController((page) => _repository.albumMedia(clanId, id, page))
         ..start();
-  PagedController<ReportReceipt> openReports() =>
-      PagedController(_repository.reports)..start();
+  PagedController<ReportReceipt> openReports([ReportFilter? filter]) =>
+      PagedController((page) => _repository.reports(page, filter: filter),
+          identity: (ReportReceipt receipt) => receipt.id)
+        ..start();
   Future<void> uploadPhoto(int albumId, AlbumPhotoInput photo) =>
       _repository.uploadPhoto(clanId, albumId, photo);
 
