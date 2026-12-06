@@ -6,11 +6,12 @@ import 'package:vietlineage_mobile/domain/repositories/donation_repository.dart'
 
 class OverviewRepo implements DonationRepository {
   bool failSummary = false;
+  bool enableFunds = false;
   @override
   bool get sessionActive => true;
   @override
   Future<PageData<DonationCampaign>> campaigns(int page) async => PageData(
-      [DonationCampaign(id: page + 1, clanId: 1, version: 0, status: 'OPEN')],
+      [DonationCampaign(id: page + 1, clanId: 1, version: 0, status: 'OPEN', fundAccountVersion: enableFunds && page == 0 ? 1 : null)],
       last: page == 1);
   @override
   Future<DonationSummary> summary(int id) async {
@@ -41,6 +42,15 @@ class OverviewRepo implements DonationRepository {
 }
 
 void main() {
+  test('quick donation only offers open campaigns with valid fund version', () async {
+    final repo = OverviewRepo()..enableFunds = true;
+    final c = DonationOverviewController(repo);
+    addTearDown(c.dispose);
+    expect(c.acceptingCampaigns, isEmpty);
+    await c.open();
+    expect(c.acceptingCampaigns.map((item) => item.id), [1]);
+  });
+
   test('aggregates only complete net summaries and confirmed personal payments',
       () async {
     final repo = OverviewRepo();

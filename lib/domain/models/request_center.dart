@@ -59,7 +59,7 @@ class FeedbackProposal {
   final String status, title, action;
   final String? description;
   final Map<String, String?> values;
-  bool get waiting => status == 'PENDING' || status == 'DRAFT';
+  bool get waiting => status == 'PENDING';
 }
 
 /// Only reviewed suggestions; never a direct PATCH to a family member.
