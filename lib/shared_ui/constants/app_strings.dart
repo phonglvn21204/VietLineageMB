@@ -1054,6 +1054,8 @@ abstract final class AppStrings {
       'Dịch vụ gửi tin nhắn SMS xác minh chưa được kích hoạt trên máy chủ.';
   static const phoneAlreadyUsed =
       'Số điện thoại này đã được xác minh cho một tài khoản khác.';
+  static const accountSecuritySection = 'Bảo mật & thông tin';
+  static const notUpdated = 'Chưa cập nhật';
   static const inviteCodeNotFound =
       'Không tìm thấy lời mời với mã này. Hãy kiểm tra lại từng ký tự.';
   static const inviteNotForAccount =

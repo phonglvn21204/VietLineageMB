@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
+import '../../../app/app_routes.dart';
 import '../../../application/auth/auth_controller.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_colors.dart';
@@ -99,6 +102,41 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ],
                 ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSizes.gap),
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(AppAssets.editIcon),
+                title: const Text(AppStrings.editProfile),
+                trailing: const Icon(AppAssets.nextIcon),
+                onTap: () =>
+                    GoRouter.maybeOf(context)?.push(AppRoutes.editProfile),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(AppAssets.passwordIcon),
+                title: const Text(AppStrings.changePasswordTitle),
+                trailing: const Icon(AppAssets.nextIcon),
+                onTap: () =>
+                    GoRouter.maybeOf(context)?.push(AppRoutes.changePassword),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(AppAssets.phoneIcon),
+                title: const Text(AppStrings.verifyPhoneTitle),
+                subtitle: Text(
+                  account?.phone?.trim().isNotEmpty == true
+                      ? account!.phone!
+                      : AppStrings.notUpdated,
+                ),
+                trailing: const Icon(AppAssets.nextIcon),
+                onTap: () =>
+                    GoRouter.maybeOf(context)?.push(AppRoutes.phoneVerify),
               ),
             ],
           ),
