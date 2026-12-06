@@ -6,7 +6,6 @@ import 'package:vietlineage_mobile/domain/models/account.dart';
 import 'package:vietlineage_mobile/domain/repositories/auth_repository.dart';
 import 'package:vietlineage_mobile/presentation/auth/screens/login_screen.dart';
 import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
-import 'package:vietlineage_mobile/shared_ui/widgets/heritage_banner.dart';
 
 class TestAuthRepository implements AuthRepository {
   @override
@@ -21,8 +20,9 @@ class TestAuthRepository implements AuthRepository {
 void main() {
   for (final width in [320.0, 393.0]) {
     for (final scale in [1.0, 2.5]) {
-      testWidgets('login banner and keyboard at $width dp, scale $scale',
-          (tester) async {
+      testWidgets('login banner and keyboard at $width dp, scale $scale', (
+        tester,
+      ) async {
         tester.view.physicalSize = Size(width, 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
@@ -36,19 +36,20 @@ void main() {
             value: auth,
             child: MaterialApp(
               builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  textScaler: TextScaler.linear(scale),
-                ),
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(scale)),
                 child: child!,
               ),
               home: const LoginScreen(),
             ),
           ),
         );
-        expect(find.byType(HeritageBanner), findsOneWidget);
+        final banner = find.byKey(LoginScreen.bannerKey);
+        expect(banner, findsOneWidget);
         tester.view.viewInsets = const FakeViewPadding(bottom: 300);
         await tester.pumpAndSettle();
-        expect(find.byType(HeritageBanner), findsNothing);
+        expect(banner, findsNothing);
         final button = find.widgetWithText(FilledButton, AppStrings.login);
         await tester.ensureVisible(button);
         await tester.pumpAndSettle();
@@ -62,8 +63,9 @@ void main() {
     }
   }
 
-  testWidgets('small screen can scroll and validates empty login',
-      (tester) async {
+  testWidgets('small screen can scroll and validates empty login', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -71,8 +73,12 @@ void main() {
     final auth = AuthController(TestAuthRepository());
     addTearDown(auth.dispose);
     await auth.restore();
-    await tester.pumpWidget(ChangeNotifierProvider.value(
-        value: auth, child: const MaterialApp(home: LoginScreen())));
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: auth,
+        child: const MaterialApp(home: LoginScreen()),
+      ),
+    );
     final button = find.widgetWithText(FilledButton, AppStrings.login);
     await tester.ensureVisible(button);
     await tester.tap(button);

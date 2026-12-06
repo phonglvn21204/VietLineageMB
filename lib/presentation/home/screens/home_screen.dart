@@ -7,14 +7,20 @@ import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
+import '../../../shared_ui/widgets/heritage_bento.dart';
+import '../../../shared_ui/widgets/heritage_hero.dart';
+import '../../../shared_ui/widgets/heritage_section_title.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen(
-      {super.key,
-      required this.clan,
-      required this.onSelect,
-      this.restorationAccess});
+  const HomeScreen({
+    super.key,
+    required this.clan,
+    required this.onSelect,
+    this.accountName,
+    this.restorationAccess,
+  });
   final Clan clan;
+  final String? accountName;
   final Future<bool>? restorationAccess;
   final ValueChanged<WorkspaceTab> onSelect;
 
@@ -22,84 +28,109 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
         padding: const EdgeInsets.all(AppSizes.page),
         children: [
+          const HeritageHero(
+            title: AppStrings.homeWelcome,
+            description: AppStrings.tagline,
+            illustrationLabel: AppStrings.templeIllustration,
+          ),
+          const SizedBox(height: AppSizes.gap),
           Card(
             clipBehavior: Clip.antiAlias,
-            color: AppColors.green,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AspectRatio(
-                  aspectRatio: AppSizes.heritageBannerRatio,
-                  child: Image.asset(AppAssets.templePhoto,
-                      fit: BoxFit.cover, excludeFromSemantics: true),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(AppSizes.large),
-                  child: Column(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSizes.medium),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (accountName != null && accountName!.isNotEmpty) ...[
+                    Text(
+                      AppStrings.greeting(accountName!),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: AppSizes.gap),
+                  ],
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        AppStrings.templeIllustration,
-                        style: TextStyle(color: AppColors.goldSoft),
-                      ),
-                      const SizedBox(height: AppSizes.small),
-                      const Text(
-                        AppStrings.activeClan,
-                        style: TextStyle(color: AppColors.goldSoft),
-                      ),
-                      const SizedBox(height: AppSizes.small),
-                      Text(
-                        clan.name,
-                        style:
-                            Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                  color: Colors.white,
-                                ),
-                      ),
-                      const SizedBox(height: AppSizes.small),
-                      Text(
-                        clan.description ?? AppStrings.workspaceDescription,
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      const SizedBox(height: AppSizes.medium),
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: AppColors.gold),
+                      const CircleAvatar(
+                        radius: AppSizes.avatarRadius,
+                        backgroundColor: AppColors.green,
+                        child: Padding(
+                          padding: EdgeInsets.all(AppSizes.small),
+                          child: Image(
+                            image: AssetImage(AppAssets.banyanIllustration),
+                            excludeFromSemantics: true,
+                          ),
                         ),
-                        onPressed: () => context.go(AppRoutes.clans),
-                        icon: const Icon(AppAssets.clanIcon),
-                        label: const Text(AppStrings.changeClan),
+                      ),
+                      const SizedBox(width: AppSizes.gap),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(AppStrings.activeClan),
+                            Text(
+                              clan.name,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(color: AppColors.green),
+                            ),
+                            Text(
+                              clan.description ??
+                                  AppStrings.workspaceDescription,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSizes.small),
+                  OutlinedButton.icon(
+                    onPressed: () => context.go(AppRoutes.clans),
+                    icon: const Icon(AppAssets.clanIcon),
+                    label: const Text(AppStrings.changeClan),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: AppSizes.large),
-          Text(AppStrings.dashboardTitle,
-              style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: AppSizes.medium),
-          Text(
-            AppStrings.quickAccess,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: AppSizes.small),
-          _QuickAccess(
-            icon: AppAssets.treeIcon,
-            title: AppStrings.familyTrees,
-            description: AppStrings.genealogyHint,
-            onTap: () => onSelect(WorkspaceTab.genealogy),
-          ),
-          _QuickAccess(
-            icon: AppAssets.eventIcon,
-            title: AppStrings.events,
-            description: AppStrings.eventsHint,
-            onTap: () => onSelect(WorkspaceTab.events),
+          const HeritageSectionTitle(AppStrings.quickAccess),
+          const SizedBox(height: AppSizes.gap),
+          HeritageBento(
+            children: [
+              HeritageBentoTile(
+                icon: AppAssets.treeIcon,
+                title: AppStrings.familyTrees,
+                description: AppStrings.genealogyHint,
+                featured: true,
+                ornament: AppAssets.banyanIllustration,
+                onTap: () => onSelect(WorkspaceTab.genealogy),
+              ),
+              HeritageBentoTile(
+                icon: AppAssets.eventIcon,
+                title: AppStrings.events,
+                description: AppStrings.eventsHint,
+                onTap: () => onSelect(WorkspaceTab.events),
+              ),
+              HeritageBentoTile(
+                icon: Icons.volunteer_activism_outlined,
+                title: AppStrings.donationFinance,
+                description: AppStrings.donationFinanceIntro,
+                onTap: () => context.push<void>(AppRoutes.donations(clan.id)),
+              ),
+              HeritageBentoTile(
+                icon: AppAssets.libraryIcon,
+                title: AppStrings.photoLibrary,
+                description: AppStrings.memberLibraryIntro,
+                featured: true,
+                onTap: () =>
+                    context.push<void>(AppRoutes.photoLibrary(clan.id)),
+              ),
+            ],
           ),
           const SizedBox(height: AppSizes.large),
-          Text(AppStrings.workspaceTools,
-              style: Theme.of(context).textTheme.titleLarge),
+          const HeritageSectionTitle(AppStrings.workspaceTools),
           const SizedBox(height: AppSizes.small),
           if (restorationAccess != null)
             FutureBuilder<bool>(
@@ -117,18 +148,6 @@ class HomeScreen extends StatelessWidget {
                   : const SizedBox.shrink(),
             ),
           for (final (icon, title, subtitle, route) in [
-            (
-              Icons.volunteer_activism_outlined,
-              AppStrings.donationFinance,
-              AppStrings.donationFinanceIntro,
-              AppRoutes.donations(clan.id)
-            ),
-            (
-              AppAssets.libraryIcon,
-              AppStrings.photoLibrary,
-              AppStrings.memberLibraryIntro,
-              AppRoutes.photoLibrary(clan.id)
-            ),
             (
               AppAssets.noticesIcon,
               AppStrings.noticesTitle,

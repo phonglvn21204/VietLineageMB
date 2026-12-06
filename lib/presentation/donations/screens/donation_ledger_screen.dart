@@ -135,9 +135,11 @@ class _DonationLedgerScreenState extends State<DonationLedgerScreen> {
                             amount: item.declaredAmount),
                         DonationAmount(
                             label: AppStrings.donationReceived,
+                            direction: MoneyDirection.income,
                             amount: item.confirmedAmount),
                         DonationAmount(
                             label: AppStrings.donationRefund,
+                            direction: MoneyDirection.expense,
                             amount: item.refundedAmount),
                         OutlinedButton(
                             onPressed: () => _open(item),

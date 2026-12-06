@@ -10,6 +10,8 @@ import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
+import '../../../shared_ui/widgets/heritage_section_title.dart';
+import '../../../shared_ui/utils/date_formatter.dart';
 
 class DonationNoticeScreen extends StatefulWidget {
   const DonationNoticeScreen({super.key, required this.repository});
@@ -51,10 +53,13 @@ class _DonationNoticeScreenState extends State<DonationNoticeScreen> {
               header: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(controller.unreadCount == null
-                      ? AppStrings.donationUnreadUnknown
-                      : AppStrings.donationUnreadCount(
-                          controller.unreadCount!)),
+                  _NoticeHeader(
+                    count: controller.unreadCount,
+                    onRefresh: controller.busy ? null : controller.open,
+                  ),
+                  const SizedBox(height: AppSizes.medium),
+                  const HeritageSectionTitle(AppStrings.donationNotices),
+                  const SizedBox(height: AppSizes.small),
                   Wrap(
                     spacing: AppSizes.small,
                     children: [
@@ -70,33 +75,166 @@ class _DonationNoticeScreenState extends State<DonationNoticeScreen> {
                       ),
                     ],
                   ),
-                  OutlinedButton(
-                    onPressed: controller.busy ? null : controller.open,
-                    child: const Text(AppStrings.donationCheck),
-                  ),
+                  const SizedBox(height: AppSizes.gap),
                   if (controller.error != null)
                     ErrorRetryView(
                         message: controller.error!, onRetry: controller.open),
                   if (controller.busy) const LoadingView(),
                 ],
               ),
-              itemBuilder: (context, notice) => Card(
-                color: notice.unread ? AppColors.greenSoft : null,
-                child: ListTile(
-                  title: Text(AppStrings.donationNoticeKind(notice.kind)),
-                  subtitle: Text(AppStrings.noticeStatus(notice.status)),
-                  onTap: controller.busy ? null : () => _open(notice),
-                  trailing: notice.unread
-                      ? IconButton(
-                          tooltip: AppStrings.read,
-                          onPressed: controller.busy
-                              ? null
-                              : () => controller.markRead(notice),
-                          icon: const Icon(Icons.done),
-                        )
-                      : null,
-                ),
+              itemBuilder: (context, notice) => _NoticeCard(
+                notice: notice,
+                onOpen: controller.busy ? null : () => _open(notice),
+                onRead: controller.busy || !notice.unread
+                    ? null
+                    : () => controller.markRead(notice),
               ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _NoticeHeader extends StatelessWidget {
+  const _NoticeHeader({required this.count, required this.onRefresh});
+
+  final int? count;
+  final VoidCallback? onRefresh;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        color: AppColors.green,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.large),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const CircleAvatar(
+                    backgroundColor: AppColors.goldSoft,
+                    foregroundColor: AppColors.green,
+                    child: Icon(Icons.notifications_outlined),
+                  ),
+                  const Spacer(),
+                  Flexible(
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.goldLight,
+                      ),
+                      onPressed: onRefresh,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text(AppStrings.donationCheck),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSizes.gap),
+              Text(
+                count == null
+                    ? AppStrings.donationUnreadUnknown
+                    : AppStrings.donationUnreadCount(count!),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: AppColors.goldLight,
+                    ),
+              ),
+              const SizedBox(height: AppSizes.small),
+              const Text(
+                AppStrings.donationNoticeIntro,
+                style: TextStyle(color: Colors.white),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _NoticeCard extends StatelessWidget {
+  const _NoticeCard({
+    required this.notice,
+    required this.onOpen,
+    required this.onRead,
+  });
+
+  final DonationNotice notice;
+  final VoidCallback? onOpen, onRead;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        clipBehavior: Clip.antiAlias,
+        color: notice.unread ? AppColors.greenSoft : AppColors.surface,
+        child: InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSizes.medium),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  backgroundColor:
+                      notice.unread ? AppColors.green : AppColors.goldSoft,
+                  foregroundColor:
+                      notice.unread ? AppColors.goldLight : AppColors.goldText,
+                  child: const Icon(Icons.receipt_long_outlined),
+                ),
+                const SizedBox(width: AppSizes.gap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.donationNoticeKind(notice.kind),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppSizes.small),
+                      Text(
+                        DateFormatter.eventTime(notice.createdAt) ??
+                            AppStrings.unknownStatus,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: AppSizes.small),
+                      Wrap(
+                        spacing: AppSizes.small,
+                        runSpacing: AppSizes.small,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: notice.unread
+                                  ? AppColors.green
+                                  : AppColors.goldSoft,
+                              borderRadius: BorderRadius.circular(
+                                AppSizes.controlRadius,
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSizes.small),
+                              child: Text(
+                                notice.unread
+                                    ? AppStrings.notificationUnread
+                                    : AppStrings.noticeStatus(notice.status),
+                                style: TextStyle(
+                                  color: notice.unread
+                                      ? Colors.white
+                                      : AppColors.goldText,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (notice.unread)
+                            IconButton(
+                              tooltip: AppStrings.read,
+                              onPressed: onRead,
+                              icon: const Icon(Icons.done),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: AppColors.goldText),
+              ],
             ),
           ),
         ),

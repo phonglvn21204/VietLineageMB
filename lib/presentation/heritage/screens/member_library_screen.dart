@@ -7,8 +7,8 @@ import '../../../application/common/paged_controller.dart';
 import '../../../application/member_tools/member_tools_controller.dart';
 import '../../../domain/repositories/member_tools_repository.dart';
 import '../../../shared_ui/constants/app_assets.dart';
-import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_colors.dart';
+import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/paged_list.dart';
 import '../../../shared_ui/widgets/heritage_banner.dart';
@@ -90,6 +90,7 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
           child: PagedList<ClanAlbum>(
             controller: _albums,
             onRefresh: _refresh,
+            adaptiveGrid: true,
             emptyText: _keyword.isEmpty
                 ? AppStrings.noAlbums
                 : AppStrings.noMatchingAlbums,
@@ -165,11 +166,33 @@ class _MemberLibraryScreenState extends State<MemberLibraryScreen> {
                   if (album.cover case final Uri cover)
                     AspectRatio(
                         aspectRatio: 2,
-                        child: _NetworkPhoto(uri: cover, fit: BoxFit.cover)),
-                  ListTile(
-                    title: Text(album.name),
-                    subtitle: Text(AppStrings.photoCount(album.count)),
-                    trailing: const Icon(AppAssets.nextIcon),
+                        child: _NetworkPhoto(uri: cover, fit: BoxFit.cover))
+                  else
+                    const ColoredBox(
+                      color: AppColors.goldSoft,
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: AppSizes.logoHeight,
+                        child: Icon(
+                          AppAssets.libraryIcon,
+                          color: AppColors.goldText,
+                          size: AppSizes.brandIcon,
+                        ),
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.all(AppSizes.gap),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          album.name,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: AppSizes.small),
+                        Text(AppStrings.photoCount(album.count)),
+                      ],
+                    ),
                   ),
                 ]),
               ),

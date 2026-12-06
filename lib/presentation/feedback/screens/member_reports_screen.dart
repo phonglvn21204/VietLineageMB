@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../application/member_tools/member_tools_controller.dart';
+import '../../../application/member_tools/request_center_controller.dart';
+import '../widgets/request_center_body.dart';
 import '../../../domain/repositories/member_tools_repository.dart';
 import '../../../shared_ui/constants/app_assets.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
@@ -22,9 +24,10 @@ StatusBadge _reportStatus(String status) => StatusBadge(
     );
 
 class MemberReportsScreen extends StatefulWidget {
-  const MemberReportsScreen({super.key, required this.tools});
+  const MemberReportsScreen({super.key, required this.tools, this.center});
 
   final MemberToolsController tools;
+  final RequestCenterController? center;
 
   @override
   State<MemberReportsScreen> createState() => _MemberReportsScreenState();
@@ -51,19 +54,50 @@ class _MemberReportsScreenState extends State<MemberReportsScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    widget.center?.open();
+  }
+
+  bool _checkingTarget = false;
+  String? _targetError;
+
+  @override
   void dispose() {
-    _reports.dispose();
+    if (widget.center == null) {
+      _reports.dispose();
+    } else {
+      widget.center!.dispose();
+    }
     super.dispose();
   }
 
   Future<void> _compose() async {
+    if (_checkingTarget) return;
+    setState(() {
+      _checkingTarget = true;
+      _targetError = null;
+    });
+    try {
+      await widget.tools.checkReportTarget();
+    } catch (error) {
+      if (mounted) setState(() => _targetError = displayError(error));
+      return;
+    } finally {
+      if (mounted) setState(() => _checkingTarget = false);
+    }
+    if (!mounted) return;
     final sent = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => _ReportForm(tools: widget.tools)),
     );
     if (sent == true && mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text(AppStrings.feedbackSent)));
-      await _reports.refresh();
+      if (widget.center case final center?) {
+        await center.open();
+      } else {
+        await _reports.refresh();
+      }
     }
   }
 
@@ -71,58 +105,69 @@ class _MemberReportsScreenState extends State<MemberReportsScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text(AppStrings.feedbackTitle)),
         body: SafeArea(
-          child: PagedList<ReportReceipt>(
-            controller: _reports,
-            emptyText: _filter == null
-                ? AppStrings.noReports
-                : AppStrings.reportNoMatch,
-            header: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const WorkspaceHeading(
-                    title: AppStrings.feedbackTitle,
-                    description: AppStrings.feedbackTracking,
-                    icon: AppAssets.feedbackIcon,
-                  ),
-                  const SizedBox(height: AppSizes.gap),
-                  FilledButton(
-                      onPressed: _compose,
-                      child: const Text(AppStrings.sendFeedback)),
-                  const SizedBox(height: AppSizes.medium),
-                  Text(AppStrings.feedbackMine,
-                      style: Theme.of(context).textTheme.titleMedium),
-                  DropdownButton<ReportFilter>(
-                    isExpanded: true,
-                    value: _filter,
-                    items: [
-                      const DropdownMenuItem(
-                          child: Text(AppStrings.reportAllStatuses)),
-                      for (final filter in ReportFilter.values)
-                        DropdownMenuItem(
-                          value: filter,
-                          child: Text(AppStrings.reportStatus(
-                              filter.name.toUpperCase())),
+          child: widget.center != null
+              ? RequestCenterBody(
+                  center: widget.center!,
+                  onCompose: _checkingTarget ? null : _compose,
+                  targetError: _targetError)
+              : PagedList<ReportReceipt>(
+                  controller: _reports,
+                  emptyText: _filter == null
+                      ? AppStrings.noReports
+                      : AppStrings.reportNoMatch,
+                  header: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const WorkspaceHeading(
+                          title: AppStrings.feedbackTitle,
+                          description: AppStrings.feedbackTracking,
+                          icon: AppAssets.feedbackIcon,
                         ),
-                    ],
-                    onChanged: _selectFilter,
-                  ),
-                ]),
-            itemBuilder: (context, item) => Card(
-                child: ListTile(
-              title: Text(AppStrings.reportNumber(item.id)),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (DateFormatter.eventTime(item.submittedAt)
-                      case final String date)
-                    Text(date),
-                  _reportStatus(item.status),
-                ],
-              ),
-              trailing: const Icon(AppAssets.nextIcon),
-              onTap: () => _open(item.id),
-            )),
-          ),
+                        const SizedBox(height: AppSizes.gap),
+                        FilledButton(
+                            onPressed: _checkingTarget ? null : _compose,
+                            child: Text(_checkingTarget
+                                ? AppStrings.loading
+                                : AppStrings.sendFeedback)),
+                        if (_targetError case final String message)
+                          Text(message,
+                              style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error)),
+                        const SizedBox(height: AppSizes.medium),
+                        Text(AppStrings.feedbackMine,
+                            style: Theme.of(context).textTheme.titleMedium),
+                        DropdownButton<ReportFilter>(
+                          isExpanded: true,
+                          value: _filter,
+                          items: [
+                            const DropdownMenuItem(
+                                child: Text(AppStrings.reportAllStatuses)),
+                            for (final filter in ReportFilter.values)
+                              DropdownMenuItem(
+                                value: filter,
+                                child: Text(AppStrings.reportStatus(
+                                    filter.name.toUpperCase())),
+                              ),
+                          ],
+                          onChanged: _selectFilter,
+                        ),
+                      ]),
+                  itemBuilder: (context, item) => Card(
+                      child: ListTile(
+                    title: Text(AppStrings.reportNumber(item.id)),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (DateFormatter.eventTime(item.submittedAt)
+                            case final String date)
+                          Text(date),
+                        _reportStatus(item.status),
+                      ],
+                    ),
+                    trailing: const Icon(AppAssets.nextIcon),
+                    onTap: () => _open(item.id),
+                  )),
+                ),
         ),
       );
 }

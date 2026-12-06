@@ -115,12 +115,10 @@ class MonthCalendar extends StatelessWidget {
                           onTap: () => controller.selectDay(date),
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                                color: isSelected
-                                    ? theme.colorScheme.primaryContainer
-                                    : null,
+                                color: isSelected ? AppColors.green : null,
                                 border: key == today
                                     ? Border.all(
-                                        color: theme.colorScheme.primary)
+                                        color: AppColors.goldText, width: 2)
                                     : null,
                                 borderRadius:
                                     BorderRadius.circular(AppSizes.radius)),
@@ -128,19 +126,26 @@ class MonthCalendar extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text('$day',
-                                      style: theme.textTheme.bodyMedium),
+                                      style: dayStyle.copyWith(
+                                        color: isSelected ? Colors.white : null,
+                                      )),
                                   if (hasEvent)
                                     Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
                                         if (memorial)
-                                          const Icon(Icons.circle,
+                                          Icon(Icons.circle,
                                               size: 6,
-                                              color: AppColors.goldText),
+                                              color: isSelected
+                                                  ? AppColors.goldLight
+                                                  : AppColors.goldText),
                                         if (activity)
-                                          const Icon(Icons.circle,
-                                              size: 6, color: AppColors.green),
+                                          Icon(Icons.circle,
+                                              size: 6,
+                                              color: isSelected
+                                                  ? AppColors.goldLight
+                                                  : AppColors.green),
                                       ],
                                     ),
                                   if (events.length > 1)
@@ -148,7 +153,10 @@ class MonthCalendar extends StatelessWidget {
                                         events.length > 99
                                             ? '99+'
                                             : '${events.length}',
-                                        style: labelStyle),
+                                        style: labelStyle.copyWith(
+                                          color:
+                                              isSelected ? Colors.white : null,
+                                        )),
                                 ]),
                           ),
                         ),

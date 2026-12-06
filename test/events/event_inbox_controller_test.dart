@@ -13,6 +13,8 @@ import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
 void main() {
   testWidgets('finds Vietnamese notices without accents and clears the query',
       (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final controller = EventInboxController(_InboxRepository());
     addTearDown(controller.dispose);
     await controller.pages.start();

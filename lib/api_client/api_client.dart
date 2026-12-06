@@ -43,7 +43,14 @@ class ApiClient {
             validateStatus: (status) =>
                 status != null && status >= 200 && status < 300,
           ));
-    } on DioException {
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 403 ||
+          error.response?.statusCode == 401) {
+        throw const ApiError(AppStrings.storageTicketRejected);
+      }
+      if (error.response == null) {
+        throw const ApiError(AppStrings.storageNetworkFailed);
+      }
       throw const ApiError(AppStrings.mediaUploadFailed);
     }
   }
@@ -58,9 +65,11 @@ class ApiClient {
       'referer',
       'set-cookie',
     };
-    if (!ApiConfig.allowsStorageUpload(uri) ||
-        [...headers.keys, ..._dio.options.headers.keys]
-            .any((key) => blocked.contains(key.toLowerCase()))) {
+    if (!ApiConfig.allowsStorageUpload(uri)) {
+      throw const ApiError(AppStrings.storageOriginBlocked);
+    }
+    if ([...headers.keys, ..._dio.options.headers.keys]
+        .any((key) => blocked.contains(key.toLowerCase()))) {
       throw const ApiError(AppStrings.mediaStorageUnavailable);
     }
   }

@@ -13,6 +13,7 @@ import 'package:vietlineage_mobile/domain/repositories/member_tools_repository.d
 import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
 
 import 'api_client_test.dart' show MemoryStore;
+import 'support/stub_api.dart';
 
 void main() {
   test('public library explains when website sharing is unavailable', () {
@@ -321,6 +322,37 @@ void main() {
       'concernsOwner': false,
     });
     expect(requests.single.headers['Authorization'], 'Bearer access');
+  });
+
+  test('member report preflight uses published content after owner read denial',
+      () async {
+    final requests = <RequestOptions>[];
+    final api = await stubApi(
+        requests,
+        (r) => r.path.endsWith('/content')
+            ? const StubReply(200, data: {'title': 'Fixture'})
+            : const StubReply(403));
+    await RestMemberToolsRepository(api).checkReportTarget(7);
+    expect(requests.map((r) => r.path), [
+      '/clans/7/website',
+      '/clans/7/website/content',
+    ]);
+  });
+
+  test('website report 404 explains missing or inaccessible target', () async {
+    final requests = <RequestOptions>[];
+    final api = await stubApi(requests, (_) => const StubReply(404));
+    final repo = RestMemberToolsRepository(api);
+    await expectLater(
+        repo.submit(7, (
+          requestId: MemberToolsController.requestId(),
+          reason: WebsiteReportReason.privacy,
+          description: 'Thông tin cần kiểm tra',
+          concernsOwner: false,
+        )),
+        throwsA(isA<ApiError>().having(
+            (e) => e.message, 'message', AppStrings.reportTargetUnavailable)));
+    expect(requests.single.path, '/clans/7/reports');
   });
 
   test('uploads image bytes with signed headers and records the correct album',

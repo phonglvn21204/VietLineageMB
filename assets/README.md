@@ -43,7 +43,8 @@ Five reconstructed dragon files described in the source `co-trang/README.md`
 have unknown original provenance and are deliberately not included:
 `song-long-trai.webp`, `song-long-phai.webp`, `long-phung.webp`,
 `luong-long.webp`, `kim-long.webp`. The retained README describes the complete Web
-theme. Mobile retains the website-theme references in source and excludes them from the APK.
+theme. Mobile bundles the banyan engraving used by the app screens. The other
+website-theme references remain in source.
 
 Flutter decodes PNG/JPG/WebP with `Image.asset`. The brand SVG is a bundled reference;
 there is currently no SVG renderer dependency. Do not pass an SVG to

@@ -1,6 +1,25 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
-Cập nhật lần cuối: 2026-12-05 — tích hợp UI/branding; pub get, format, analyze và unit/widget test CI đạt; xem trạng thái APK cuối file.
+## Đồng bộ Web/Mobile vòng 2 (2026-12-06)
+
+- Tiếp tục `fix/mobile-full-integration-qa` sau PR #19, base `8eb1514`. Web tham khảo `01a5109`, BE `4261789`. Thu gọn navigation, cải thiện zoom/căn cây và quick sheet, thêm lối tắt đóng góp chọn đợt OPEN có quỹ, phân biệt lỗi Storage và thêm cấu hình chạy mẫu. Chưa xác minh origin thực tế hay provider trên máy người dùng; không nới allowlist, không sửa BE/Web.
+- Thông báo: lọc theo clan/type, tìm không dấu, sort, số đếm phần đã tải, mark-read; resolve metadata qua BE. Yêu cầu/phản ánh: ba nhóm, tìm/trạng thái, danh sách queue chỉ khi BE cho phép, đề xuất hồ sơ (tên, quê, tiểu sử) có preview trước/sau và expectedVersion, phản ánh member/relationship từ cây/hồ sơ. Không tự sửa/duyệt hồ sơ, không replay đề xuất khi không rõ kết quả. Các trường và thao tác chỉnh sửa khác vẫn ở Web. CI chẩn đoán #47670700700 trên 7774515: Flutter 3.29.3, analyze không lỗi, 201/201 test đạt sau định dạng. Đã áp dụng lại đúng diff formatter của CI; chờ CI chuẩn xác nhận build. Chưa nghiệm thu thiết bị với BE/Storage thật.
+
+## Rà soát tích hợp 2026-12-06
+
+- Nhánh `fix/mobile-full-integration-qa` từ Mobile `5fd6410`; đối chiếu BE `bf4e967`. Sửa thông báo lỗi đăng ký/OTP/phản ánh, tránh báo gửi OTP chắc chắn khi API chỉ trả chấp nhận, xóa OTP cũ khi gửi lại, kiểm tra avatar URL theo giới hạn 255 và allowlist HTTP debug. Thêm command điều chỉnh dự toán và hạn đóng thu theo BE PR #32; giữ ID dòng cũ, version/idempotency và phân quyền BE.
+- Thêm regression tests và xuất LCOV trong CI. Chưa nghiệm thu dịch vụ OTP/Storage/SePay thật, OAuth Google, APK release hoặc E2E trên thiết bị; cần BE test và dữ liệu cô lập. Không sửa Backend/Web, không merge main.
+- Android Google login nối SDK 6.2.2 và API xác nhận liên kết bằng mật khẩu khi BE yêu cầu, chỉ bật khi có GOOGLE_CLIENT_ID. Thêm test hồi quy Google, màn phản ánh thật và smoke integration opt-in hai tài khoản trên BE local. Hướng dẫn [mobile-full-integration-qa.md](docs/mobile-full-integration-qa.md).
+- Diagnostic run 47664473783 trên b78cb30: analyze sạch, 185 test đạt sau format. Diagnostic run 47665421308 trên 1aaa274: Flutter 3.29.3 analyze sạch, 191/191 test đạt, LCOV artifact 15994860493. Đã áp dụng chính xác formatter từ CI tại f8789db, xóa workflow diagnostic tạm. Strict CI 47665815999 đang chạy tại thời điểm bàn giao; chưa xác nhận debug/release build. Thêm preflight report qua website owner/content member, nút khôi phục xác minh email và OTP. Không dùng dữ liệu thật để nghiệm thu.
+
+Cập nhật lần cuối: 2026-12-06 — phần của Duy (tài khoản, tham gia dòng họ, xem cây gia phả; mobile chỉ xem, tra cứu, tham gia) ghép lên `main` `57a3a6a`, xem tận mắt trên emulator, sửa 4 lỗi giao diện; chia 88 commit trên nhánh `feat/mobile-account-clan-tree` để mở PR vào `main`. Xem mục cuối file. Trước đó: sửa cách tìm banner đăng nhập trong widget test cho PR #15.
+
+- CI dùng Flutter 3.29.3. Widget test tìm banner bằng key của widget để xác minh banner hiện khi mở màn hình và ẩn khi hiện bàn phím. Cả 5 bài kiểm thử màn đăng nhập đạt trên Flutter 3.41.6; hai tệp Dart liên quan đạt kiểm tra định dạng.
+
+## Gom nhánh giao diện Premium (2026-12-06)
+
+- Gom 99 commit của `codex/mobile-premium-ui` tại `021fb26` thành một commit trên `origin/main` tại `9ec579f`. Giữ mã ứng dụng theo nhánh gốc. Cập nhật kiểm thử đăng nhập để tìm đúng ảnh minh họa của thiết kế mới và tiếp tục xác minh hành vi khi hiện bàn phím.
+- Flutter 3.41.6 chạy 145/145 test đạt, Dart format đạt cho 39 tệp Dart và build APK debug thành công. Analyzer có sáu thông báo API deprecated và không có lỗi hoặc cảnh báo.
 
 ## Cải thiện bốn luồng di sản theo Web (2026-12-05)
 
@@ -353,3 +372,132 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Nhánh fix/mobile-review, base a289143. Đã sửa tiêu đề và tải lại Phục hồi ảnh AI, thông báo ảnh album không khả dụng, tối ưu ảnh lúc chọn và báo lỗi quyền thư viện, tìm thông báo tiếng Việt không dấu, nút xóa tìm kiếm, bố cục Phản ánh và album. Bỏ hai màn mock và test tương ứng. Đã xuất logo PNG trong suốt, bỏ gói tài nguyên website khỏi APK, khóa dọc, ẩn bàn phím khi chạm ngoài và khai báo Android URL queries.
 - Đối chiếu BE 21889c2 và Web f8f73b9. Thêm ảnh vẫn dành cho thành viên đang hoạt động và chủ họ theo MediaAssetServiceImpl. Tạo album trên Mobile chỉ hiển thị sau khi API đọc danh sách thành viên xác nhận chủ họ. BE cũng cho quản trị viên/quản lý đang hoạt động, nhưng thiếu API đọc capability tương ứng. Cần BE cung cấp capability nếu muốn Mobile hiện nút cho hai nhóm này. Giữ cấu hình MinIO theo docs/api-contract.md.
 - Flutter 3.29.3 / Dart 3.7.2: format 29 file Dart thay đổi đạt, flutter analyze sạch, 143/143 test đạt, APK debug build thành công. Kiểm tra format toàn bộ lib/test vẫn báo 26 file ngoài phạm vi. Chưa thử live emulator/BE/MinIO vì adb chưa có thiết bị và chưa thấy dịch vụ demo trên cổng 18080/19000. Chưa commit/push.
+
+## Premium Heritage UI — 2026-12-06
+- New isolated branch codex/mobile-premium-ui from main 9ec579f. Reviewed all 10 supplied mockups and Web tokens.css (yakimo123/VietLineage---FrontEnd). Reused bundled resources; no mockup as background or invented domain data.
+- Initial visual pass: adaptive home bento/temple gradient, shared card/input radius and navigation theme, login photo/form spacing, clan header/banyan avatar, genealogy header, event date/calendar/detail styling, donation/finance amount emphasis, library cover placeholder and profile card. Existing routes, controllers, permissions and financial calculations untouched. See docs/mobile-premium-ui.md for exact scope and remaining work.
+- New heritage_bento_test.dart not yet run. No local Flutter/Dart SDK, emulator or direct Git access; GitHub connector pushed changes. CI for 7e518b0 queued at check; strict workflow unchanged. Format/analyze/full tests/APK/device smoke, responsive review and screenshots pending. Not ready for merge; further per-screen refinements, secondary layouts and animation remain. No main push, PR, merge or BE/Web changes.
+
+## Premium Heritage UI — second visual pass, 2026-12-06
+- Continued from d7e2f5e on codex/mobile-premium-ui. Rebuilt home hero/greeting/current-clan layout and equal-height feature tiles, rounded navigation, login brand/photo/form, clan cards, genealogy header, events/calendar/detail/cards, recorded donation emphasis/progress, finance headers, adaptive paged albums, profile cover/avatar/logout. Shared HeritageHero, HeritageBrand, HeritageSectionTitle; existing assets and real data only.
+- Kept four existing tabs, routes, controllers, API, payment logic, permissions and financial formulas. No mock graph/stats/attendance or new account features. Added responsive album paging widget test. See docs/mobile-premium-ui.md.
+- Initial strict CI 47549261857 failed format; separate read-only diagnostic 47550920995 (Flutter 3.29.3) provided exact formatting diff for five changed UI files, applied and temporary diagnostic removed. Original workflow unchanged; CI 47551065339 on 341fb47 in progress at check. No local Flutter SDK/emulator, no device screenshots or final acceptance yet. Further mockup-specific refinements and secondary screens outstanding. No main push, PR, merge, BE/Web changes.
+
+## Donation / finance UI polish — 06/12/2026
+
+- Reorganized owner management into a full-width create-campaign CTA and responsive paired actions; moved summary above management and kept campaign/personal filters separate.
+- Added explicit MoneyDirection display semantics across donation receipts, bank credit/debit, finance reports and paid/confirmed records; income green, outflow red, pending/unknown neutral, net values by sign. No calculation or permission changes.
+- Redesigned donation notification inbox with unread summary, date and status cards, and unchanged refresh/mark-read/resolve flow.
+- Added donation_premium_ui_test.dart. Diagnostic CI 47552616161 (Flutter 3.29.3) passed pub get, analyze and focused tests (donation premium UI, heritage bento, paged grid). Applied exact formatter patch to seven files; removed temporary diagnostic workflow at 11cf257. Full strict CI and APK/device review are still pending. No main push, PR, merge, BE/Web changes.
+
+## Phần của Duy: tài khoản, tham gia dòng họ, cây gia phả — 2026-12-05
+- Phong giao cho Duy 2 nhóm: (1) tài khoản và tham gia dòng họ, (2) cây gia phả. Phong làm sự kiện và đóng góp.
+  - Kế hoạch: `mobile_implementation_plan_duy.md` (thư mục brain của Antigravity trên máy Duy).
+  - Gemini làm 9/10 bước rồi hết lượt. Claude Code làm bước cuối: kiểm như CI và ghi bàn giao.
+- Nhánh `feat/mobile-auth-clan`, tách từ main `45a8f4a`. **Chưa commit.** Cả 2 nhóm nằm chung một bộ thay đổi: 20 tệp sửa, khoảng 34 tệp hoặc thư mục mới. Kế hoạch gốc tách 2 nhánh `feat/mobile-auth-clan` và `feat/mobile-genealogy`; Duy chọn cách commit.
+- Phạm vi code. Chưa thử trên máy thật hay emulator với BE.
+  - Nhóm 1:
+    - Đăng ký và xác minh email OTP (gửi lại mã sau 60 giây).
+    - Quên mật khẩu 3 bước; đổi mật khẩu thì xóa phiên.
+    - Sửa hồ sơ và ảnh đại diện (PUT lên storage không kèm Bearer); xác minh số điện thoại, BE trả 503 thì báo dễ hiểu.
+    - Lời mời của tôi, tra mã mời, nhận hoặc từ chối lời mời. (Tạo dòng họ đã gỡ ngày 06/12.)
+    - Chưa làm Google Sign-In native: chờ Web Client ID và SHA-1.
+  - Nhóm 2:
+    - Cây tương tác: sơ đồ `InteractiveViewer` và danh sách theo đời.
+    - Tìm thành viên có hoặc không dấu.
+    - Chi tiết hồ sơ (chỉ xem): gia đình, tư liệu.
+    - Tra xưng hô.
+    - Thêm/sửa hồ sơ, thêm quan hệ, chia sẻ hồ sơ: đã gỡ ngày 06/12 (xem mục 06/12 bên dưới).
+- Hợp đồng API: đã đối chiếu route với BE `bf61ff7`. Khớp: AuthController, UserController, PhoneVerificationController, InvitationController, FamilyMemberController (chỉ còn GET), FamilyGraphController, FamilyMemberSearchController, KinshipController, SourceEvidenceController. Từ 06/12 mobile không gọi FamilyRelationshipController, ProfileShareController và `POST /clans` nữa.
+  - `GET /invitations/me` chỉ có từ BE `3423481` (05/12), Docker `44effb8` chưa có.
+  - Màn tham gia dòng họ báo lỗi danh sách lời mời riêng (`listError`), ô nhập mã vẫn dùng được.
+- Claude Code sửa:
+  - Chạy `dart format` 8 tệp: `member_form_controller`, `member_search_controller`, `tree_graph_controller`, `tree_layout_engine`, `add_relationship_sheet`, `member_evidence_tab`, `member_quick_sheet`, `test/auth/register_forgot_screens_test`. Không đổi logic.
+  - Màn tra xưng hô: dấu "•" chuyển vào `AppStrings.kinshipMissingFact`.
+- Kiểm thật trên máy Duy (Flutter 3.44.1 / Dart 3.12.1; CI dùng 3.29.3 / Dart 3.7.2):
+  - Strict format: 248 tệp Dart đổi so với `481b4ad` đều PASS. Language version của package là 3.5, nên cả hai bản Dart dùng cùng kiểu định dạng cũ.
+  - `flutter analyze`: 0 vấn đề trong code mới. Còn 6 info `deprecated_member_use` ở finance và feedback; chỉ Flutter 3.44 báo, 3.29.3 không có các deprecation này.
+  - `flutter test`: 149/149 PASS (15 test mới trong `test/auth`, `test/genealogy`).
+  - `flutter build bundle --debug`: PASS.
+  - `flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:18080` (cùng lệnh với CI): PASS, ra `build/app/outputs/flutter-apk/app-debug.apk` 162 MB; `assembleDebug` mất 207 giây. Gradle chạy bằng JDK 21 của Android Studio, CI dùng JDK 17.
+    - Duy cho tải Gradle 8.10.2. Lần build đầu còn tải AGP 8.7.0 và tự cài NDK 27.0.12077973 vào Android SDK.
+    - Flutter 3.44 tự thêm `android.builtInKotlin=false` và `android.newDsl=false` vào `android/gradle.properties` mỗi lần build. Đã trả tệp về như cũ; không commit hai dòng này.
+    - Cảnh báo không chặn build, chỉ Flutter 3.44 báo: sắp bỏ hỗ trợ Gradle 8.10.2 (cần từ 8.14), AGP 8.7.0 và Kotlin 2.0.0 (cần từ 2.2.20); `webview_flutter_android` còn dùng Kotlin Gradle Plugin.
+  - Code mới không dùng API ra sau 3.29: `initialValue` của DropdownButtonFormField, `RadioGroup`, `activeThumbColor`, `Expansible`, `translateByDouble`, `Superellipse`, `sendAnnouncement`.
+- Chưa chạy / blocker:
+  - Chưa có CI GitHub vì chưa push. APK ở máy build bằng Flutter 3.44.1, nên vẫn cần CI 3.29.3 xác nhận.
+  - Chưa cài APK lên emulator hay điện thoại.
+  - Chưa smoke test với BE.
+  - `pubspec.lock` bị đổi chỉ do pub get bằng Flutter 3.44 (gói pin theo SDK). Không commit tệp này.
+- Bước tiếp theo:
+  1. Duy chọn commit thành 2 nhánh như kế hoạch, hay 1 nhánh. Commit, push `feat/**` để CI 3.29.3 chạy format, analyze, test, APK.
+  2. Smoke test trên emulator với BE có `/invitations/me` (từ `3423481` trở lên).
+  3. Làm Google Sign-In khi nhóm có Web Client ID và SHA-1.
+
+### 06/12: chốt phạm vi mobile, gỡ 4 phần, thêm test (Claude Code)
+- Duy và Phong chốt qua Zalo ngày 06/12: mobile cho thành viên và khách, chỉ xem, tra cứu, tham gia. Form tạo/sửa/duyệt nặng để trên web.
+- Đã gỡ hẳn (UI, route, controller, hàm repository, model, endpoint, chuỗi, validator và phần test liên quan):
+  - Form thêm/sửa thành viên: `MemberFormScreen`, `MemberFormController`, route `members/new` và `members/:memberId/edit`.
+  - Thêm quan hệ: `AddRelationshipSheet`, `TreeGraphController.addRelationship`, `POST /family-trees/{id}/relationships`.
+  - Tạo dòng họ mới: thẻ tạo trên màn tham gia, `createClan`, `CreateClanInput`, `POST /clans`. Nhãn "Tham gia / Tạo dòng họ" đổi thành "Tham gia dòng họ" (`AppStrings.joinClan`).
+  - Chia sẻ hồ sơ công khai: `ProfileShareSheet`, `/members/{id}/profile-share`, `ApiConfig.webOrigin`.
+  - Menu ở màn cây chỉ còn "Thử lại", nên đổi thành nút `IconButton` (`AppAssets.refreshIcon`).
+  - Bản sao trước khi gỡ: `CAP/VietLineageMB-WIP-2026-12-06-truoc-go-pham-vi` (lib, test, docs, memory.md, git status lúc sao lưu).
+- Lỗi tìm thấy và đã sửa. Mỗi lỗi có test, test đỏ khi bỏ phần sửa:
+  - A. Nhận lời mời rồi quay về danh sách dòng họ, không thấy dòng họ vừa vào. Trang `/clans` sống suốt dưới màn tham gia và workspace, nên `PagedController` không tải lại. `ClanScreen` giờ tải lại mỗi lần được hiện lại.
+  - B. Đổi mật khẩu mà nhập sai mật khẩu hiện tại thì hiện "Thông tin đăng nhập không đúng hoặc phiên đã hết hạn.". BE trả 401 kèm `errorCode` `UNAUTHORIZED`; giờ báo "Mật khẩu hiện tại chưa đúng." và giữ phiên. 401 không có errorCode (token hết hạn) vẫn giữ câu cũ.
+  - C. Xác minh SĐT xong, hồ sơ hiện số đang gõ trong ô thay vì số đã nhận mã, trong khi BE gắn số đã gửi mã. `ProfileController` giờ nhớ số đã gửi mã; `verifyPhoneOtp(code)` bỏ tham số số điện thoại.
+  - D. Xác minh SĐT xong, hồ sơ hiện số như người dùng gõ (`0912345678`); mở lại app mới thấy dạng BE lưu (`+84912345678`). BE `44effb8` (`PhoneVerificationController.verifyOtp`) trả `ApiResponse<Void>`, không kèm hồ sơ. Giờ app đọc lại `GET /users/me` (`AccountRepository.fetchAccount`) sau khi xác minh. Đọc lại lỗi thì vẫn báo thành công và hiện số đã nhận mã (cách sửa C).
+- Test mới, 12 test:
+  - `test/account/profile_edit_password_test.dart` (8):
+    - Sửa tên thì AuthController và màn hồ sơ cập nhật theo.
+    - Sai mật khẩu hiện tại (401) báo rõ, không đăng xuất, không gửi lại.
+    - 401 khác vẫn báo câu phiên.
+    - Xác minh SĐT xong hiện số như BE lưu (`+84…`).
+    - Đọc lại hồ sơ lỗi thì hiện số đã nhận mã, dù ô số đã bị sửa sau khi gửi.
+    - `fetchAccount` đọc đúng `GET /users/me`.
+    - Ảnh đại diện PUT lên URL ký sẵn, không kèm Bearer.
+    - Từ chối vé upload đòi header Authorization.
+  - `test/clans/join_clan_flow_test.dart` (4):
+    - Nhận lời mời thì mở dòng họ đó, danh sách tải lại.
+    - Từ chối lời mời.
+    - Tra mã lỗi 404/403/409 qua repository thật.
+    - `GET /invitations/me` lỗi thì ô nhập mã vẫn dùng được (`listError` tách khỏi `actionError`).
+  - `test/support/stub_api.dart`: ApiClient đã đăng nhập, mọi request trả lời bằng interceptor.
+  - Sửa test cũ: `auth_flow_repository_test` thêm 403, 409 cho tra mã, nhận, từ chối và bỏ phần tạo dòng họ; `genealogy_repository_test`, `genealogy_screens_test` bỏ phần form, chia sẻ, quan hệ; `FakeAccountRepo` (trong `register_forgot_screens_test`) thêm `fetchAccount`.
+  - Widget test có Dio thật: không `await` lời gọi Dio ngay trong thân `testWidgets` (treo tới hết giờ). Bấm nút rồi `pumpAndSettle`.
+- Kiểm thật trên máy Duy (Flutter 3.44.1):
+  - Strict format 64 tệp Dart đổi: PASS.
+  - `flutter analyze`: chỉ còn 6 info `deprecated_member_use` đã biết.
+  - `flutter test`: 161/161 PASS (149 cũ + 12 mới).
+  - Phá thử từng logic được test, 13 lần: mỗi lần đúng test tương ứng đỏ. Tệp được trả lại và so bằng `cmp`.
+  - Build APK debug bằng lệnh của CI: PASS, không tải gì (lần cuối sau sửa D: 16 giây). APK không còn `MemberFormScreen`, `AddRelationshipSheet`, `ProfileShareSheet`, `createClan`. `android/gradle.properties` đã trả về sau mỗi lần build.
+- Chưa kiểm:
+  - Chọn ảnh thật bằng `image_picker` trên màn sửa hồ sơ.
+  - Chưa chạy emulator hay BE thật, chưa có CI 3.29.3.
+  - Tài khoản bị khoá mà đổi mật khẩu cũng nhận 401 `UNAUTHORIZED`, nên cũng thấy "Mật khẩu hiện tại chưa đúng." (giống web).
+
+### 06/12: ghép lên main, xem trên emulator, chia commit (Claude Code)
+- Ghép lên `main` `57a3a6a` (PR #15 của Phong làm lại giao diện). 4 tệp đụng nhau: `login_screen`, `profile_screen`, `family_trees_screen`, `memory.md`. Giữ giao diện của Phong, gắn chức năng của Duy (thông báo sau đổi mật khẩu/xác minh email, ảnh đại diện, các mục hồ sơ, mở cây). Bỏ một dòng `refreshIcon` bị trùng trong `AppAssets`.
+- Xem tận mắt trên emulator Pixel 6a với Docker BE `44effb8`, chỉ đọc (đăng nhập, đăng xuất, tìm, tra xưng hô là GET): đăng nhập, đăng ký, quên mật khẩu, chọn dòng họ, tham gia dòng họ, hồ sơ và 3 màn con, danh sách cây, sơ đồ, theo đời, tổ tiên, chi tiết thành viên, tư liệu, tìm thành viên, tra xưng hô.
+- Lỗi thấy khi xem và đã sửa:
+  - E. Chi tiết thành viên: chữ tab đang chọn cùng màu nền thanh tiêu đề (xanh `#012D1D`) nên không thấy. TabBar giờ chữ trắng, gạch vàng.
+  - F. Chip "Tổ tiên", "Hậu duệ" và độ sâu bấm không có tác dụng khi chưa chọn người trung tâm: BE chỉ lọc quanh `focusMemberId`, không có thì trả cả cây. Giờ khóa các chip đó kèm câu gợi ý, bỏ người trung tâm thì về "Toàn gia đình" (giống web `ApiTreePage`).
+  - G. Tra xưng hô lặp chữ khi BE trả mô tả trùng danh xưng ("cha" rồi "cha"): chỉ hiện mô tả khi khác danh xưng.
+  - H. Nhỏ: chip chế độ xem có vòng xám (dấu tích đè lên biểu tượng); "↔" hiện thành emoji, đổi thành "Đổi vai A và B"; nút làm mới ở màn cây ghi "Làm mới" thay vì "Thử lại"; câu báo nút Google bỏ chữ kỹ thuật (SHA-1, Web Client ID), ghi "đang hoàn thiện".
+- Test mới trong `test/genealogy/genealogy_screens_test.dart` (3): màu chữ tab, chip lọc chờ người trung tâm, không lặp mô tả xưng hô. Cả 3 đỏ trên bản cũ, xanh sau khi sửa.
+- Kiểm thật (Flutter 3.44.1): strict format 64 tệp PASS; `flutter analyze` chỉ còn 6 info đã biết; `flutter test` 181/181 PASS; build APK debug bằng lệnh CI PASS, cài lên emulator xem lại các chỗ đã sửa.
+- CI GitHub (Flutter 3.29.3) đã chạy đạt trên đúng phần code này: định dạng, analyze, test, build APK debug.
+- Chưa kiểm:
+  - Gửi đăng ký, mã OTP, nhận lời mời, lưu hồ sơ trên BE thật (đều ghi dữ liệu); đã có widget test.
+  - Danh sách "Lời mời dành cho bạn": Docker `44effb8` chưa có `GET /invitations/me` nên báo lỗi kèm nút thử lại, ô nhập mã vẫn dùng được. BE `main` `96fc04a` đã có API này.
+- Có sẵn từ trước, không thuộc phần này: logo `assets/brand/stitch-logo.png` là ảnh 24-bit có nền ô caro in sẵn (không có kênh trong suốt), web dùng đúng tệp đó. Cần ảnh logo nền trong suốt.
+- Commit: nhánh `feat/mobile-account-clan-tree` cắt từ `main` `57a3a6a`, 88 commit theo từng bước (dữ liệu, controller, màn hình, nối router, test, sửa lỗi sau khi xem trên emulator, bàn giao); commit cuối có code giống hệt bản đã qua CI và đã kiểm lại analyze, test, định dạng. Nhánh cũ `feat/mobile-account-family-tree` (11 commit, cùng nội dung) chờ Duy cho xóa. Không commit `pubspec.lock` và 2 dòng Flutter 3.44 tự thêm vào `android/gradle.properties`.
+- Bước tiếp theo:
+  1. Merge PR bằng "Create a merge commit" (không squash) để giữ từng commit.
+  2. Cập nhật Docker BE lên bản có `/invitations/me` rồi thử nhận lời mời bằng tài khoản thử.
+  3. Làm Google Sign-In khi nhóm có Web Client ID và SHA-1.
+
+## Tích hợp main vào bản sửa review — 2026-12-07
+- Nhánh fix/mobile-review, origin/main tại 446665e. Đã xử lý 11 tệp xung đột. Giữ deep link và điều hướng của main, trung tâm yêu cầu, nhóm/lọc thông báo theo dòng họ và lưới thích ứng. Giữ kiểm tra quyền AI, tìm kiếm có nút xóa, lọc đã đọc, làm mới hạn mức và xem ảnh album. APK vẫn chứa ảnh cây đa vì main dùng ảnh này.
+- Flutter 3.29.3: kiểm tra format theo phạm vi CI (282 tệp) đạt, analyze sạch, 203/203 test đạt, APK debug build thành công. Chưa kiểm thử trực tiếp trên thiết bị và BE. Kết quả tích hợp đã stage, chờ merge commit và push.

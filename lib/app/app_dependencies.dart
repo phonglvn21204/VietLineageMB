@@ -1,4 +1,13 @@
 import '../api_client/api_client.dart';
+import '../data/repositories/native_google_identity_provider.dart';
+import '../domain/repositories/account_repository.dart';
+import '../domain/repositories/auth_flow_repository.dart';
+import '../domain/repositories/genealogy_repository.dart';
+import '../domain/repositories/invitation_repository.dart';
+import '../data/repositories/rest_account_repository.dart';
+import '../data/repositories/rest_auth_flow_repository.dart';
+import '../data/repositories/rest_genealogy_repository.dart';
+import '../data/repositories/rest_invitation_repository.dart';
 import '../domain/repositories/event_media_repository.dart';
 import '../data/repositories/rest_event_media_repository.dart';
 import '../domain/repositories/finance_management_repository.dart';
@@ -16,6 +25,8 @@ import '../data/repositories/rest_donation_repository.dart';
 import '../domain/repositories/donation_repository.dart';
 import '../data/repositories/rest_member_tools_repository.dart';
 import '../domain/repositories/member_tools_repository.dart';
+import '../domain/repositories/request_center_repository.dart';
+import '../data/repositories/rest_request_center_repository.dart';
 import '../domain/repositories/guest_event_repository.dart';
 import '../data/repositories/rest_guest_event_repository.dart';
 import '../application/auth/auth_controller.dart';
@@ -30,10 +41,15 @@ class AppDependencies {
   AppDependencies({SessionStore? store, ClanSelectionStore? selectionStore})
       : clanSelection = selectionStore ?? const SecureClanSelectionStore() {
     api = ApiClient(store ?? SecureSessionStore());
-    auth = AuthController(RestAuthRepository(api));
+    authFlow = RestAuthFlowRepository(api);
+    auth = AuthController(RestAuthRepository(api),
+        authFlow: authFlow, googleProvider: NativeGoogleIdentityProvider());
+    account = RestAccountRepository(api);
+    invitations = RestInvitationRepository(api);
     api.onExpired = auth.expired;
     clans = RestClanRepository(api);
     trees = RestFamilyTreeRepository(api);
+    genealogy = RestGenealogyRepository(api);
     events = RestEventRepository(api);
     eventFeatures = RestEventFeatureRepository(api);
     memberTools = RestMemberToolsRepository(api);
@@ -44,6 +60,9 @@ class AppDependencies {
 
   final _financialGuard =
       FinancialIntentGuard(const SecureFinancialIntentStore());
+  RequestCenterRepository requests(int clanId) =>
+      RestRequestCenterRepository(api, clanId);
+
   DonationRepository donations(int clanId, int userId) =>
       RestDonationRepository(api, _financialGuard, clanId, userId);
 
@@ -68,8 +87,12 @@ class AppDependencies {
   late final ApiClient api;
   late final MemberToolsRepository memberTools;
   late final AuthController auth;
+  late final AuthFlowRepository authFlow;
+  late final AccountRepository account;
+  late final InvitationRepository invitations;
   late final ClanRepository clans;
   late final FamilyTreeRepository trees;
+  late final GenealogyRepository genealogy;
   late final EventRepository events;
   late final EventFeatureRepository eventFeatures;
   late final GuestEventRepository guestEvents;

@@ -20,7 +20,7 @@ class EventDateBadge extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: AppSizes.dateBadgeWidth),
       padding: const EdgeInsets.all(AppSizes.small),
       decoration: BoxDecoration(
-        color: AppColors.goldSoft,
+        color: AppColors.heritageRed,
         borderRadius: BorderRadius.circular(AppSizes.controlRadius),
       ),
       child: Column(
@@ -30,17 +30,17 @@ class EventDateBadge extends StatelessWidget {
             Text(
               parts[0],
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: AppColors.goldText,
+                    color: Colors.white,
                   ),
             ),
             Text(
               '${parts[1]}/${parts[2]}',
-              style: const TextStyle(color: AppColors.goldText),
+              style: const TextStyle(color: AppColors.goldSoft),
             ),
           ] else
             const Text(
               AppStrings.notScheduled,
-              style: TextStyle(color: AppColors.goldText),
+              style: TextStyle(color: AppColors.goldSoft),
             ),
         ],
       ),
@@ -124,48 +124,75 @@ class EventCard extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(AppSizes.medium),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                EventDateBadge(startTime: event.startTime),
-                const SizedBox(height: AppSizes.small),
-                Text(event.name, style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: AppSizes.small),
-                EventStatusLabels(event: event),
-                const SizedBox(height: AppSizes.gap),
-                Text(DateFormatter.eventTime(event.startTime) ??
-                    AppStrings.notScheduled),
-                if (event.endTime != null)
-                  Text(AppStrings.eventEnds(
-                      DateFormatter.eventTime(event.endTime) ??
-                          AppStrings.notScheduled)),
-                ...[
-                  const SizedBox(height: AppSizes.small),
-                  Row(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final horizontal =
+                    constraints.maxWidth >= AppSizes.bentoMinWidth * 2 &&
+                        MediaQuery.textScalerOf(context).scale(1) <=
+                            AppSizes.bentoTextScaleLimit &&
+                        event.startTime != null;
+                final badge = EventDateBadge(startTime: event.startTime);
+                final details = _details(context);
+                if (horizontal) {
+                  return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(AppAssets.locationIcon),
-                      const SizedBox(width: AppSizes.small),
-                      Expanded(
-                          child: Text(placeName ??
-                              (event.locationId == null
-                                  ? AppStrings.eventNoLocation
-                                  : AppStrings.eventLocationUnavailable))),
+                      badge,
+                      const SizedBox(width: AppSizes.gap),
+                      Expanded(child: details),
                     ],
-                  ),
-                ],
-                Wrap(spacing: AppSizes.small, children: [
-                  TextButton(
-                      onPressed: onTap,
-                      child: const Text(AppStrings.eventDetail)),
-                  if (onEdit != null)
-                    TextButton(
-                        onPressed: onEdit,
-                        child: const Text(AppStrings.editEvent)),
-                ]),
-              ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    badge,
+                    const SizedBox(height: AppSizes.gap),
+                    details,
+                  ],
+                );
+              },
             ),
           ),
         ),
+      );
+
+  Widget _details(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            event.name,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: AppSizes.small),
+          EventStatusLabels(event: event),
+          const SizedBox(height: AppSizes.gap),
+          Text(DateFormatter.eventTime(event.startTime) ??
+              AppStrings.notScheduled),
+          if (event.endTime != null)
+            Text(AppStrings.eventEnds(DateFormatter.eventTime(event.endTime) ??
+                AppStrings.notScheduled)),
+          const SizedBox(height: AppSizes.small),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(AppAssets.locationIcon, color: AppColors.goldText),
+              const SizedBox(width: AppSizes.small),
+              Expanded(
+                child: Text(placeName ??
+                    (event.locationId == null
+                        ? AppStrings.eventNoLocation
+                        : AppStrings.eventLocationUnavailable)),
+              ),
+            ],
+          ),
+          Wrap(spacing: AppSizes.small, children: [
+            TextButton(
+                onPressed: onTap, child: const Text(AppStrings.eventDetail)),
+            if (onEdit != null)
+              TextButton(
+                  onPressed: onEdit, child: const Text(AppStrings.editEvent)),
+          ]),
+        ],
       );
 }

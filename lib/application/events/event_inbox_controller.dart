@@ -1,4 +1,8 @@
 import '../../domain/models/event_detail.dart';
+import '../../domain/models/clan.dart';
+import '../../domain/models/page_data.dart';
+import '../../domain/repositories/clan_repository.dart';
+import '../../domain/utils/vietnamese_search.dart';
 import '../../domain/models/event_reminder.dart';
 import '../../domain/repositories/event_feature_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
@@ -7,11 +11,97 @@ import 'event_state.dart';
 
 /// Account-wide inbox; never infer a clan from the current workspace.
 class EventInboxController extends EventState {
-  EventInboxController(this.repository)
-      : pages = PagedController<EventNotice>(repository.inbox,
-            identity: (notice) => notice.id);
+  EventInboxController(this.repository, {this.clans}) {
+    pages = PagedController<EventNotice>(_fetch, identity: (item) => item.id);
+  }
   final EventFeatureRepository repository;
-  final PagedController<EventNotice> pages;
+  final ClanRepository? clans;
+  late final PagedController<EventNotice> pages;
+  final _events = <int, EventDetail?>{};
+  final _clans = <int, Clan>{};
+  int _lookupGeneration = 0;
+  bool lookupFailed = false;
+
+  List<Clan> get availableClans => List.unmodifiable(_clans.values);
+  EventDetail? eventFor(EventNotice notice) => _events[notice.eventId];
+  String? clanName(EventNotice notice) =>
+      _clans[eventFor(notice)?.clanId]?.name;
+  String titleFor(EventNotice notice) =>
+      eventFor(notice)?.name ??
+      (notice.title.trim() == 'Event reminder'
+          ? AppStrings.genericReminder
+          : notice.title);
+  bool matches(EventNotice notice,
+      {required String query, required String filter, required int clanId}) {
+    final event = eventFor(notice);
+    return (clanId == 0 || event?.clanId == clanId) &&
+        (filter.isEmpty ||
+            (switch (filter) {
+              'unread' => notice.status == 'SENT',
+              'read' => notice.status == 'READ',
+              _ => event?.type == filter,
+            })) &&
+        foldVietnamese(titleFor(notice)).contains(foldVietnamese(query.trim()));
+  }
+
+  int get unreadCount =>
+      pages.items.where((notice) => notice.status == 'SENT').length;
+
+  Future<PageData<EventNotice>> _fetch(int page) async {
+    if (page == 0) {
+      _lookupGeneration++;
+      _events.clear();
+      _clans.clear();
+      lookupFailed = false;
+    }
+    final generation = _lookupGeneration;
+    bool current() => active && generation == _lookupGeneration;
+    final result = await repository.inbox(page);
+    // Resolve only loaded notices; never label an unknown event as belonging
+    // to the currently selected workspace. Production resolver rechecks scope.
+    if (clans != null) {
+      for (final notice in result.items) {
+        if (!current()) return result;
+        if (_events.containsKey(notice.eventId)) continue;
+        try {
+          final event = await repository.resolveNotice(notice.eventId);
+          if (!current()) return result;
+          if (event == null) {
+            lookupFailed = true;
+            _events[notice.eventId] = null;
+            continue;
+          }
+          var clan = _clans[event.clanId];
+          clan ??= await clans!.clan(event.clanId);
+          if (!current()) return result;
+          if (clan.id != event.clanId) {
+            lookupFailed = true;
+            continue;
+          }
+          _clans[clan.id] = clan;
+          _events[notice.eventId] = event;
+        } catch (_) {
+          if (current()) lookupFailed = true;
+        }
+      }
+    }
+    return result;
+  }
+
+  Future<void> readLoaded() => run(() async {
+        final ids = pages.items
+            .where((item) => item.status == 'SENT')
+            .map((item) => item.id)
+            .toList();
+        try {
+          for (final id in ids) {
+            if (!active) return;
+            await repository.markRead(id);
+          }
+        } finally {
+          if (active) await pages.refresh();
+        }
+      });
   List<EventPreference> preferences = const [];
   bool preferencesLoading = false;
   String? preferencesError;

@@ -5,6 +5,7 @@ abstract final class AppStrings {
   static const appName = 'VietLineage';
   static const tagline = 'Gìn giữ cội nguồn, kết nối thế hệ';
   static const welcomeBack = 'Chào mừng trở về';
+  static const homeWelcome = 'Chào mừng đến với VietLineage';
   static const loginIntro = 'Đăng nhập để tiếp nối câu chuyện dòng họ.';
   static const openClan = 'Mở dòng họ';
   static const activeClan = 'Dòng họ đang xem';
@@ -348,6 +349,11 @@ abstract final class AppStrings {
   static const financeManage = 'Quản lý thu chi';
   static const financeCreatePlan = 'Lập dự toán';
   static const financeEditPlan = 'Sửa dự toán';
+  static const financeReviseBudget = 'Điều chỉnh dự toán đã duyệt';
+  static const financeCollectionDeadline = 'Hạn đóng thu (giờ Việt Nam)';
+  static const financeClearDeadline = 'Bỏ hạn đóng thu';
+  static const financeDeadlineUnset = 'Chưa đặt hạn đóng thu';
+  static const financeDeadlineFormat = 'Hạn đóng thu (yyyy-MM-ddTHH:mm:ss)';
   static const financeOwnerCash = 'Phiếu thu tiền mặt';
   static const financeCreateCash = 'Lập phiếu thu';
   static const financeCreateExpense = 'Lập khoản chi';
@@ -595,6 +601,7 @@ abstract final class AppStrings {
       };
   static const donationSummary = 'Tổng ghi nhận';
   static const donationNotices = 'Thông báo đóng góp';
+  static const donationManagement = 'Quản lý đóng góp';
   static const donationLedger = 'Sổ đóng góp dòng họ';
   static const donationOwnerPending = 'Toàn dòng họ chờ xác nhận (số đăng ký)';
   static const donationDonorUnknown = 'Chưa có tên người đóng góp';
@@ -629,6 +636,19 @@ abstract final class AppStrings {
   static const donationNotBankBalance =
       'Số ghi nhận trong sổ, không phải số dư ngân hàng.';
   static const donationCreate = 'Tạo khoản đóng góp';
+  static const donationQuickAdd = 'Thêm đóng góp';
+  static const donationSelectCampaign = 'Chọn đợt đang tiếp nhận đóng góp';
+  static const donationNoOpenCampaign =
+      'Chưa có đợt đang mở và có tài khoản quỹ hợp lệ.';
+  static const storageOriginBlocked =
+      'Địa chỉ kho lưu trữ chưa được phép trong cấu hình ứng dụng. Hãy kiểm tra STORAGE_ALLOWED_ORIGINS.';
+  static const storageTicketExpired =
+      'Liên kết tải ảnh đã hết hạn. Hãy chọn lại ảnh để lấy liên kết mới.';
+  static const storageTicketRejected =
+      'Kho lưu trữ từ chối liên kết đã ký. Hãy thử lại với liên kết mới hoặc kiểm tra cấu hình kho.';
+  static const storageNetworkFailed =
+      'Không kết nối được kho lưu trữ. Hãy kiểm tra mạng và địa chỉ kho.';
+  static const graphFitAll = 'Thu vừa toàn bộ sơ đồ';
   static const donationAmountVnd = 'Số tiền (VND)';
   static const donationAmountInvalid =
       'Nhập số nguyên từ 1 đến 999.999.999.999 đồng.';
@@ -819,6 +839,10 @@ abstract final class AppStrings {
       };
   static String reportReason(String code) => switch (code) {
         'CONTENT_INACCURACY' => 'Nội dung chưa chính xác',
+        'PROFILE_INACCURACY' => 'Thông tin hồ sơ chưa chính xác',
+        'DUPLICATE_PROFILE' => 'Hồ sơ trùng lặp',
+        'RELATIONSHIP_INACCURACY' => 'Quan hệ chưa chính xác',
+        'INVALID_RELATIONSHIP' => 'Quan hệ không hợp lệ',
         'PRIVACY_CONCERN' => 'Vấn đề quyền riêng tư',
         'INAPPROPRIATE_CONTENT' => 'Nội dung không phù hợp',
         _ => 'Lý do khác',
@@ -836,11 +860,91 @@ abstract final class AppStrings {
   static const feedbackTracking =
       'Theo dõi ý kiến bạn đã gửi và kết quả xử lý.';
   static const feedbackMine = 'Phản ánh của tôi';
+  static const feedbackClan = 'Phản ánh về dòng họ';
+  static const feedbackTwoWays = 'Hai cách góp ý, hai luồng xử lý rõ ràng';
+  static const feedbackTwoWaysHelp =
+      'Phản ánh: báo thông tin cần kiểm tra, không tự sửa hồ sơ. Đề xuất chỉnh sửa: gia phả chỉ cập nhật khi quản trị viên duyệt.';
+  static const feedbackWaiting = 'Ý kiến đang chờ';
+  static const feedbackResolved = 'Đã có kết quả';
+  static const feedbackSearch = 'Tìm theo tên hồ sơ hoặc nội dung...';
+  static const feedbackAllStatuses = 'Tất cả trạng thái';
+  static const feedbackNoMatch = 'Không có yêu cầu phù hợp.';
+  static const feedbackNoProposals = 'Bạn chưa có đề xuất chỉnh sửa.';
+  static const feedbackNoClanReports = 'Chưa có phản ánh về dòng họ.';
+  static const feedbackRedacted =
+      'Nội dung không khả dụng theo quyền hiện tại.';
+  static const feedbackResultsIncomplete =
+      'Một số dữ liệu chưa tải được. Số lượng chưa đầy đủ.';
+  static const feedbackTree = 'Cây gia phả';
+  static const feedbackAllTrees = 'Tất cả cây gia phả';
+  static const feedbackMemberReport = 'Phản ánh hồ sơ';
+  static const feedbackRelationshipReport = 'Phản ánh quan hệ';
+  static const feedbackChooseRelation = 'Chọn quan hệ cần phản ánh';
+  static const feedbackProposalTitle = 'Đề xuất chỉnh sửa hồ sơ';
+  static const feedbackProposalSent =
+      'Đã gửi đề xuất, chờ quản trị viên duyệt.';
+  static const feedbackProposalNoChange = 'Hãy thay đổi ít nhất một nội dung.';
+  static const feedbackCurrentValue = 'Hiện tại';
+  static const feedbackProposedValue = 'Đề xuất';
+  static const feedbackProposalReason = 'Lý do đề xuất';
+  static const feedbackProposalPendingHelp =
+      'Chỉ gửi đề xuất. Hồ sơ hiện tại không bị thay đổi.';
+  static const feedbackProposalHistoricalHelp =
+      'Nội dung được đề xuất; API không trả bản gốc lịch sử.';
+  static const feedbackSelectReason = 'Chọn lý do';
+  static const feedbackPreviewChanges = 'Kiểm tra thay đổi trước khi gửi';
+  static const feedbackSubmitProposal = 'Gửi đề xuất';
+  static const feedbackRequired = 'Thông tin bắt buộc hoặc vượt giới hạn.';
+  static const feedbackSubmitUncertain =
+      'Chưa xác định được yêu cầu đã ghi nhận hay chưa. Kiểm tra danh sách trước khi gửi lại.';
+  static const feedbackProposalNotAvailable =
+      'Không thể gửi đề xuất cho hồ sơ này.';
+  static String feedbackProposalNumber(int id) => 'Đề xuất #$id';
+  static String feedbackMemberTarget(String name) => 'Hồ sơ: $name';
+  static String feedbackRelationTarget(String from, String to) => '$from – $to';
+  static String feedbackTargetType(String type) => switch (type) {
+        'CLAN_WEBSITE' => 'Trang dòng họ',
+        'FAMILY_MEMBER' => 'Hồ sơ thành viên',
+        'FAMILY_RELATIONSHIP' => 'Quan hệ gia phả',
+        'POST' => 'Bài viết',
+        _ => memberUnknown,
+      };
+  static String feedbackProposalStatus(String status) => switch (status) {
+        'PENDING' => 'Chờ duyệt',
+        'APPROVED' => 'Đã duyệt',
+        'REJECTED' => 'Từ chối',
+        'CANCELLED' => 'Đã hủy',
+        'DRAFT' => 'Bản nháp',
+        _ => unknownStatus,
+      };
+  static String feedbackField(String name) => switch (name) {
+        'fullName' => fullName,
+        'hometown' => memberHometown,
+        'biography' => memberBiography,
+        _ => memberPersonalInfo,
+      };
   static const feedbackProposals = 'Đề xuất chỉnh sửa';
   static const feedbackProposalHelp =
       'Gửi đề xuất từ hồ sơ thành viên khi chức năng được kết nối.';
   static const feedbackPreview = 'Soạn phản ánh';
-  static const notificationSearch = 'Tìm thông báo';
+  static const notificationSearch = 'Tìm theo tên sự kiện...';
+  static const notificationAllClans = 'Tất cả dòng họ';
+  static const notificationNewest = 'Mới nhất trước';
+  static const notificationOldest = 'Cũ nhất trước';
+  static const notificationMarkLoaded = 'Đánh dấu thông báo đã tải là đã đọc';
+  static const notificationMarkAll = 'Đánh dấu tất cả đã đọc';
+  static const notificationEmptyTitle = 'Bạn chưa có thông báo';
+  static const notificationEmptyHint =
+      'Lời nhắc sự kiện của dòng họ sẽ xuất hiện ở đây khi tới lịch.';
+  static const notificationViewCalendar = 'Xem lịch sự kiện';
+  static const notificationLookupFailed =
+      'Một số sự kiện không còn truy cập được hoặc chưa tải được thông tin. Hãy làm mới.';
+  static const notificationPartial =
+      'Chỉ đếm và lọc thông báo đã tải. Tải thêm để xem các kết quả còn lại.';
+  static String notificationCount(String label, int count, bool complete) =>
+      '$label ($count${complete ? '' : '+'})';
+  static String notificationShown(int shown, int total) =>
+      'Hiển thị $shown trong $total thông báo đã tải';
   static const notificationAll = 'Tất cả';
   static const notificationUnread = 'Chưa đọc';
   static const notificationNoMatch = 'Không có thông báo phù hợp.';
@@ -989,6 +1093,248 @@ abstract final class AppStrings {
         'CANCELLED' => cancelled,
         _ => unknownStatus,
       };
+
+  // Nhóm 1: Tài khoản, OTP, Quên/Đổi mật khẩu, Hồ sơ & Tham gia dòng họ
+  static const register = 'Đăng ký tài khoản';
+  static const registerSubtitle =
+      'Tạo tài khoản VietLineage để kết nối với dòng họ và gìn giữ gia phả.';
+  static const registerAction = 'Tạo tài khoản';
+  static const registerConflict =
+      'Không thể đăng ký với thông tin này. Hãy thử đăng nhập, xác minh email hoặc khôi phục mật khẩu.';
+  static const emailServiceUnavailable =
+      'Dịch vụ gửi email tạm thời không khả dụng. Vui lòng thử lại sau.';
+  static const emailOtpRejected =
+      'Mã OTP không hợp lệ, đã hết hạn hoặc đã được sử dụng. Hãy kiểm tra email và yêu cầu mã mới.';
+  static const resetTokenRejected =
+      'Phiên đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Hãy yêu cầu mã OTP mới.';
+  static const otpRequestAccepted =
+      'Nếu email hợp lệ và đủ điều kiện, mã OTP sẽ được gửi. Hãy kiểm tra hộp thư và thư rác.';
+  static const reportTargetUnavailable =
+      'Không thể phản ánh trang dòng họ này. Trang có thể chưa tồn tại, chưa được công bố hoặc bạn không có quyền truy cập.';
+  static const avatarUrlTooLong =
+      'Đường dẫn ảnh đại diện vượt giới hạn 255 ký tự của hệ thống.';
+  static const avatarPickFailed =
+      'Không thể đọc ảnh đã chọn. Hãy thử chọn lại ảnh khác.';
+  static const noAccountPrompt = 'Chưa có tài khoản? Đăng ký ngay';
+  static const hasAccountPrompt = 'Đã có tài khoản? Đăng nhập';
+  static const fullName = 'Họ và tên';
+  static const phoneOptional = 'Số điện thoại (tùy chọn)';
+  static const phoneLabel = 'Số điện thoại';
+  static const confirmPassword = 'Nhập lại mật khẩu';
+  static const newPassword = 'Mật khẩu mới';
+  static const currentPassword = 'Mật khẩu hiện tại';
+  static const currentPasswordIncorrect = 'Mật khẩu hiện tại chưa đúng.';
+  static const confirmNewPassword = 'Nhập lại mật khẩu mới';
+  static const requiredFullName = 'Nhập họ và tên (từ 2 đến 100 ký tự).';
+  static const invalidPhone = 'Nhập số điện thoại hợp lệ (9–15 chữ số).';
+  static const weakPassword =
+      'Mật khẩu cần 8–100 ký tự, gồm chữ hoa, chữ thường và chữ số.';
+  static const passwordMismatch = 'Mật khẩu nhập lại chưa khớp.';
+  static const passwordSameAsCurrent =
+      'Mật khẩu mới phải khác mật khẩu hiện tại.';
+  static const passwordRulesHint =
+      'Từ 8–100 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số.';
+  static const verifyEmailTitle = 'Xác minh email';
+  static String verifyEmailIntro(String email) =>
+      'Nhập mã OTP 6 chữ số đã gửi tới $email để kích hoạt tài khoản.';
+  static const otpCodeLabel = 'Mã xác minh OTP (6 số)';
+  static const invalidOtp = 'Nhập đúng mã OTP gồm 6 chữ số.';
+  static const verifyNow = 'Xác minh ngay';
+  static const resendOtp = 'Gửi lại mã OTP';
+  static String resendOtpIn(int seconds) => 'Gửi lại sau ${seconds}s';
+  static const otpSentAgain = 'Đã gửi lại mã OTP mới tới email của bạn.';
+  static const emailVerifiedSuccess =
+      'Xác minh email thành công. Bạn có thể đăng nhập ngay.';
+  static const forgotPassword = 'Quên mật khẩu?';
+  static const forgotPasswordTitle = 'Khôi phục mật khẩu';
+  static const forgotPasswordEmailHint =
+      'Nhập email tài khoản để nhận mã OTP đặt lại mật khẩu.';
+  static const sendResetOtp = 'Gửi mã xác minh';
+  static const resetOtpStepHint =
+      'Nhập mã OTP 6 chữ số nếu bạn nhận được email xác minh.';
+  static const verifyResetOtp = 'Xác nhận mã OTP';
+  static const resetPasswordStepHint =
+      'Đặt mật khẩu mới cho tài khoản của bạn.';
+  static const resetPasswordAction = 'Đặt lại mật khẩu';
+  static const resetPasswordSuccess =
+      'Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.';
+  static const passwordChangedRelogin =
+      'Đổi mật khẩu thành công. Vui lòng đăng nhập lại trên thiết bị này.';
+  static const googleLoginLabel = 'Tiếp tục với Google';
+  static const googleLoginNotice =
+      'Google chưa được cấu hình cho bản cài đặt này. Hãy đăng nhập bằng email và mật khẩu.';
+  static const googleSignInFailed =
+      'Không thể đăng nhập Google. Kiểm tra kết nối và cấu hình tài khoản rồi thử lại.';
+  static const googleLinkRequired =
+      'Email đã có tài khoản VietLineage. Nhập mật khẩu hiện tại để liên kết tài khoản Google.';
+  static const googleLinkFailed =
+      'Không thể liên kết tài khoản Google. Kiểm tra mật khẩu hoặc tài khoản liên kết hiện tại.';
+  static const googleLinkAction = 'Liên kết Google';
+  static const googleLinkPassword = 'Mật khẩu VietLineage hiện tại';
+  static const editProfile = 'Chỉnh sửa hồ sơ';
+  static const changePasswordTitle = 'Đổi mật khẩu';
+  static const changePasswordNotice =
+      'Sau khi đổi mật khẩu, mọi thiết bị đang đăng nhập sẽ được đăng xuất để bảo vệ tài khoản.';
+  static const saveProfile = 'Lưu thay đổi';
+  static const profileUpdated = 'Đã cập nhật thông tin tài khoản.';
+  static const changeAvatar = 'Đổi ảnh đại diện';
+  static const removeAvatar = 'Gỡ ảnh';
+  static const avatarInvalidPhoto = 'Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.';
+  static const emailVerifiedBadge = 'Email đã xác minh';
+  static const emailUnverifiedBadge = 'Email chưa xác minh';
+  static const phoneVerifiedBadge = 'SĐT đã xác minh';
+  static const phoneUnverifiedBadge = 'SĐT chưa xác minh';
+  static const verifyPhoneTitle = 'Xác minh số điện thoại';
+  static const verifyPhoneHint =
+      'Nhận mã SMS 6 chữ số để gắn và xác minh số điện thoại cho tài khoản.';
+  static const sendPhoneOtp = 'Gửi mã SMS';
+  static const confirmPhoneOtp = 'Xác nhận số điện thoại';
+  static const phoneOtpSent = 'Đã gửi mã SMS xác minh. Kiểm tra tin nhắn.';
+  static const phoneVerifiedSuccess = 'Đã xác minh số điện thoại thành công.';
+  static const phoneVerificationUnavailable =
+      'Dịch vụ gửi tin nhắn SMS xác minh chưa được kích hoạt trên máy chủ.';
+  static const phoneAlreadyUsed =
+      'Số điện thoại này đã được xác minh cho một tài khoản khác.';
+  static const accountSecuritySection = 'Bảo mật & thông tin';
+  static const notUpdated = 'Chưa cập nhật';
+  static const joinClan = 'Tham gia dòng họ';
+  static const joinByInviteTitle = 'Tham gia bằng mã mời';
+  static const joinByInviteHint =
+      'Nhập mã mời do Chủ dòng họ gửi tới email của bạn.';
+  static const inviteCodeLabel = 'Mã mời dòng họ';
+  static const invalidInviteCode = 'Nhập mã mời hợp lệ (6–32 ký tự chữ/số).';
+  static const lookupInvite = 'Kiểm tra mã mời';
+  static const acceptInvite = 'Chấp nhận lời mời';
+  static const declineInvite = 'Từ chối';
+  static const myPendingInvitations = 'Lời mời dành cho bạn';
+  static const noPendingInvitations = 'Hiện chưa có lời mời nào đang chờ.';
+  static String inviteClanLabel(int clanId) => 'Dòng họ #$clanId';
+  static String inviteCodeDisplay(String code) => 'Mã mời: $code';
+  static const inviteCodeNotFound =
+      'Không tìm thấy lời mời với mã này. Hãy kiểm tra lại từng ký tự.';
+  static const inviteNotForAccount =
+      'Lời mời này không dành cho tài khoản hiện tại.';
+  static const inviteAlreadyHandled =
+      'Bạn đã thuộc dòng họ này hoặc lời mời đã được xử lý/hết hạn.';
+  static const inviteDeclined = 'Đã từ chối lời mời.';
+  static const inviteAccepted = 'Đã tham gia dòng họ thành công.';
+  static String invitationStatus(String value) => switch (value) {
+        'PENDING' => 'Đang chờ phản hồi',
+        'ACCEPTED' => 'Đã tham gia',
+        'DECLINED' => 'Đã từ chối',
+        'EXPIRED' => 'Đã hết hạn',
+        'CANCELLED' => 'Đã thu hồi',
+        _ => unknownStatus,
+      };
+
+  // Nhóm 2: Cây gia phả, Thành viên, Xưng hô, Tư liệu & Chia sẻ hồ sơ
+  static const openFamilyTreeHint = 'Nhấn để mở sơ đồ gia phả & tra cứu';
+  static const graphModeDiagram = 'Sơ đồ cây';
+  static const graphModeList = 'Theo đời';
+  static const graphDirectionFamily = 'Toàn gia đình';
+  static const graphDirectionAncestors = 'Tổ tiên';
+  static const graphDirectionDescendants = 'Hậu duệ';
+  static const graphDepthLabel = 'Độ sâu hiển thị';
+  static const graphScopeHint =
+      'Chạm vào một người, chọn "Đặt làm trung tâm" để xem tổ tiên hoặc hậu duệ.';
+  static String graphDepthValue(int depth) => '$depth đời';
+  static String generationTitle(int generation) => 'Đời $generation';
+  static String generationCount(int count) => '$count thành viên';
+  static String treeMemberCount(int nodes, int edges) =>
+      '$nodes thành viên · $edges liên kết';
+  static const emptyTreeGraph =
+      'Cây gia phả này chưa có thành viên nào để hiển thị.';
+  static const graphLimitNotice =
+      'Sơ đồ đang hiển thị một phần phạm vi để tối ưu hiệu năng. Hãy chọn người trung tâm hoặc tăng độ sâu.';
+  static const focusOnMember = 'Đặt làm trung tâm';
+  static const clearFocusMember = 'Xem toàn cây';
+  static const viewMemberDetail = 'Xem hồ sơ chi tiết';
+  static const zoomInTooltip = 'Phóng to';
+  static const zoomOutTooltip = 'Thu nhỏ';
+  static const resetZoomTooltip = 'Căn giữa sơ đồ';
+  static const searchMembersTitle = 'Tìm thành viên gia phả';
+  static const searchMembersHint = 'Nhập tên, tên thường gọi hoặc quê quán';
+  static const searchMembersEmpty =
+      'Không tìm thấy thành viên nào phù hợp trong cây gia phả này.';
+  static const searchMembersStart =
+      'Nhập tên hoặc chọn bộ lọc để tra cứu thành viên trong cây gia phả.';
+  static const filterAll = 'Tất cả';
+  static const genderLabel = 'Giới tính';
+  static const genderMale = 'Nam';
+  static const genderFemale = 'Nữ';
+  static const genderOther = 'Khác';
+  static const genderUnknown = 'Chưa rõ';
+  static String genderDisplay(String? value) => switch (value) {
+        'MALE' => genderMale,
+        'FEMALE' => genderFemale,
+        'OTHER' => genderOther,
+        _ => genderUnknown,
+      };
+  static const lifeAlive = 'Còn sống';
+  static const lifeDeceased = 'Đã mất';
+  static const lifeMissing = 'Mất tích';
+  static const lifeUnknown = 'Chưa rõ';
+  static String lifeStatusDisplay(String? value) => switch (value) {
+        'ALIVE' => lifeAlive,
+        'DECEASED' => lifeDeceased,
+        'MISSING' => lifeMissing,
+        _ => lifeUnknown,
+      };
+  static const visibilityLabel = 'Quyền hiển thị';
+  static const visibilityMembersOnly = 'Thành viên dòng họ';
+  static const visibilityRestricted = 'Giới hạn (Quản trị)';
+  static String visibilityDisplay(String? value) => switch (value) {
+        'RESTRICTED' => visibilityRestricted,
+        _ => visibilityMembersOnly,
+      };
+  static const memberDetailTitle = 'Hồ sơ thành viên';
+  static const memberTabOverview = 'Thông tin';
+  static const memberTabEvidence = 'Tư liệu';
+  static const memberPersonalInfo = 'Thông tin cá nhân';
+  static const memberFamilyLinks = 'Quan hệ gia đình';
+  static const memberParents = 'Cha / Mẹ';
+  static const memberPartners = 'Vợ / Chồng / Bạn đời';
+  static const memberChildren = 'Con cái';
+  static const memberNoLinks = 'Chưa ghi nhận liên kết trong sơ đồ hiện tại.';
+  static const memberBirthDate = 'Ngày sinh';
+  static const memberDeathDate = 'Ngày mất';
+  static const memberDeathAnniversary = 'Ngày giỗ';
+  static const memberHometown = 'Quê quán';
+  static const memberBiography = 'Tiểu sử';
+  static const memberOtherNames = 'Tên gọi khác';
+  static const memberArchivedBadge = 'Hồ sơ đã lưu trữ';
+  static const memberUnknownNameBadge = 'Chưa rõ họ tên';
+  static const selectMemberPrompt = 'Chọn thành viên';
+  static const kinshipTitle = 'Tra cứu xưng hô';
+  static const kinshipSubtitle =
+      'Chọn hai thành viên trong cây gia phả để tính cách xưng hô chuẩn vùng miền.';
+  static const kinshipPersonA = 'Người thứ nhất (A)';
+  static const kinshipPersonB = 'Người thứ hai (B)';
+  static const kinshipSwap = 'Đổi vai A và B';
+  static const kinshipVocabularyLabel = 'Vùng miền xưng hô';
+  static const kinshipNorth = 'Miền Bắc';
+  static const kinshipCentral = 'Miền Trung';
+  static const kinshipSouth = 'Miền Nam';
+  static const kinshipJuniorLabel = 'Xưng hô bề dưới';
+  static const kinshipChau = 'Cháu';
+  static const kinshipCon = 'Con';
+  static const kinshipLookupAction = 'Tra cứu xưng hô';
+  static const kinshipSamePerson =
+      'Hãy chọn hai thành viên khác nhau để tra cứu.';
+  static const kinshipNeedBoth = 'Hãy chọn đủ cả hai thành viên.';
+  static String kinshipCallsLine(String a, String b) => '$a gọi $b là:';
+  static const kinshipNoRelation =
+      'Không tìm thấy đường liên hệ huyết thống hoặc hôn nhân giữa hai thành viên này.';
+  static const kinshipPathTitle = 'Chuỗi liên hệ';
+  static const kinshipMissingFacts = 'Thông tin còn thiếu để xác định rõ hơn:';
+  static String kinshipMissingFact(String fact) => '• $fact';
+  static const evidenceEmpty = 'Thành viên này chưa có tư liệu nguồn đính kèm.';
+  static const evidenceOpenLink = 'Mở liên kết nguồn';
+  static const evidenceDownloadFile = 'Mở tệp đính kèm';
+  static const evidenceOpeningFile = 'Đang lấy liên kết tải an toàn...';
+  static const evidenceOpenFailed =
+      'Không mở được liên kết tư liệu trên thiết bị này.';
+  static const evidenceVerifiedFile = 'Có tệp xác thực';
 }
 
 String displayError(Object error) =>

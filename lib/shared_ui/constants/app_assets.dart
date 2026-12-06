@@ -6,6 +6,8 @@ abstract final class AppAssets {
   // Secondary Web vector reference; the primary logo remains brandLogo.
   static const brandLogoVectorReference = 'assets/brand/logo.svg';
   static const fontFamily = 'Be Vietnam Pro';
+  static const banyanIllustration =
+      'assets/website-themes/shared/banyan-engraving.png';
   static const notificationsIcon = Icons.notifications_outlined;
   static const filterIcon = Icons.tune;
   static const clockIcon = Icons.schedule;
@@ -42,4 +44,22 @@ abstract final class AppAssets {
   static const ceremonyPhoto03 = 'assets/heritage/ceremony-03.jpg';
 
   static const backIcon = Icons.arrow_back;
+  static const phoneIcon = Icons.phone_outlined;
+  static const keyIcon = Icons.vpn_key_outlined;
+  static const editIcon = Icons.edit_outlined;
+  static const addIcon = Icons.add;
+  static const addCircleIcon = Icons.add_circle_outline;
+  static const verifiedIcon = Icons.verified_outlined;
+  static const cameraIcon = Icons.camera_alt_outlined;
+  static const kinshipIcon = Icons.compare_arrows;
+  static const evidenceIcon = Icons.description_outlined;
+  static const zoomInIcon = Icons.zoom_in;
+  static const zoomOutIcon = Icons.zoom_out;
+  static const fitScreenIcon = Icons.fit_screen_outlined;
+  static const listIcon = Icons.format_list_bulleted;
+  static const checkIcon = Icons.check_circle_outline;
+  static const closeIcon = Icons.close;
+  static const swapIcon = Icons.swap_horiz;
+  static const deleteIcon = Icons.delete_outline;
+  static const openExternalIcon = Icons.open_in_new;
 }

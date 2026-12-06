@@ -201,15 +201,47 @@ class RestMemberToolsRepository implements MemberToolsRepository {
     );
   }
 
+  /// An owner can report their existing draft website; members must be able
+  /// to read the published content. Both reads are authorized by the server.
+  /// Submission still independently checks scope and eligibility.
   @override
-  Future<ReportReceipt> submit(int clanId, WebsiteReport input) async =>
-      _receipt(jsonObject(await api.post(ApiEndpoints.clanReports(clanId), {
+  Future<void> checkReportTarget(int clanId) async {
+    try {
+      jsonObject(await api.get(ApiEndpoints.clanWebsite(clanId)));
+      return;
+    } on ApiError catch (error) {
+      if (error.status != 403 && error.status != 404) rethrow;
+    }
+    try {
+      jsonObject(await api.get(ApiEndpoints.clanWebsiteContent(clanId)));
+    } on ApiError catch (error) {
+      if (error.status == 403 || error.status == 404) {
+        throw ApiError(AppStrings.reportTargetUnavailable,
+            status: error.status, code: error.code);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ReportReceipt> submit(int clanId, WebsiteReport input) async {
+    try {
+      return _receipt(
+          jsonObject(await api.post(ApiEndpoints.clanReports(clanId), {
         'requestId': input.requestId,
         'target': {'type': 'CLAN_WEBSITE'},
         'reasonCode': input.reason.code,
         'description': input.description,
         'concernsOwner': input.concernsOwner,
       })));
+    } on ApiError catch (error) {
+      if (error.status == 404) {
+        throw ApiError(AppStrings.reportTargetUnavailable,
+            status: error.status, code: error.code);
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<bool> canRestore(int clanId) async =>
