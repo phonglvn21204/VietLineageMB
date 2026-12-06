@@ -564,3 +564,7 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Chưa có Flutter SDK trong môi trường này; format/analyze/test/build và smoke chưa được xác minh. PR #24 đã merge, cần PR mới cho commit tiếp theo.
 
 - Bổ sung widget tests điều hướng owner, chuyển tab từ quyết toán và nhãn tiền mặt riêng cho member. Thêm generation guard cho refresh timeline; không tạo dự toán trực tiếp từ tab sai; vẫn giữ strict CI. Chưa thực thi test tại môi trường này.
+
+## Chuẩn hóa format cho PR #23 — 2026-12-07
+- Job 146192707730 ở head 0bc29f6 báo lệch format tại app_router.dart, event_detail_screen.dart và event_finance_screen.dart. Chạy Dart 3.7.2 để định dạng lại đúng ba file.
+- Kiểm tra format theo CI: 303 file đạt. Flutter analyze sạch, 238/238 test đạt. Worktree không có Android runner để build APK local.

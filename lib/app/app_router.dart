@@ -569,8 +569,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                         final clanId = _clanId(state);
                         final eventId = _eventId(state);
                         final userId = auth.account!.id;
-                        final report = dependencies.eventFinance(
-                            clanId, eventId, userId);
+                        final report =
+                            dependencies.eventFinance(clanId, eventId, userId);
                         if (owner) {
                           return FinanceManagementScreen(
                             clanId: clanId,
