@@ -1026,7 +1026,10 @@ abstract final class AppStrings {
   static const googleLoginLabel = 'Tiếp tục với Google';
   static const googleLoginNotice =
       'Đăng nhập Google yêu cầu cấu hình chứng chỉ Android SHA-1 và Web Client ID của máy chủ.';
+  static const profileUpdated = 'Đã cập nhật thông tin tài khoản.';
   static const avatarInvalidPhoto = 'Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.';
+  static const phoneOtpSent = 'Đã gửi mã SMS xác minh. Kiểm tra tin nhắn.';
+  static const phoneVerifiedSuccess = 'Đã xác minh số điện thoại thành công.';
   static const phoneVerificationUnavailable =
       'Dịch vụ gửi tin nhắn SMS xác minh chưa được kích hoạt trên máy chủ.';
   static const phoneAlreadyUsed =
