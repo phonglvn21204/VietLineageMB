@@ -76,4 +76,5 @@ abstract final class AppAssets {
   static const zoomInIcon = Icons.zoom_in;
   static const zoomOutIcon = Icons.zoom_out;
   static const fitScreenIcon = Icons.fit_screen_outlined;
+  static const listIcon = Icons.format_list_bulleted;
 }

@@ -101,4 +101,36 @@ abstract final class AppRoutes {
   static String eventEdit(int clanId, int eventId) =>
       '${eventDetail(clanId, eventId)}/$eventEditChild';
   static String eventInbox(int clanId) => notifications;
+
+  // Nhóm 2: Cây gia phả
+  static const treeIdParam = 'treeId';
+  static const memberIdParam = 'memberId';
+  static const focusMemberParam = 'focus';
+  static const fromMemberParam = 'from';
+  static const treeDetailChild = 'trees/:treeId';
+  static const treeSearchChild = 'search';
+  static const treeKinshipChild = 'kinship';
+  static const treeMemberDetailChild = 'members/:memberId';
+
+  static String familyTree(int clanId, int treeId, {int? focusMemberId}) {
+    final base = '${workspace(clanId)}/trees/$treeId';
+    if (focusMemberId == null) {
+      return base;
+    }
+    return '$base?$focusMemberParam=$focusMemberId';
+  }
+
+  static String treeSearch(int clanId, int treeId) =>
+      '${workspace(clanId)}/trees/$treeId/$treeSearchChild';
+
+  static String treeKinship(int clanId, int treeId, {int? fromMemberId}) {
+    final base = '${workspace(clanId)}/trees/$treeId/$treeKinshipChild';
+    if (fromMemberId == null) {
+      return base;
+    }
+    return '$base?$fromMemberParam=$fromMemberId';
+  }
+
+  static String memberDetail(int clanId, int treeId, int memberId) =>
+      '${workspace(clanId)}/trees/$treeId/members/$memberId';
 }

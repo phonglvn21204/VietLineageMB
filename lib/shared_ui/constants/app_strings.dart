@@ -1087,13 +1087,28 @@ abstract final class AppStrings {
       };
 
   // Nhóm 2: Cây gia phả, Thành viên, Xưng hô, Tư liệu & Chia sẻ hồ sơ
+  static const graphModeDiagram = 'Sơ đồ cây';
+  static const graphModeList = 'Theo đời';
+  static const graphDirectionFamily = 'Toàn gia đình';
+  static const graphDirectionAncestors = 'Tổ tiên';
+  static const graphDirectionDescendants = 'Hậu duệ';
+  static const graphDepthLabel = 'Độ sâu hiển thị';
+  static String graphDepthValue(int depth) => '$depth đời';
   static String generationTitle(int generation) => 'Đời $generation';
   static String generationCount(int count) => '$count thành viên';
+  static String treeMemberCount(int nodes, int edges) =>
+      '$nodes thành viên · $edges liên kết';
+  static const emptyTreeGraph =
+      'Cây gia phả này chưa có thành viên nào để hiển thị.';
+  static const graphLimitNotice =
+      'Sơ đồ đang hiển thị một phần phạm vi để tối ưu hiệu năng. Hãy chọn người trung tâm hoặc tăng độ sâu.';
   static const focusOnMember = 'Đặt làm trung tâm';
+  static const clearFocusMember = 'Xem toàn cây';
   static const viewMemberDetail = 'Xem hồ sơ chi tiết';
   static const zoomInTooltip = 'Phóng to';
   static const zoomOutTooltip = 'Thu nhỏ';
   static const resetZoomTooltip = 'Căn giữa sơ đồ';
+  static const searchMembersTitle = 'Tìm thành viên gia phả';
   static const genderLabel = 'Giới tính';
   static const genderMale = 'Nam';
   static const genderFemale = 'Nữ';
