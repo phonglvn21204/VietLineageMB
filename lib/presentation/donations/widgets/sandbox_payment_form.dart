@@ -78,7 +78,8 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
 
   Future<void> _submit() async {
     if (_busy || _submitted || !_controller.active || widget.expired ||
-        widget.unavailable || _state?.paymentReady != true || _error != null) {
+        widget.unavailable || _state?.paymentReady != true || _error != null ||
+        _controller.donation?.version != widget.version) {
       return;
     }
     final sender = _sender.text.trim();
@@ -140,6 +141,7 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
     }
     final attempt = state?.attempts.firstOrNull;
     final blocked = _submitted || attempt != null;
+    final stale = _controller.donation?.version != widget.version;
     return AppSection(
       title: AppStrings.sandboxQuickPayment,
       children: [
@@ -151,6 +153,8 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
           const Text(AppStrings.sandboxAwaiting)
         else if (widget.expired)
           const Text(AppStrings.sandboxExpired)
+        else if (stale)
+          const Text(AppStrings.donationReviewVersion)
         else if (state?.paymentReady == true) ...[
           TextField(
             controller: _sender,
@@ -177,7 +181,7 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
           Text(message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
         if (_busy)
           const LinearProgressIndicator(),
-        if (blocked || _error != null || state?.paymentReady != true)
+        if (blocked || stale || _error != null || state?.paymentReady != true)
           OutlinedButton(
             onPressed: _busy ? null : () => _load(checkDonation: true),
             child: const Text(AppStrings.sandboxCheckStatus),
