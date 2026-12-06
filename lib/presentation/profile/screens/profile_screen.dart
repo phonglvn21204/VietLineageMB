@@ -138,6 +138,14 @@ class ProfileScreen extends StatelessWidget {
                 onTap: () =>
                     GoRouter.maybeOf(context)?.push(AppRoutes.phoneVerify),
               ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(AppAssets.clanIcon),
+                title: const Text(AppStrings.joinClan),
+                trailing: const Icon(AppAssets.nextIcon),
+                onTap: () =>
+                    GoRouter.maybeOf(context)?.push(AppRoutes.joinClan),
+              ),
             ],
           ),
         ),
