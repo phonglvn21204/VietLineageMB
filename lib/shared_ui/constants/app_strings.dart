@@ -1007,6 +1007,7 @@ abstract final class AppStrings {
   static const otpSentAgain = 'Đã gửi lại mã OTP mới tới email của bạn.';
   static const emailVerifiedSuccess =
       'Xác minh email thành công. Bạn có thể đăng nhập ngay.';
+  static const forgotPassword = 'Quên mật khẩu?';
   static const forgotPasswordTitle = 'Khôi phục mật khẩu';
   static const forgotPasswordEmailHint =
       'Nhập email tài khoản để nhận mã OTP đặt lại mật khẩu.';
