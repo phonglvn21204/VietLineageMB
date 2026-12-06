@@ -986,6 +986,7 @@ abstract final class AppStrings {
   static const hasAccountPrompt = 'Đã có tài khoản? Đăng nhập';
   static const fullName = 'Họ và tên';
   static const phoneOptional = 'Số điện thoại (tùy chọn)';
+  static const phoneLabel = 'Số điện thoại';
   static const confirmPassword = 'Nhập lại mật khẩu';
   static const newPassword = 'Mật khẩu mới';
   static const currentPassword = 'Mật khẩu hiện tại';
@@ -1038,6 +1039,11 @@ abstract final class AppStrings {
   static const changeAvatar = 'Đổi ảnh đại diện';
   static const removeAvatar = 'Gỡ ảnh';
   static const avatarInvalidPhoto = 'Chọn ảnh JPG, PNG hoặc WebP dưới 5 MB.';
+  static const verifyPhoneTitle = 'Xác minh số điện thoại';
+  static const verifyPhoneHint =
+      'Nhận mã SMS 6 chữ số để gắn và xác minh số điện thoại cho tài khoản.';
+  static const sendPhoneOtp = 'Gửi mã SMS';
+  static const confirmPhoneOtp = 'Xác nhận số điện thoại';
   static const phoneOtpSent = 'Đã gửi mã SMS xác minh. Kiểm tra tin nhắn.';
   static const phoneVerifiedSuccess = 'Đã xác minh số điện thoại thành công.';
   static const phoneVerificationUnavailable =
