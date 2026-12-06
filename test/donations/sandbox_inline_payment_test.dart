@@ -27,39 +27,54 @@ class _PaymentRepo extends FakeSandboxRepository {
     ownerReads++;
     return false;
   }
+
   @override
   Future<PageData<RefundRequest>> refunds(int id, int page) async {
     refundReads++;
     return const PageData([], last: true);
   }
+
   @override
   Future<PageData<DonationEntry>> history(int id, int page) async =>
       const PageData([], last: true);
   @override
-  Future<DonationInstructions> instructions(int id) async => DonationInstructions(
-    snapshotId: 1, bankSource: 'Test', accountNumber: '0000123456',
-    holderName: 'Test', verificationBasis: 'SANDBOX', paymentCode: 'TEST001',
-    transferContent: 'TEST001', amount: current.declaredAmount,
-    qrUri: Uri.parse('https://example.invalid/qr.png'),
-    expiresAt: DateTime.now().add(Duration(minutes: expired ? -1 : 30)),
-  );
+  Future<DonationInstructions> instructions(int id) async =>
+      DonationInstructions(
+        snapshotId: 1,
+        bankSource: 'Test',
+        accountNumber: '0000123456',
+        holderName: 'Test',
+        verificationBasis: 'SANDBOX',
+        paymentCode: 'TEST001',
+        transferContent: 'TEST001',
+        amount: current.declaredAmount,
+        qrUri: Uri.parse('https://example.invalid/qr.png'),
+        expiresAt: DateTime.now().add(Duration(minutes: expired ? -1 : 30)),
+      );
   @override
   Future<SandboxState> sandboxPayment(Donation value) async {
     capabilityReads++;
-    if (failLookup) throw const DonationWriteFailure(DonationWriteProblem.rejected);
+    if (failLookup) {
+      throw const DonationWriteFailure(DonationWriteProblem.rejected);
+    }
     return SandboxState(enabled: enabled, attempts: List.of(attempts));
   }
+
   @override
   Future<void> simulatePayment(Donation value, String sender) async {
     senders.add(sender);
     versions.add(value.version);
-    if (uncertain) throw const DonationWriteFailure(DonationWriteProblem.unresolved);
-    attempts.add(SandboxAttempt(id: 1, amount: value.declaredAmount, status: 'SUBMITTED'));
+    if (uncertain) {
+      throw const DonationWriteFailure(DonationWriteProblem.unresolved);
+    }
+    attempts.add(SandboxAttempt(
+        id: 1, amount: value.declaredAmount, status: 'SUBMITTED'));
   }
 }
 
 Future<void> _open(WidgetTester tester, _PaymentRepo repo) async {
-  await tester.pumpWidget(MaterialApp(home: DonationDetailScreen(repository: repo, id: 8)));
+  await tester.pumpWidget(
+      MaterialApp(home: DonationDetailScreen(repository: repo, id: 8)));
   await tester.pumpAndSettle();
 }
 
@@ -72,7 +87,8 @@ Future<void> _tap(WidgetTester tester, String text) async {
 }
 
 Future<void> _enter(WidgetTester tester, String sender) async {
-  final field = find.descendant(of: find.byType(SandboxPaymentForm), matching: find.byType(TextField));
+  final field = find.descendant(
+      of: find.byType(SandboxPaymentForm), matching: find.byType(TextField));
   await tester.ensureVisible(field);
   await tester.pumpAndSettle();
   await tester.enterText(field, sender);
@@ -80,13 +96,16 @@ Future<void> _enter(WidgetTester tester, String sender) async {
 }
 
 void main() {
-  testWidgets('donor sends from detail below QR; no refund or owner calls', (tester) async {
+  testWidgets('donor sends from detail below QR; no refund or owner calls',
+      (tester) async {
     final repo = _PaymentRepo();
     await _open(tester, repo);
     expect(find.byType(PaymentInstructions), findsOneWidget);
     expect(find.text(AppStrings.sandboxQuickPayment), findsOneWidget);
-    expect(tester.getTopLeft(find.byType(SandboxPaymentForm)).dy,
-      greaterThanOrEqualTo(tester.getBottomLeft(find.byType(PaymentInstructions)).dy));
+    expect(
+        tester.getTopLeft(find.byType(SandboxPaymentForm)).dy,
+        greaterThanOrEqualTo(
+            tester.getBottomLeft(find.byType(PaymentInstructions)).dy));
     await _enter(tester, '123');
     await _tap(tester, AppStrings.sandboxQuickSubmit);
     expect(find.text(AppStrings.sandboxSenderInvalid), findsOneWidget);
@@ -132,7 +151,8 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('existing attempt or uncertain request blocks duplicate send', (tester) async {
+  testWidgets('existing attempt or uncertain request blocks duplicate send',
+      (tester) async {
     final repo = _PaymentRepo()..uncertain = true;
     await _open(tester, repo);
     await _enter(tester, '0000123456');
@@ -144,7 +164,9 @@ void main() {
     expect(repo.senders, hasLength(1));
     expect(find.text(AppStrings.sandboxQuickSubmit), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
-    final existing = _PaymentRepo()..attempts.add(const SandboxAttempt(id: 1, amount: 100, status: 'UNKNOWN'));
+    final existing = _PaymentRepo()
+      ..attempts
+          .add(const SandboxAttempt(id: 1, amount: 100, status: 'UNKNOWN'));
     await _open(tester, existing);
     expect(find.text(AppStrings.sandboxAwaiting), findsOneWidget);
     expect(find.text(AppStrings.sandboxQuickSubmit), findsNothing);
@@ -152,7 +174,8 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('capability error is retryable without allowing a payment', (tester) async {
+  testWidgets('capability error is retryable without allowing a payment',
+      (tester) async {
     final repo = _PaymentRepo()..failLookup = true;
     await _open(tester, repo);
     expect(find.text(AppStrings.sandboxQuickSubmit), findsNothing);

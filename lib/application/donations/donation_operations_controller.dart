@@ -10,7 +10,8 @@ import '../../shared_ui/constants/app_strings.dart';
 import '../common/paged_controller.dart';
 
 class DonationOperationsController extends ChangeNotifier {
-  DonationOperationsController(this.repository, this.id, {this.paymentOnly = false}) {
+  DonationOperationsController(this.repository, this.id,
+      {this.paymentOnly = false}) {
     refunds = PagedController(_refundPage);
   }
   final DonationRepository repository;

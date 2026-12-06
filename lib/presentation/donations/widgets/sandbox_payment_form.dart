@@ -32,7 +32,8 @@ class SandboxPaymentForm extends StatefulWidget {
 
 class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
   late final _controller = DonationOperationsController(
-      widget.repository, widget.donationId, paymentOnly: true);
+      widget.repository, widget.donationId,
+      paymentOnly: true);
   final _sender = TextEditingController();
   SandboxState? _state;
   bool _busy = false, _submitted = false;
@@ -77,8 +78,13 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
   }
 
   Future<void> _submit() async {
-    if (_busy || _submitted || !_controller.active || widget.expired ||
-        widget.unavailable || _state?.paymentReady != true || _error != null ||
+    if (_busy ||
+        _submitted ||
+        !_controller.active ||
+        widget.expired ||
+        widget.unavailable ||
+        _state?.paymentReady != true ||
+        _error != null ||
         _controller.donation?.version != widget.version) {
       return;
     }
@@ -147,8 +153,7 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
       children: [
         const Text(AppStrings.sandboxNotice),
         const SizedBox(height: AppSizes.gap),
-        if (attempt != null)
-          Text(AppStrings.sandboxStatus(attempt.status)),
+        if (attempt != null) Text(AppStrings.sandboxStatus(attempt.status)),
         if (blocked)
           const Text(AppStrings.sandboxAwaiting)
         else if (widget.expired)
@@ -164,7 +169,8 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
             maxLength: 32,
             autocorrect: false,
             enableSuggestions: false,
-            decoration: const InputDecoration(labelText: AppStrings.sandboxSender),
+            decoration:
+                const InputDecoration(labelText: AppStrings.sandboxSender),
             onChanged: (_) {
               if (_error != null) setState(() => _error = null);
             },
@@ -172,15 +178,16 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
           const Text(AppStrings.sandboxQuickHint),
           const SizedBox(height: AppSizes.gap),
           FilledButton(
-            onPressed: _busy || widget.unavailable || _error != null ? null : _submit,
+            onPressed:
+                _busy || widget.unavailable || _error != null ? null : _submit,
             child: const Text(AppStrings.sandboxQuickSubmit),
           ),
         ] else if (!_busy)
           const Text(AppStrings.sandboxUnavailable),
         if (_error case final message?)
-          Text(message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        if (_busy)
-          const LinearProgressIndicator(),
+          Text(message,
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        if (_busy) const LinearProgressIndicator(),
         if (blocked || stale || _error != null || state?.paymentReady != true)
           OutlinedButton(
             onPressed: _busy ? null : () => _load(checkDonation: true),

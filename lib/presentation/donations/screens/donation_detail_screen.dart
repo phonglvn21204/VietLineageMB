@@ -135,7 +135,11 @@ class _DonationDetailScreenState extends State<DonationDetailScreen>
                         controller.instructions != null &&
                         widget.repository is DonationSandboxRepository)
                       SandboxPaymentForm(
-                        key: ValueKey((donation.clanId, donation.id, widget.repository.userId)),
+                        key: ValueKey((
+                          donation.clanId,
+                          donation.id,
+                          widget.repository.userId
+                        )),
                         repository: widget.repository,
                         donationId: donation.id,
                         version: donation.version,
