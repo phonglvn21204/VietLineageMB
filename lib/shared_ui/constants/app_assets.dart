@@ -73,8 +73,12 @@ abstract final class AppAssets {
   static const verifiedIcon = Icons.verified_outlined;
   static const cameraIcon = Icons.camera_alt_outlined;
   static const kinshipIcon = Icons.compare_arrows;
+  static const evidenceIcon = Icons.description_outlined;
   static const zoomInIcon = Icons.zoom_in;
   static const zoomOutIcon = Icons.zoom_out;
   static const fitScreenIcon = Icons.fit_screen_outlined;
   static const listIcon = Icons.format_list_bulleted;
+  static const checkIcon = Icons.check_circle_outline;
+  static const deleteIcon = Icons.delete_outline;
+  static const openExternalIcon = Icons.open_in_new;
 }

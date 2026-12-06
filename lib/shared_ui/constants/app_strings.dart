@@ -1136,10 +1136,23 @@ abstract final class AppStrings {
         'MISSING' => lifeMissing,
         _ => lifeUnknown,
       };
+  static const visibilityMembersOnly = 'Thành viên dòng họ';
+  static const visibilityRestricted = 'Giới hạn (Quản trị)';
+  static String visibilityDisplay(String? value) => switch (value) {
+        'RESTRICTED' => visibilityRestricted,
+        _ => visibilityMembersOnly,
+      };
   static const memberParents = 'Cha / Mẹ';
   static const memberPartners = 'Vợ / Chồng / Bạn đời';
   static const memberChildren = 'Con cái';
   static const kinshipTitle = 'Tra cứu xưng hô';
+  static const evidenceEmpty = 'Thành viên này chưa có tư liệu nguồn đính kèm.';
+  static const evidenceOpenLink = 'Mở liên kết nguồn';
+  static const evidenceDownloadFile = 'Mở tệp đính kèm';
+  static const evidenceOpeningFile = 'Đang lấy liên kết tải an toàn...';
+  static const evidenceOpenFailed =
+      'Không mở được liên kết tư liệu trên thiết bị này.';
+  static const evidenceVerifiedFile = 'Có tệp xác thực';
 }
 
 String displayError(Object error) =>
