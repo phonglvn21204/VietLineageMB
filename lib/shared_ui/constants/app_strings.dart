@@ -1085,6 +1085,12 @@ abstract final class AppStrings {
         'CANCELLED' => 'Đã thu hồi',
         _ => unknownStatus,
       };
+
+  // Nhóm 2: Cây gia phả, Thành viên, Xưng hô, Tư liệu & Chia sẻ hồ sơ
+  static String generationTitle(int generation) => 'Đời $generation';
+  static const zoomInTooltip = 'Phóng to';
+  static const zoomOutTooltip = 'Thu nhỏ';
+  static const resetZoomTooltip = 'Căn giữa sơ đồ';
 }
 
 String displayError(Object error) =>
