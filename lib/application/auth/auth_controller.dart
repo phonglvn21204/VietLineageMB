@@ -76,6 +76,23 @@ class AuthController extends ChangeNotifier {
     _notify();
   }
 
+  Future<void> completePasswordChanged() async {
+    if (_disposed) {
+      return;
+    }
+    try {
+      await repository.logout();
+    } catch (_) {
+      // Server already invalidated every session on password change.
+    } finally {
+      _account = null;
+      _status = SessionStatus.signedOut;
+      _error = null;
+      _logoutWarning = null;
+      _notify();
+    }
+  }
+
   void expired() {
     if (_disposed) return;
     _account = null;
