@@ -223,7 +223,7 @@ class DonationOperationsController extends ChangeNotifier {
       throw const AppFailure(AppStrings.sandboxUnavailable);
     }
     final amount = request == null ? null : DonationInput.parseAmount(input);
-    if ((request == null && !RegExp(r'^[0-9]{6,32}$').hasMatch(input)) ||
+    if ((request == null && input.isNotEmpty) ||
         (request != null && amount == null)) {
       throw const AppFailure(AppStrings.badRequest);
     }

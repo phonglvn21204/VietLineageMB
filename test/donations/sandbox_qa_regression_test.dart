@@ -110,13 +110,13 @@ void main() {
         api, FinancialIntentGuard(MemoryIntentStore()), 7, 5);
     final value = donation(status: 'PENDING');
     expect((await repo.sandboxPayment(value)).enabled, isTrue);
-    await repo.simulatePayment(value, '12345678');
+    await repo.simulatePayment(value, '');
     expect(requests.last.method, 'POST');
     expect(requests.last.data,
-        {'expectedVersion': 3, 'senderAccountNumber': '12345678'});
+        {'expectedVersion': 3});
     environment = 'LIVE';
     expect((await repo.sandboxPayment(value)).enabled, isFalse);
-    await expectLater(repo.simulatePayment(value, '12345678'),
+    await expectLater(repo.simulatePayment(value, ''),
         throwsA(isA<DonationWriteFailure>()));
     expect(requests.where((item) => item.method == 'POST').length, 1);
     expect(requests.every((item) => item.path.endsWith('/sandbox-payments')),

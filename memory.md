@@ -1,5 +1,9 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
+## SePay Sandbox payment (2026-12-07)
+
+- Nhánh feat/sepay-sandbox-payment-simplification, BE cf49ff9: bỏ ô nhập sender trong form dưới QR và dialog; POST chỉ expectedVersion, giữ guard/replay và hoàn tiền. Hiển thị Sandbox, số tiền thử và credit, không trừ tiền thật. Test cập nhật, chưa xác minh format/analyze/test/build; không merge main.
+
 ## Gói dịch vụ (2026-12-07)
 
 - Nhánh `fix/mobile-full-integration-qa` đồng bộ main `953f72a` sau PR #21. BE `277302f`, Web `b0fe691`. Thêm màn gói dịch vụ theo clan: gói hiệu lực, hạn mức, catalog, lịch sử 20 đơn, mua/gia hạn, hủy đơn/cancel cuối kỳ, thông tin chuyển khoản hoặc VNPay qua allowlist. Giá và trạng thái từ BE, dùng FinancialIntentGuard, không tự ghi nhận PAID. Owner được kiểm tra qua usage, member chỉ xem gói/catalog. Chưa nghiệm thu thanh toán thật. Sửa hai fixture date picker fail từ PR #21, không đổi logic ngày giờ. CI chưa xác nhận.

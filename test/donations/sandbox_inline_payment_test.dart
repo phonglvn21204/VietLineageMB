@@ -86,15 +86,6 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _enter(WidgetTester tester, String sender) async {
-  final field = find.descendant(
-      of: find.byType(SandboxPaymentForm), matching: find.byType(TextField));
-  await tester.ensureVisible(field);
-  await tester.pumpAndSettle();
-  await tester.enterText(field, sender);
-  await tester.pumpAndSettle();
-}
-
 void main() {
   testWidgets('donor sends from detail below QR; no refund or owner calls',
       (tester) async {
@@ -106,13 +97,10 @@ void main() {
         tester.getTopLeft(find.byType(SandboxPaymentForm)).dy,
         greaterThanOrEqualTo(
             tester.getBottomLeft(find.byType(PaymentInstructions)).dy));
-    await _enter(tester, '123');
+    expect(find.descendant(of: find.byType(SandboxPaymentForm), matching: find.byType(TextField)), findsNothing);
+    expect(find.text(AppStrings.sandboxBadge), findsOneWidget);
     await _tap(tester, AppStrings.sandboxQuickSubmit);
-    expect(find.text(AppStrings.sandboxSenderInvalid), findsOneWidget);
-    expect(repo.senders, isEmpty);
-    await _enter(tester, '0000123456');
-    await _tap(tester, AppStrings.sandboxQuickSubmit);
-    expect(repo.senders, ['0000123456']);
+    expect(repo.senders, ['']);
     expect(repo.versions, [3]);
     expect(find.text(AppStrings.sandboxAwaiting), findsOneWidget);
     expect(find.text(AppStrings.sandboxQuickSubmit), findsNothing);
@@ -155,7 +143,6 @@ void main() {
       (tester) async {
     final repo = _PaymentRepo()..uncertain = true;
     await _open(tester, repo);
-    await _enter(tester, '0000123456');
     await _tap(tester, AppStrings.sandboxQuickSubmit);
     expect(find.text(AppStrings.sandboxAwaiting), findsOneWidget);
     expect(find.text(AppStrings.sandboxQuickSubmit), findsNothing);

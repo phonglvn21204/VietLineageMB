@@ -82,3 +82,8 @@ BE local được kiểm tra ở commit `21889c2`. Script `scripts/Start-LocalDe
 
 ### Donation notification targets (coordinated branch feat/donation-notification-deep-links)
 - The existing inbox/count/read routes remain account-wide. Financial notices carry donationId and optionally clanId, refundRequestId or issueId derived from the journal. CAMPAIGN_OPENED carries clanId and campaignId instead of donationId. Validate positive IDs and re-read the target with the authenticated scoped repository; never infer permission from the notice. Legacy server notices with only donationId remain supported. Unread polling is foreground-only. Pending CI and live verification.
+
+
+### Sandbox payment (2026-12-07)
+
+POST `/donations/{id}/sandbox-payments` sends `{"expectedVersion":0}` only (Idempotency-Key unchanged). BE branch commit cf49ff9 accepts missing legacy sender. Only donor, enabled SANDBOX, pending intent. No real money; IPN/reconciliation remains authoritative. Refund request destination unchanged.

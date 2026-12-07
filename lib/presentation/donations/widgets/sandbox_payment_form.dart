@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../application/donations/donation_operations_controller.dart';
 import '../../../domain/models/donation_sandbox.dart';
@@ -7,6 +6,7 @@ import '../../../domain/repositories/donation_repository.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/app_section.dart';
+import 'donation_amount.dart';
 
 /// Inline donor-only entry point; the repository remains the authority for
 /// environment, version and idempotency. No simulated balance changes here.
@@ -16,13 +16,14 @@ class SandboxPaymentForm extends StatefulWidget {
     required this.repository,
     required this.donationId,
     required this.version,
+    required this.amount,
     required this.expired,
     required this.unavailable,
     required this.onCheck,
   });
 
   final DonationRepository repository;
-  final int donationId, version;
+  final int donationId, version, amount;
   final bool expired, unavailable;
   final Future<void> Function() onCheck;
 
@@ -34,7 +35,6 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
   late final _controller = DonationOperationsController(
       widget.repository, widget.donationId,
       paymentOnly: true);
-  final _sender = TextEditingController();
   SandboxState? _state;
   bool _busy = false, _submitted = false;
   String? _error;
@@ -88,11 +88,6 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
         _controller.donation?.version != widget.version) {
       return;
     }
-    final sender = _sender.text.trim();
-    if (!RegExp(r'^[0-9]{6,32}$').hasMatch(sender)) {
-      setState(() => _error = AppStrings.sandboxSenderInvalid);
-      return;
-    }
     setState(() {
       _busy = true;
       _error = null;
@@ -102,12 +97,11 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
     });
     String? problem;
     try {
-      await _controller.simulateSandbox(sender);
+      await _controller.simulateSandbox('');
     } catch (cause) {
       problem = displayError(cause);
     }
     if (!mounted || !_controller.active) return;
-    _sender.clear();
     try {
       final state = await _controller.sandboxState();
       if (mounted && _controller.active) {
@@ -128,7 +122,6 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
 
   @override
   void dispose() {
-    _sender.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -151,7 +144,25 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
     return AppSection(
       title: AppStrings.sandboxQuickPayment,
       children: [
+        const Text(AppStrings.sandboxBadge),
         const Text(AppStrings.sandboxNotice),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSizes.medium),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DonationAmount(
+                    label: AppStrings.sandboxTestAmount,
+                    amount: widget.amount),
+                const Divider(),
+                const Text(AppStrings.sandboxTransactionType),
+                Text(AppStrings.sandboxCredit,
+                    style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: AppSizes.gap),
         if (attempt != null) Text(AppStrings.sandboxStatus(attempt.status)),
         if (blocked)
@@ -161,27 +172,13 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
         else if (stale)
           const Text(AppStrings.donationReviewVersion)
         else if (state?.paymentReady == true) ...[
-          TextField(
-            controller: _sender,
-            enabled: !_busy && !widget.unavailable,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            maxLength: 32,
-            autocorrect: false,
-            enableSuggestions: false,
-            decoration:
-                const InputDecoration(labelText: AppStrings.sandboxSender),
-            onChanged: (_) {
-              if (_error != null) setState(() => _error = null);
-            },
-          ),
-          const Text(AppStrings.sandboxQuickHint),
           const SizedBox(height: AppSizes.gap),
           FilledButton(
             onPressed:
                 _busy || widget.unavailable || _error != null ? null : _submit,
             child: const Text(AppStrings.sandboxQuickSubmit),
           ),
+          const Text(AppStrings.sandboxQuickHint),
         ] else if (!_busy)
           const Text(AppStrings.sandboxUnavailable),
         if (_error case final message?)

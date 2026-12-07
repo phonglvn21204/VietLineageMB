@@ -335,11 +335,16 @@ abstract final class AppStrings {
   static const refundNoTransfers = 'Chưa có lần hoàn tiền được ghi nhận.';
   static const refundRecordedTransfer = 'Đã ghi nhận hoàn tiền';
   static const financeSandboxLabel = 'Đối soát tự động';
-  static const sandboxPayment = 'Chuyển khoản nhanh bằng số tài khoản';
-  static const sandboxQuickPayment = 'Chuyển khoản nhanh bằng số tài khoản';
+  static const sandboxBadge = 'SEPAY SANDBOX';
+  static const sandboxTestAmount = 'Số tiền thử nghiệm';
+  static const sandboxTransactionType = 'Loại giao dịch';
+  static const sandboxCredit = 'Tiền vào (Credit)';
+  static const sandboxRefundNotice = 'Mô phỏng tiền ra qua SePay Sandbox. Không chuyển tiền thật tới tài khoản nhận hoàn.';
+  static const sandboxPayment = 'Mô phỏng thanh toán';
+  static const sandboxQuickPayment = 'Mô phỏng thanh toán';
   static const sandboxQuickHint =
-      'Nhập số tài khoản nguồn (6–32 chữ số, ví dụ 0000123456). Số tiền, tài khoản nhận và mã đóng góp giữ nguyên như trên.';
-  static const sandboxQuickSubmit = 'Gửi giao dịch chuyển khoản';
+      'Chờ SePay xác nhận và đối soát tự động.';
+  static const sandboxQuickSubmit = 'Mô phỏng giao dịch';
   static const sandboxChecking = 'Đang kiểm tra cổng chuyển khoản…';
   static const sandboxCheckStatus = 'Kiểm tra trạng thái giao dịch';
   static const sandboxExpired =
@@ -350,7 +355,7 @@ abstract final class AppStrings {
       'Số tài khoản người chuyển phải gồm 6–32 chữ số.';
   static const sandboxRefund = 'Hoàn tiền tự động';
   static const sandboxNotice =
-      'Nhập số tài khoản nguồn để gửi yêu cầu chuyển khoản và đối soát tự động.';
+      'Tạo giao dịch thử nghiệm qua SePay. Không trừ tiền thật.';
   static const sandboxUnavailable =
       'Chức năng chuyển khoản tự động hiện chưa khả dụng.';
   static const sandboxSender = 'Số tài khoản người chuyển';
