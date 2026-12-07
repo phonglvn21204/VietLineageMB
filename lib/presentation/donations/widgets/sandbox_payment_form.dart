@@ -159,7 +159,8 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
                 const Divider(),
                 const Text(AppStrings.sandboxTransactionType),
                 Text(AppStrings.sandboxCredit,
-                    style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary)),
               ],
             ),
           ),

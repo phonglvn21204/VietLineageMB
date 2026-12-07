@@ -24,11 +24,7 @@ class DonationOperationsController extends ChangeNotifier {
   bool sandboxEnabled = false, sandboxPaymentEnabled = false;
   final _manualAllowed = <(int, int), bool>{};
   ({Donation donation, RefundRequest? request})? _sandboxReview;
-  ({
-    Donation donation,
-    RefundRequest? request,
-    int? amount
-  })? _sandboxPending;
+  ({Donation donation, RefundRequest? request, int? amount})? _sandboxPending;
   bool get sandboxUncertain => _sandboxPending != null;
   DonationSandboxRepository? get _sandbox {
     final source = repository;
@@ -230,8 +226,7 @@ class DonationOperationsController extends ChangeNotifier {
     }
     final previous = _sandboxPending;
     if (previous != null &&
-        (previous.request?.id != request?.id ||
-            previous.amount != amount)) {
+        (previous.request?.id != request?.id || previous.amount != amount)) {
       throw const AppFailure(AppStrings.donationUncertain);
     }
     busy = true;
@@ -259,11 +254,7 @@ class DonationOperationsController extends ChangeNotifier {
             message: AppStrings.conflict);
       }
       final intent = previous ??
-          (
-            donation: fresh.donation,
-            request: fresh.request,
-            amount: amount
-          );
+          (donation: fresh.donation, request: fresh.request, amount: amount);
       // Only exact, explicitly requested replay retains old versions.
       _sandboxPending = intent;
       if (intent.request == null) {

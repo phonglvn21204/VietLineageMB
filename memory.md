@@ -2,7 +2,7 @@
 
 ## SePay Sandbox payment (2026-12-07)
 
-- Nhánh feat/sepay-sandbox-payment-simplification, BE cf49ff9: bỏ ô nhập sender trong form dưới QR và dialog; POST chỉ expectedVersion, giữ guard/replay và hoàn tiền. Hiển thị Sandbox, số tiền thử và credit, không trừ tiền thật. Test cập nhật, chưa xác minh format/analyze/test/build; không merge main.
+- Nhánh feat/sepay-sandbox-payment-simplification, BE cf49ff9: bỏ ô nhập sender trong form dưới QR và dialog; POST chỉ expectedVersion, giữ guard/replay và hoàn tiền. Hiển thị Sandbox, số tiền thử và credit, không trừ tiền thật. CI chẩn đoán 47765287792 trên 084bb6a: Dart format thực tế Flutter 3.29.3, analyze sạch, flutter test test/donations PASS. Đã áp dụng diff formatter chính xác; CI chuẩn/build trên commit cuối chưa xác minh. Không merge main.
 
 ## Gói dịch vụ (2026-12-07)
 

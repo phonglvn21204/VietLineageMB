@@ -95,7 +95,11 @@ void main() {
         tester.getTopLeft(find.byType(SandboxPaymentForm)).dy,
         greaterThanOrEqualTo(
             tester.getBottomLeft(find.byType(PaymentInstructions)).dy));
-    expect(find.descendant(of: find.byType(SandboxPaymentForm), matching: find.byType(TextField)), findsNothing);
+    expect(
+        find.descendant(
+            of: find.byType(SandboxPaymentForm),
+            matching: find.byType(TextField)),
+        findsNothing);
     expect(find.text(AppStrings.sandboxBadge), findsOneWidget);
     await _tap(tester, AppStrings.sandboxQuickSubmit);
     expect(repo.versions, [3]);

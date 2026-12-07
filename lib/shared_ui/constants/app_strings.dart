@@ -339,11 +339,11 @@ abstract final class AppStrings {
   static const sandboxTestAmount = 'Số tiền thử nghiệm';
   static const sandboxTransactionType = 'Loại giao dịch';
   static const sandboxCredit = 'Tiền vào (Credit)';
-  static const sandboxRefundNotice = 'Mô phỏng tiền ra qua SePay Sandbox. Không chuyển tiền thật tới tài khoản nhận hoàn.';
+  static const sandboxRefundNotice =
+      'Mô phỏng tiền ra qua SePay Sandbox. Không chuyển tiền thật tới tài khoản nhận hoàn.';
   static const sandboxPayment = 'Mô phỏng thanh toán';
   static const sandboxQuickPayment = 'Mô phỏng thanh toán';
-  static const sandboxQuickHint =
-      'Chờ SePay xác nhận và đối soát tự động.';
+  static const sandboxQuickHint = 'Chờ SePay xác nhận và đối soát tự động.';
   static const sandboxQuickSubmit = 'Mô phỏng giao dịch';
   static const sandboxChecking = 'Đang kiểm tra cổng chuyển khoản…';
   static const sandboxCheckStatus = 'Kiểm tra trạng thái giao dịch';

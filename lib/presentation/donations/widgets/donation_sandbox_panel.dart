@@ -64,7 +64,8 @@ class _SandboxPanelState extends State<_SandboxPanel> {
     if (_busy) return;
     final text = widget.payment ? '' : _input.text.trim();
     final amount = DonationInput.parseAmount(text);
-    if (!widget.retry() && !widget.payment &&
+    if (!widget.retry() &&
+        !widget.payment &&
         (amount == null || amount > (state.maxAmount ?? 0))) {
       setState(() => _error = AppStrings.badRequest);
       return;
@@ -95,7 +96,9 @@ class _SandboxPanelState extends State<_SandboxPanel> {
                 : state.refundReady && (state.maxAmount ?? 0) > 0));
     return ListView(padding: const EdgeInsets.all(AppSizes.medium), children: [
       if (widget.payment) const Text(AppStrings.sandboxBadge),
-      Text(widget.payment ? AppStrings.sandboxNotice : AppStrings.sandboxRefundNotice),
+      Text(widget.payment
+          ? AppStrings.sandboxNotice
+          : AppStrings.sandboxRefundNotice),
       if (!state.enabled) const Text(AppStrings.sandboxUnavailable),
       for (final attempt in state.attempts)
         Card(
@@ -117,18 +120,21 @@ class _SandboxPanelState extends State<_SandboxPanel> {
         DonationAmount(
             label: AppStrings.donationReserved, amount: state.maxAmount),
       if (canSend) ...[
-        if (!widget.payment) TextField(
-            controller: _input,
-            enabled: !_busy && !widget.retry(),
-            keyboardType: TextInputType.number,
-            maxLength: 12,
-            decoration: const InputDecoration(
-                labelText: AppStrings.donationAmountVnd)),
+        if (!widget.payment)
+          TextField(
+              controller: _input,
+              enabled: !_busy && !widget.retry(),
+              keyboardType: TextInputType.number,
+              maxLength: 12,
+              decoration: const InputDecoration(
+                  labelText: AppStrings.donationAmountVnd)),
         FilledButton(
             onPressed: _busy ? null : () => _send(state),
             child: Text(widget.retry()
                 ? AppStrings.donationReplay
-                : widget.payment ? AppStrings.sandboxQuickSubmit : AppStrings.sandboxConfirm)),
+                : widget.payment
+                    ? AppStrings.sandboxQuickSubmit
+                    : AppStrings.sandboxConfirm)),
       ],
       if (widget.payment) const Text(AppStrings.sandboxQuickHint),
       if (_busy) const LoadingView(),
