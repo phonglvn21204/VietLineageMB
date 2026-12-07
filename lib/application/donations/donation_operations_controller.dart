@@ -11,12 +11,13 @@ import '../common/paged_controller.dart';
 
 class DonationOperationsController extends ChangeNotifier {
   DonationOperationsController(this.repository, this.id,
-      {this.paymentOnly = false}) {
+      {this.paymentOnly = false, this.targetRefundId}) {
     refunds = PagedController(_refundPage);
   }
   final DonationRepository repository;
   final int id;
   final bool paymentOnly;
+  final int? targetRefundId;
   late final PagedController<RefundRequest> refunds;
   Donation? donation;
   bool owner = false, busy = false, _disposed = false;
@@ -119,7 +120,10 @@ class DonationOperationsController extends ChangeNotifier {
 
   Future<PageData<RefundRequest>> _refundPage(int page) async {
     final current = donation;
-    final result = await repository.refunds(id, page);
+    final target = targetRefundId;
+    final result = target == null
+        ? await repository.refunds(id, page)
+        : PageData<RefundRequest>([await _freshRequest(target)], last: true);
     final source = _sandbox;
     if (current != null && owner && source != null && active) {
       final decisions = <(int, int), bool>{};

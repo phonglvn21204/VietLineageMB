@@ -17,17 +17,23 @@ import '../widgets/donation_sandbox_panel.dart';
 
 class DonationOperationsScreen extends StatefulWidget {
   const DonationOperationsScreen(
-      {super.key, required this.repository, required this.id});
+      {super.key,
+      required this.repository,
+      required this.id,
+      this.targetRefundId});
   final DonationRepository repository;
   final int id;
+  final int? targetRefundId;
   @override
   State<DonationOperationsScreen> createState() =>
       _DonationOperationsScreenState();
 }
 
 class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
-  late final controller =
-      DonationOperationsController(widget.repository, widget.id)..open();
+  late final controller = DonationOperationsController(
+      widget.repository, widget.id,
+      targetRefundId: widget.targetRefundId)
+    ..open();
   @override
   void dispose() {
     controller.dispose();

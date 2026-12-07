@@ -233,13 +233,31 @@ GoRouter createRouter(AppDependencies dependencies) {
             key: state.pageKey,
             repository:
                 dependencies.donations(_clanId(state), auth.account!.id),
-            id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!)),
+            id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!),
+            targetRefundId:
+                _positiveQuery(state, AppRoutes.refundRequestIdParam)),
       ),
       GoRoute(
         path: AppRoutes.donationNotices,
         builder: (_, state) => DonationNoticeScreen(
-            key: state.pageKey, repository: dependencies.donationNotices()),
+            key: state.pageKey,
+            repository: dependencies.donationNotices(),
+            loadCampaign: (clanId, id) =>
+                dependencies.donations(clanId, auth.account!.id).campaign(id)),
         routes: [
+          GoRoute(
+            path: AppRoutes.noticeCampaignChild,
+            redirect: (_, state) => _validId(state, AppRoutes.clanIdParam) &&
+                    _validId(state, AppRoutes.campaignIdParam)
+                ? null
+                : AppRoutes.donationNotices,
+            builder: (_, state) => CampaignScreen(
+              key: state.pageKey,
+              repository:
+                  dependencies.donations(_clanId(state), auth.account!.id),
+              id: int.parse(state.pathParameters[AppRoutes.campaignIdParam]!),
+            ),
+          ),
           GoRoute(
             path: AppRoutes.noticeReceiptChild,
             redirect: (_, state) => _validId(state, AppRoutes.clanIdParam) &&
@@ -251,6 +269,7 @@ GoRouter createRouter(AppDependencies dependencies) {
               repository:
                   dependencies.donations(_clanId(state), auth.account!.id),
               id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!),
+              targetIssueId: _positiveQuery(state, AppRoutes.issueIdParam),
             ),
           ),
         ],
@@ -320,7 +339,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                       })
                     ..open();
                 },
-                child: const WorkspaceScreen(),
+                child: WorkspaceScreen(
+                    donationNotices: dependencies.donationNotices()),
               );
             },
             routes: [
@@ -656,3 +676,8 @@ int _memberId(GoRouterState state) =>
 
 bool _validId(GoRouterState state, String key) =>
     (int.tryParse(state.pathParameters[key] ?? '') ?? 0) > 0;
+
+int? _positiveQuery(GoRouterState state, String key) {
+  final value = int.tryParse(state.uri.queryParameters[key] ?? '');
+  return value != null && value > 0 ? value : null;
+}

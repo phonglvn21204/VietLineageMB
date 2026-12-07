@@ -18,9 +18,13 @@ import '../../../domain/repositories/donation_sandbox_repository.dart';
 
 class DonationDetailScreen extends StatefulWidget {
   const DonationDetailScreen(
-      {super.key, required this.repository, required this.id});
+      {super.key,
+      required this.repository,
+      required this.id,
+      this.targetIssueId});
   final DonationRepository repository;
   final int id;
+  final int? targetIssueId;
 
   @override
   State<DonationDetailScreen> createState() => _DonationDetailScreenState();
@@ -34,7 +38,8 @@ class _DonationDetailScreenState extends State<DonationDetailScreen>
   @override
   void initState() {
     super.initState();
-    controller = DonationDetailController(widget.repository, widget.id);
+    controller = DonationDetailController(widget.repository, widget.id,
+        targetIssueId: widget.targetIssueId);
     WidgetsBinding.instance.addObserver(this);
     controller.open().then((_) {
       if (mounted) _startTimer();

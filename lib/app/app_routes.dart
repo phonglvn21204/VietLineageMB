@@ -96,11 +96,17 @@ abstract final class AppRoutes {
   static const notifications = '/notifications';
   static const donationNotices = '/donation-notices';
   static const donationOperationsRoute = '/donation-operations/:id/:donationId';
-  static String donationOperations(int clanId, int id) =>
-      '/donation-operations/$clanId/$id';
+  static const refundRequestIdParam = 'refundRequestId';
+  static const issueIdParam = 'issueId';
+  static String donationOperations(int clanId, int id,
+          {int? refundRequestId}) =>
+      '/donation-operations/$clanId/$id${refundRequestId == null ? '' : '?$refundRequestIdParam=$refundRequestId'}';
   static const noticeReceiptChild = ':id/receipt/:donationId';
-  static String noticeReceipt(int clanId, int id) =>
-      '$donationNotices/$clanId/receipt/$id';
+  static String noticeReceipt(int clanId, int id, {int? issueId}) =>
+      '$donationNotices/$clanId/receipt/$id${issueId == null ? '' : '?$issueIdParam=$issueId'}';
+  static const noticeCampaignChild = ':id/campaign/:campaignId';
+  static String noticeCampaign(int clanId, int id) =>
+      '$donationNotices/$clanId/campaign/$id';
   static const eventInboxChild = 'event-notifications';
   static const eventIdParam = 'eventId';
   static String eventCreate(int clanId) =>

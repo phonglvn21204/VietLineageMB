@@ -1,14 +1,39 @@
 import 'package:flutter/foundation.dart';
 import '../../domain/models/donation.dart';
+import '../../domain/models/page_data.dart';
+import '../../domain/failure.dart';
 import '../../domain/repositories/donation_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
 import '../common/paged_controller.dart';
 
 class DonationDetailController extends ChangeNotifier {
-  DonationDetailController(this.repository, this.id, {DateTime Function()? now})
+  DonationDetailController(this.repository, this.id,
+      {DateTime Function()? now, int? targetIssueId})
       : _now = now ?? DateTime.now,
-        history = PagedController((page) => repository.history(id, page)) {
+        history = PagedController((page) => targetIssueId == null
+            ? repository.history(id, page)
+            : _issue(repository, id, targetIssueId)) {
     _startedAt = _now();
+  }
+
+  static Future<PageData<DonationEntry>> _issue(
+      DonationRepository repository, int id, int issueId) async {
+    for (var page = 0; page < 100; page++) {
+      if (!repository.sessionActive) {
+        throw const AppFailure(AppStrings.sessionExpired);
+      }
+      final batch = await repository.history(id, page);
+      if (!repository.sessionActive) {
+        throw const AppFailure(AppStrings.sessionExpired);
+      }
+      for (final entry in batch.items) {
+        if (entry.id == issueId && entry.kind == 'OPEN_ISSUE') {
+          return PageData<DonationEntry>([entry], last: true);
+        }
+      }
+      if (batch.last) break;
+    }
+    throw const AppFailure(AppStrings.notFound);
   }
 
   final DonationRepository repository;

@@ -78,3 +78,7 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:18080 --dart-define=STOR
 `STORAGE_ALLOWED_ORIGINS` phải trùng origin BE trả về. Bản debug chỉ cho phép kho HTTP trên địa chỉ loopback đã cấu hình. Bản release yêu cầu HTTPS cho truyền tải ký sẵn.
 
 BE local được kiểm tra ở commit `21889c2`. Script `scripts/Start-LocalDev.ps1` dùng Docker Compose và cần file `.env` theo cấu hình BE. Script tạo `.env.docker` và nạp tài khoản demo. Mật khẩu nằm ở `LOCAL_DEMO_PASSWORD` trong file local này. Để demo album khách, cấu hình BE với `WEBSITE_SHARING_ENABLED`, `WEBSITE_SHARING_PUBLIC_ENABLED` và `WEBSITE_SHARING_LIMITER_KEY`, sau đó xuất bản website và chọn album chia sẻ trên Web. Để demo AI, cần cấu hình provider, bật `RESTORATION_WORKER_ENABLED`, bật nhận yêu cầu trong cấu hình quản trị BE và cấp lượt cho dòng họ test.
+
+
+### Donation notification targets (coordinated branch feat/donation-notification-deep-links)
+- The existing inbox/count/read routes remain account-wide. Financial notices carry donationId and optionally clanId, refundRequestId or issueId derived from the journal. CAMPAIGN_OPENED carries clanId and campaignId instead of donationId. Validate positive IDs and re-read the target with the authenticated scoped repository; never infer permission from the notice. Legacy server notices with only donationId remain supported. Unread polling is foreground-only. Pending CI and live verification.
