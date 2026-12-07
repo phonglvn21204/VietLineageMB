@@ -1,5 +1,10 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
+## Refund recipient confirmation (2026-12-07)
+
+- Draft branch feat/refund-recipient-confirmation: BE bd3bd0e, Web b7ac242. Add typed receipt state, scoped repository, guard per transfer/version, controller and panel in each recorded refund transfer, notice labels. No donor photo proof yet, no native build/Flutter SDK or live API checks. Do not merge before CI and coordinated verification.
+
+
 ## SePay Sandbox payment (2026-12-07)
 
 - Nhánh feat/sepay-sandbox-payment-simplification, BE cf49ff9: bỏ ô nhập sender trong form dưới QR và dialog; POST chỉ expectedVersion, giữ guard/replay và hoàn tiền. Hiển thị Sandbox, số tiền thử và credit, không trừ tiền thật. CI chẩn đoán 47765287792 trên 084bb6a: Dart format thực tế Flutter 3.29.3, analyze sạch, flutter test test/donations PASS. Đã áp dụng diff formatter chính xác; CI chuẩn/build trên commit cuối chưa xác minh. Không merge main.

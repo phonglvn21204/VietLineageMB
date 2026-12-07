@@ -87,3 +87,7 @@ BE local được kiểm tra ở commit `21889c2`. Script `scripts/Start-LocalDe
 ### Sandbox payment (2026-12-07)
 
 POST `/donations/{id}/sandbox-payments` sends `{"expectedVersion":0}` only (Idempotency-Key unchanged). BE branch commit cf49ff9 accepts missing legacy sender. Only donor, enabled SANDBOX, pending intent. No real money; IPN/reconciliation remains authoritative. Refund request destination unchanged.
+
+
+### Refund recipient confirmation (draft)
+BE bd3bd0e, Web b7ac242. GET/POST `/donations/{id}/refund-transfers/{transferEntryId}/receipt` uses financial history entry ID (not sandbox attempt). POST expectedVersion/state/reason + Idempotency-Key; authoritative allowedStates, per-transfer guard. No financial projection changes. Image proof unavailable; no public URLs. Requires CI, BE and storage verification before rollout.

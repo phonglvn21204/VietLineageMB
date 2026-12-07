@@ -14,6 +14,8 @@ import '../../../shared_ui/widgets/paged_list.dart';
 import '../widgets/donation_amount.dart';
 import '../widgets/donation_operation_dialog.dart';
 import '../widgets/donation_sandbox_panel.dart';
+import '../widgets/refund_receipt_panel.dart';
+import '../../../domain/repositories/refund_receipt_repository.dart';
 
 class DonationOperationsScreen extends StatefulWidget {
   const DonationOperationsScreen(
@@ -105,7 +107,10 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
     await showDialog<void>(
         context: context,
         builder: (context) => _RefundTransfersDialog(
-            load: () => controller.completedTransfers(request)));
+            load: () => controller.completedTransfers(request),
+            repository: widget.repository,
+            donationId: widget.id,
+            requestId: request.id));
   }
 
   Widget _action(DonationOperation action, [RefundRequest? child]) =>
@@ -255,8 +260,11 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
 }
 
 class _RefundTransfersDialog extends StatefulWidget {
-  const _RefundTransfersDialog({required this.load});
+  const _RefundTransfersDialog({required this.load, required this.repository,
+    required this.donationId, required this.requestId});
   final Future<List<DonationEntry>> Function() load;
+  final DonationRepository repository;
+  final int donationId, requestId;
 
   @override
   State<_RefundTransfersDialog> createState() => _RefundTransfersDialogState();
@@ -315,7 +323,16 @@ class _RefundTransfersDialogState extends State<_RefundTransfersDialog> {
                                       if (row.reason != null) Text(row.reason!),
                                       if (row.kind == 'SANDBOX_REFUND')
                                         const Text(
-                                            AppStrings.financeSandboxLabel)
+                                            AppStrings.financeSandboxLabel),
+                                      if (widget.repository is RefundReceiptRepository)
+                                        RefundReceiptPanel(
+                                          key: ValueKey(row.id),
+                                          repository: widget.repository,
+                                          receipts: widget.repository as RefundReceiptRepository,
+                                          donationId: widget.donationId,
+                                          requestId: widget.requestId,
+                                          transferId: row.id,
+                                        ),
                                     ])))
                     ]);
                   })),
