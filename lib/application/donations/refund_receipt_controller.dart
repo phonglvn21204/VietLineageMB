@@ -15,7 +15,7 @@ class RefundReceiptController extends ChangeNotifier {
   RefundReceipt? value;
   bool busy = false, _disposed = false;
   String? error;
-  ({RefundReceipt current, RefundReceiptState state, String? reason})? _pending;
+  ({RefundReceipt current, RefundReceiptState state, String? reason, int? proofId})? _pending;
   bool get active => !_disposed && repository.sessionActive;
   bool get uncertain => _pending != null;
 
@@ -47,11 +47,11 @@ class RefundReceiptController extends ChangeNotifier {
     }
   }
 
-  Future<void> send(RefundReceiptState state, String? reason) async {
+  Future<void> send(RefundReceiptState state, String? reason, {int? proofId}) async {
     final current = value;
     if (!active || busy || uncertain || current == null ||
         !current.allowed.contains(state)) return;
-    _pending = (current: current, state: state, reason: reason);
+    _pending = (current: current, state: state, reason: reason, proofId: proofId);
     await retry();
   }
 
@@ -63,7 +63,7 @@ class RefundReceiptController extends ChangeNotifier {
     _notify();
     try {
       final result = await receipts.updateRefundReceipt(
-          donationId, pending.current, pending.state, reason: pending.reason);
+          donationId, pending.current, pending.state, reason: pending.reason, proofId: pending.proofId);
       if (!active) return;
       value = result;
       _pending = null;

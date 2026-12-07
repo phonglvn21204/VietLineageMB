@@ -316,10 +316,11 @@ class RestDonationRepository
   @override
   Future<RefundReceipt> updateRefundReceipt(
       int donationId, RefundReceipt current, RefundReceiptState state,
-      {String? reason}) async {
+      {String? reason, int? proofId}) async {
     await detail(donationId);
     final note = reason?.trim();
-    if (!current.allowed.contains(state) ||
+    if ((proofId != null && (proofId < 1 || state != RefundReceiptState.notReceived)) ||
+        !current.allowed.contains(state) ||
         (state != RefundReceiptState.received &&
             (note == null || note.isEmpty || note.length > 2000 ||
                 RegExp(r'[\x00-\x1f\x7f-\x9f]').hasMatch(note)))) {
@@ -330,6 +331,7 @@ class RestDonationRepository
       'expectedVersion': current.version,
       'state': state.code,
       if (state != RefundReceiptState.received) 'reason': note,
+      if (proofId != null) 'proofId': proofId,
     };
     try {
       return await guard.send(
@@ -359,6 +361,50 @@ class RestDonationRepository
       }
       rethrow;
     }
+  }
+
+  @override
+  Future<DonationProofTicket> reserveRefundDispute(int donationId, int transferId, PrivatePhoto photo) async {
+    final donation = await detail(donationId);
+    if (transferId < 1 || donation.donorId != userId || photo.bytes.length > 5242880) {
+      throw const AppFailure(AppStrings.badRequest);
+    }
+    _require();
+    final path = ApiEndpoints.refundReceipt(donationId, transferId);
+    final data = jsonObject(await api.post('$path/proof-uploads', {
+      'expectedVersion': donation.version,
+      'mime': photo.mime,
+      'sizeBytes': photo.bytes.length,
+    }));
+    _require();
+    // Reuse the signed PUT ticket carrier; finalize uses the dispute endpoint only.
+    return DonationProofTicket(id: positiveId(data, 'ticketId'), donationId: donationId,
+        version: donation.version, purpose: DonationProofPurpose.receipt,
+        file: decodeSignedPrivateFile(data, 'PUT', mime: photo.mime));
+  }
+
+  @override
+  Future<int> finalizeRefundDispute(int transferId, DonationProofTicket ticket, PrivatePhoto photo) async {
+    _require();
+    final path = ApiEndpoints.refundReceipt(ticket.donationId, transferId);
+    final data = jsonObject(await api.post('$path/proof-uploads/${ticket.id}/finalize',
+        {'expectedVersion': ticket.version}));
+    _require();
+    if (data['purpose'] != 'REFUND_DISPUTE' || data['mime'] != photo.mime ||
+        data['sizeBytes'] != photo.bytes.length) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return positiveId(data, 'id');
+  }
+
+  @override
+  Future<SignedPrivateFile> downloadRefundDispute(int donationId, int transferId, int proofId) async {
+    final path = ApiEndpoints.refundReceipt(donationId, transferId);
+    final data = jsonObject(await _get('$path/proofs/$proofId/download'));
+    if (positiveId(data, 'ticketId') != proofId) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return decodeSignedPrivateFile(data, 'GET');
   }
 
   @override

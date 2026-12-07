@@ -16,12 +16,14 @@ class RefundReceiptEvent {
     required this.state,
     required this.recordedAt,
     this.reason,
+    this.proofId,
   });
 
   final int id, actorId;
   final RefundReceiptState state;
   final String recordedAt;
   final String? reason;
+  final int? proofId;
 }
 
 class RefundReceipt {

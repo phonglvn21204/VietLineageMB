@@ -39,6 +39,7 @@ RefundReceipt decodeRefundReceipt(
         state: _state(event['state']),
         recordedAt: requiredField<String>(event, 'recordedAt'),
         reason: optionalText(event, 'reason'),
+        proofId: event['proofId'] == null ? null : positiveId(event, 'proofId'),
       );
     })),
   );
