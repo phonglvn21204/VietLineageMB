@@ -552,3 +552,5 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 
 ## Notification deep links — 2026-12-07
 - Branch feat/donation-notification-deep-links: parse campaign and journal targets, route new campaigns and targeted refunds/issues, keep legacy receipt navigation, and refresh donation unread indicator on workspace bell. No Flutter SDK or BE staging credentials in this connector-only session; Dart formatting, analyzer, unit/widget tests and device/BE checks remain mandatory before PR.
+
+- Added entry from the main inbox to donation notifications and a REST parser regression for mutually exclusive campaign/receipt targets. Initial CI failed only at formatting; diagnostic checkout retry uses full history. No PR created.

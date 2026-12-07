@@ -130,6 +130,17 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                     icon: AppAssets.noticesIcon,
                   ),
                   const SizedBox(height: AppSizes.gap),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.volunteer_activism_outlined),
+                      title: const Text(AppStrings.donationNotices),
+                      subtitle: const Text(AppStrings.donationNoticeIntro),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () =>
+                          context.push<void>(AppRoutes.donationNotices),
+                    ),
+                  ),
+                  const SizedBox(height: AppSizes.gap),
                   DropdownButtonFormField<int>(
                     value: clanId,
                     isExpanded: true,

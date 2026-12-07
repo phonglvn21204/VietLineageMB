@@ -640,6 +640,7 @@ abstract final class AppStrings {
   static String donationUnreadCount(int count) => '$count thông báo chưa đọc';
   static String donationNoticeKind(String kind) => switch (kind) {
         'CAMPAIGN_OPENED' => 'Có đợt đóng góp mới',
+        'CREATE_DONATION' => 'Có đăng ký đóng góp mới cần đối chiếu',
         'CAMPAIGN_CANCELLED' => 'Đợt đóng góp đã hủy',
         _ => donationEntryKind(kind),
       };
