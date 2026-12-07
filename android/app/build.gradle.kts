@@ -71,17 +71,20 @@ abstract class GenerateBrandResources : DefaultTask() {
         var top = original.height
         var right = -1
         var bottom = -1
-        // The supplied logo has an opaque, neutral checkerboard baked in.
-        // Retain the chromatic green/gold mark, removing only neutral light pixels.
+        // Retain the chromatic green/gold mark, removing neutral light pixels (a baked-in
+        // checkerboard or a cream tile). Pixels that are already transparent in the logo stay
+        // transparent: they are stored as black, which the dark-pixel rule would make opaque.
         for (y in 0 until original.height) {
             for (x in 0 until original.width) {
                 val rgb = original.getRGB(x, y)
+                val sourceAlpha = rgb ushr 24
                 val r = rgb shr 16 and 255
                 val g = rgb shr 8 and 255
                 val b = rgb and 255
                 val chroma = maxOf(r, g, b) - minOf(r, g, b)
-                val alpha = if (maxOf(r, g, b) < 140) 255
+                val keep = if (maxOf(r, g, b) < 140) 255
                     else ((chroma - 8) * 255 / 24).coerceIn(0, 255)
+                val alpha = keep * sourceAlpha / 255
                 mark.setRGB(x, y, (alpha shl 24) or (rgb and 0xFFFFFF))
                 if (alpha > 32) {
                     left = minOf(left, x)

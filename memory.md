@@ -558,3 +558,24 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Branch feat/donation-notification-deep-links: parse campaign and journal targets, route new campaigns and targeted refunds/issues, keep legacy receipt navigation, and refresh donation unread indicator on workspace bell. No Flutter SDK or BE staging credentials in this connector-only session; Dart formatting, analyzer, unit/widget tests and device/BE checks remain mandatory before PR.
 
 - Added entry from the main inbox to donation notifications and a REST parser regression for mutually exclusive campaign/receipt targets. Initial CI failed only at formatting; diagnostic checkout retry uses full history. No PR created.
+
+## Logo màn đăng nhập — 2026-12-07 (Claude, nhánh `fix/mobile-login-logo`)
+- Duy báo logo ở màn đăng nhập mobile khác web.
+  - Commit `6e221dc` (06/12) đã thay `assets/brand/stitch-logo.png` bằng ảnh vẽ lại từ `logo.svg`.
+  - Việc này trái với ghi chú trong `assets/README.md`: không được thay logo chính.
+- Đổi lại thành logo web: `public/assets/stitch-logo.png` của FE, hình cây có các chấm vàng.
+  - Tệp web thật ra là JPG có in sẵn nền ô caro xám/trắng.
+  - Đã bỏ nền caro, cắt sát hình cây, đặt giữa ô nền kem `#FBF8F1` bo góc, góc trong suốt. Kết quả là PNG 384×384.
+  - Code Dart không đổi (`AppAssets.brandLogo`, `BrandHeader`, `HeritageBrand`).
+- Kiểm:
+  - `test/ui_design_test.dart` 5/5 đạt.
+  - `flutter analyze` chỉ còn 11 thông báo info có sẵn.
+  - Đã build APK release (`API_BASE_URL=https://api.giaphaviet.site`) và chụp màn đăng nhập trên emulator Pixel_6a: thanh trên cùng hiện đúng logo web.
+- Lỗi kéo theo: Duy cài APK lên điện thoại thật thì icon app ngoài màn hình chính có 4 góc đen.
+  - Nguyên nhân: icon launcher, icon adaptive và ảnh splash do task Gradle `GenerateBrandResources` (`android/app/build.gradle.kts`) tạo từ `stitch-logo.png` lúc build.
+  - Task đó bỏ qua kênh alpha. Góc trong suốt của logo mới lưu là màu đen `(0,0,0,0)`, nên bị giữ thành màu đen đặc.
+  - Đã sửa: độ trong suốt của mỗi điểm ảnh nhân thêm alpha gốc. Logo cũ (không có alpha) cho kết quả y như trước.
+  - Kiểm: build release lại lúc 15:45 đạt. Icon launcher, icon tròn, foreground và 2 ảnh splash do build sinh ra (`build/app/generated/res/generateReleaseBrandResources`) đã hết góc đen: đã đếm điểm ảnh và xem ảnh. Khung hình cây nằm gọn giữa icon.
+  - Không đổi tệp Dart nào, nên không chạy lại analyze/test. Chưa build bản debug.
+  - Duy cài lại APK trên điện thoại thật: icon đã ổn.
+- Chưa commit, chưa push, chờ Duy. `pubspec.lock` bị Flutter 3.44 sửa khi build: không commit tệp này.

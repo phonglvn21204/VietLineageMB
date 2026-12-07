@@ -20,7 +20,7 @@ clan website decorations. Asset preparation does not change screen layouts.
 
 | Path | Purpose |
 | --- | --- |
-| `brand/stitch-logo.png` | Primary VietLineage logo, rasterized from logo.svg with transparent corners. |
+| `brand/stitch-logo.png` | Primary VietLineage logo: the Web logo (`public/assets/stitch-logo.png`) with its baked-in grey checkerboard removed, centred on a cream rounded tile with transparent corners. The Android launcher icon, adaptive icon and splash are generated from this file at build time (`GenerateBrandResources` in `android/app/build.gradle.kts`). |
 | `brand/logo.svg` | Secondary Web vector reference; do not replace the main logo. |
 | `heritage/stitch-hero-temple.jpg` | Decorative temple banner; already on Mobile home. |
 | `heritage/stitch-login-house.jpg` | Decorative login house image, ready for the login layout. |
