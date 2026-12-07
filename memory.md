@@ -1,5 +1,10 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
+## Kiểm thử refund recipient confirmation (2026-12-08)
+
+- Nhánh feat/refund-recipient-confirmation (BE d90e542, Web c096804, MB 9317676). Sửa 3 lint `curly_braces_in_flow_control_structures` trong `refund_receipt_controller.dart`/`refund_receipt_panel.dart`, chạy `dart format` 8 file Dart thay đổi. Không đổi contract/API.
+- Verify: `dart format --set-exit-if-changed` PASS; `flutter analyze` 11 info deprecation có sẵn, 0 lỗi mới; `flutter test` 241/241 PASS; `flutter build apk --debug` PASS. Chưa chạy live API/emulator với hai tài khoản; `pubspec.lock` và `VietLineage.apk` là thay đổi local, không commit. Không merge/deploy.
+
 ## Refund recipient confirmation (2026-12-07)
 
 - Draft branch feat/refund-recipient-confirmation: BE bd3bd0e, Web b7ac242. Add typed receipt state, scoped repository, guard per transfer/version, controller and panel in each recorded refund transfer, notice labels. No donor photo proof yet, no native build/Flutter SDK or live API checks. Do not merge before CI and coordinated verification.

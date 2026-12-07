@@ -31,9 +31,9 @@ class RefundReceiptPanel extends StatefulWidget {
 }
 
 class _RefundReceiptPanelState extends State<RefundReceiptPanel> {
-  late final _controller = RefundReceiptController(
-      widget.repository, widget.receipts, widget.donationId,
-      widget.requestId, widget.transferId)..load();
+  late final _controller = RefundReceiptController(widget.repository,
+      widget.receipts, widget.donationId, widget.requestId, widget.transferId)
+    ..load();
   final _reason = TextEditingController();
   RefundReceiptState? _selected;
   PrivatePhoto? _photo;
@@ -53,12 +53,19 @@ class _RefundReceiptPanelState extends State<RefundReceiptPanel> {
 
   Future<void> _pick() async {
     if (_proofBusy || _reserveAttempted) return;
-    setState(() { _proofBusy = true; _proofError = null; });
+    setState(() {
+      _proofBusy = true;
+      _proofError = null;
+    });
     try {
-      final image = await ImagePicker().pickImage(source: ImageSource.gallery, requestFullMetadata: false);
+      final image = await ImagePicker()
+          .pickImage(source: ImageSource.gallery, requestFullMetadata: false);
       if (!mounted || !_controller.active || image == null) return;
-      if (await image.length() > 5242880) throw const AppFailure(AppStrings.proofInvalidImage);
-      final photo = PrivatePhoto.parse(await image.readAsBytes(), maxBytes: 5242880);
+      if (await image.length() > 5242880) {
+        throw const AppFailure(AppStrings.proofInvalidImage);
+      }
+      final photo =
+          PrivatePhoto.parse(await image.readAsBytes(), maxBytes: 5242880);
       if (photo == null) throw const AppFailure(AppStrings.proofInvalidImage);
       if (mounted && _controller.active) setState(() => _photo = photo);
     } catch (error) {
@@ -70,13 +77,21 @@ class _RefundReceiptPanelState extends State<RefundReceiptPanel> {
 
   Future<void> _upload() async {
     final photo = _photo;
-    if (_proofBusy || photo == null || _proofId != null ||
-        (_reserveAttempted && _ticket == null)) return;
-    setState(() { _proofBusy = true; _proofError = null; });
+    if (_proofBusy ||
+        photo == null ||
+        _proofId != null ||
+        (_reserveAttempted && _ticket == null)) {
+      return;
+    }
+    setState(() {
+      _proofBusy = true;
+      _proofError = null;
+    });
     try {
       if (_ticket == null) {
         _reserveAttempted = true;
-        _ticket = await widget.receipts.reserveRefundDispute(widget.donationId, widget.transferId, photo);
+        _ticket = await widget.receipts
+            .reserveRefundDispute(widget.donationId, widget.transferId, photo);
       }
       if (!mounted || !_controller.active) return;
       if (!_uploaded) {
@@ -84,7 +99,8 @@ class _RefundReceiptPanelState extends State<RefundReceiptPanel> {
         _uploaded = true;
       }
       if (!mounted || !_controller.active) return;
-      final id = await widget.receipts.finalizeRefundDispute(widget.transferId, _ticket!, photo);
+      final id = await widget.receipts
+          .finalizeRefundDispute(widget.transferId, _ticket!, photo);
       if (mounted && _controller.active) setState(() => _proofId = id);
     } catch (error) {
       if (mounted) setState(() => _proofError = displayError(error));
@@ -95,11 +111,19 @@ class _RefundReceiptPanelState extends State<RefundReceiptPanel> {
 
   Future<void> _view(int id) async {
     if (_proofBusy) return;
-    setState(() { _proofBusy = true; _proofError = null; });
+    setState(() {
+      _proofBusy = true;
+      _proofError = null;
+    });
     try {
-      final file = await widget.receipts.downloadRefundDispute(widget.donationId, widget.transferId, id);
-      if (mounted && _controller.active && file.fresh &&
-          await launchUrl(file.url, mode: LaunchMode.externalApplication)) return;
+      final file = await widget.receipts
+          .downloadRefundDispute(widget.donationId, widget.transferId, id);
+      if (mounted &&
+          _controller.active &&
+          file.fresh &&
+          await launchUrl(file.url, mode: LaunchMode.externalApplication)) {
+        return;
+      }
       if (mounted) setState(() => _proofError = AppStrings.mediaUnavailable);
     } catch (error) {
       if (mounted) setState(() => _proofError = displayError(error));
@@ -122,11 +146,15 @@ class _RefundReceiptPanelState extends State<RefundReceiptPanel> {
         final value = _controller.value;
         final note = _reason.text.trim();
         final selected = _selected;
-        final canSubmit = !_proofBusy && selected != null &&
-            (selected != RefundReceiptState.notReceived || _photo == null || _proofId != null) &&
+        final canSubmit = !_proofBusy &&
+            selected != null &&
+            (selected != RefundReceiptState.notReceived ||
+                _photo == null ||
+                _proofId != null) &&
             value?.allowed.contains(selected) == true &&
             (selected == RefundReceiptState.received ||
-                (note.isNotEmpty && note.length <= 2000 &&
+                (note.isNotEmpty &&
+                    note.length <= 2000 &&
                     !RegExp(r'[\x00-\x1f\x7f-\x9f]').hasMatch(note)));
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -142,12 +170,13 @@ class _RefundReceiptPanelState extends State<RefundReceiptPanel> {
               if (value.sandbox) const Text(AppStrings.financeSandboxLabel),
               for (final state in value.allowed)
                 OutlinedButton(
-                  onPressed: _controller.busy || _controller.uncertain || _proofBusy
-                      ? null
-                      : () => setState(() {
-                            _selected = state;
-                            _reason.clear();
-                          }),
+                  onPressed:
+                      _controller.busy || _controller.uncertain || _proofBusy
+                          ? null
+                          : () => setState(() {
+                                _selected = state;
+                                _reason.clear();
+                              }),
                   child: Text(AppStrings.refundReceiptAction(state.code)),
                 ),
               if (selected != null &&
@@ -167,23 +196,43 @@ class _RefundReceiptPanelState extends State<RefundReceiptPanel> {
                   ),
                 if (selected == RefundReceiptState.notReceived) ...[
                   const Text(AppStrings.proofPrivacy),
-                  if (_proofId != null) Text(AppStrings.proofVerified(_proofId!)),
+                  if (_proofId != null)
+                    Text(AppStrings.proofVerified(_proofId!)),
                   if (_proofId == null) ...[
-                    OutlinedButton(onPressed: _proofBusy || _reserveAttempted ? null : _pick,
-                      child: Text(_photo == null ? AppStrings.mediaChoosePhoto : AppStrings.proofSelected)),
-                    FilledButton(onPressed: _proofBusy || _photo == null || (_reserveAttempted && _ticket == null) ? null : _upload,
-                      child: const Text(AppStrings.proofUpload)),
-                    if (_reserveAttempted && _ticket == null && !_proofBusy) const Text(AppStrings.proofUncertain),
+                    OutlinedButton(
+                        onPressed:
+                            _proofBusy || _reserveAttempted ? null : _pick,
+                        child: Text(_photo == null
+                            ? AppStrings.mediaChoosePhoto
+                            : AppStrings.proofSelected)),
+                    FilledButton(
+                        onPressed: _proofBusy ||
+                                _photo == null ||
+                                (_reserveAttempted && _ticket == null)
+                            ? null
+                            : _upload,
+                        child: const Text(AppStrings.proofUpload)),
+                    if (_reserveAttempted && _ticket == null && !_proofBusy)
+                      const Text(AppStrings.proofUncertain),
                   ],
-                  if (_photo != null) OutlinedButton(onPressed: _proofBusy || _controller.busy ? null : () => setState(_clearProof),
-                      child: const Text('Bỏ ảnh minh chứng')),
+                  if (_photo != null)
+                    OutlinedButton(
+                        onPressed: _proofBusy || _controller.busy
+                            ? null
+                            : () => setState(_clearProof),
+                        child: const Text('Bỏ ảnh minh chứng')),
                 ],
                 FilledButton(
                   onPressed: !canSubmit || _controller.busy
                       ? null
                       : () async {
-                          await _controller.send(selected, note, proofId: selected == RefundReceiptState.notReceived ? _proofId : null);
-                          if (mounted && !_controller.uncertain &&
+                          await _controller.send(selected, note,
+                              proofId:
+                                  selected == RefundReceiptState.notReceived
+                                      ? _proofId
+                                      : null);
+                          if (mounted &&
+                              !_controller.uncertain &&
                               _controller.error == null) {
                             setState(() {
                               _selected = null;
@@ -201,8 +250,16 @@ class _RefundReceiptPanelState extends State<RefundReceiptPanel> {
                   children: [
                     for (final event in value.history)
                       ListTile(
-                        title: Text(AppStrings.refundReceiptState(event.state.code)),
-                        trailing: event.proofId == null ? null : IconButton(icon: const Icon(Icons.image_outlined), tooltip: AppStrings.proofView, onPressed: _proofBusy ? null : () => _view(event.proofId!)),
+                        title: Text(
+                            AppStrings.refundReceiptState(event.state.code)),
+                        trailing: event.proofId == null
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.image_outlined),
+                                tooltip: AppStrings.proofView,
+                                onPressed: _proofBusy
+                                    ? null
+                                    : () => _view(event.proofId!)),
                         subtitle: Text([
                           AppStrings.refundReceiptTime(event.recordedAt),
                           if (event.reason != null) event.reason!,

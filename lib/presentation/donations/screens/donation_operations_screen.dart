@@ -260,8 +260,11 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
 }
 
 class _RefundTransfersDialog extends StatefulWidget {
-  const _RefundTransfersDialog({required this.load, required this.repository,
-    required this.donationId, required this.requestId});
+  const _RefundTransfersDialog(
+      {required this.load,
+      required this.repository,
+      required this.donationId,
+      required this.requestId});
   final Future<List<DonationEntry>> Function() load;
   final DonationRepository repository;
   final int donationId, requestId;
@@ -324,11 +327,13 @@ class _RefundTransfersDialogState extends State<_RefundTransfersDialog> {
                                       if (row.kind == 'SANDBOX_REFUND')
                                         const Text(
                                             AppStrings.financeSandboxLabel),
-                                      if (widget.repository is RefundReceiptRepository)
+                                      if (widget.repository
+                                          is RefundReceiptRepository)
                                         RefundReceiptPanel(
                                           key: ValueKey(row.id),
                                           repository: widget.repository,
-                                          receipts: widget.repository as RefundReceiptRepository,
+                                          receipts: widget.repository
+                                              as RefundReceiptRepository,
                                           donationId: widget.donationId,
                                           requestId: widget.requestId,
                                           transferId: row.id,

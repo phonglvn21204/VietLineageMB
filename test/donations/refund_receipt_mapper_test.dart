@@ -23,7 +23,9 @@ void main() {
   });
 
   test('rejects wrong transfer or request', () {
-    expect(() => decodeRefundReceipt(body(), 9, 13), throwsA(isA<AppFailure>()));
-    expect(() => decodeRefundReceipt(body(), 8, 12), throwsA(isA<AppFailure>()));
+    expect(
+        () => decodeRefundReceipt(body(), 9, 13), throwsA(isA<AppFailure>()));
+    expect(
+        () => decodeRefundReceipt(body(), 8, 12), throwsA(isA<AppFailure>()));
   });
 }

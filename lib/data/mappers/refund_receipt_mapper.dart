@@ -10,8 +10,7 @@ RefundReceiptState _state(Object? value) {
   throw const AppFailure(AppStrings.invalidResponse);
 }
 
-RefundReceipt decodeRefundReceipt(
-    Object? raw, int requestId, int transferId) {
+RefundReceipt decodeRefundReceipt(Object? raw, int requestId, int transferId) {
   final json = jsonObject(raw);
   final version = requiredField<int>(json, 'version');
   final source = requiredField<String>(json, 'source');

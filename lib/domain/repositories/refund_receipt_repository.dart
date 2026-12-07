@@ -8,7 +8,10 @@ abstract interface class RefundReceiptRepository {
   Future<RefundReceipt> updateRefundReceipt(
       int donationId, RefundReceipt current, RefundReceiptState state,
       {String? reason, int? proofId});
-  Future<DonationProofTicket> reserveRefundDispute(int donationId, int transferId, PrivatePhoto photo);
-  Future<int> finalizeRefundDispute(int transferId, DonationProofTicket ticket, PrivatePhoto photo);
-  Future<SignedPrivateFile> downloadRefundDispute(int donationId, int transferId, int proofId);
+  Future<DonationProofTicket> reserveRefundDispute(
+      int donationId, int transferId, PrivatePhoto photo);
+  Future<int> finalizeRefundDispute(
+      int transferId, DonationProofTicket ticket, PrivatePhoto photo);
+  Future<SignedPrivateFile> downloadRefundDispute(
+      int donationId, int transferId, int proofId);
 }

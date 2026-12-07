@@ -332,27 +332,29 @@ abstract final class AppStrings {
   static const timelineMemorial = 'Ngày giỗ';
   static const timelineEvent = 'Diễn ra sự kiện';
   static const refundReceiptTitle = 'Xác nhận đã nhận tiền hoàn';
-  static const refundReceiptCheck = 'Kiểm tra tài khoản và số tiền trước khi xác nhận. Nếu là Sandbox, đây chỉ là giao dịch thử nghiệm.';
+  static const refundReceiptCheck =
+      'Kiểm tra tài khoản và số tiền trước khi xác nhận. Nếu là Sandbox, đây chỉ là giao dịch thử nghiệm.';
   static const refundReceiptReason = 'Nội dung phản hồi';
-  static const refundReceiptProofPending = 'Đính kèm ảnh minh chứng đang hoàn thiện. Không gửi thông tin ngân hàng nhạy cảm trong nội dung.';
+  static const refundReceiptProofPending =
+      'Đính kèm ảnh minh chứng đang hoàn thiện. Không gửi thông tin ngân hàng nhạy cảm trong nội dung.';
   static const refundReceiptSend = 'Xác nhận gửi';
   static const refundReceiptHistory = 'Lịch sử xác nhận (50 cập nhật mới nhất)';
   static String refundReceiptTime(String value) => '$value UTC';
   static String refundReceiptState(String value) => switch (value) {
-    'AWAITING_CONFIRMATION' => 'Chờ người nhận xác nhận',
-    'RECEIVED' => 'Thành viên đã xác nhận nhận tiền',
-    'NOT_RECEIVED' => 'Thành viên báo chưa nhận tiền',
-    'UNDER_REVIEW' => 'Đang đối soát phản ánh',
-    'AWAITING_RECONFIRMATION' => 'Đã phản hồi, chờ xác nhận lại',
-    _ => donationUnknown,
-  };
+        'AWAITING_CONFIRMATION' => 'Chờ người nhận xác nhận',
+        'RECEIVED' => 'Thành viên đã xác nhận nhận tiền',
+        'NOT_RECEIVED' => 'Thành viên báo chưa nhận tiền',
+        'UNDER_REVIEW' => 'Đang đối soát phản ánh',
+        'AWAITING_RECONFIRMATION' => 'Đã phản hồi, chờ xác nhận lại',
+        _ => donationUnknown,
+      };
   static String refundReceiptAction(String value) => switch (value) {
-    'RECEIVED' => 'Tôi đã nhận được tiền',
-    'NOT_RECEIVED' => 'Tôi chưa nhận được tiền',
-    'UNDER_REVIEW' => 'Bắt đầu đối soát',
-    'AWAITING_RECONFIRMATION' => 'Phản hồi, yêu cầu xác nhận lại',
-    _ => donationUnknown,
-  };
+        'RECEIVED' => 'Tôi đã nhận được tiền',
+        'NOT_RECEIVED' => 'Tôi chưa nhận được tiền',
+        'UNDER_REVIEW' => 'Bắt đầu đối soát',
+        'AWAITING_RECONFIRMATION' => 'Phản hồi, yêu cầu xác nhận lại',
+        _ => donationUnknown,
+      };
   static const refundTransfers = 'Các lần ghi nhận hoàn tiền';
   static const refundNoTransfers = 'Chưa có lần hoàn tiền được ghi nhận.';
   static const refundRecordedTransfer = 'Đã ghi nhận hoàn tiền';
