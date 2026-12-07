@@ -548,3 +548,7 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 ## Giải quyết xung đột fixture khi đồng bộ main — 2026-12-07
 - Tích hợp origin/main 3058dc6 trên fix/mobile-review. Giữ nguyên phiên bản hai file test của main: vùng cuộn trong campaign_date_picker_test.dart và các bản sao Map có kiểu tường minh trong subscription_test.dart. Giữ cả hai phần ghi chú trong memory.md.
 - Format theo CI kiểm 299 tệp, analyze sạch, 7/7 test tập trung và 235/235 test toàn repo đạt. APK debug build thành công. Chưa kiểm thử trực tiếp trên thiết bị/BE cho lần tích hợp này.
+
+
+## Notification deep links — 2026-12-07
+- Branch feat/donation-notification-deep-links: parse campaign and journal targets, route new campaigns and targeted refunds/issues, keep legacy receipt navigation, and refresh donation unread indicator on workspace bell. No Flutter SDK or BE staging credentials in this connector-only session; Dart formatting, analyzer, unit/widget tests and device/BE checks remain mandatory before PR.

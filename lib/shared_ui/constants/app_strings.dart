@@ -634,13 +634,15 @@ abstract final class AppStrings {
   static const donationLedgerEmpty =
       'Không có khoản đóng góp phù hợp trong sổ.';
   static const donationNoticeIntro =
-      'Cập nhật đóng góp và hoàn tiền của tài khoản';
+      'Đợt đóng góp mới, cập nhật đóng góp và hoàn tiền của tài khoản';
   static const donationNoticeEmpty = 'Không có thông báo đóng góp phù hợp.';
   static const donationUnreadUnknown = 'Chưa tải được số thông báo chưa đọc.';
   static String donationUnreadCount(int count) => '$count thông báo chưa đọc';
-  static String donationNoticeKind(String kind) => kind == 'CAMPAIGN_CANCELLED'
-      ? 'Đợt đóng góp đã hủy'
-      : donationEntryKind(kind);
+  static String donationNoticeKind(String kind) => switch (kind) {
+        'CAMPAIGN_OPENED' => 'Có đợt đóng góp mới',
+        'CAMPAIGN_CANCELLED' => 'Đợt đóng góp đã hủy',
+        _ => donationEntryKind(kind),
+      };
   static const donationPurposeRecorded = 'Đã ghi nhận cho mục đích';
   static const donationNoTarget = 'Không đặt mục tiêu';
   static const donationSupport = 'Liên hệ hỗ trợ';

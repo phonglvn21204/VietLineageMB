@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/app_routes.dart';
 import '../../../application/donations/donation_notice_controller.dart';
 import '../../../domain/models/donation_notice.dart';
+import '../../../domain/models/donation.dart';
 import '../../../domain/repositories/donation_notice_repository.dart';
 import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
@@ -14,15 +15,19 @@ import '../../../shared_ui/widgets/heritage_section_title.dart';
 import '../../../shared_ui/utils/date_formatter.dart';
 
 class DonationNoticeScreen extends StatefulWidget {
-  const DonationNoticeScreen({super.key, required this.repository});
+  const DonationNoticeScreen(
+      {super.key, required this.repository, this.loadCampaign});
   final DonationNoticeRepository repository;
+  final Future<DonationCampaign> Function(int clanId, int campaignId)?
+      loadCampaign;
 
   @override
   State<DonationNoticeScreen> createState() => _DonationNoticeScreenState();
 }
 
 class _DonationNoticeScreenState extends State<DonationNoticeScreen> {
-  late final controller = DonationNoticeController(widget.repository)..open();
+  late final controller = DonationNoticeController(widget.repository,
+      loadCampaign: widget.loadCampaign)..open();
   bool _unread = false;
 
   @override
@@ -32,11 +37,38 @@ class _DonationNoticeScreenState extends State<DonationNoticeScreen> {
   }
 
   Future<void> _open(DonationNotice notice) async {
-    final item = await controller.resolve(notice);
-    if (!mounted || !controller.active || item == null) return;
+    String route;
+    if (notice.campaignOpened) {
+      final clanId = notice.clanId;
+      final campaignId = notice.campaignId;
+      if (clanId == null || campaignId == null) return;
+      final campaign = await controller.resolveCampaign(clanId, campaignId);
+      if (!mounted || !controller.active || campaign == null) return;
+      route = AppRoutes.noticeCampaign(clanId, campaignId);
+    } else {
+      final item = await controller.resolve(notice);
+      if (!mounted || !controller.active || item == null) return;
+      final refundId = notice.refundRequestId;
+      if (refundId != null) {
+        route = AppRoutes.donationOperations(item.clanId, item.id,
+            refundRequestId: refundId);
+      } else {
+        route = AppRoutes.noticeReceipt(item.clanId, item.id,
+            issueId: notice.issueId);
+      }
+      if (notice.kind == 'CAMPAIGN_CANCELLED' && item.campaignId != null) {
+        final campaign =
+            await controller.resolveCampaign(item.clanId, item.campaignId!);
+        if (!mounted || !controller.active) return;
+        // A former member may still read their private financial history.
+        if (campaign != null) {
+          route = AppRoutes.noticeCampaign(campaign.clanId, campaign.id);
+        }
+      }
+    }
     await controller.markRead(notice);
     if (!mounted || !controller.active) return;
-    await context.push<void>(AppRoutes.noticeReceipt(item.clanId, item.id));
+    await context.push<void>(route);
     if (mounted && controller.active) await controller.open();
   }
 
