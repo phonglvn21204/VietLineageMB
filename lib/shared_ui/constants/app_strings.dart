@@ -334,35 +334,34 @@ abstract final class AppStrings {
   static const refundTransfers = 'Các lần ghi nhận hoàn tiền';
   static const refundNoTransfers = 'Chưa có lần hoàn tiền được ghi nhận.';
   static const refundRecordedTransfer = 'Đã ghi nhận hoàn tiền';
-  static const financeSandboxLabel = 'Mô phỏng Sandbox';
-  static const sandboxPayment = 'Mô phỏng thanh toán Sandbox';
-  static const sandboxQuickPayment =
-      'Chuyển khoản nhanh qua SePay (chế độ kiểm thử)';
+  static const financeSandboxLabel = 'Đối soát tự động';
+  static const sandboxPayment = 'Chuyển khoản nhanh bằng số tài khoản';
+  static const sandboxQuickPayment = 'Chuyển khoản nhanh bằng số tài khoản';
   static const sandboxQuickHint =
-      'Nhập 6–32 chữ số, ví dụ 0000123456. Chỉ dùng số giả lập. Số tiền, tài khoản nhận và mã đóng góp giữ nguyên như trên.';
+      'Nhập số tài khoản nguồn (6–32 chữ số, ví dụ 0000123456). Số tiền, tài khoản nhận và mã đóng góp giữ nguyên như trên.';
   static const sandboxQuickSubmit = 'Gửi giao dịch chuyển khoản';
-  static const sandboxChecking = 'Đang kiểm tra cổng thanh toán SePay…';
+  static const sandboxChecking = 'Đang kiểm tra cổng chuyển khoản…';
   static const sandboxCheckStatus = 'Kiểm tra trạng thái giao dịch';
   static const sandboxExpired =
       'Mã đóng góp đã hết hạn, không thể gửi giao dịch mới.';
   static const sandboxAwaiting =
       'Đang chờ đối soát từ máy chủ. Không gửi thêm giao dịch cho khoản đóng góp này.';
   static const sandboxSenderInvalid =
-      'Số tài khoản giả lập phải gồm 6–32 chữ số.';
-  static const sandboxRefund = 'Mô phỏng hoàn tiền Sandbox';
+      'Số tài khoản người chuyển phải gồm 6–32 chữ số.';
+  static const sandboxRefund = 'Hoàn tiền tự động';
   static const sandboxNotice =
-      'Đây là mô phỏng, không chuyển tiền thật. Chỉ trạng thái do máy chủ trả về mới được ghi nhận.';
+      'Nhập số tài khoản nguồn để gửi yêu cầu chuyển khoản và đối soát tự động.';
   static const sandboxUnavailable =
-      'Chưa xác nhận được môi trường SANDBOX hoặc chức năng không khả dụng.';
-  static const sandboxSender = 'Số tài khoản giả lập (không dùng số thật)';
-  static const sandboxConfirm = 'Xác nhận mô phỏng';
+      'Chức năng chuyển khoản tự động hiện chưa khả dụng.';
+  static const sandboxSender = 'Số tài khoản người chuyển';
+  static const sandboxConfirm = 'Xác nhận chuyển khoản';
   static const sandboxRefundBlocked =
-      'Chưa xác nhận mọi lần mô phỏng hoàn tiền đã kết thúc. Hãy kiểm tra lại trước khi ghi nhận hoặc giải phóng tiền.';
+      'Đang có lệnh hoàn tiền chờ đối soát. Hãy kiểm tra lại trước khi ghi nhận hoặc giải phóng tiền.';
   static String sandboxStatus(String status) => switch (status) {
-        'SUBMITTING' => 'Đang gửi mô phỏng',
-        'SUBMITTED' => 'Đã gửi, chờ xác nhận máy chủ',
+        'SUBMITTING' => 'Đang gửi yêu cầu chuyển khoản',
+        'SUBMITTED' => 'Đã gửi, chờ ngân hàng xác nhận',
         'UNKNOWN' => 'Chưa xác định kết quả',
-        'CONFIRMED' => 'Máy chủ đã xác nhận',
+        'CONFIRMED' => 'Đã xác nhận giao dịch',
         _ => unknownStatus,
       };
   static const financeManage = 'Quản lý thu chi';
@@ -443,9 +442,8 @@ abstract final class AppStrings {
   static const financeApprovedNotPaid = 'Đã duyệt, chưa ghi nhận đã chi.';
   static const financeSnapshot = 'Báo cáo chốt tại thời điểm quyết toán.';
   static String financeQuantity(int value) => 'Số lượng: $value';
-  static String financeEnvironment(String value) => value == 'SANDBOX'
-      ? 'SANDBOX · chỉ ghi nhận thử nghiệm'
-      : 'LIVE · dữ liệu thực';
+  static String financeEnvironment(String value) =>
+      value == 'SANDBOX' ? 'Đối soát tự động' : 'Ghi nhận tiêu chuẩn';
   static String financeState(String value) => switch (value) {
         'DRAFT' => 'Bản nháp',
         'APPROVED' => 'Đã duyệt',

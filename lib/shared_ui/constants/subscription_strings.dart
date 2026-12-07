@@ -27,7 +27,7 @@ abstract final class SubscriptionStrings {
   static const payment = 'Thanh toán gói dịch vụ';
   static const paymentNote =
       'Gói chỉ được kích hoạt khi máy chủ xác nhận thanh toán hợp lệ.';
-  static const sandbox = 'SANDBOX — chỉ kiểm thử, không chuyển tiền thật.';
+  static const sandbox = 'Chuyển khoản ngân hàng theo thông tin bên dưới.';
   static const expired = 'Đơn đã hết hạn thanh toán.';
   static const vnpay = 'Mở cổng VNPay';
   static const cancelHint =
