@@ -148,7 +148,7 @@ class _DonationDetailScreenState extends State<DonationDetailScreen>
                         repository: widget.repository,
                         donationId: donation.id,
                         version: donation.version,
-                        amount: controller.instructions!.amount ?? donation.declaredAmount,
+                        amount: controller.instructions!.amount,
                         expired: controller.expired,
                         unavailable: controller.error != null,
                         onCheck: _check,

@@ -17,7 +17,6 @@ class _PaymentRepo extends FakeSandboxRepository {
   }
   bool enabled = true, expired = false, failLookup = false, uncertain = false;
   int viewer = 5, capabilityReads = 0, ownerReads = 0, refundReads = 0;
-  final senders = <String>[];
   final versions = <int>[];
 
   @override
@@ -61,8 +60,7 @@ class _PaymentRepo extends FakeSandboxRepository {
   }
 
   @override
-  Future<void> simulatePayment(Donation value, String sender) async {
-    senders.add(sender);
+  Future<void> simulatePayment(Donation value) async {
     versions.add(value.version);
     if (uncertain) {
       throw const DonationWriteFailure(DonationWriteProblem.unresolved);
@@ -100,7 +98,6 @@ void main() {
     expect(find.descendant(of: find.byType(SandboxPaymentForm), matching: find.byType(TextField)), findsNothing);
     expect(find.text(AppStrings.sandboxBadge), findsOneWidget);
     await _tap(tester, AppStrings.sandboxQuickSubmit);
-    expect(repo.senders, ['']);
     expect(repo.versions, [3]);
     expect(find.text(AppStrings.sandboxAwaiting), findsOneWidget);
     expect(find.text(AppStrings.sandboxQuickSubmit), findsNothing);
@@ -108,11 +105,11 @@ void main() {
     expect(repo.ownerReads, 0);
     expect(repo.refundReads, 0);
     await _tap(tester, AppStrings.sandboxCheckStatus);
-    expect(repo.senders, hasLength(1));
+    expect(repo.versions, hasLength(1));
     repo.current = donation(version: 4, status: 'SUCCESS');
     await _tap(tester, AppStrings.sandboxCheckStatus);
     expect(find.byType(SandboxPaymentForm), findsNothing);
-    expect(repo.senders, hasLength(1));
+    expect(repo.versions, hasLength(1));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -121,7 +118,7 @@ void main() {
     await _open(tester, live);
     expect(find.text(AppStrings.sandboxQuickSubmit), findsNothing);
     expect(find.text(AppStrings.sandboxQuickPayment), findsNothing);
-    expect(live.senders, isEmpty);
+    expect(live.versions, isEmpty);
     await tester.pumpWidget(const SizedBox.shrink());
     final other = _PaymentRepo()..viewer = 6;
     await _open(tester, other);
@@ -135,7 +132,7 @@ void main() {
     await _open(tester, repo);
     expect(find.text(AppStrings.sandboxExpired), findsOneWidget);
     expect(find.text(AppStrings.sandboxQuickSubmit), findsNothing);
-    expect(repo.senders, isEmpty);
+    expect(repo.versions, isEmpty);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -146,9 +143,9 @@ void main() {
     await _tap(tester, AppStrings.sandboxQuickSubmit);
     expect(find.text(AppStrings.sandboxAwaiting), findsOneWidget);
     expect(find.text(AppStrings.sandboxQuickSubmit), findsNothing);
-    expect(repo.senders, hasLength(1));
+    expect(repo.versions, hasLength(1));
     await _tap(tester, AppStrings.sandboxCheckStatus);
-    expect(repo.senders, hasLength(1));
+    expect(repo.versions, hasLength(1));
     expect(find.text(AppStrings.sandboxQuickSubmit), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     final existing = _PaymentRepo()
@@ -157,7 +154,7 @@ void main() {
     await _open(tester, existing);
     expect(find.text(AppStrings.sandboxAwaiting), findsOneWidget);
     expect(find.text(AppStrings.sandboxQuickSubmit), findsNothing);
-    expect(existing.senders, isEmpty);
+    expect(existing.versions, isEmpty);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -170,7 +167,7 @@ void main() {
     repo.failLookup = false;
     await _tap(tester, AppStrings.sandboxCheckStatus);
     expect(find.text(AppStrings.sandboxQuickSubmit), findsOneWidget);
-    expect(repo.senders, isEmpty);
+    expect(repo.versions, isEmpty);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

@@ -650,9 +650,8 @@ class RestDonationRepository
   }
 
   @override
-  Future<void> simulatePayment(Donation donation, String sender) async {
-    if (donation.donorId != userId ||
-        !donation.pending || sender.isNotEmpty) {
+  Future<void> simulatePayment(Donation donation) async {
+    if (donation.donorId != userId || !donation.pending) {
       throw const DonationWriteFailure(DonationWriteProblem.rejected,
           message: AppStrings.badRequest);
     }

@@ -351,14 +351,11 @@ abstract final class AppStrings {
       'Mã đóng góp đã hết hạn, không thể gửi giao dịch mới.';
   static const sandboxAwaiting =
       'Đang chờ đối soát từ máy chủ. Không gửi thêm giao dịch cho khoản đóng góp này.';
-  static const sandboxSenderInvalid =
-      'Số tài khoản người chuyển phải gồm 6–32 chữ số.';
   static const sandboxRefund = 'Hoàn tiền tự động';
   static const sandboxNotice =
       'Tạo giao dịch thử nghiệm qua SePay. Không trừ tiền thật.';
   static const sandboxUnavailable =
       'Chức năng chuyển khoản tự động hiện chưa khả dụng.';
-  static const sandboxSender = 'Số tài khoản người chuyển';
   static const sandboxConfirm = 'Xác nhận chuyển khoản';
   static const sandboxRefundBlocked =
       'Đang có lệnh hoàn tiền chờ đối soát. Hãy kiểm tra lại trước khi ghi nhận hoặc giải phóng tiền.';

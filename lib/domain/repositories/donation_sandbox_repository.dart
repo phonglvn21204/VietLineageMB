@@ -8,7 +8,7 @@ abstract interface class DonationSandboxRepository {
   Future<SandboxState> sandboxRefunds(Donation donation, RefundRequest request);
   Future<List<SandboxAttempt>> refundAttempts(
       Donation donation, RefundRequest request);
-  Future<void> simulatePayment(Donation donation, String sender);
+  Future<void> simulatePayment(Donation donation);
   Future<void> simulateRefund(
       Donation donation, RefundRequest request, int amount);
 }

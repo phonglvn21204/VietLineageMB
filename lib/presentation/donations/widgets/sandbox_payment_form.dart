@@ -97,7 +97,7 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
     });
     String? problem;
     try {
-      await _controller.simulateSandbox('');
+      await _controller.simulateSandboxPayment();
     } catch (cause) {
       problem = displayError(cause);
     }
@@ -154,7 +154,8 @@ class _SandboxPaymentFormState extends State<SandboxPaymentForm> {
               children: [
                 DonationAmount(
                     label: AppStrings.sandboxTestAmount,
-                    amount: widget.amount),
+                    amount: attempt?.amount ?? widget.amount,
+                    direction: MoneyDirection.income),
                 const Divider(),
                 const Text(AppStrings.sandboxTransactionType),
                 Text(AppStrings.sandboxCredit,

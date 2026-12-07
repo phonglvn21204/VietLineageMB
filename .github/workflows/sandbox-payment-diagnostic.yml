@@ -1,0 +1,27 @@
+name: Sandbox payment format and tests
+on:
+  push:
+    branches: ['feat/sepay-sandbox-payment-simplification']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+      - run: flutter pub get
+      - name: Formatter patch
+        run: |
+          git diff --name-only --diff-filter=ACM 44aa29782a9358013e81c61cd3d0771671a0fff1 HEAD -- '*.dart' > "$RUNNER_TEMP/files"
+          mapfile -t files < "$RUNNER_TEMP/files"
+          dart format "${files[@]}"
+          git diff -- lib test
+      - run: flutter analyze
+      - run: flutter test test/donations
