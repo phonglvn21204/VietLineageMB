@@ -3,6 +3,9 @@ import '../../api_client/api_endpoints.dart';
 import '../../api_client/api_error.dart';
 import '../../domain/failure.dart';
 import '../../domain/models/donation.dart';
+import '../../domain/models/refund_receipt.dart';
+import '../../domain/repositories/refund_receipt_repository.dart';
+import '../mappers/refund_receipt_mapper.dart';
 import '../../domain/models/donation_operation.dart';
 import '../../domain/models/donation_proof.dart';
 import '../../domain/models/private_photo.dart';
@@ -21,7 +24,10 @@ import '../mappers/private_photo_mapper.dart';
 import '../mappers/json_reader.dart';
 
 class RestDonationRepository
-    implements DonationRepository, DonationSandboxRepository {
+    implements
+        DonationRepository,
+        DonationSandboxRepository,
+        RefundReceiptRepository {
   RestDonationRepository(this.api, this.guard, this.clanId, this.userId)
       : _epoch = api.sessionEpoch;
   final ApiClient api;
@@ -296,6 +302,129 @@ class RestDonationRepository
     return decodePage(
         await _get(ApiEndpoints.refundRequests(id), query: pageQuery(page)),
         _refund);
+  }
+
+  @override
+  Future<RefundReceipt> refundReceipt(
+      int donationId, int requestId, int transferId) async {
+    if (requestId < 1 || transferId < 1) {
+      throw const AppFailure(AppStrings.badRequest);
+    }
+    await detail(donationId);
+    return decodeRefundReceipt(
+        await _get(ApiEndpoints.refundReceipt(donationId, transferId)),
+        requestId,
+        transferId);
+  }
+
+  @override
+  Future<RefundReceipt> updateRefundReceipt(
+      int donationId, RefundReceipt current, RefundReceiptState state,
+      {String? reason, int? proofId}) async {
+    await detail(donationId);
+    final note = reason?.trim();
+    if ((proofId != null &&
+            (proofId < 1 || state != RefundReceiptState.notReceived)) ||
+        !current.allowed.contains(state) ||
+        (state != RefundReceiptState.received &&
+            (note == null ||
+                note.isEmpty ||
+                note.length > 2000 ||
+                RegExp(r'[\x00-\x1f\x7f-\x9f]').hasMatch(note)))) {
+      throw const AppFailure(AppStrings.badRequest);
+    }
+    final path = ApiEndpoints.refundReceipt(donationId, current.transferId);
+    final body = <String, dynamic>{
+      'expectedVersion': current.version,
+      'state': state.code,
+      if (state != RefundReceiptState.received) 'reason': note,
+      if (proofId != null) 'proofId': proofId,
+    };
+    try {
+      return await guard.send(
+        slot:
+            'refundReceipt.$userId.$clanId.$donationId.${current.transferId}.${current.version}',
+        body: {'path': path, ...body},
+        requireSession: _require,
+        request: (key) async {
+          final raw = await api.post(path, body, idempotencyKey: key);
+          _require();
+          return decodeRefundReceipt(
+              raw, current.requestId, current.transferId);
+        },
+        definitelyRejected: (e) =>
+            e is ApiError &&
+            ([400, 403, 404, 415, 422].contains(e.status) ||
+                e.code == 'DONATION_VERSION_CONFLICT' ||
+                e.code == 'DONATION_STATE_CONFLICT'),
+      );
+    } on FinancialIntentBlocked {
+      throw const DonationWriteFailure(DonationWriteProblem.unresolved);
+    } on ApiError catch (e) {
+      if (e.code == 'DONATION_VERSION_CONFLICT') {
+        throw const DonationWriteFailure(DonationWriteProblem.staleVersion);
+      }
+      if ([400, 403, 404, 415, 422].contains(e.status) ||
+          e.code == 'DONATION_STATE_CONFLICT') {
+        throw DonationWriteFailure(DonationWriteProblem.rejected,
+            message: e.message);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<DonationProofTicket> reserveRefundDispute(
+      int donationId, int transferId, PrivatePhoto photo) async {
+    final donation = await detail(donationId);
+    if (transferId < 1 ||
+        donation.donorId != userId ||
+        photo.bytes.length > 5242880) {
+      throw const AppFailure(AppStrings.badRequest);
+    }
+    _require();
+    final path = ApiEndpoints.refundReceipt(donationId, transferId);
+    final data = jsonObject(await api.post('$path/proof-uploads', {
+      'expectedVersion': donation.version,
+      'mime': photo.mime,
+      'sizeBytes': photo.bytes.length,
+    }));
+    _require();
+    // Reuse the signed PUT ticket carrier; finalize uses the dispute endpoint only.
+    return DonationProofTicket(
+        id: positiveId(data, 'ticketId'),
+        donationId: donationId,
+        version: donation.version,
+        purpose: DonationProofPurpose.receipt,
+        file: decodeSignedPrivateFile(data, 'PUT', mime: photo.mime));
+  }
+
+  @override
+  Future<int> finalizeRefundDispute(
+      int transferId, DonationProofTicket ticket, PrivatePhoto photo) async {
+    _require();
+    final path = ApiEndpoints.refundReceipt(ticket.donationId, transferId);
+    final data = jsonObject(await api.post(
+        '$path/proof-uploads/${ticket.id}/finalize',
+        {'expectedVersion': ticket.version}));
+    _require();
+    if (data['purpose'] != 'REFUND_DISPUTE' ||
+        data['mime'] != photo.mime ||
+        data['sizeBytes'] != photo.bytes.length) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return positiveId(data, 'id');
+  }
+
+  @override
+  Future<SignedPrivateFile> downloadRefundDispute(
+      int donationId, int transferId, int proofId) async {
+    final path = ApiEndpoints.refundReceipt(donationId, transferId);
+    final data = jsonObject(await _get('$path/proofs/$proofId/download'));
+    if (positiveId(data, 'ticketId') != proofId) {
+      throw const AppFailure(AppStrings.scopeMismatch);
+    }
+    return decodeSignedPrivateFile(data, 'GET');
   }
 
   @override

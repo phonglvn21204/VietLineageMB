@@ -59,6 +59,8 @@ abstract final class ApiEndpoints {
   static String donationInstructions(int id) =>
       '${donation(id)}/transfer-instructions';
   static String donationHistory(int id) => '${donation(id)}/history';
+  static String refundReceipt(int id, int transferId) =>
+      '${donation(id)}/refund-transfers/$transferId/receipt';
   static String refundRequests(int id) => '${donation(id)}/refund-requests';
   static String refundCommand(int id, int child, String action) =>
       '${refundRequests(id)}/$child/$action';
