@@ -1,0 +1,27 @@
+name: Donation notification format diagnostic
+on:
+  push:
+    branches: [feat/donation-notification-deep-links]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+      - run: flutter pub get
+      - name: Print exact formatter patch
+        run: |
+          git diff --name-only --diff-filter=ACM 97709d923584e9a2fc81f6163887bd977f138a63 HEAD -- '*.dart' > /tmp/donation-dart.txt
+          mapfile -t files < /tmp/donation-dart.txt
+          if [ "${#files[@]}" -gt 0 ]; then dart format "${files[@]}"; fi
+          git diff -- '*.dart'
+      - run: flutter analyze
+      - run: flutter test test/donations
