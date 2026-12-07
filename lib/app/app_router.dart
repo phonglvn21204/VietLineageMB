@@ -234,7 +234,8 @@ GoRouter createRouter(AppDependencies dependencies) {
             repository:
                 dependencies.donations(_clanId(state), auth.account!.id),
             id: int.parse(state.pathParameters[AppRoutes.donationIdParam]!),
-            targetRefundId: _positiveQuery(state, AppRoutes.refundRequestIdParam)),
+            targetRefundId:
+                _positiveQuery(state, AppRoutes.refundRequestIdParam)),
       ),
       GoRoute(
         path: AppRoutes.donationNotices,

@@ -98,7 +98,8 @@ abstract final class AppRoutes {
   static const donationOperationsRoute = '/donation-operations/:id/:donationId';
   static const refundRequestIdParam = 'refundRequestId';
   static const issueIdParam = 'issueId';
-  static String donationOperations(int clanId, int id, {int? refundRequestId}) =>
+  static String donationOperations(int clanId, int id,
+          {int? refundRequestId}) =>
       '/donation-operations/$clanId/$id${refundRequestId == null ? '' : '?$refundRequestIdParam=$refundRequestId'}';
   static const noticeReceiptChild = ':id/receipt/:donationId';
   static String noticeReceipt(int clanId, int id, {int? issueId}) =>

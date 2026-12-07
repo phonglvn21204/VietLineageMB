@@ -44,37 +44,34 @@ void main() {
     addTearDown(dio.close);
     var invalid = false;
     dio.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
-      handler.resolve(Response(
-          requestOptions: request,
-          statusCode: 200,
-          data: {
-            'status': 200,
-            'data': {
-              'last': true,
-              'content': [
-                {
-                  'id': 1,
-                  'clanId': 4,
-                  'campaignId': 8,
-                  if (invalid) 'donationId': 9,
-                  'kind': 'CAMPAIGN_OPENED',
-                  'title': 'New donation campaign',
-                  'status': 'SENT',
-                  'createdAt': '2026-12-07T10:00:00'
-                },
-                {
-                  'id': 2,
-                  'clanId': 4,
-                  'donationId': 10,
-                  'refundRequestId': 12,
-                  'kind': 'REQUEST_REFUND',
-                  'title': 'Donation update',
-                  'status': 'SENT',
-                  'createdAt': '2026-12-07T10:00:01'
-                },
-              ],
-            }
-          }));
+      handler.resolve(Response(requestOptions: request, statusCode: 200, data: {
+        'status': 200,
+        'data': {
+          'last': true,
+          'content': [
+            {
+              'id': 1,
+              'clanId': 4,
+              'campaignId': 8,
+              if (invalid) 'donationId': 9,
+              'kind': 'CAMPAIGN_OPENED',
+              'title': 'New donation campaign',
+              'status': 'SENT',
+              'createdAt': '2026-12-07T10:00:00'
+            },
+            {
+              'id': 2,
+              'clanId': 4,
+              'donationId': 10,
+              'refundRequestId': 12,
+              'kind': 'REQUEST_REFUND',
+              'title': 'Donation update',
+              'status': 'SENT',
+              'createdAt': '2026-12-07T10:00:01'
+            },
+          ],
+        }
+      }));
     }));
     final api = ApiClient(MemoryStore(), dio: dio);
     await api.setSession(const TokenPair('access', 'refresh'));

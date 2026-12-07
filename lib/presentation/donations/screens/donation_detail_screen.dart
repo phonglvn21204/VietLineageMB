@@ -18,7 +18,10 @@ import '../../../domain/repositories/donation_sandbox_repository.dart';
 
 class DonationDetailScreen extends StatefulWidget {
   const DonationDetailScreen(
-      {super.key, required this.repository, required this.id, this.targetIssueId});
+      {super.key,
+      required this.repository,
+      required this.id,
+      this.targetIssueId});
   final DonationRepository repository;
   final int id;
   final int? targetIssueId;

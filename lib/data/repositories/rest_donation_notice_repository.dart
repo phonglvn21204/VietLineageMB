@@ -33,20 +33,22 @@ class RestDonationNoticeRepository implements DonationNoticeRepository {
   DonationNotice _decodeNotice(Map<String, dynamic> j) {
     int? target(String key) => j[key] == null ? null : positiveId(j, key);
     final notice = DonationNotice(
-          id: positiveId(j, 'id'),
-          donationId: target('donationId'),
-          clanId: target('clanId'),
-          campaignId: target('campaignId'),
-          refundRequestId: target('refundRequestId'),
-          issueId: target('issueId'),
-          kind: requiredField<String>(j, 'kind'),
-          title: requiredField<String>(j, 'title'),
-          status: requiredField<String>(j, 'status'),
-          createdAt: requiredField<String>(j, 'createdAt'),
+      id: positiveId(j, 'id'),
+      donationId: target('donationId'),
+      clanId: target('clanId'),
+      campaignId: target('campaignId'),
+      refundRequestId: target('refundRequestId'),
+      issueId: target('issueId'),
+      kind: requiredField<String>(j, 'kind'),
+      title: requiredField<String>(j, 'title'),
+      status: requiredField<String>(j, 'status'),
+      createdAt: requiredField<String>(j, 'createdAt'),
     );
     if (notice.campaignOpened
-        ? notice.campaignId == null || notice.clanId == null ||
-            notice.donationId != null || notice.refundRequestId != null ||
+        ? notice.campaignId == null ||
+            notice.clanId == null ||
+            notice.donationId != null ||
+            notice.refundRequestId != null ||
             notice.issueId != null
         : notice.donationId == null || notice.campaignId != null) {
       throw const AppFailure(AppStrings.invalidResponse);

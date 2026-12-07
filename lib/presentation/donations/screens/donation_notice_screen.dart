@@ -27,7 +27,8 @@ class DonationNoticeScreen extends StatefulWidget {
 
 class _DonationNoticeScreenState extends State<DonationNoticeScreen> {
   late final controller = DonationNoticeController(widget.repository,
-      loadCampaign: widget.loadCampaign)..open();
+      loadCampaign: widget.loadCampaign)
+    ..open();
   bool _unread = false;
 
   @override

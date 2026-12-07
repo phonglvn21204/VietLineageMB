@@ -119,7 +119,6 @@ class _WorkspaceBodyState extends State<_WorkspaceBody> {
   }
 }
 
-
 class _DonationInboxBell extends StatefulWidget {
   const _DonationInboxBell({required this.repository});
   final DonationNoticeRepository repository;
@@ -153,7 +152,8 @@ class _DonationInboxBellState extends State<_DonationInboxBell>
     _loading = true;
     try {
       final count = await repository.unreadCount();
-      if (mounted && identical(widget.repository, repository) &&
+      if (mounted &&
+          identical(widget.repository, repository) &&
           repository.sessionActive) {
         setState(() => _unread = count);
       }
