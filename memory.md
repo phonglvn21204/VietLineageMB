@@ -520,6 +520,7 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 ## Đồng bộ main sau khi thêm tính năng gói dịch vụ — 2026-12-07
 - Tích hợp origin/main 9f79a1a trên fix/mobile-review. Xử lý một xung đột tại HomeScreen: giữ lối vào Gói dịch vụ và chỉ hiện Phục hồi ảnh AI khi backend xác nhận quyền.
 - Sửa lint fixture subscription bằng bản sao dữ liệu và chọn đúng vùng cuộn trong test ngày của chiến dịch. Flutter 3.29.3: analyzer sạch, 215/215 test đạt và APK debug build thành công. Chưa smoke test trên thiết bị với BE.
+
 ### 06/12 (đêm): Nâng cấp Cây gia phả chuẩn Web + hoàn thiện UX/Auth nhóm 1 & 2 trên nền `origin/main` (`446665e`)
 - Cắt nhánh sạch `feat/duy-web-tree-and-polish` trực tiếp từ `origin/main` (`446665e`, giữ nguyên 100% PR #19 và PR #20 của nhóm: `RequestCenter`, `FeedbackTarget`, `EventInbox`, `NativeGoogleIdentityProvider`, `google_login_test.dart`, v.v.). Bản lưu tạm trước khi ghép giữ nguyên tại nhánh cục bộ `backup/duy-work-2026-12-06` (`c100b21`).
 - Cây gia phả chuẩn Web (`VietLineage---FrontEnd` `family-layout.ts` + `generations.ts` + `ApiFamilyCanvas.tsx`):
@@ -544,27 +545,6 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
   - `flutter test --reporter compact`: **220/220 PASS** (gồm toàn bộ test PR #19/#20 + test mới cho layout cây gia phả, tỉ lệ mở cây ban đầu, đăng nhập 403/Google link dialog, xác nhận đăng xuất, avatar lỗi, từ chối lời mời, làm mới token trước khi ghi).
   - Không thay đổi `pubspec.lock` và trả nguyên `android/gradle.properties` sau khi build APK debug; chưa push lên remote, chờ Duy duyệt.
 
-
-### 07/12: Event finance premium UI — bước đầu
-- Nhánh feat/mobile-event-finance-premium-ui từ main 3058dc6. Chỉ sửa presentation và chuỗi UI: timeline 5 mốc khi chưa có kế hoạch hiển thị, nhóm số liệu báo cáo, tổng dự toán nhập liệu, tiêu đề quản lý tiền mặt/khoản chi, icon checklist quyết toán. Giữ API, controller nghiệp vụ, quyền và điều kiện thao tác.
-- Chưa hợp nhất 5 tab, chưa bổ sung tổng quan quản lý theo báo cáo đầy đủ, banner thiếu dự toán, form fullscreen hoặc thiết kế lại sổ sách. Cần tiếp tục và bổ sung regression test.
-- Môi trường hiện tại không có Flutter/Dart SDK, chưa chạy format/analyze/test/build hay smoke. CI cần kiểm tra trước merge; không sửa workflow.
-
-- Bước tiếp: đối chiếu Web `src/features/backend-event-finance/budget-status.ts` và bổ sung thẻ thực thu ròng/dự toán, tính điều chuyển vào/ra, màu thiếu/đủ. Đưa tiêu đề và nút tạo vào header cuộn của PagedList để giảm nguy cơ overflow; tổng dự toán preview trả chưa biết nếu số nhập không hợp lệ; tô màu thu/hoàn trong sổ sách. Chưa chạy kiểm thử Flutter.
-
-- CI push 47680981626 dừng ở strict format (4 file: event_timeline, finance_management_screen, finance_settlement_panel, finance_budget_coverage_widget_test); analyze/test/build chưa chạy. Chỉnh định dạng theo log, không đổi gate; không có SDK và mạng tải SDK trong môi trường hiện tại, cần xác nhận lại bằng CI.
-
-## Khôi phục kiểm tra CI sau khi nhánh review được cập nhật — 2026-12-07
-- Worktree fix/mobile-review-ci-format dựa trên origin/fix/mobile-review 04a028c, GitHub Actions 47682454285. Định dạng lại finance_management_screen.dart và finance_budget_coverage_widget_test.dart bằng Dart 3.7.2. Bỏ finder formScroll không dùng trong campaign_date_picker_test.dart.
-- Format theo CI 301 file đạt. Suite chạy 236/236 đạt; sau khi bỏ finder thừa, analyzer sạch và 2/2 test chọn ngày chạy lại đạt. Checkout thiếu Android runner nên chưa build APK. Bốn commit local của fix/mobile-review được giữ nguyên; sửa đổi trong worktree riêng chưa commit/push.
-
-### 07/12: Hợp nhất điều hướng sự kiện và tài chính
-- Tiếp tục nhánh feat/mobile-event-finance-premium-ui, fast-forward từ PR #24 đã merge đến main fac032d. Thêm 5 tab cuộn ngang trong chi tiết sự kiện: thông tin, dự toán, tiền mặt, khoản chi, báo cáo.
-- Dùng lại FinanceManagementScreen cho chủ họ (controller xác minh quyền độc lập), EventFinanceScreen cho thành viên; giữ route cũ, không đổi contract/command. Tab báo cáo chủ họ mở sổ sách và quyết toán; checklist chuyển đúng tab xử lý. Giữ finance widget khi chuyển sang thông tin và refresh riêng kế hoạch cho timeline.
-- Chưa có Flutter SDK trong môi trường này; format/analyze/test/build và smoke chưa được xác minh. PR #24 đã merge, cần PR mới cho commit tiếp theo.
-
-- Bổ sung widget tests điều hướng owner, chuyển tab từ quyết toán và nhãn tiền mặt riêng cho member. Thêm generation guard cho refresh timeline; không tạo dự toán trực tiếp từ tab sai; vẫn giữ strict CI. Chưa thực thi test tại môi trường này.
-
-## Chuẩn hóa format cho PR #23 — 2026-12-07
-- Job 146192707730 ở head 0bc29f6 báo lệch format tại app_router.dart, event_detail_screen.dart và event_finance_screen.dart. Chạy Dart 3.7.2 để định dạng lại đúng ba file.
-- Kiểm tra format theo CI: 303 file đạt. Flutter analyze sạch, 238/238 test đạt. Worktree không có Android runner để build APK local.
+## Giải quyết xung đột fixture khi đồng bộ main — 2026-12-07
+- Tích hợp origin/main 3058dc6 trên fix/mobile-review. Giữ nguyên phiên bản hai file test của main: vùng cuộn trong campaign_date_picker_test.dart và các bản sao Map có kiểu tường minh trong subscription_test.dart. Giữ cả hai phần ghi chú trong memory.md.
+- Format theo CI kiểm 299 tệp, analyze sạch, 7/7 test tập trung và 235/235 test toàn repo đạt. APK debug build thành công. Chưa kiểm thử trực tiếp trên thiết bị/BE cho lần tích hợp này.
