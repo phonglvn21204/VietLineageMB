@@ -24,12 +24,7 @@ class DonationOperationsController extends ChangeNotifier {
   bool sandboxEnabled = false, sandboxPaymentEnabled = false;
   final _manualAllowed = <(int, int), bool>{};
   ({Donation donation, RefundRequest? request})? _sandboxReview;
-  ({
-    Donation donation,
-    RefundRequest? request,
-    int? amount,
-    String? sender
-  })? _sandboxPending;
+  ({Donation donation, RefundRequest? request, int? amount})? _sandboxPending;
   bool get sandboxUncertain => _sandboxPending != null;
   DonationSandboxRepository? get _sandbox {
     final source = repository;
@@ -209,8 +204,10 @@ class DonationOperationsController extends ChangeNotifier {
 
   String? sandboxPendingInput(RefundRequest? request) {
     if (!sandboxRetryFor(request)) return null;
-    return _sandboxPending!.sender ?? _sandboxPending!.amount?.toString();
+    return _sandboxPending!.amount?.toString();
   }
+
+  Future<void> simulateSandboxPayment() => simulateSandbox('');
 
   Future<void> simulateSandbox(String input, [RefundRequest? request]) async {
     final source = _sandbox;
@@ -223,15 +220,13 @@ class DonationOperationsController extends ChangeNotifier {
       throw const AppFailure(AppStrings.sandboxUnavailable);
     }
     final amount = request == null ? null : DonationInput.parseAmount(input);
-    if ((request == null && !RegExp(r'^[0-9]{6,32}$').hasMatch(input)) ||
+    if ((request == null && input.isNotEmpty) ||
         (request != null && amount == null)) {
       throw const AppFailure(AppStrings.badRequest);
     }
     final previous = _sandboxPending;
     if (previous != null &&
-        (previous.request?.id != request?.id ||
-            previous.amount != amount ||
-            previous.sender != (request == null ? input : null))) {
+        (previous.request?.id != request?.id || previous.amount != amount)) {
       throw const AppFailure(AppStrings.donationUncertain);
     }
     busy = true;
@@ -259,16 +254,11 @@ class DonationOperationsController extends ChangeNotifier {
             message: AppStrings.conflict);
       }
       final intent = previous ??
-          (
-            donation: fresh.donation,
-            request: fresh.request,
-            amount: amount,
-            sender: request == null ? input : null
-          );
+          (donation: fresh.donation, request: fresh.request, amount: amount);
       // Only exact, explicitly requested replay retains old versions.
       _sandboxPending = intent;
       if (intent.request == null) {
-        await source.simulatePayment(intent.donation, intent.sender!);
+        await source.simulatePayment(intent.donation);
       } else {
         await source.simulateRefund(
             intent.donation, intent.request!, intent.amount!);

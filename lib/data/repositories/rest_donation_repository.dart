@@ -650,10 +650,8 @@ class RestDonationRepository
   }
 
   @override
-  Future<void> simulatePayment(Donation donation, String sender) async {
-    if (donation.donorId != userId ||
-        !donation.pending ||
-        !RegExp(r'^[0-9]{6,32}$').hasMatch(sender)) {
+  Future<void> simulatePayment(Donation donation) async {
+    if (donation.donorId != userId || !donation.pending) {
       throw const DonationWriteFailure(DonationWriteProblem.rejected,
           message: AppStrings.badRequest);
     }
@@ -667,7 +665,7 @@ class RestDonationRepository
     await _sandboxSend(
         donation,
         ApiEndpoints.donationSandboxPayment(donation.id),
-        {'expectedVersion': donation.version, 'senderAccountNumber': sender},
+        {'expectedVersion': donation.version},
         decodeSandboxPayment,
         donation.declaredAmount);
   }
