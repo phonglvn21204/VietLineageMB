@@ -184,8 +184,8 @@ class _DonationDetailScreenState extends State<DonationDetailScreen>
                     subtitle: Text([
                       if (entry.amount != null) donationMoney(entry.amount),
                       if (entry.recordedAt != null)
-                        DateFormatter.eventTime(entry.recordedAt) ??
-                            entry.recordedAt!,
+                        DateFormatter.auditTime(entry.recordedAt) ??
+                            AppStrings.unknownStatus,
                       if (entry.reason != null) entry.reason!,
                     ].join(' · ')),
                   ),

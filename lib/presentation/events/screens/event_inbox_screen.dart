@@ -34,12 +34,8 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
   String _filter = '';
   int _clanId = 0;
   bool _oldest = false;
-  String _noticeDay(String value) {
-    final date = DateTime.tryParse(value);
-    if (date == null) return AppStrings.unknownStatus;
-    final day = date.isUtc ? date.toUtc().add(const Duration(hours: 7)) : date;
-    return '${day.day.toString().padLeft(2, '0')}/${day.month.toString().padLeft(2, '0')}/${day.year}';
-  }
+  String _noticeDay(String value) =>
+      DateFormatter.auditDay(value) ?? AppStrings.unknownStatus;
 
   Future<void> _open(BuildContext context, EventInboxController controller,
       EventNotice notice) async {
@@ -84,8 +80,8 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                   : AppStrings.noNotices,
               matches: matches,
               compare: (a, b) {
-                final first = DateTime.tryParse(a.createdAt);
-                final second = DateTime.tryParse(b.createdAt);
+                final first = DateFormatter.auditInstant(a.createdAt);
+                final second = DateFormatter.auditInstant(b.createdAt);
                 final result = first != null && second != null
                     ? first.compareTo(second)
                     : a.createdAt.compareTo(b.createdAt);
@@ -262,7 +258,7 @@ class _EventInboxScreenState extends State<EventInboxScreen> {
                       controller.clanName(notice),
                       if (controller.eventFor(notice) case final event?)
                         AppStrings.eventType(event.type),
-                      DateFormatter.eventTime(notice.createdAt),
+                      DateFormatter.auditTime(notice.createdAt),
                       AppStrings.noticeStatus(notice.status)
                     ].whereType<String>().join(' · ')),
                     trailing: notice.status == 'SENT'

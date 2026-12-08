@@ -1,5 +1,10 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
+## UTC+7 cho Donation/Event (2026-12-08)
+
+- Nhánh fix/web-session-time-transaction-status từ ff4068c, BE 0d7d742 + nhánh phối hợp. Thêm VietnamTime/DateFormatter cho audit UTC, giờ nghiệp vụ Việt Nam và offset rõ ràng; cập nhật sổ đóng góp, thông báo, lịch sử xác nhận hoàn tiền và hạn QR; không đổi luồng tài chính hay DTO. Hàng lịch sử có nguồn timezone chưa rõ cần đối chiếu.
+- Thêm vietnam_time_test.dart. Chưa chạy Dart formatter/analyze/test/build hoặc thiết bị thật do phiên connector không có Flutter SDK. Không merge/deploy.
+
 ## Kiểm thử refund recipient confirmation (2026-12-08)
 
 - Nhánh feat/refund-recipient-confirmation (BE d90e542, Web c096804, MB 9317676). Sửa 3 lint `curly_braces_in_flow_control_structures` trong `refund_receipt_controller.dart`/`refund_receipt_panel.dart`, chạy `dart format` 8 file Dart thay đổi. Không đổi contract/API.

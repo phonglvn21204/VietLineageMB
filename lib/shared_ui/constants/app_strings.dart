@@ -1,4 +1,5 @@
 import '../../domain/failure.dart';
+import '../../domain/utils/vietnam_time.dart';
 
 /// Central source for Vietnamese UI copy, validation, and safe error messages.
 abstract final class AppStrings {
@@ -339,7 +340,8 @@ abstract final class AppStrings {
       'Đính kèm ảnh minh chứng đang hoàn thiện. Không gửi thông tin ngân hàng nhạy cảm trong nội dung.';
   static const refundReceiptSend = 'Xác nhận gửi';
   static const refundReceiptHistory = 'Lịch sử xác nhận (50 cập nhật mới nhất)';
-  static String refundReceiptTime(String value) => '$value UTC';
+  static String refundReceiptTime(String value) =>
+      VietnamTime.format(value, ServerClock.utc) ?? unknownStatus;
   static String refundReceiptState(String value) => switch (value) {
         'AWAITING_CONFIRMATION' => 'Chờ người nhận xác nhận',
         'RECEIVED' => 'Thành viên đã xác nhận nhận tiền',

@@ -222,7 +222,7 @@ class _NoticeCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSizes.small),
                       Text(
-                        DateFormatter.eventTime(notice.createdAt) ??
+                        DateFormatter.auditTime(notice.createdAt) ??
                             AppStrings.unknownStatus,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),

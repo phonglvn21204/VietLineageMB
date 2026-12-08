@@ -1,4 +1,5 @@
 import '../../domain/failure.dart';
+import '../../domain/utils/vietnam_time.dart';
 import '../../domain/models/donation.dart';
 import '../../domain/models/donation_configuration.dart';
 import '../../shared_ui/constants/app_strings.dart';
@@ -126,12 +127,10 @@ DonationInstructions decodeInstructions(Map<String, dynamic> j) {
       !content.contains(code) ||
       amount == 0 ||
       amount > DonationInput.maxAmount ||
-      basis != 'SEPAY_LINKED_ACCOUNT' ||
-      !RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?$')
-          .hasMatch(expiry)) {
+      basis != 'SEPAY_LINKED_ACCOUNT') {
     _invalid();
   }
-  final deadline = DateTime.tryParse('$expiry+07:00');
+  final deadline = VietnamTime.parse(expiry, ServerClock.vietnam);
   if (deadline == null) _invalid();
   return DonationInstructions(
     snapshotId: positiveId(j, 'snapshotId'),

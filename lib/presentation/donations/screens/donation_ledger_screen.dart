@@ -128,7 +128,7 @@ class _DonationLedgerScreenState extends State<DonationLedgerScreen> {
                                 ? AppStrings.donationUnknown
                                 : AppStrings.optionId(item.campaignId!))),
                         Text(donationStatus(item)),
-                        Text(DateFormatter.eventTime(item.createdAt) ??
+                        Text(DateFormatter.auditTime(item.createdAt) ??
                             AppStrings.donationUnknown),
                         DonationAmount(
                             label: AppStrings.donationDeclared,

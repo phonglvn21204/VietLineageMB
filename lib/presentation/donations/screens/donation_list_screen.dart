@@ -210,7 +210,7 @@ class _DonationListScreenState extends State<DonationListScreen> {
                           : AppStrings.optionId(item.campaignId!)),
                   style: Theme.of(context).textTheme.titleMedium),
               Text(donationStatus(item)),
-              Text(DateFormatter.eventTime(item.createdAt) ??
+              Text(DateFormatter.auditTime(item.createdAt) ??
                   AppStrings.donationUnknown),
               DonationAmount(
                   label: AppStrings.donationDeclared,
