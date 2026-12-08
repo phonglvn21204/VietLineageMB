@@ -1,0 +1,25 @@
+name: Vietnam time format diagnostic
+on:
+  push:
+    branches: ['fix/web-session-time-transaction-status']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+      - run: flutter pub get
+      - name: Print exact formatter output
+        run: |
+          dart format lib/domain/utils/vietnam_time.dart test/donations/vietnam_time_test.dart
+          git diff -- lib/domain/utils/vietnam_time.dart test/donations/vietnam_time_test.dart
+      - run: flutter analyze
+      - run: flutter test test/donations/vietnam_time_test.dart
