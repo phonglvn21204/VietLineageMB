@@ -35,10 +35,9 @@ abstract final class VietnamTime {
         return null;
       }
     }
-    return DateTime.tryParse(
-            offset != null
-                ? value
-                : '$value${source == ServerClock.utc ? 'Z' : '+07:00'}')
+    return DateTime.tryParse(offset != null
+            ? value
+            : '$value${source == ServerClock.utc ? 'Z' : '+07:00'}')
         ?.toUtc();
   }
 

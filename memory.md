@@ -3,7 +3,7 @@
 ## UTC+7 cho Donation/Event (2026-12-08)
 
 - Nhánh fix/web-session-time-transaction-status từ ff4068c, BE 0d7d742 + nhánh phối hợp. Thêm VietnamTime/DateFormatter cho audit UTC, giờ nghiệp vụ Việt Nam và offset rõ ràng; cập nhật sổ đóng góp, thông báo, lịch sử xác nhận hoàn tiền và hạn QR; không đổi luồng tài chính hay DTO. Hàng lịch sử có nguồn timezone chưa rõ cần đối chiếu.
-- Thêm vietnam_time_test.dart. Chưa chạy Dart formatter/analyze/test/build hoặc thiết bị thật do phiên connector không có Flutter SDK. Không merge/deploy.
+- Thêm vietnam_time_test.dart. CI diagnostic 47996821700 (Flutter 3.29.3) chạy formatter, analyze sạch, 3/3 test thời gian PASS; áp lại chính xác diff formatter và xóa workflow chẩn đoán tạm. Chưa xác nhận full CI trên commit sau format, build và thiết bị thật. Không merge/deploy.
 
 ## Kiểm thử refund recipient confirmation (2026-12-08)
 
