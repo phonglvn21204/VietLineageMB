@@ -74,8 +74,7 @@ class _FinanceBooksState extends State<_FinanceBooks> {
                   ? AppStrings.financeCash
                   : AppStrings.financeBank),
             if (row.actor != null) Text(row.actor!),
-            if (_bookTime(row.time) != null)
-              Text(_bookTime(row.time)!),
+            if (_bookTime(row.time) != null) Text(_bookTime(row.time)!),
             if (row.amount != null)
               DonationAmount(
                   label: _kind == FinanceBookKind.contributions
