@@ -1,5 +1,16 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
+## Kiểm thử phiên, giờ Việt Nam và giao dịch — 2026-12-08
+
+- Kiểm thử `fix/web-session-time-transaction-status` từ `a3bb1c5` với Backend `87b7345` và Web `58965eb`. Chuẩn hóa formatter cho `finance_books.dart` bằng Dart 3.7.2 theo CI. Sổ thu chi hiển thị `recordedAt` theo UTC và giữ `occurredAt` theo giờ Việt Nam.
+- Dart format theo phạm vi CI đạt 312 tệp. Flutter 3.29.3 analyze sạch và 244/244 test đạt, gồm Google ID token giả lập, QR/Sandbox và lịch sử hoàn tiền. Ba ca parser thời gian đạt trong mỗi lượt với `TZ=UTC`, `Asia/Ho_Chi_Minh`, `America/New_York`. APK debug build thành công trên Flutter 3.41.6 với API kiểm thử cục bộ.
+- Chưa nghiệm thu tài khoản Google thật, SePay Sandbox từ ứng dụng hoặc múi giờ trên thiết bị thật. Dữ liệu audit cũ thiếu thông tin về múi giờ của máy ghi cần đối chiếu trước khi diễn giải hàng loạt.
+
+## UTC+7 cho Donation/Event (2026-12-08)
+
+- Nhánh fix/web-session-time-transaction-status từ ff4068c, BE 0d7d742 + nhánh phối hợp. Thêm VietnamTime/DateFormatter cho audit UTC, giờ nghiệp vụ Việt Nam và offset rõ ràng; cập nhật sổ đóng góp, thông báo, lịch sử xác nhận hoàn tiền và hạn QR; không đổi luồng tài chính hay DTO. Hàng lịch sử có nguồn timezone chưa rõ cần đối chiếu.
+- Thêm vietnam_time_test.dart. CI diagnostic 47996821700 (Flutter 3.29.3) chạy formatter, analyze sạch, 3/3 test thời gian PASS; áp lại chính xác diff formatter và xóa workflow chẩn đoán tạm. Chưa xác nhận full CI trên commit sau format, build và thiết bị thật. Không merge/deploy.
+
 ## Kiểm thử refund recipient confirmation (2026-12-08)
 
 - Nhánh feat/refund-recipient-confirmation (BE d90e542, Web c096804, MB 9317676). Sửa 3 lint `curly_braces_in_flow_control_structures` trong `refund_receipt_controller.dart`/`refund_receipt_panel.dart`, chạy `dart format` 8 file Dart thay đổi. Không đổi contract/API.

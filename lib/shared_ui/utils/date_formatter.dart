@@ -1,10 +1,19 @@
-/// Backend event timestamps are Vietnam wall-clock local datetimes.
-/// Preserve the date/time as returned, rather than converting device timezone.
+import '../../domain/utils/vietnam_time.dart';
+
 abstract final class DateFormatter {
-  static String? eventTime(String? value) {
-    if (value == null) return null;
-    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})').firstMatch(value);
-    if (match == null) return null;
-    return '${match[3]}/${match[2]}/${match[1]} · ${match[4]}:${match[5]}';
-  }
+  /// Event schedules and bank occurrence timestamps are Vietnam wall-clock.
+  static String? eventTime(String? value) =>
+      VietnamTime.format(value, ServerClock.vietnam);
+
+  /// System audit and recorded receipt timestamps are UTC.
+  static String? auditTime(String? value) =>
+      VietnamTime.format(value, ServerClock.utc);
+
+  static String? auditDay(String? value) =>
+      VietnamTime.format(value, ServerClock.utc, dateOnly: true);
+
+  static DateTime? auditInstant(String? value) =>
+      VietnamTime.parse(value, ServerClock.utc);
+
+  static String instantTime(DateTime value) => VietnamTime.formatInstant(value);
 }

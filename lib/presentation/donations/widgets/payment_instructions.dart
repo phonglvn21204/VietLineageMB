@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../domain/models/donation.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
+import '../../../shared_ui/utils/date_formatter.dart';
 import '../../../shared_ui/widgets/app_section.dart';
 import 'donation_amount.dart';
 
@@ -45,9 +46,7 @@ class PaymentInstructions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final local = value.expiresAt.toUtc().add(const Duration(hours: 7));
-    final date =
-        local.toIso8601String().split('.').first.replaceFirst('T', ' ');
+    final date = DateFormatter.instantTime(value.expiresAt);
     return AppSection(title: AppStrings.donationTransfer, children: [
       Text(AppStrings.donationDeadline(date)),
       if (expired)

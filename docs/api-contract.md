@@ -91,3 +91,7 @@ POST `/donations/{id}/sandbox-payments` sends `{"expectedVersion":0}` only (Idem
 
 ### Refund recipient confirmation (draft)
 BE bd3bd0e, Web b7ac242. GET/POST `/donations/{id}/refund-transfers/{transferEntryId}/receipt` uses financial history entry ID (not sandbox attempt). POST expectedVersion/state/reason + Idempotency-Key; authoritative allowedStates, per-transfer guard. No financial projection changes. Image proof unavailable; no public URLs. Requires CI, BE and storage verification before rollout.
+
+### Vietnam time (2026-12-08)
+
+BE 0d7d742 and coordinated fix branch: Event schedule, Bank Hub occurrence and QR expiry are Vietnam wall-clock unless an offset is present. Donation createdAt, financial journal recordedAt, notice createdAt and refund-receipt history are UTC audit timestamps. Explicit offsets take priority. Historical rows written under unknown JVM timezone require audit; no data rewrite. Mobile uses VietnamTime and DateFormatter, never the device timezone for these fields. No API payload or endpoint changes.

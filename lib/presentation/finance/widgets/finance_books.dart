@@ -53,6 +53,13 @@ class _FinanceBooksState extends State<_FinanceBooks> {
         FinanceBookKind.history => AppStrings.financeHistoryBook,
       };
 
+  String? _bookTime(String? value) {
+    if (_kind == FinanceBookKind.entries) {
+      return DateFormatter.eventTime(value);
+    }
+    return DateFormatter.auditTime(value);
+  }
+
   Widget _row(BuildContext context, FinanceBookRow row) => Card(
       child: Padding(
           padding: const EdgeInsets.all(AppSizes.medium),
@@ -67,8 +74,7 @@ class _FinanceBooksState extends State<_FinanceBooks> {
                   ? AppStrings.financeCash
                   : AppStrings.financeBank),
             if (row.actor != null) Text(row.actor!),
-            if (DateFormatter.eventTime(row.time) != null)
-              Text(DateFormatter.eventTime(row.time)!),
+            if (_bookTime(row.time) != null) Text(_bookTime(row.time)!),
             if (row.amount != null)
               DonationAmount(
                   label: _kind == FinanceBookKind.contributions
