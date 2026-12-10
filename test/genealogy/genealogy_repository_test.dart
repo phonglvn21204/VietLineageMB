@@ -58,8 +58,8 @@ void main() {
   test(
       'branch graph bounds the overview and scopes expansion by tree and version',
       () async {
-    final returnedTree = 7;
-    final returnedVersion = 4;
+    var returnedTree = 7;
+    var returnedVersion = 4;
     final adapter = _StubAdapter((request) {
       final branch = request.path.endsWith('/branches/12/graph');
       final member = request.path.endsWith('/branch-graph/members/8/expand');
@@ -149,6 +149,16 @@ void main() {
       'limit': 25,
     });
 
+    returnedVersion = 5;
+    await expectLater(
+      repo.branchGraph(7, 12, expectedVersion: 4),
+      throwsA(isA<BranchGraphConflict>()),
+    );
+    returnedTree = 9;
+    await expectLater(
+      repo.branchOverview(7),
+      throwsA(isA<BranchGraphAccessFailure>()),
+    );
   });
 
   test('decodes graph and sends the exact kinship query', () async {
