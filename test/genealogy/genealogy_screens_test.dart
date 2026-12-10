@@ -663,6 +663,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('refreshes the overview on version conflict and clears denied slices',
+      () async {
+    const marker = FamilyBranchMarker(
+      id: 21,
+      name: 'Chi trưởng',
+      rootMemberId: 1,
+      expandable: true,
+    );
+    final repo = _FakeGenealogyRepository()
+      ..markers = const [marker]
+      ..branchFailure =
+          const BranchGraphConflict(AppStrings.branchGraphChanged);
+    final controller = TreeGraphController(1, 3, repo);
+    addTearDown(controller.dispose);
+    await controller.open();
+    await controller.toggleBranch(marker);
+    expect(repo.overviewCalls, 2);
+    expect(controller.branchError, AppStrings.branchGraphChanged);
+    expect(controller.isBranchOpen(21), isFalse);
+
+    repo.branchFailure = const BranchGraphAccessFailure(AppStrings.forbidden);
+    await controller.toggleBranch(marker);
+    expect(controller.graph, isNull);
+    expect(controller.branchMarkers, isEmpty);
+    expect(controller.error, AppStrings.forbidden);
+  });
+
   testWidgets('kinship result does not repeat a title as its description',
       (tester) async {
     final repo = _FakeGenealogyRepository()
