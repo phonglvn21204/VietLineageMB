@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vietlineage_mobile/api_client/api_client.dart';
 import 'package:vietlineage_mobile/data/repositories/rest_genealogy_repository.dart';
 import 'package:vietlineage_mobile/domain/failure.dart';
+import 'package:vietlineage_mobile/domain/models/branch_graph.dart';
 import 'package:vietlineage_mobile/domain/models/token_pair.dart';
 import 'package:vietlineage_mobile/session_store/session_store.dart';
 import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
@@ -54,6 +55,102 @@ Map<String, dynamic> _envelope(Object? data, {int status = 200}) => {
     };
 
 void main() {
+  test(
+      'branch graph bounds the overview and scopes expansion by tree and version',
+      () async {
+    final returnedTree = 7;
+    final returnedVersion = 4;
+    final adapter = _StubAdapter((request) {
+      final branch = request.path.endsWith('/branches/12/graph');
+      final member = request.path.endsWith('/branch-graph/members/8/expand');
+      return (
+        status: 200,
+        body: _envelope({
+          if (branch) 'branchId': 12,
+          if (!branch &&
+              !member &&
+              !request.queryParameters.containsKey('afterRootId'))
+            'nextRootAfterId': 10,
+          'graph': {
+            'treeId': returnedTree,
+            'version': returnedVersion,
+            if (member) 'focusMemberId': 8,
+            'nodes': [
+              {'id': 8, 'fullName': 'Nguyễn Văn A'}
+            ],
+            'edges': [],
+          },
+          'branches': [
+            {
+              'branchId': 12,
+              'name': 'Chi trưởng',
+              'rootMemberId': 8,
+              'expandable': true,
+            }
+          ],
+          if (member)
+            'expansion': {
+              'memberId': 8,
+              'kind': 'CHILDREN',
+              'afterRelationshipId': 0,
+              'nextAfterRelationshipId': 17,
+            },
+        }),
+      );
+    });
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+    dio.httpClientAdapter = adapter;
+    final api = ApiClient(_MemoryStore(), dio: dio);
+    await api.setSession(const TokenPair('acc', 'ref'));
+    final repo = RestGenealogyRepository(api);
+
+    final overview = await repo.branchOverview(7);
+    expect(overview.markers.single.id, 12);
+    expect(overview.nextRootAfterId, 10);
+    expect(adapter.requests[0].path, '/family-trees/7/branch-graph');
+    expect(adapter.requests[0].queryParameters, {
+      'depth': 2,
+      'maxNodes': 100,
+      'maxEdges': 200,
+    });
+
+    final next =
+        await repo.branchOverview(7, afterRootId: 10, expectedVersion: 4);
+    expect(next.nextRootAfterId, isNull);
+    expect(adapter.requests[1].queryParameters, {
+      'depth': 2,
+      'maxNodes': 100,
+      'maxEdges': 200,
+      'afterRootId': 10,
+      'expectedVersion': 4,
+    });
+    expect((await repo.branchGraph(7, 12, expectedVersion: 4)).branchId, 12);
+    expect(adapter.requests[2].path, '/family-trees/7/branches/12/graph');
+    expect(adapter.requests[2].queryParameters, {
+      'depth': 2,
+      'maxNodes': 100,
+      'maxEdges': 200,
+      'expectedVersion': 4,
+    });
+    const key = (memberId: 8, kind: BranchExpansionKind.children);
+    final expanded = await repo.expandBranchMember(
+      7,
+      key,
+      afterRelationshipId: 0,
+      expectedVersion: 4,
+    );
+    expect(expanded.expansion?.nextAfterRelationshipId, 17);
+    expect(adapter.requests[3].path,
+        '/family-trees/7/branch-graph/members/8/expand');
+    expect(adapter.requests[3].queryParameters, {
+      'kind': 'CHILDREN',
+      'afterRelationshipId': 0,
+      'expectedVersion': 4,
+      'limit': 25,
+    });
+
+  });
+
   test('decodes graph and sends the exact kinship query', () async {
     final store = _MemoryStore();
     final adapter = _StubAdapter((options) {
