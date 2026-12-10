@@ -648,6 +648,18 @@ void main() {
     expect(controller.branchAnchorMemberId, first.rootMemberId);
     expect(repo.fullCalls, 0);
 
+    await controller.expandBranchMember(4, BranchExpansionKind.children);
+    await tester.pumpAndSettle();
+    expect(repo.memberCalls, [(key, 0, 2)]);
+    expect(controller.graph?.nodeById(5), isNotNull);
+    expect(
+        controller.canExpandMember(4, BranchExpansionKind.children), isFalse);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(controller.graph?.nodeById(4), isNull);
+    expect(controller.graph?.nodeById(5), isNull);
+    expect(find.text(second.name), findsOneWidget);
+    expect(repo.branchCalls, [(21, 2)]);
     expect(tester.takeException(), isNull);
   });
 
