@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../app/app_routes.dart';
 import '../../../application/genealogy/tree_graph_controller.dart';
 import '../../../domain/genealogy/tree_layout_engine.dart';
+import '../../../domain/models/branch_graph.dart';
 import '../../../domain/models/family_graph.dart';
 import '../../../domain/models/request_center.dart';
 import '../../../domain/repositories/request_center_repository.dart';
@@ -14,6 +15,7 @@ import '../../../shared_ui/constants/app_colors.dart';
 import '../../../shared_ui/constants/app_sizes.dart';
 import '../../../shared_ui/constants/app_strings.dart';
 import '../../../shared_ui/widgets/feedback_views.dart';
+import '../widgets/branch_graph_controls.dart';
 import '../widgets/family_graph_canvas.dart';
 import '../widgets/generation_directory_view.dart';
 import '../widgets/member_quick_sheet.dart';
@@ -31,12 +33,22 @@ class FamilyTreeGraphScreen extends StatelessWidget {
     if (graph == null) {
       return;
     }
+    VoidCallback? expand(BuildContext sheetContext, BranchExpansionKind kind) {
+      if (!controller.canExpandMember(node.id, kind)) return null;
+      return () {
+        Navigator.of(sheetContext).pop();
+        controller.expandBranchMember(node.id, kind);
+      };
+    }
+
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => MemberQuickSheet(
         node: node,
         graph: graph,
+        onLoadChildren: expand(sheetContext, BranchExpansionKind.children),
+        onLoadPartners: expand(sheetContext, BranchExpansionKind.partners),
         onReport: requests == null
             ? null
             : () {
@@ -144,11 +156,15 @@ class FamilyTreeGraphScreen extends StatelessWidget {
               controller: controller,
               focusNode: focusNode,
             ),
+            if (controller.branchMode && graph != null)
+              BranchGraphControls(controller: controller),
             if (controller.diagramMode &&
                 graph != null &&
                 graph.nodes.isNotEmpty)
               const _CollapsibleTreeLegend(),
-            if (graph != null && (graph.limitReached || graph.hasMore))
+            if (graph != null &&
+                (graph.limitReached ||
+                    (!controller.branchMode && graph.hasMore)))
               Container(
                 width: double.infinity,
                 color: AppColors.goldSoft,
@@ -157,7 +173,9 @@ class FamilyTreeGraphScreen extends StatelessWidget {
                   vertical: AppSizes.small,
                 ),
                 child: Text(
-                  AppStrings.graphLimitNotice,
+                  controller.branchMode
+                      ? AppStrings.graphBranchLimit
+                      : AppStrings.graphLimitNotice,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.goldText,
                       ),
@@ -200,12 +218,25 @@ class FamilyTreeGraphScreen extends StatelessWidget {
       );
     }
 
+    final branches = <int, CanvasBranchAction>{};
+    for (final branch in controller.branchMarkers) {
+      final expanded = controller.isBranchOpen(branch.id);
+      branches[branch.rootMemberId] = (
+        name: branch.name,
+        expanded: expanded,
+        onPressed: controller.branchBusy || (!expanded && !branch.expandable)
+            ? null
+            : () => controller.toggleBranch(branch),
+      );
+    }
     return Stack(
       children: [
         if (controller.diagramMode)
           FamilyGraphCanvas(
             layout: controller.layout!,
             focusMemberId: controller.focusMemberId,
+            branchAnchorMemberId: controller.branchAnchorMemberId,
+            branchActions: branches,
             onSelectNode: (node) => _openQuickSheet(context, controller, node),
           )
         else
@@ -218,7 +249,7 @@ class FamilyTreeGraphScreen extends StatelessWidget {
                   _openQuickSheet(context, controller, node),
             ),
           ),
-        if (controller.loading)
+        if (controller.loading || controller.branchBusy)
           const Positioned(
             top: 0,
             left: 0,
@@ -278,47 +309,62 @@ class _TreeControlStrip extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSizes.gap),
                 ChoiceChip(
-                  label: const Text(AppStrings.graphDirectionFamily),
-                  selected: controller.direction == GraphDirection.family,
-                  onSelected: (_) =>
-                      controller.setDirection(GraphDirection.family),
+                  label: const Text(AppStrings.graphModeBranches),
+                  selected: controller.branchMode,
+                  onSelected: (_) => controller.setBranchMode(true),
                 ),
                 const SizedBox(width: AppSizes.small),
-                // The backend applies direction and depth only around a
-                // centre member, so these stay disabled until one is chosen.
-                ChoiceChip(
-                  label: const Text(AppStrings.graphDirectionAncestors),
-                  selected: controller.direction == GraphDirection.ancestors,
-                  onSelected: controller.canScope
-                      ? (_) => controller.setDirection(GraphDirection.ancestors)
-                      : null,
-                ),
-                const SizedBox(width: AppSizes.small),
-                ChoiceChip(
-                  label: const Text(AppStrings.graphDirectionDescendants),
-                  selected: controller.direction == GraphDirection.descendants,
-                  onSelected: controller.canScope
-                      ? (_) =>
-                          controller.setDirection(GraphDirection.descendants)
-                      : null,
-                ),
-                const SizedBox(width: AppSizes.gap),
-                PopupMenuButton<int>(
-                  tooltip: AppStrings.graphDepthLabel,
-                  enabled: controller.canScope,
-                  onSelected: controller.setDepth,
-                  itemBuilder: (_) => [
-                    for (final depthOption in const [2, 3, 5, 8])
-                      PopupMenuItem(
-                        value: depthOption,
-                        child: Text(AppStrings.graphDepthValue(depthOption)),
-                      ),
-                  ],
-                  child: Chip(
-                    avatar: const Icon(AppAssets.filterIcon, size: 16),
-                    label: Text(AppStrings.graphDepthValue(controller.depth)),
+                if (controller.branchMode)
+                  ActionChip(
+                    label: const Text(AppStrings.graphFamilyView),
+                    onPressed: () => controller.setBranchMode(false),
                   ),
-                ),
+                if (!controller.branchMode) ...[
+                  ChoiceChip(
+                    label: const Text(AppStrings.graphDirectionFamily),
+                    selected: controller.direction == GraphDirection.family,
+                    onSelected: (_) =>
+                        controller.setDirection(GraphDirection.family),
+                  ),
+                  const SizedBox(width: AppSizes.small),
+                  // The backend applies direction and depth only around a
+                  // centre member, so these stay disabled until one is chosen.
+                  ChoiceChip(
+                    label: const Text(AppStrings.graphDirectionAncestors),
+                    selected: controller.direction == GraphDirection.ancestors,
+                    onSelected: controller.canScope
+                        ? (_) =>
+                            controller.setDirection(GraphDirection.ancestors)
+                        : null,
+                  ),
+                  const SizedBox(width: AppSizes.small),
+                  ChoiceChip(
+                    label: const Text(AppStrings.graphDirectionDescendants),
+                    selected:
+                        controller.direction == GraphDirection.descendants,
+                    onSelected: controller.canScope
+                        ? (_) =>
+                            controller.setDirection(GraphDirection.descendants)
+                        : null,
+                  ),
+                  const SizedBox(width: AppSizes.gap),
+                  PopupMenuButton<int>(
+                    tooltip: AppStrings.graphDepthLabel,
+                    enabled: controller.canScope,
+                    onSelected: controller.setDepth,
+                    itemBuilder: (_) => [
+                      for (final depthOption in const [2, 3, 5, 8])
+                        PopupMenuItem(
+                          value: depthOption,
+                          child: Text(AppStrings.graphDepthValue(depthOption)),
+                        ),
+                    ],
+                    child: Chip(
+                      avatar: const Icon(AppAssets.filterIcon, size: 16),
+                      label: Text(AppStrings.graphDepthValue(controller.depth)),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -345,7 +391,7 @@ class _TreeControlStrip extends StatelessWidget {
                     onDeleted: () => controller.focusOn(null),
                     deleteButtonTooltipMessage: AppStrings.clearFocusMember,
                   ),
-                if (!controller.canScope)
+                if (!controller.branchMode && !controller.canScope)
                   Text(
                     AppStrings.graphScopeHint,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(

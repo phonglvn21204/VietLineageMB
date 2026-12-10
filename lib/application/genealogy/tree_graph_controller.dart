@@ -16,7 +16,7 @@ class TreeGraphController extends ChangeNotifier {
     this.repository, {
     int? initialFocusMemberId,
   })  : _focusMemberId = initialFocusMemberId,
-        _branchMode = false;
+        _branchMode = initialFocusMemberId == null;
 
   final int clanId;
   final int treeId;

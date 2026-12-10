@@ -503,6 +503,8 @@ void main() {
         .enabled;
 
     expect(chip(AppStrings.graphModeDiagram).showCheckmark, isFalse);
+    await controller.setBranchMode(false);
+    await tester.pumpAndSettle();
     expect(chip(AppStrings.graphDirectionAncestors).onSelected, isNull);
     expect(chip(AppStrings.graphDirectionDescendants).onSelected, isNull);
     expect(depthEnabled(), isFalse);
