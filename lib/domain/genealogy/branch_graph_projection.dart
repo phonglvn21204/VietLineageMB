@@ -66,6 +66,41 @@ class BranchGraphProjection {
         continuations[key] = cursor;
       }
     }
+    // An overview can reach a child of a closed branch through the child's
+    // other parent. Hide those descendants even if both edges were returned.
+    final children = <int, Set<int>>{};
+    for (final edge in edges.values.where((edge) => edge.isParentChild)) {
+      children.putIfAbsent(edge.fromMemberId, () => {}).add(edge.toMemberId);
+    }
+    final hidden = <int>{};
+    final toHide = <int>[];
+    for (final marker in visibleMarkers.values.toList()) {
+      if (openBranchIds.contains(marker.id)) continue;
+      final direct = children[marker.rootMemberId];
+      if (direct == null || direct.isEmpty) continue;
+      toHide.addAll(direct);
+      if (!marker.expandable) {
+        visibleMarkers[marker.id] = FamilyBranchMarker(
+          id: marker.id,
+          name: marker.name,
+          rootMemberId: marker.rootMemberId,
+          expandable: true,
+        );
+      }
+    }
+    for (var index = 0; index < toHide.length; index++) {
+      final id = toHide[index];
+      if (hidden.add(id)) toHide.addAll(children[id] ?? const {});
+    }
+    for (final id in hidden) {
+      nodes.remove(id);
+      memberSources.remove(id);
+    }
+    visibleMarkers
+        .removeWhere((_, marker) => hidden.contains(marker.rootMemberId));
+    openBranchIds.removeWhere((id) => !visibleMarkers.containsKey(id));
+    visibleMemberPages.removeWhere((key) => hidden.contains(key.memberId));
+    continuations.removeWhere((key, _) => hidden.contains(key.memberId));
     markers = List.unmodifiable(visibleMarkers.values);
     graph = FamilyGraph(
       treeId: overview.treeId,
