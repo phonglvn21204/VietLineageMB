@@ -1302,6 +1302,18 @@ abstract final class AppStrings {
   static const openFamilyTreeHint = 'Nhấn để mở sơ đồ gia phả & tra cứu';
   static const graphModeDiagram = 'Sơ đồ cây';
   static const graphModeList = 'Theo đời';
+  static const graphModeBranches = 'Theo chi';
+  static const graphFamilyView = 'Xem theo thành viên';
+  static const branchGraphChanged =
+      'Cây gia phả vừa thay đổi. Đã tải lại tổng quan, hãy mở lại chi.';
+  static const graphMoreBranchRoots = 'Tải thêm chi';
+  static const graphBranchEmpty = 'Chưa có chi trong phần cây đang xem.';
+  static const graphBranchLimit =
+      'Chọn một chi để mở rộng, hoặc chạm vào thành viên để tải thêm người.';
+  static const graphMoreChildren = 'Tải thêm con';
+  static const graphMorePartners = 'Tải thêm phối ngẫu';
+  static String graphBranchAction(String name, bool expanded) =>
+      expanded ? 'Thu gọn $name' : 'Mở rộng $name';
   static const graphDirectionFamily = 'Toàn gia đình';
   static const graphDirectionAncestors = 'Tổ tiên';
   static const graphDirectionDescendants = 'Hậu duệ';
