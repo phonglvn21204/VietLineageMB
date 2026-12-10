@@ -129,6 +129,12 @@ abstract final class ApiEndpoints {
   static const trees = '/family-trees';
   static String familyTree(int treeId) => '$trees/$treeId';
   static String familyTreeGraph(int treeId) => '${familyTree(treeId)}/graph';
+  static String familyTreeBranchOverview(int treeId) =>
+      '${familyTree(treeId)}/branch-graph';
+  static String familyTreeBranchGraph(int treeId, int branchId) =>
+      '${familyTree(treeId)}/branches/$branchId/graph';
+  static String familyTreeBranchMember(int treeId, int memberId) =>
+      '${familyTreeBranchOverview(treeId)}/members/$memberId/expand';
   static String familyTreeSearch(int treeId) =>
       '${familyTree(treeId)}/members/search';
   static String familyTreeKinship(int treeId) =>

@@ -1,5 +1,12 @@
 # VietLineage Mobile — Trạng thái và bàn giao
 
+## Cây gia phả theo chi trên Mobile — 2026-12-10
+
+- Nhánh `codex/mobile-branch-tree` từ Mobile `4d1e5d5`, đối chiếu BE `dc75955` và Web `544963d`. Màn cây mặc định tải tổng quan theo chi với `depth=2&maxNodes=100&maxEdges=200`, mở chi khi bấm, thu gọn tại chỗ, tải thêm gốc cây và hậu duệ/phối ngẫu theo cursor. Luồng vào cây từ một thành viên tiếp tục dùng phạm vi người trung tâm.
+- Dùng các API `GET /family-trees/{treeId}/branch-graph`, `GET /family-trees/{treeId}/branches/{branchId}/graph` và `GET /family-trees/{treeId}/branch-graph/members/{memberId}/expand`. Kiểm tra tree, branch, member, cursor và phiên bản để tránh gộp dữ liệu lệch phạm vi. Tải lại tổng quan khi xung đột phiên bản. Gỡ dữ liệu của chi thu gọn khỏi sơ đồ ngay cả khi BE trả về qua phía phối ngẫu.
+- Flutter 3.29.3 format, analyze sạch và 247/247 test đạt. Android debug assemble thành công với JDK 17. Demo trên Android Emulator với H2 in-memory riêng xác nhận 7 người ở tổng quan, 9 khi mở Chi trưởng, trở về 7 khi thu gọn và 8 khi chỉ mở Chi thứ. Hợp đồng BE đạt 31/31. APK ở `build/app/outputs/flutter-apk/app-debug.apk`, dùng `http://127.0.0.1:18080` qua ADB reverse.
+- Chưa chạy trên điện thoại vật lý hay môi trường triển khai. Chưa commit hoặc push. Repo BE giữ nguyên.
+
 ## Kiểm thử phiên, giờ Việt Nam và giao dịch — 2026-12-08
 
 - Kiểm thử `fix/web-session-time-transaction-status` từ `a3bb1c5` với Backend `87b7345` và Web `58965eb`. Chuẩn hóa formatter cho `finance_books.dart` bằng Dart 3.7.2 theo CI. Sổ thu chi hiển thị `recordedAt` theo UTC và giữ `occurredAt` theo giờ Việt Nam.
@@ -600,3 +607,13 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
   - Không đổi tệp Dart nào, nên không chạy lại analyze/test. Chưa build bản debug.
   - Duy cài lại APK trên điện thoại thật: icon đã ổn.
 - Chưa commit, chưa push, chờ Duy. `pubspec.lock` bị Flutter 3.44 sửa khi build: không commit tệp này.
+
+## 2026-12-10 — Mở chi từ thẻ người gốc trên Mobile
+
+- Thêm nút mở và thu gọn dưới thẻ người gốc trong sơ đồ Flutter. Nút này dùng cùng trạng thái với hàng chọn chi. Sau thao tác, sơ đồ chuyển khung nhìn tới người gốc và giữ mức phóng hiện tại.
+- Flutter 3.29.3 analyze sạch, 247/247 test đạt, có ca bấm nút trực tiếp trong sơ đồ. APK debug đã cập nhật lên Android Emulator. Với BE Docker `dc75955`, cây Demo Nam có 19 người khi thu gọn, 26 người khi mở Chi trưởng và trở về 19 người khi thu gọn từ thẻ. Chưa commit hoặc push.
+
+## 2026-12-11 — Kiểm tra trước khi commit cây gia phả theo chi
+
+- Nhánh Mobile dùng tên `feat/mobile-branch-tree`, cùng mốc với `origin/main` tại `4d1e5d5` trước khi commit.
+- Kiểm tra lại bằng Flutter 3.29.3 và Dart 3.7.2. Formatter đạt 15 tệp, analyze sạch, 247/247 test đạt và Gradle assembleDebug thành công với JDK 17. Commit cục bộ theo yêu cầu.

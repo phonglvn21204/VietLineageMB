@@ -5,6 +5,8 @@ import 'package:vietlineage_mobile/application/genealogy/kinship_controller.dart
 import 'package:vietlineage_mobile/application/genealogy/member_detail_controller.dart';
 import 'package:vietlineage_mobile/application/genealogy/member_search_controller.dart';
 import 'package:vietlineage_mobile/application/genealogy/tree_graph_controller.dart';
+import 'package:vietlineage_mobile/domain/failure.dart';
+import 'package:vietlineage_mobile/domain/models/branch_graph.dart';
 import 'package:vietlineage_mobile/domain/models/family_graph.dart';
 import 'package:vietlineage_mobile/domain/models/family_member_detail.dart';
 import 'package:vietlineage_mobile/domain/models/family_tree.dart';
@@ -19,6 +21,16 @@ import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
 import 'package:vietlineage_mobile/shared_ui/theme.dart';
 
 class _FakeGenealogyRepository implements GenealogyRepository {
+  List<FamilyBranchMarker> markers = const [];
+  FamilyGraph? overviewGraph;
+  BranchGraphSlice? expansion;
+  BranchGraphSlice? memberExpansion;
+  AppFailure? branchFailure;
+  final branchCalls = <(int, int)>[];
+  final memberCalls = <(BranchMemberKey, int, int)>[];
+  int fullCalls = 0;
+  int overviewCalls = 0;
+
   /// Replaces the default kinship answer when a test needs other wording.
   List<KinshipRelation>? kinshipRelations;
 
@@ -97,8 +109,44 @@ class _FakeGenealogyRepository implements GenealogyRepository {
     int maxNodes = 500,
     int maxEdges = 1000,
     bool includeArchived = false,
-  }) async =>
-      _sampleGraph;
+  }) async {
+    fullCalls++;
+    return _sampleGraph;
+  }
+
+  @override
+  Future<BranchGraphSlice> branchOverview(
+    int treeId, {
+    int? afterRootId,
+    int? expectedVersion,
+  }) async {
+    overviewCalls++;
+    return BranchGraphSlice(
+        graph: overviewGraph ?? _sampleGraph, markers: markers);
+  }
+
+  @override
+  Future<BranchGraphSlice> branchGraph(
+    int treeId,
+    int branchId, {
+    required int expectedVersion,
+  }) async {
+    branchCalls.add((branchId, expectedVersion));
+    final failure = branchFailure;
+    if (failure != null) throw failure;
+    return expansion!;
+  }
+
+  @override
+  Future<BranchGraphSlice> expandBranchMember(
+    int treeId,
+    BranchMemberKey key, {
+    required int afterRelationshipId,
+    required int expectedVersion,
+  }) async {
+    memberCalls.add((key, afterRelationshipId, expectedVersion));
+    return memberExpansion!;
+  }
 
   @override
   Future<MemberSearchPageData> searchMembers(
@@ -455,6 +503,8 @@ void main() {
         .enabled;
 
     expect(chip(AppStrings.graphModeDiagram).showCheckmark, isFalse);
+    await controller.setBranchMode(false);
+    await tester.pumpAndSettle();
     expect(chip(AppStrings.graphDirectionAncestors).onSelected, isNull);
     expect(chip(AppStrings.graphDirectionDescendants).onSelected, isNull);
     expect(depthEnabled(), isFalse);
@@ -473,6 +523,171 @@ void main() {
     expect(controller.direction, GraphDirection.family);
     expect(chip(AppStrings.graphDirectionAncestors).onSelected, isNull);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens a bounded overview and only fetches the tapped branch',
+      (tester) async {
+    const key = (memberId: 4, kind: BranchExpansionKind.children);
+    const first = FamilyBranchMarker(
+      id: 21,
+      name: 'Chi trưởng',
+      rootMemberId: 2,
+      expandable: false,
+    );
+    const second = FamilyBranchMarker(
+      id: 22,
+      name: 'Chi thứ',
+      rootMemberId: 3,
+      expandable: true,
+    );
+    final repo = _FakeGenealogyRepository()
+      ..markers = const [first, second]
+      // The server may reach this child through a spouse's root in the same
+      // overview and already include the other parent's connecting edge.
+      ..overviewGraph = FamilyGraph(
+        treeId: 3,
+        version: 2,
+        direction: GraphDirection.descendants,
+        depth: 2,
+        nodes: [
+          ..._FakeGenealogyRepository._sampleGraph.nodes,
+          const FamilyGraphNode(id: 4, fullName: 'Nguyễn Văn An'),
+        ],
+        edges: [
+          ..._FakeGenealogyRepository._sampleGraph.edges,
+          const FamilyGraphEdge(
+              id: 12,
+              version: 1,
+              fromMemberId: 2,
+              toMemberId: 4,
+              type: 'PARENT_CHILD'),
+        ],
+        limitReached: false,
+        hasMore: false,
+        completeness: 'SCOPE_COMPLETE',
+      )
+      ..expansion = const BranchGraphSlice(
+        branchId: 21,
+        markers: [first],
+        continuations: {key: 0},
+        graph: FamilyGraph(
+          treeId: 3,
+          version: 2,
+          direction: GraphDirection.descendants,
+          depth: 2,
+          nodes: [
+            FamilyGraphNode(id: 2, fullName: 'Trần Thị Cụ'),
+            FamilyGraphNode(id: 4, fullName: 'Nguyễn Văn An'),
+          ],
+          edges: [
+            FamilyGraphEdge(
+              id: 12,
+              version: 1,
+              fromMemberId: 2,
+              toMemberId: 4,
+              type: 'PARENT_CHILD',
+            ),
+          ],
+          limitReached: false,
+          hasMore: false,
+          completeness: 'SCOPE_COMPLETE',
+        ),
+      )
+      ..memberExpansion = const BranchGraphSlice(
+        markers: [],
+        expansion: BranchMemberExpansion(key: key, afterRelationshipId: 0),
+        graph: FamilyGraph(
+          treeId: 3,
+          version: 2,
+          direction: GraphDirection.descendants,
+          depth: 1,
+          nodes: [
+            FamilyGraphNode(id: 4, fullName: 'Nguyễn Văn An'),
+            FamilyGraphNode(id: 5, fullName: 'Nguyễn Văn Bình'),
+          ],
+          edges: [
+            FamilyGraphEdge(
+                id: 13,
+                version: 1,
+                fromMemberId: 4,
+                toMemberId: 5,
+                type: 'PARENT_CHILD'),
+          ],
+          limitReached: false,
+          hasMore: false,
+          completeness: 'SCOPE_COMPLETE',
+        ),
+      );
+    final controller = TreeGraphController(1, 3, repo)..open();
+    addTearDown(controller.dispose);
+    await _pumpSized(
+      tester,
+      ChangeNotifierProvider.value(
+        value: controller,
+        child: const FamilyTreeGraphScreen(),
+      ),
+    );
+    expect(repo.overviewCalls, 1);
+    expect(repo.fullCalls, 0);
+    expect(repo.branchCalls, isEmpty);
+    expect(controller.graph?.nodeById(4), isNull);
+    expect(find.text(second.name), findsOneWidget);
+
+    final chip = find.widgetWithText(FilterChip, first.name);
+    final inline = find.widgetWithText(
+        ActionChip, AppStrings.graphBranchAction(first.name, false));
+    expect(inline.hitTestable(), findsOneWidget);
+    await tester.tap(inline);
+    await tester.pumpAndSettle();
+    expect(repo.branchCalls, [(21, 2)]);
+    expect(controller.graph?.nodeById(4)?.fullName, 'Nguyễn Văn An');
+    expect(controller.graph?.nodes.length, 4);
+    expect(controller.graph?.edges.length, 3);
+    expect(tester.widget<FilterChip>(chip).selected, isTrue);
+    expect(controller.isBranchOpen(22), isFalse);
+    expect(controller.branchAnchorMemberId, first.rootMemberId);
+    expect(repo.fullCalls, 0);
+
+    await controller.expandBranchMember(4, BranchExpansionKind.children);
+    await tester.pumpAndSettle();
+    expect(repo.memberCalls, [(key, 0, 2)]);
+    expect(controller.graph?.nodeById(5), isNotNull);
+    expect(
+        controller.canExpandMember(4, BranchExpansionKind.children), isFalse);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(controller.graph?.nodeById(4), isNull);
+    expect(controller.graph?.nodeById(5), isNull);
+    expect(find.text(second.name), findsOneWidget);
+    expect(repo.branchCalls, [(21, 2)]);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('refreshes the overview on version conflict and clears denied slices',
+      () async {
+    const marker = FamilyBranchMarker(
+      id: 21,
+      name: 'Chi trưởng',
+      rootMemberId: 1,
+      expandable: true,
+    );
+    final repo = _FakeGenealogyRepository()
+      ..markers = const [marker]
+      ..branchFailure =
+          const BranchGraphConflict(AppStrings.branchGraphChanged);
+    final controller = TreeGraphController(1, 3, repo);
+    addTearDown(controller.dispose);
+    await controller.open();
+    await controller.toggleBranch(marker);
+    expect(repo.overviewCalls, 2);
+    expect(controller.branchError, AppStrings.branchGraphChanged);
+    expect(controller.isBranchOpen(21), isFalse);
+
+    repo.branchFailure = const BranchGraphAccessFailure(AppStrings.forbidden);
+    await controller.toggleBranch(marker);
+    expect(controller.graph, isNull);
+    expect(controller.branchMarkers, isEmpty);
+    expect(controller.error, AppStrings.forbidden);
   });
 
   testWidgets('kinship result does not repeat a title as its description',

@@ -1,3 +1,4 @@
+import '../models/branch_graph.dart';
 import '../models/family_graph.dart';
 import '../models/family_member_detail.dart';
 import '../models/family_tree.dart';
@@ -14,6 +15,25 @@ abstract interface class GenealogyRepository {
     int maxNodes = 500,
     int maxEdges = 1000,
     bool includeArchived = false,
+  });
+
+  Future<BranchGraphSlice> branchOverview(
+    int treeId, {
+    int? afterRootId,
+    int? expectedVersion,
+  });
+
+  Future<BranchGraphSlice> branchGraph(
+    int treeId,
+    int branchId, {
+    required int expectedVersion,
+  });
+
+  Future<BranchGraphSlice> expandBranchMember(
+    int treeId,
+    BranchMemberKey key, {
+    required int afterRelationshipId,
+    required int expectedVersion,
   });
 
   Future<MemberSearchPageData> searchMembers(
