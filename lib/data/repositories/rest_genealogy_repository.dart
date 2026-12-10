@@ -2,12 +2,14 @@ import '../../api_client/api_client.dart';
 import '../../api_client/api_endpoints.dart';
 import '../../api_client/api_error.dart';
 import '../../domain/failure.dart';
+import '../../domain/models/branch_graph.dart';
 import '../../domain/models/family_graph.dart';
 import '../../domain/models/family_member_detail.dart';
 import '../../domain/models/family_tree.dart';
 import '../../domain/models/page_data.dart';
 import '../../domain/repositories/genealogy_repository.dart';
 import '../../shared_ui/constants/app_strings.dart';
+import '../mappers/branch_graph_mapper.dart';
 import '../mappers/family_tree_mapper.dart';
 import '../mappers/genealogy_mapper.dart';
 import '../mappers/json_reader.dart';
@@ -56,6 +58,111 @@ class RestGenealogyRepository implements GenealogyRepository {
       }
       return result;
     });
+  }
+
+  @override
+  Future<BranchGraphSlice> branchOverview(
+    int treeId, {
+    int? afterRootId,
+    int? expectedVersion,
+  }) {
+    return _readBranchSlice(
+      treeId,
+      ApiEndpoints.familyTreeBranchOverview(treeId),
+      expectedVersion: expectedVersion,
+      afterRootId: afterRootId,
+    );
+  }
+
+  @override
+  Future<BranchGraphSlice> branchGraph(
+    int treeId,
+    int branchId, {
+    required int expectedVersion,
+  }) {
+    return _readBranchSlice(
+      treeId,
+      ApiEndpoints.familyTreeBranchGraph(treeId, branchId),
+      branchId: branchId,
+      expectedVersion: expectedVersion,
+    );
+  }
+
+  Future<BranchGraphSlice> _readBranchSlice(
+    int treeId,
+    String path, {
+    int? branchId,
+    int? expectedVersion,
+    int? afterRootId,
+    BranchMemberKey? memberKey,
+    int? afterRelationshipId,
+  }) {
+    return _guard(() async {
+      final query = memberKey != null
+          ? <String, dynamic>{
+              'kind': memberKey.kind.apiValue,
+              'afterRelationshipId': afterRelationshipId,
+              'expectedVersion': expectedVersion,
+              'limit': 25,
+            }
+          : <String, dynamic>{
+              'depth': 2,
+              'maxNodes': 100,
+              'maxEdges': 200,
+              if (expectedVersion != null) 'expectedVersion': expectedVersion,
+              if (afterRootId != null) 'afterRootId': afterRootId,
+            };
+      final Object? data;
+      try {
+        data = await _api.get(path, query: query);
+      } on ApiError catch (error) {
+        switch (error.status) {
+          case 409:
+            throw const BranchGraphConflict(AppStrings.branchGraphChanged);
+          case 401:
+          case 403:
+          case 404:
+            throw BranchGraphAccessFailure(error.message);
+          default:
+            rethrow;
+        }
+      }
+      final result = decodeBranchGraph(data);
+      if (result.graph.treeId != treeId ||
+          (memberKey == null && result.branchId != branchId) ||
+          (memberKey != null &&
+              result.graph.focusMemberId != memberKey.memberId)) {
+        throw const BranchGraphAccessFailure(AppStrings.scopeMismatch);
+      }
+      if (result.expansion?.key != memberKey ||
+          result.expansion?.afterRelationshipId != afterRelationshipId) {
+        throw const BranchGraphAccessFailure(AppStrings.scopeMismatch);
+      }
+      if (expectedVersion != null && result.graph.version != expectedVersion) {
+        throw const BranchGraphConflict(AppStrings.branchGraphChanged);
+      }
+      final next = result.nextRootAfterId;
+      if (next != null && next <= (afterRootId ?? 0)) {
+        throw const AppFailure(AppStrings.unknownError);
+      }
+      return result;
+    });
+  }
+
+  @override
+  Future<BranchGraphSlice> expandBranchMember(
+    int treeId,
+    BranchMemberKey key, {
+    required int afterRelationshipId,
+    required int expectedVersion,
+  }) {
+    return _readBranchSlice(
+      treeId,
+      ApiEndpoints.familyTreeBranchMember(treeId, key.memberId),
+      expectedVersion: expectedVersion,
+      memberKey: key,
+      afterRelationshipId: afterRelationshipId,
+    );
   }
 
   @override

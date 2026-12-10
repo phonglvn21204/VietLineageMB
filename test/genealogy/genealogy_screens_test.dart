@@ -5,6 +5,8 @@ import 'package:vietlineage_mobile/application/genealogy/kinship_controller.dart
 import 'package:vietlineage_mobile/application/genealogy/member_detail_controller.dart';
 import 'package:vietlineage_mobile/application/genealogy/member_search_controller.dart';
 import 'package:vietlineage_mobile/application/genealogy/tree_graph_controller.dart';
+import 'package:vietlineage_mobile/domain/failure.dart';
+import 'package:vietlineage_mobile/domain/models/branch_graph.dart';
 import 'package:vietlineage_mobile/domain/models/family_graph.dart';
 import 'package:vietlineage_mobile/domain/models/family_member_detail.dart';
 import 'package:vietlineage_mobile/domain/models/family_tree.dart';
@@ -19,6 +21,16 @@ import 'package:vietlineage_mobile/shared_ui/constants/app_strings.dart';
 import 'package:vietlineage_mobile/shared_ui/theme.dart';
 
 class _FakeGenealogyRepository implements GenealogyRepository {
+  List<FamilyBranchMarker> markers = const [];
+  FamilyGraph? overviewGraph;
+  BranchGraphSlice? expansion;
+  BranchGraphSlice? memberExpansion;
+  AppFailure? branchFailure;
+  final branchCalls = <(int, int)>[];
+  final memberCalls = <(BranchMemberKey, int, int)>[];
+  int fullCalls = 0;
+  int overviewCalls = 0;
+
   /// Replaces the default kinship answer when a test needs other wording.
   List<KinshipRelation>? kinshipRelations;
 
@@ -97,8 +109,44 @@ class _FakeGenealogyRepository implements GenealogyRepository {
     int maxNodes = 500,
     int maxEdges = 1000,
     bool includeArchived = false,
-  }) async =>
-      _sampleGraph;
+  }) async {
+    fullCalls++;
+    return _sampleGraph;
+  }
+
+  @override
+  Future<BranchGraphSlice> branchOverview(
+    int treeId, {
+    int? afterRootId,
+    int? expectedVersion,
+  }) async {
+    overviewCalls++;
+    return BranchGraphSlice(
+        graph: overviewGraph ?? _sampleGraph, markers: markers);
+  }
+
+  @override
+  Future<BranchGraphSlice> branchGraph(
+    int treeId,
+    int branchId, {
+    required int expectedVersion,
+  }) async {
+    branchCalls.add((branchId, expectedVersion));
+    final failure = branchFailure;
+    if (failure != null) throw failure;
+    return expansion!;
+  }
+
+  @override
+  Future<BranchGraphSlice> expandBranchMember(
+    int treeId,
+    BranchMemberKey key, {
+    required int afterRelationshipId,
+    required int expectedVersion,
+  }) async {
+    memberCalls.add((key, afterRelationshipId, expectedVersion));
+    return memberExpansion!;
+  }
 
   @override
   Future<MemberSearchPageData> searchMembers(
