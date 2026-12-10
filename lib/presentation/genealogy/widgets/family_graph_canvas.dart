@@ -56,17 +56,27 @@ const Color _deceasedDot = Color(0xFFA5A49A);
 const Color _metaInk = Color(0xFF667067);
 const Color _canvasDot = Color(0x4DB8BDA9);
 
+typedef CanvasBranchAction = ({
+  String name,
+  bool expanded,
+  VoidCallback? onPressed,
+});
+
 class FamilyGraphCanvas extends StatefulWidget {
   const FamilyGraphCanvas({
     super.key,
     required this.layout,
     required this.focusMemberId,
     required this.onSelectNode,
+    this.branchAnchorMemberId,
+    this.branchActions = const {},
   });
 
   final TreeLayoutResult layout;
   final int? focusMemberId;
   final ValueChanged<FamilyGraphNode> onSelectNode;
+  final int? branchAnchorMemberId;
+  final Map<int, CanvasBranchAction> branchActions;
 
   @override
   State<FamilyGraphCanvas> createState() => _FamilyGraphCanvasState();
@@ -82,7 +92,8 @@ class _FamilyGraphCanvasState extends State<FamilyGraphCanvas> {
   void didUpdateWidget(covariant FamilyGraphCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.layout != widget.layout ||
-        oldWidget.focusMemberId != widget.focusMemberId) {
+        oldWidget.focusMemberId != widget.focusMemberId ||
+        oldWidget.branchAnchorMemberId != widget.branchAnchorMemberId) {
       _centeredOnce = false;
     }
   }
@@ -146,6 +157,18 @@ class _FamilyGraphCanvasState extends State<FamilyGraphCanvas> {
   }
 
   void _centerOnTarget(Size viewport) {
+    final branchId = widget.branchAnchorMemberId;
+    final branch = branchId == null ? null : widget.layout.nodeById(branchId);
+    if (branch != null) {
+      _centerOnPoint(
+        viewport,
+        branch.centerX,
+        branch.centerY,
+        overrideScale: _currentScale,
+        verticalAnchor: 0.26,
+      );
+      return;
+    }
     final focus = widget.layout.focusNode;
     if (focus != null) {
       // Frame a small focused graph (e.g. Ancestors / 3-5 people) completely in
@@ -339,11 +362,45 @@ class _FamilyGraphCanvasState extends State<FamilyGraphCanvas> {
                           height: placed.height,
                           child: _GraphNodeCard(
                             placed: placed,
-                            focused: placed.node.id == widget.focusMemberId,
+                            focused: placed.node.id ==
+                                (widget.focusMemberId ??
+                                    widget.branchAnchorMemberId),
                             related: relatedIds.contains(placed.node.id),
                             onTap: () => widget.onSelectNode(placed.node),
                           ),
                         ),
+                      for (final placed in widget.layout.nodes)
+                        if (widget.branchActions[placed.node.id]
+                            case final action?)
+                          Positioned(
+                            left: placed.x,
+                            top: placed.y + placed.height + 2,
+                            width: placed.width,
+                            height: 40,
+                            child: Align(
+                              alignment: Alignment.topCenter,
+                              child: MediaQuery.withClampedTextScaling(
+                                maxScaleFactor: 1.12,
+                                child: ActionChip(
+                                  avatar: Icon(
+                                    action.expanded
+                                        ? Icons.keyboard_arrow_down
+                                        : Icons.keyboard_arrow_right,
+                                    size: 17,
+                                  ),
+                                  label: Text(
+                                    AppStrings.graphBranchAction(
+                                      action.name,
+                                      action.expanded,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  onPressed: action.onPressed,
+                                ),
+                              ),
+                            ),
+                          ),
                       for (final reference in widget.layout.references)
                         Positioned(
                           left: reference.x,
