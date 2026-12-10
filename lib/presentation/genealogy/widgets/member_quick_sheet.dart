@@ -18,6 +18,8 @@ class MemberQuickSheet extends StatelessWidget {
     this.onReport,
     this.onProposal,
     this.onReportRelationship,
+    this.onLoadChildren,
+    this.onLoadPartners,
   });
 
   final FamilyGraphNode node;
@@ -27,6 +29,7 @@ class MemberQuickSheet extends StatelessWidget {
   final VoidCallback onKinship;
   final ValueChanged<FamilyGraphNode> onJumpToRelative;
   final VoidCallback? onReport, onProposal, onReportRelationship;
+  final VoidCallback? onLoadChildren, onLoadPartners;
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +105,22 @@ class MemberQuickSheet extends StatelessWidget {
                   onTap: onJumpToRelative,
                 ),
             ],
+            if (onLoadChildren != null || onLoadPartners != null)
+              Wrap(
+                spacing: AppSizes.small,
+                children: [
+                  if (onLoadChildren != null)
+                    ActionChip(
+                      label: const Text(AppStrings.graphMoreChildren),
+                      onPressed: onLoadChildren,
+                    ),
+                  if (onLoadPartners != null)
+                    ActionChip(
+                      label: const Text(AppStrings.graphMorePartners),
+                      onPressed: onLoadPartners,
+                    ),
+                ],
+              ),
             const SizedBox(height: AppSizes.medium),
             FilledButton.icon(
               onPressed: onViewDetail,
