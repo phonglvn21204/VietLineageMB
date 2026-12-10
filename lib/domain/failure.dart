@@ -10,6 +10,14 @@ class EventVersionConflict extends AppFailure {
   const EventVersionConflict(super.message);
 }
 
+class BranchGraphConflict extends AppFailure {
+  const BranchGraphConflict(super.message);
+}
+
+class BranchGraphAccessFailure extends AppFailure {
+  const BranchGraphAccessFailure(super.message);
+}
+
 class GuestAccessDenied extends AppFailure {
   const GuestAccessDenied(super.message);
 }
