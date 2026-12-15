@@ -27,43 +27,47 @@ void installGlobalErrorHandlers() {
 }
 
 /// Safe Vietnamese fallback widget rendered whenever a subtree throws during build.
+/// It shrinks to fit, so a small broken area never draws over what is around it.
 Widget buildSafeErrorWidget(FlutterErrorDetails details) => Directionality(
       textDirection: TextDirection.ltr,
       child: ColoredBox(
         color: AppColors.paper,
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(AppSizes.medium),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 360),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border.all(color: AppColors.border),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Padding(
-                  padding: EdgeInsets.all(AppSizes.medium),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        color: AppColors.danger,
-                        size: 32,
-                      ),
-                      SizedBox(height: AppSizes.small),
-                      Text(
-                        AppStrings.unexpectedScreenError,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppColors.ink,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          decoration: TextDecoration.none,
+            padding: const EdgeInsets.all(AppSizes.small),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 296),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    border: Border.all(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Padding(
+                    padding: EdgeInsets.all(AppSizes.medium),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: AppColors.danger,
+                          size: 32,
                         ),
-                      ),
-                    ],
+                        SizedBox(height: AppSizes.small),
+                        Text(
+                          AppStrings.unexpectedScreenError,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.ink,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

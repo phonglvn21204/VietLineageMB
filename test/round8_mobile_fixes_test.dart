@@ -246,4 +246,21 @@ void main() {
     expect(find.textContaining('secret-token-leak'), findsNothing);
     expect(find.textContaining('StateError'), findsNothing);
   });
+
+  testWidgets('P1-21: the fallback card stays inside a small broken area',
+      (tester) async {
+    for (final size in const [Size(48, 48), Size(160, 120), Size(320, 72)]) {
+      await tester.pumpWidget(Center(
+        child: SizedBox.fromSize(
+          size: size,
+          child: buildSafeErrorWidget(
+              const FlutterErrorDetails(exception: 'broken')),
+        ),
+      ));
+      expect(tester.takeException(), isNull, reason: '$size');
+      final area = tester.getRect(find.byType(ColoredBox));
+      final text = tester.getRect(find.text(AppStrings.unexpectedScreenError));
+      expect(area.expandToInclude(text), area, reason: '$size');
+    }
+  });
 }
