@@ -617,3 +617,30 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 
 - Nhánh Mobile dùng tên `feat/mobile-branch-tree`, cùng mốc với `origin/main` tại `4d1e5d5` trước khi commit.
 - Kiểm tra lại bằng Flutter 3.29.3 và Dart 3.7.2. Formatter đạt 15 tệp, analyze sạch, 247/247 test đạt và Gradle assembleDebug thành công với JDK 17. Commit cục bộ theo yêu cầu.
+
+## 2026-12-16 — Antigravity: hoàn tất Đợt 6 Mobile vòng 8 (P1-19, P1-20, P1-21)
+
+- Làm trong worktree tách riêng `C:/Users/USER/.codex/worktrees/round8-codex/VietLineageMB` cắt từ `origin/main` (`dc2e9e0`, detached HEAD). Giữ nguyên 100% thư mục `CAP/VietLineageMB` (`fix/mobile-copy-review-2026-12-07`, 8 tệp chưa commit từ 07/12). Chưa commit/push.
+- **P1-20 (câu chữ kỹ thuật):** `lib/shared_ui/constants/app_strings.dart` viết lại toàn bộ 8 chuỗi lộ `API`, `Backend`, `IN_APP`, `token` (`networkError`, `reminderNote`, `goongConsent`, `bankDisabled`, `bankExternalConfirm`, `refundNotTransfer`, `donationPendingNotice`, `feedbackProposalHistoricalHelp`) sang tiếng Việt tự nhiên.
+- **P1-19 (đăng ký trùng email):** `app_strings.dart` đổi `registerConflict` nói rõ email đã có tài khoản (`Email này đã có tài khoản. Hãy đăng nhập, xác minh email hoặc chọn Quên mật khẩu.`); `register_screen.dart` thêm lối `Quên mật khẩu?` ngay cạnh `Xác minh email` khi gặp 409.
+- **P1-21 (lỗi quyền sự kiện/quyên góp + bộ bắt lỗi chung):**
+  - `api_error.dart` + `api_client.dart`: dùng chung `ApiError.messageForStatus` cho envelope non-2xx để mã `403` luôn báo `AppStrings.forbidden` thay vì câu chung `AppStrings.rejected`.
+  - `location_management_controller.dart`, `location_management_screen.dart`, `event_detail_screen.dart`, `events_screen.dart`, `campaign_screen.dart`, `donation_list_screen.dart`, `donation_operations_screen.dart`: phân biệt rõ thiếu quyền (`owner == false` hoặc `ownerError == AppStrings.forbidden` → hiện `AppStrings.forbidden`) với lỗi mạng chưa xác nhận quyền (`permissionUnknown`).
+  - `lib/app/app_error_handler.dart` + `lib/main.dart`: cài đặt `installGlobalErrorHandlers()` (`FlutterError.onError`, `PlatformDispatcher.instance.onError`, `ErrorWidget.builder = buildSafeErrorWidget`) hiển thị fallback tiếng Việt an toàn (`AppStrings.unexpectedScreenError`), không lộ stack trace hay token.
+- **Kiểm tra (Flutter 3.44.1 / Dart 3.12.1):**
+  - `test/round8_mobile_fixes_test.dart`: 6 ca đầu chạy đỏ trên `dc2e9e0` gốc trước khi sửa; sau sửa **8/8 PASS**.
+  - `dart format --output=none --set-exit-if-changed` 14 tệp Dart thay đổi/mới: **PASS (0 changed)**.
+  - `flutter analyze --no-pub` 14 tệp thay đổi/mới: **No issues found** (toàn repo còn đúng 11 info `deprecated_member_use` sẵn có từ nền khi dùng Flutter 3.44.1).
+  - `flutter test --no-pub`: **255 / 255 PASS**. `flutter build apk --debug --no-pub`: **PASS** (`build/app/outputs/flutter-apk/app-debug.apk`). Đã trả `pubspec.lock` về đúng `dc2e9e0`.
+- **Chưa kiểm / lưu ý:** chưa thử trên máy ảo/điện thoại thật với BE live; lưu ý CI dùng Flutter 3.29.3 / Dart 3.7.2 nên cần kiểm tra lại `dart format` trên CI khi Claude soát và ghép.
+
+## 2026-12-16 — Claude: soát phần mobile vòng 8, đưa vào `main` qua PR
+
+- Duy yêu cầu: "push mobile lên nhánh mới rồi mở PR đi, merge dô main luôn". Nhánh `fix/mobile-round8-messages`, gốc `dc2e9e0`.
+- Đã đọc hết thay đổi của mục trên và đối chiếu với BE `68d00fe`: `isOwner` chỉ trả `false` khi máy chủ báo 403/404, nên mất mạng không bị báo nhầm thành thiếu quyền; 409 ở `/auth/register` luôn là trùng email.
+- Sửa thêm một chỗ: `lib/app/app_error_handler.dart` in kèm dấu vết lỗi (stack) của lỗi bất đồng bộ khi chạy bản debug. Trước đó chỉ in tên loại lỗi, rất khó dò. Nội dung lỗi vẫn không in, vì có thể chứa dữ liệu riêng.
+- Tấm báo lỗi dự phòng tràn chữ ra ngoài khi phần bị hỏng nằm trong ô thấp (ví dụ hàng cao 72 px). Đã cho nó tự co lại vừa ô; có test ở ba cỡ 48×48, 160×120, 320×72 (đỏ trước khi sửa).
+- Thêm `test/permission_messages_test.dart`: màn đợt đóng góp, danh sách, chi tiết khoản và lịch sự kiện phải báo đúng "không có quyền" (403) hay "chưa xác nhận được quyền" (mất mạng). 8/16 ca đỏ trên `dc2e9e0`.
+- Màn đăng ký khi trùng email: đã dựng thử ở 320, 360, 411 px với chữ ×1, ×1,3, ×2, hai nút không tràn và không đè nhau.
+- Kiểm tra trên máy (Flutter 3.44.1): `dart format` 14 tệp không đổi, `flutter analyze` không có lỗi hay cảnh báo (11 info có sẵn do khác bản Flutter), `flutter test` 272/272.
+- Chưa thử trên máy ảo hay điện thoại thật.

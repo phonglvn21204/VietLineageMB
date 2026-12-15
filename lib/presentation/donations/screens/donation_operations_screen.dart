@@ -167,7 +167,9 @@ class _DonationOperationsScreenState extends State<DonationOperationsScreen> {
                                         : () => _sandbox(),
                                 child: const Text(AppStrings.sandboxPayment)),
                           if (controller.ownerError != null)
-                            const Text(AppStrings.permissionUnknown),
+                            Text(controller.ownerError == AppStrings.forbidden
+                                ? AppStrings.forbidden
+                                : AppStrings.permissionUnknown),
                           if (controller.donor && availableRefund(donation) > 0)
                             _action(DonationOperation.requestRefund),
                           if (controller.donor && donation.pending)

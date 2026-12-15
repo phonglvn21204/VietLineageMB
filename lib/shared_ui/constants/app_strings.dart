@@ -91,9 +91,11 @@ abstract final class AppStrings {
   static const conflict = 'Dữ liệu đã thay đổi. Vui lòng tải lại.';
   static const rateLimit = 'Quá nhiều yêu cầu. Vui lòng thử lại sau.';
   static const networkError =
-      'Không kết nối được máy chủ. Kiểm tra mạng và địa chỉ API.';
+      'Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.';
   static const serverError =
       'Máy chủ chưa xử lý được yêu cầu. Vui lòng thử lại.';
+  static const unexpectedScreenError =
+      'Màn hình tạm thời gặp sự cố. Hãy quay lại hoặc mở lại mục này.';
   static const websiteSharingUnavailable =
       'Tính năng chia sẻ trang dòng họ hiện chưa khả dụng.';
   static const invalidResponse = 'Phản hồi máy chủ không hợp lệ.';
@@ -208,7 +210,7 @@ abstract final class AppStrings {
       'Mở bản đồ bên ngoài sẽ chia sẻ vị trí với nhà cung cấp bản đồ.';
   static const reminders = 'Nhắc lịch cho thành viên';
   static const reminderNote =
-      'Lời nhắc IN_APP do máy chủ gửi khi sự kiện được công bố; không phải báo thức của điện thoại.';
+      'Thành viên nhận lời nhắc trong ứng dụng khi sự kiện được công bố.';
   static const noReminders = 'Chưa có lời nhắc.';
   static const addReminder = 'Thêm lời nhắc';
   static const editReminder = 'Sửa lời nhắc';
@@ -238,7 +240,7 @@ abstract final class AppStrings {
   static const goongUnavailable =
       'Bản đồ Goong chưa được cấu hình trên thiết bị này. Bạn vẫn có thể mở Google Maps.';
   static const goongConsent =
-      'Chỉ tọa độ đã lưu của địa điểm này được gửi đến Goong để hiển thị bản đồ. Không gửi dữ liệu gia phả hoặc token đăng nhập.';
+      'Ứng dụng chỉ gửi tọa độ đã lưu của địa điểm này đến Goong để hiển thị bản đồ.';
   static const eventMedia = 'Ảnh sự kiện';
   static const eventMediaAdd = 'Tải ảnh lên';
   static const eventMediaEmpty = 'Chưa có ảnh sự kiện';
@@ -524,7 +526,7 @@ abstract final class AppStrings {
         _ => reason,
       };
   static const bankNoAccounts = 'Chưa có tài khoản ngân hàng liên kết.';
-  static const bankDisabled = 'Backend chưa bật kết nối ngân hàng.';
+  static const bankDisabled = 'Tính năng kết nối ngân hàng hiện chưa khả dụng.';
   static const bankAuthorization = 'Cần xác thực bởi chủ dòng họ hiện tại.';
   static const bankPendingLost =
       'Có phiên liên kết đang chờ. Nếu mất đường dẫn, chờ hết hạn rồi kiểm tra lại; không tạo phiên mới.';
@@ -532,7 +534,7 @@ abstract final class AppStrings {
   static const bankSync = 'Đồng bộ tài khoản';
   static const bankLaunchError = 'Không mở được trình duyệt.';
   static const bankExternalConfirm =
-      'Bạn sẽ thực hiện thao tác tại SePay. Kết quả chỉ được xác nhận khi Backend cập nhật.';
+      'Bạn sẽ thực hiện thao tác tại SePay. Hãy quay lại ứng dụng để xem kết quả xác nhận.';
   static String bankState(String value) => switch (value) {
         'DISCONNECTED' => 'Chưa kết nối',
         'PENDING' => 'Đang chờ liên kết',
@@ -623,7 +625,7 @@ abstract final class AppStrings {
   static String proofVerified(int id) => 'Minh chứng đã xác minh #$id';
   static const refundEmpty = 'Chưa có yêu cầu hoàn tiền.';
   static const refundNotTransfer =
-      'Gửi yêu cầu hoặc duyệt không đồng nghĩa đã hoàn tiền. Số đã hoàn chỉ lấy từ Backend.';
+      'Gửi yêu cầu hoặc duyệt không đồng nghĩa đã hoàn tiền. Số tiền đã hoàn chỉ cập nhật khi hệ thống xác nhận giao dịch hoàn tất.';
   static const refundRequested = 'Số đề nghị';
   static const refundApproved = 'Số được duyệt';
   static const refundReleased = 'Đã giải phóng khoản giữ';
@@ -741,7 +743,7 @@ abstract final class AppStrings {
   static const donationCopyFailed =
       'Chưa sao chép được. Có thể chọn thông tin để sao chép.';
   static const donationPendingNotice =
-      'Chỉ Backend xác nhận tiền đã nhận. Quét QR hoặc mở ngân hàng không phải xác nhận thanh toán.';
+      'Quét QR hoặc mở ngân hàng chưa phải xác nhận thanh toán. Hãy chờ hệ thống xác nhận đã nhận tiền.';
   static const donationHistory = 'Lịch sử xử lý';
   static const donationHistoryEmpty = 'Chưa có lịch sử xử lý.';
   static String vndAmount(String value) => '$value đ';
@@ -953,7 +955,7 @@ abstract final class AppStrings {
   static const feedbackProposalPendingHelp =
       'Chỉ gửi đề xuất. Hồ sơ hiện tại không bị thay đổi.';
   static const feedbackProposalHistoricalHelp =
-      'Nội dung được đề xuất; API không trả bản gốc lịch sử.';
+      'Đây là nội dung đề xuất. Ứng dụng hiện chưa hiển thị bản gốc trước khi chỉnh sửa.';
   static const feedbackSelectReason = 'Chọn lý do';
   static const feedbackPreviewChanges = 'Kiểm tra thay đổi trước khi gửi';
   static const feedbackSubmitProposal = 'Gửi đề xuất';
@@ -1163,7 +1165,7 @@ abstract final class AppStrings {
       'Tạo tài khoản VietLineage để kết nối với dòng họ và gìn giữ gia phả.';
   static const registerAction = 'Tạo tài khoản';
   static const registerConflict =
-      'Không thể đăng ký với thông tin này. Hãy thử đăng nhập, xác minh email hoặc khôi phục mật khẩu.';
+      'Email này đã có tài khoản. Hãy đăng nhập, xác minh email hoặc chọn Quên mật khẩu.';
   static const emailServiceUnavailable =
       'Dịch vụ gửi email tạm thời không khả dụng. Vui lòng thử lại sau.';
   static const emailOtpRejected =

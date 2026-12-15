@@ -69,8 +69,7 @@ class _LocationManagementScreenState extends State<LocationManagementScreen> {
                 return controller.busy
                     ? const LoadingView()
                     : ErrorRetryView(
-                        message:
-                            controller.error ?? AppStrings.permissionUnknown,
+                        message: controller.error ?? AppStrings.forbidden,
                         onRetry: controller.open);
               }
               return PagedList<EventPlace>(
