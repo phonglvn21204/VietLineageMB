@@ -94,6 +94,8 @@ abstract final class AppStrings {
       'Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.';
   static const serverError =
       'Máy chủ chưa xử lý được yêu cầu. Vui lòng thử lại.';
+  static const unexpectedScreenError =
+      'Màn hình tạm thời gặp sự cố. Hãy quay lại hoặc mở lại mục này.';
   static const websiteSharingUnavailable =
       'Tính năng chia sẻ trang dòng họ hiện chưa khả dụng.';
   static const invalidResponse = 'Phản hồi máy chủ không hợp lệ.';
