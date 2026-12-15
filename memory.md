@@ -640,6 +640,7 @@ Cập nhật các mục liên quan, không ghi token/password/OTP hoặc dữ li
 - Đã đọc hết thay đổi của mục trên và đối chiếu với BE `68d00fe`: `isOwner` chỉ trả `false` khi máy chủ báo 403/404, nên mất mạng không bị báo nhầm thành thiếu quyền; 409 ở `/auth/register` luôn là trùng email.
 - Sửa thêm một chỗ: `lib/app/app_error_handler.dart` in kèm dấu vết lỗi (stack) của lỗi bất đồng bộ khi chạy bản debug. Trước đó chỉ in tên loại lỗi, rất khó dò. Nội dung lỗi vẫn không in, vì có thể chứa dữ liệu riêng.
 - Tấm báo lỗi dự phòng tràn chữ ra ngoài khi phần bị hỏng nằm trong ô thấp (ví dụ hàng cao 72 px). Đã cho nó tự co lại vừa ô; có test ở ba cỡ 48×48, 160×120, 320×72 (đỏ trước khi sửa).
+- Thêm `test/permission_messages_test.dart`: màn đợt đóng góp, danh sách, chi tiết khoản và lịch sự kiện phải báo đúng "không có quyền" (403) hay "chưa xác nhận được quyền" (mất mạng). 8/16 ca đỏ trên `dc2e9e0`.
 - Màn đăng ký khi trùng email: đã dựng thử ở 320, 360, 411 px với chữ ×1, ×1,3, ×2, hai nút không tràn và không đè nhau.
-- Kiểm tra trên máy (Flutter 3.44.1): `dart format` 14 tệp không đổi, `flutter analyze` không có lỗi hay cảnh báo (11 info có sẵn do khác bản Flutter), `flutter test` 256/256.
+- Kiểm tra trên máy (Flutter 3.44.1): `dart format` 14 tệp không đổi, `flutter analyze` không có lỗi hay cảnh báo (11 info có sẵn do khác bản Flutter), `flutter test` 272/272.
 - Chưa thử trên máy ảo hay điện thoại thật.
