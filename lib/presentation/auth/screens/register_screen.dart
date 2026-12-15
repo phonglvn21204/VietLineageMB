@@ -219,15 +219,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                 if (controller.error ==
                                     AppStrings.registerConflict)
-                                  TextButton(
-                                    onPressed: controller.busy
-                                        ? null
-                                        : () => context.go(
-                                            AppRoutes.verifyEmailFor(_email.text
-                                                .trim()
-                                                .toLowerCase())),
-                                    child:
-                                        const Text(AppStrings.verifyEmailTitle),
+                                  Wrap(
+                                    spacing: AppSizes.small,
+                                    children: [
+                                      TextButton(
+                                        onPressed: controller.busy
+                                            ? null
+                                            : () => context.go(
+                                                AppRoutes.verifyEmailFor(_email
+                                                    .text
+                                                    .trim()
+                                                    .toLowerCase())),
+                                        child: const Text(
+                                            AppStrings.verifyEmailTitle),
+                                      ),
+                                      TextButton(
+                                        onPressed: controller.busy
+                                            ? null
+                                            : () => context
+                                                .go(AppRoutes.forgotPassword),
+                                        child: const Text(
+                                            AppStrings.forgotPassword),
+                                      ),
+                                    ],
                                   ),
                                 const SizedBox(height: AppSizes.page),
                                 AppButton(

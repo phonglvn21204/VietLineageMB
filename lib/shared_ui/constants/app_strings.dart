@@ -1163,7 +1163,7 @@ abstract final class AppStrings {
       'Tạo tài khoản VietLineage để kết nối với dòng họ và gìn giữ gia phả.';
   static const registerAction = 'Tạo tài khoản';
   static const registerConflict =
-      'Không thể đăng ký với thông tin này. Hãy thử đăng nhập, xác minh email hoặc khôi phục mật khẩu.';
+      'Email này đã có tài khoản. Hãy đăng nhập, xác minh email hoặc chọn Quên mật khẩu.';
   static const emailServiceUnavailable =
       'Dịch vụ gửi email tạm thời không khả dụng. Vui lòng thử lại sau.';
   static const emailOtpRejected =
