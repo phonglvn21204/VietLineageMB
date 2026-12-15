@@ -102,7 +102,11 @@ class EventDetailScreen extends StatelessWidget {
                 child: ErrorRetryView(
                     message: controller.error ??
                         (raw != null
-                            ? AppStrings.permissionUnknown
+                            ? (controller.owner == false ||
+                                    controller.ownerError ==
+                                        AppStrings.forbidden
+                                ? AppStrings.forbidden
+                                : AppStrings.permissionUnknown)
                             : AppStrings.unknownError),
                     onRetry: controller.open))
         : RefreshIndicator(
@@ -140,7 +144,9 @@ class EventDetailScreen extends StatelessWidget {
                   const SizedBox(height: AppSizes.medium),
                   if (controller.ownerError != null)
                     ErrorRetryView(
-                        message: AppStrings.permissionUnknown,
+                        message: controller.ownerError == AppStrings.forbidden
+                            ? AppStrings.forbidden
+                            : AppStrings.permissionUnknown,
                         onRetry: controller.open),
                   if (controller.owner == true && event.status != 'CANCELLED')
                     Wrap(spacing: AppSizes.small, children: [

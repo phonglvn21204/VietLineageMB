@@ -303,7 +303,11 @@ class _DonationListScreenState extends State<DonationListScreen> {
                           if (controller.ownerError != null)
                             TextButton(
                               onPressed: _refresh,
-                              child: const Text(AppStrings.permissionUnknown),
+                              child: Text(
+                                controller.ownerError == AppStrings.forbidden
+                                    ? AppStrings.forbidden
+                                    : AppStrings.permissionUnknown,
+                              ),
                             ),
                         ],
                       );

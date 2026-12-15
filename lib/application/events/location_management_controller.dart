@@ -23,7 +23,7 @@ class LocationManagementController extends EventState {
   Future<bool> _canWrite() async {
     if (!owner || !active) return false;
     owner = await repository.isOwner(clanId);
-    if (!owner && active) error = AppStrings.permissionUnknown;
+    if (!owner && active) error = AppStrings.forbidden;
     return owner && active;
   }
 

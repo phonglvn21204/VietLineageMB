@@ -351,9 +351,17 @@ class ApiClient {
       }
       final status = envelope['status'];
       if (status is! int || status < 200 || status >= 300) {
-        throw ApiError(AppStrings.rejected,
-            status: status is int ? status : null,
-            code: envelope['errorCode']?.toString());
+        final statusCode = status is int ? status : null;
+        final code = envelope['errorCode']?.toString();
+        throw ApiError(
+          ApiError.messageForStatus(
+            statusCode,
+            code,
+            fallback: AppStrings.rejected,
+          ),
+          status: statusCode,
+          code: code,
+        );
       }
       return envelope['data'];
     } on DioException catch (error) {

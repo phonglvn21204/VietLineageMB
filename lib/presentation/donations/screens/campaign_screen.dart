@@ -148,7 +148,9 @@ class _CampaignScreenState extends State<CampaignScreen> {
                     if (controller.owner)
                       CampaignActions(controller: controller),
                     if (controller.ownerError != null)
-                      const Text(AppStrings.permissionUnknown),
+                      Text(controller.ownerError == AppStrings.forbidden
+                          ? AppStrings.forbidden
+                          : AppStrings.permissionUnknown),
                     if (item.acceptsDonation || controller.uncertain)
                       AppSection(title: AppStrings.donationCreate, children: [
                         TextFormField(

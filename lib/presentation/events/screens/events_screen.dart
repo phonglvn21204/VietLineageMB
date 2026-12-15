@@ -153,7 +153,9 @@ class _EventsBodyState extends State<_EventsBody> {
                     ),
                     if (controller.ownerError != null)
                       ErrorRetryView(
-                          message: AppStrings.permissionUnknown,
+                          message: controller.ownerError == AppStrings.forbidden
+                              ? AppStrings.forbidden
+                              : AppStrings.permissionUnknown,
                           onRetry: controller.open),
                     const SizedBox(height: AppSizes.small),
                     TextField(
